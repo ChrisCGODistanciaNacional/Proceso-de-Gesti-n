@@ -989,7 +989,7 @@ table.plan tr.ptot td{background:var(--ok-soft);font-weight:700}
 details.mini summary{cursor:pointer;color:var(--info);font-size:.78rem;font-weight:600}
 details.mini ul{margin:6px 0 0;padding-left:16px;font-size:.78rem;max-width:520px}
 /* ---- v6: barras horizontales y exportación ---- */
-.hb{display:grid;gap:5px}
+.hb{display:grid;gap:5px;justify-items:stretch;grid-template-columns:minmax(0,1fr);justify-content:stretch}.hb>.hbr{width:100%;min-width:0}
 .hbr{display:grid;grid-template-columns:minmax(90px,130px) 1fr minmax(60px,auto);gap:10px;align-items:center;font-size:.82rem}
 .hbl{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .hbt{position:relative;display:flex;height:14px;background:var(--surface2);border-radius:4px;overflow:visible}
