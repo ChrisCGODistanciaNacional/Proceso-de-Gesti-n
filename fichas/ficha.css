@@ -2011,6 +2011,7 @@ details.gu-det:not(.kqx):not(.prop):not(.gu-prop):not(.cobd)>summary small{displ
 details.chx>summary{list-style:none;cursor:pointer}details.chx>summary::-webkit-details-marker{display:none}
 details.chx .chxa{display:inline-block;font-style:normal;color:var(--muted);margin-right:5px;transition:transform .15s}details.chx[open] .chxa{transform:rotate(90deg)}
 details.chx[open]>summary .chrow{background:var(--info-soft);border-radius:8px}
+.chq tr.chqr{cursor:pointer}.chq tr.chqr:hover td{background:var(--info-soft)}.chq tr.chqr.abierto td{background:var(--info-soft)}.chq tr.chqr.abierto .chxa{transform:rotate(90deg)}.chq tr.chqr .chxa{display:inline-block;font-style:normal;color:var(--muted);margin-right:5px;transition:transform .15s}.chq tr.chqx>td{padding:0;white-space:normal}.chq tr.chqx .chxb{margin:4px 0 10px 8px}
 .chxbd{font-style:normal;font-size:.7rem;color:var(--muted);margin-left:6px;white-space:nowrap}
 .chxb{margin:4px 0 12px 18px;padding:8px 10px;border-left:3px solid #3B7DDD;background:var(--surface);border-radius:0 10px 10px 0}
 .chxh{font-size:.82rem;margin-bottom:6px}.chxh span{color:var(--muted)}
