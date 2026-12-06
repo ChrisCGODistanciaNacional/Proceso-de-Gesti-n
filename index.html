@@ -753,6 +753,49 @@
         .sim-leg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--ink-2); margin-top: 8px; padding: 0 20px; }
         .sim-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
         @media (max-width: 980px) { .sim-top { grid-template-columns: 1fr 1fr; } .sim-sel { grid-column: 1 / -1; } .sim-kpis { grid-template-columns: 1fr 1fr; } }
+        /* ---- Piloto (06/12/2026): producción + semáforo diario y semanal + reglas. Datos: piloto/datos.json ---- */
+        body[data-cat="piloto"] { --cat: #4b2a7a; --cat-soft: #efe8fa; --cat-tab: #4b2a7a; --cat-tab-text: #fdf7e3; --cat-eyebrow: var(--gold); }
+        .tab[data-view="piloto"] { --tc: #4b2a7a; }
+        body[data-cat="piloto"] #mainDiagramCanvas { padding-top: 0; } body[data-cat="piloto"] .editing-hint { display: none !important; }
+        .page-piloto .panel-head { background: #4b2a7a; } .page-piloto .sim-sel select { border-color: #4b2a7a; }
+        .pl-wrap { padding: 0 20px 8px; }
+        .pl-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+        .pl-k { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; }
+        .pl-k small { display: block; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+        .pl-k b { font-family: var(--font-display); font-size: 30px; line-height: 1.15; color: var(--ink); }
+        .pl-k span { display: block; font-size: 12.5px; color: var(--ink-2); }
+        .pl-k.meta b { color: #4b2a7a; } .pl-k.esp b { color: #1e7f65; }
+        .pl-track { position: relative; height: 14px; border-radius: 8px; background: #eceef4; margin: 18px 6px 34px; }
+        .pl-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: #1c2541; }
+        .pl-track u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: #bfe3d3; }
+        .pl-track em { position: absolute; top: -5px; width: 2px; height: 24px; background: #4b2a7a; }
+        .pl-track em span { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-style: normal; font-weight: 700; color: var(--ink-2); }
+        .pl-fab { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+        .pl-fab div { background: #f6f4fb; border-radius: 10px; padding: 10px 6px; text-align: center; }
+        .pl-fab b { display: block; font-size: 22px; font-family: var(--font-display); color: var(--ink); } .pl-fab small { font-size: 11.5px; color: var(--ink-2); font-weight: 600; }
+        .pl-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.7fr); gap: 5px; }
+        .pl-dh { font-size: 11px; font-weight: 700; text-align: center; color: var(--ink-2); padding-bottom: 2px; }
+        .pl-d { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 6px 7px; min-height: 64px; background: #fff; cursor: pointer; font-size: 11.5px; color: var(--ink-2); }
+        .pl-d.fut { background: #fbfbf9; color: #9aa3b5; cursor: default; border-style: dashed; } .pl-d.off { background: #f5f5f1; color: #b3b3ad; cursor: default; }
+        .pl-d.sel { outline: 2px solid #4b2a7a; outline-offset: 1px; }
+        .pl-d .n { font-weight: 700; font-size: 11px; } .pl-d .v { font-family: var(--font-display); font-size: 17px; font-weight: 700; color: var(--ink); line-height: 1.2; } .pl-d.fut .v { color: #9aa3b5; font-weight: 600; }
+        .pl-luz { position: absolute; top: 6px; right: 6px; width: 11px; height: 11px; border-radius: 50%; background: #d7dbe3; }
+        .pl-luz.on { background: #d92d20; box-shadow: 0 0 0 3px #fbd5d1; } .pl-luz.ok { background: #1e7f65; }
+        .pl-w { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; font-size: 11px; background: #fff; color: var(--ink-2); }
+        .pl-w.cast { border-color: #d92d20; background: #fff6f5; } .pl-w b { color: var(--ink); }
+        .pl-bar { height: 6px; border-radius: 4px; background: #eceef4; margin: 2px 0 5px; position: relative; overflow: hidden; }
+        .pl-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #1e7f65; border-radius: 4px; } .pl-bar.mal i { background: #d92d20; }
+        .pl-det { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff; }
+        .pl-det h4 { margin: 0 0 8px; font-size: 14px; } .pl-det table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .pl-det td { padding: 5px 6px; border-top: 1px solid #eee9da; } .pl-det td:nth-child(2) { font-weight: 700; text-align: right; } .pl-det td:nth-child(3) { color: var(--ink-2); } .pl-det td:nth-child(4) { text-align: right; white-space: nowrap; font-weight: 700; }
+        .pl-ok { color: #1e7f65; } .pl-mal { color: #d92d20; }
+        .pl-mix { display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: #eceef4; } .pl-mix i { display: block; height: 100%; }
+        .pl-mixl { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); margin-top: 6px; } .pl-mixl i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; }
+        .pl-reg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .pl-reg div { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 12.5px; color: var(--ink-2); background: #fff; } .pl-reg b { display: block; color: var(--ink); font-size: 13px; }
+        .pl-eq { width: 100%; border-collapse: collapse; font-size: 12.5px; } .pl-eq th { text-align: left; font-size: 11px; color: var(--ink-2); padding: 5px 6px; border-bottom: 2px solid var(--line-strong); }
+        .pl-eq td { padding: 5px 6px; border-bottom: 1px solid #eee9da; } .pl-eq tr { cursor: pointer; } .pl-eq tr:hover td { background: #f6f4fb; } .pl-eq td.mal { color: #d92d20; font-weight: 700; }
+        .pl-eq .pl-luz { position: static; display: inline-block; vertical-align: middle; }
+        @media (max-width: 980px) { .pl-3 { grid-template-columns: 1fr; } .pl-fab { grid-template-columns: repeat(3, 1fr); } .pl-reg { grid-template-columns: 1fr 1fr; } .pl-cal { grid-template-columns: repeat(7, minmax(0, 1fr)); } .pl-w { grid-column: 1 / -1; } .pl-dh.sem { display: none; } }
         /* v3 (25/11/2026): Llamadas y Chats · actividad diaria con tipificaciones */
         body[data-cat="chats"] { --cat: #23498f; --cat-soft: #e3edfb; --cat-tab: #23498f; --cat-tab-text: #fdf7e3; --cat-eyebrow: var(--gold); }
         .tab[data-view="chats"] { --tc: #23498f; }
@@ -811,6 +854,7 @@
             </div>
             <nav class="tabs" role="tablist" aria-label="Secciones">
                 <button class="tab" role="tab" data-view="ficha" aria-selected="true" onclick="showView('ficha')"><span class="tab-full">Ficha de asesor</span><span class="tab-mid">Ficha</span><span class="tab-short">Ficha</span></button>
+                <button class="tab" role="tab" data-view="piloto" aria-selected="false" onclick="showView('piloto')"><span class="tab-full">🚦 Piloto</span><span class="tab-mid">Piloto</span><span class="tab-short">Piloto</span></button>
                 <button class="tab" role="tab" data-view="sim" aria-selected="false" onclick="showView('sim')"><span class="tab-full">📞 Llamadas</span><span class="tab-mid">Llamadas</span><span class="tab-short">Llam.</span></button>
                 <button class="tab" role="tab" data-view="chats" aria-selected="false" onclick="showView('chats')"><span class="tab-full">💬 Chats</span><span class="tab-mid">Chats</span><span class="tab-short">Chats</span></button>
                 <button class="tab" role="tab" data-view="proy" aria-selected="false" onclick="showView('proy')"><span class="tab-full">Proyectos</span><span class="tab-mid">Proyectos</span><span class="tab-short">Proy.</span></button>
@@ -947,6 +991,55 @@
                     <div class="sim-leg"><span><i style="background:#e3f3e8;border:1px solid #1e7f65"></i>✅ positivos</span><span><i style="background:#fff4d6;border:1px solid #9a6b00"></i>⏸ postergados</span><span><i style="background:#eef1f6;border:1px solid #9aa3b5"></i>📵 sin respuesta (IT)</span></div>
                 </div>
                 <div class="ficha-foot"><span>🔄 Chats y tipificaciones se cargan solos en cada corte del supervisor.</span><span></span></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ============ VISTA: PILOTO (06/12/2026) ============ llamadas + chats + seguimiento en una sola pantalla, con semáforo por día y por semana.
+         Datos: piloto/datos.json (fichas .fx-act + CRM + Genesys). Es un piloto: cuando se apruebe reemplaza a «Llamadas» y «Chats». -->
+    <div class="page page-ficha page-sim page-piloto" id="plPage" hidden>
+        <section class="view" data-view="piloto" hidden>
+            <div class="card panel sim-panel">
+                <div class="panel-head ficha-head">
+                    <div>
+                        <div class="panel-eyebrow">PILOTO · MI PRODUCCIÓN Y MIS REGLAS</div>
+                        <h3>¿Cómo voy y a cuánto llego este mes?</h3>
+                        <p>Tu producción real, lo que pide la meta y lo que lograrías a tu ritmo. Cada día tiene un piloto: si se enciende en rojo, ese día no se cumplió una regla.</p>
+                    </div>
+                    <div class="ficha-corte"><span class="ficha-corte-k">Datos hasta</span><b id="plCorte">—</b><small>versión piloto</small></div>
+                </div>
+                <div class="sim-top" style="grid-template-columns: 1fr 2fr">
+                    <label class="sim-sel"><span>Asesor</span><select id="plSel" onchange="plCambia(this.value)"><option value="">Equipo (semáforo de la semana)</option></select></label>
+                    <div class="sim-resumen"><span>🔴 Piloto encendido = no se cumplió una regla</span><span>🟢 día en regla</span><span>⚪ sin datos o no trabajó</span></div>
+                </div>
+                <div class="pl-wrap" id="plCuerpo" hidden>
+                    <div class="pl-3" id="plKpis"></div>
+                    <div class="pl-track" id="plTrack"></div>
+                    <div class="sim-sec" style="padding:0">🏭 Mi línea de producción del mes <small>de la llamada a la matrícula</small></div>
+                    <div class="pl-fab" id="plFab"></div>
+                    <div class="sim-sec" style="padding:0;margin-top:18px">📅 Mi mes día a día <small>llamadas del día · toca un día para ver el detalle · los días que faltan muestran lo que harías a tu ritmo</small></div>
+                    <div class="pl-cal" id="plCal"></div>
+                    <div id="plDet"></div>
+                    <div class="sim-sec" style="padding:0;margin-top:18px">🧭 ¿De dónde vienen mis preinscritos? <small>la acción que los logró · primera lectura del 2 al 5 de diciembre</small></div>
+                    <div id="plMix"></div>
+                </div>
+                <div class="pl-wrap">
+                    <div class="sim-sec" style="padding:0;margin-top:18px">🚦 Semáforo del equipo <small id="plEqT">semana en curso · toca un nombre para ver su mes</small></div>
+                    <div style="overflow-x:auto"><table class="pl-eq" id="plEq"></table></div>
+                    <div class="sim-sec" style="padding:0;margin-top:18px">📏 Las reglas del piloto</div>
+                    <div class="pl-reg" id="plReg"></div>
+                </div>
+                <details class="sim-how"><summary>¿Cómo se calcula?</summary>
+                    <ul>
+                        <li><b>Voy</b>: tus matrículas y preinscritos del mes (CRM, por usuario de preinscripción).</li>
+                        <li><b>La meta pide</b>: la meta del mes repartida entre los días de trabajo (lunes a sábado, sin feriados).</li>
+                        <li><b>Llegaría</b>: los días que faltan con tu propio ritmo de llamadas (lunes a viernes; sábados y domingos según los que trabajaste antes) ÷ tus llamadas por preinscrito × 40 % que matricula.</li>
+                        <li><b>Si cumplo las reglas</b>: lo mismo con el mínimo diario de llamadas y 20 % más de conversión por seguimiento.</li>
+                        <li><b>Piloto del día</b>: se enciende si las llamadas quedan bajo el mínimo, el fuera de cola pasa el tope o el time out pasa el tope.</li>
+                        <li><b>Piloto de la semana</b>: promedio de fuera de cola, time out del total de llamadas y llamadas frente al mínimo de los días trabajados. Si uno falla, se activa la consecuencia.</li>
+                    </ul>
+                </details>
+                <div class="ficha-foot"><span>🧪 Piloto: los datos se cargaron a mano hasta el cierre indicado. El siguiente paso es que se actualice solo en cada corte.</span><span></span></div>
             </div>
         </section>
     </div>
@@ -1645,7 +1738,7 @@ window.CJ={init,ORIG};
         const STORAGE_KEY = 'cgo_mapa_procesos_v2';
         const STORAGE_VERSION_KEY = 'cgo_mapa_procesos_v2_version';
         // Orden de las pestañas. "ficha" vive fuera del lienzo editable (no se guarda ni se exporta).
-        const VIEWS = ['ficha', 'sim', 'chats', 'proy', 'valores', 'mapa', 'lineamientos'];
+        const VIEWS = ['ficha', 'piloto', 'sim', 'chats', 'proy', 'valores', 'mapa', 'lineamientos'];
         // El archivo descargado (abierto desde el disco) no tiene fichas: arranca en el mapa.
         const VIEW_INICIAL = /^https?:$/.test(location.protocol) ? 'ficha' : 'mapa';
 
@@ -1959,6 +2052,115 @@ window.CJ={init,ORIG};
             chCambiaAsesor(s);
         }
 
+        /* ================= PILOTO (06/12/2026) =================
+           Una sola pantalla por asesor: producción real, meta y esperado; calendario con piloto por día y por semana; reglas y consecuencia.
+           Datos: piloto/datos.json = { corte, hasta, reglas, a: { slug: { n, sede, d: { 'AAAA-MM-DD': { ll, m, r, p, q, ch, cp, ci, fc, to, pre, mat } }, h: { lv, sab, dom }, lpp, mix } } } */
+        let plDatos = null, plAsesor = '', plDia = null;
+        const pl$ = id => document.getElementById(id);
+        const plEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const plISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        const plF = iso => { const p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); };
+        const plMas = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+        const plTipo = d => { const w = (d.getDay() + 6) % 7; return w === 6 ? 'dom' : w === 5 ? 'sab' : 'lv'; };
+        const plN = (x, dec) => x == null || isNaN(x) ? '—' : Number(x).toLocaleString('es-PE', { maximumFractionDigits: dec || 0 });
+        const PL_DIA = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'], PL_MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
+        function plMetaDia(d, R) { return plTipo(d) === 'lv' ? R.ll : R.llf; }
+        function plEval(x, d, R) {
+            if (!x || !(x.ll >= 10)) return null;
+            const meta = plMetaDia(d, R), toP = x.to == null ? null : 100 * x.to / x.ll;
+            const f = { ll: x.ll < meta, fc: x.fc != null && x.fc > R.fc, to: toP != null && toP > R.to };
+            return { meta, toP, f, mal: f.ll || f.fc || f.to };
+        }
+        function plSemana(a, lun, R) {
+            let dias = 0, ll = 0, meta = 0, to = 0, llTo = 0, fcS = 0, fcN = 0;
+            for (let i = 0; i < 7; i++) {
+                const d = plMas(lun, i), x = a.d[plISO(d)]; if (!x || !(x.ll >= 10)) continue;
+                dias++; ll += x.ll; meta += plMetaDia(d, R);
+                if (x.to != null) { to += x.to; llTo += x.ll; } if (x.fc != null) { fcS += x.fc; fcN++; }
+            }
+            if (!dias) return null;
+            const fc = fcN ? fcS / fcN : null, toP = llTo ? 100 * to / llTo : null;
+            const f = { ll: ll < meta, fc: fc != null && fc > R.fc, to: toP != null && toP > R.to };
+            return { dias, ll, meta, fc, toP, f, n: (f.ll ? 1 : 0) + (f.fc ? 1 : 0) + (f.to ? 1 : 0) };
+        }
+        function plProy(a, R, hasta) {
+            const fin = new Date(hasta.getFullYear(), hasta.getMonth() + 1, 0), fer = R.feriados || []; let base = 0, ref = 0; const dia = {};
+            for (let d = plMas(hasta, 1); d <= fin; d = plMas(d, 1)) {
+                if (fer.indexOf(plISO(d)) >= 0) continue; const t = plTipo(d), h = a.h[t] || {}; let b, r;
+                if (t === 'lv') { b = h.ll || 0; r = Math.max(b, R.ll); } else { const p = h.tot ? h.n / h.tot : 0; b = p * (h.ll || 0); r = p * Math.max(h.ll || 0, R.llf); }
+                base += b; ref += r; dia[plISO(d)] = Math.round(b);
+            }
+            const lpp = Math.min(350, Math.max(80, a.lpp || R.lpp));
+            return { base, ref, preBase: base / lpp, preRef: ref / lpp * (1 + R.seg), dia, lpp };
+        }
+        function plMesTot(a, mes) {
+            const t = { ll: 0, m: 0, r: 0, p: 0, q: 0, ch: 0, cp: 0, ci: 0, pre: 0, mat: 0, dias: 0 };
+            Object.keys(a.d).forEach(k => { if (k.slice(0, 7) !== mes) return; const x = a.d[k]; ['ll', 'm', 'r', 'p', 'q', 'ch', 'cp', 'ci', 'pre', 'mat'].forEach(c => t[c] += x[c] || 0); if (x.ll >= 10) t.dias++; });
+            return t;
+        }
+        function plDiasTrabajo(mes, R, hasta) {
+            const p = mes.split('-'), fin = new Date(+p[0], +p[1], 0), fer = R.feriados || []; let tot = 0, van = 0;
+            for (let d = new Date(+p[0], +p[1] - 1, 1); d <= fin; d = plMas(d, 1)) { if (d.getDay() === 0 || fer.indexOf(plISO(d)) >= 0) continue; tot++; if (d <= hasta) van++; }
+            return { tot, van };
+        }
+        function plCambia(s) { plAsesor = s; plDia = null; try { localStorage.setItem('cgo_sim_asesor', s); } catch (e) {} plPintar(); }
+        async function plInit() {
+            if (!plDatos) { try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) plDatos = await r.json(); } catch (e) {} }
+            if (!plDatos) { pl$('plEq').innerHTML = '<tr><td>No se pudo cargar piloto/datos.json.</td></tr>'; return; }
+            if (!plInit.ok) {
+                plInit.ok = true; const g = {}; Object.keys(plDatos.a).forEach(s => { const a = plDatos.a[s]; if (!Object.keys(a.d).length) return; const k = a.sede === 'HYO' ? 'Huancayo' : 'Miraflores'; (g[k] = g[k] || []).push([s, a.n]); });
+                pl$('plSel').innerHTML = '<option value="">Equipo (semáforo de la semana)</option>' + Object.keys(g).sort().map(k => '<optgroup label="' + k + '">' + g[k].sort((x, y) => x[1].localeCompare(y[1])).map(x => '<option value="' + plEsc(x[0]) + '">' + plEsc(x[1]) + '</option>').join('') + '</optgroup>').join('');
+            }
+            pl$('plSel').value = plAsesor; plPintar();
+        }
+        function plPintar() {
+            const D = plDatos, R = D.reglas, hasta = plF(D.hasta), lunHoy = plMas(hasta, -((hasta.getDay() + 6) % 7));
+            pl$('plCorte').textContent = D.corte;
+            pl$('plReg').innerHTML = '<div><b>📞 Llamadas</b>Mínimo ' + R.ll + ' al día de lunes a viernes y ' + R.llf + ' sábado o domingo.</div><div><b>⏱ Fuera de cola</b>No más de ' + R.fc + ' % del tiempo conectado.</div><div><b>⌛ Time out</b>No más de ' + R.to + ' % de las llamadas.</div><div><b>⚠️ Si la semana falla</b>' + plEsc(R.castigo) + '.</div>';
+            // Semáforo del equipo (semana del corte)
+            const filas = Object.keys(D.a).map(s => ({ s, a: D.a[s], w: plSemana(D.a[s], lunHoy, R) })).filter(x => x.w).sort((x, y) => y.w.n - x.w.n || x.a.n.localeCompare(y.a.n));
+            pl$('plEqT').textContent = 'semana del ' + lunHoy.getDate() + ' ' + PL_MES[lunHoy.getMonth()] + ' al ' + plMas(lunHoy, 6).getDate() + ' ' + PL_MES[plMas(lunHoy, 6).getMonth()] + ' · ' + filas.filter(x => x.w.n).length + ' de ' + filas.length + ' con el piloto encendido · toca un nombre para ver su mes';
+            pl$('plEq').innerHTML = '<tr><th></th><th>Asesor</th><th>Sede</th><th>Días</th><th>Llamadas por día</th><th>Fuera de cola</th><th>Time out</th><th>Consecuencia</th></tr>' + filas.map(x => { const w = x.w;
+                return '<tr onclick="pl$(\'plSel\').value=\'' + plEsc(x.s) + '\';plCambia(\'' + plEsc(x.s) + '\');window.scrollTo({top:0,behavior:\'smooth\'})"><td><span class="pl-luz ' + (w.n ? 'on' : 'ok') + '"></span></td><td><b>' + plEsc(x.a.n) + '</b></td><td>' + x.a.sede + '</td><td>' + w.dias + '</td><td class="' + (w.f.ll ? 'mal' : '') + '">' + plN(w.ll / w.dias) + ' <small>(mín. ' + plN(w.meta / w.dias) + ')</small></td><td class="' + (w.f.fc ? 'mal' : '') + '">' + (w.fc == null ? '—' : plN(w.fc) + ' %') + '</td><td class="' + (w.f.to ? 'mal' : '') + '">' + (w.toP == null ? '—' : plN(w.toP, 1) + ' %') + '</td><td>' + (w.n ? plEsc(R.castigo) : '✓ En regla') + '</td></tr>'; }).join('');
+            const a = D.a[plAsesor]; pl$('plCuerpo').hidden = !a; if (!a) return;
+            // Voy · meta · llegaría
+            const T = plMesTot(a, D.mes), P = plProy(a, R, hasta), dt = plDiasTrabajo(D.mes, R, hasta);
+            const matBase = T.mat + P.preBase * R.conv, matRef = T.mat + P.preRef * R.conv, metaHoy = R.meta * dt.van / dt.tot;
+            pl$('plKpis').innerHTML = '<div class="pl-k"><small>VOY · producción real</small><b>' + T.mat + ' matrículas</b><span>' + T.pre + ' preinscritos en el mes</span></div>' +
+                '<div class="pl-k meta"><small>LA META PIDE · a la fecha</small><b>' + plN(metaHoy, 1) + ' de ' + R.meta + '</b><span>' + (T.mat >= metaHoy ? '✓ vas al día' : 'te faltan ' + plN(metaHoy - T.mat, 1) + ' para estar al día') + '</span></div>' +
+                '<div class="pl-k esp"><small>LLEGARÍA · al cierre del mes</small><b>' + plN(matBase) + ' a mi ritmo</b><span>' + plN(matRef) + ' si cumplo las reglas y hago mi seguimiento</span></div>';
+            const top = Math.max(R.meta, matRef) * 1.05, pc = v => Math.max(0, Math.min(100, 100 * v / top)).toFixed(1) + '%';
+            pl$('plTrack').innerHTML = '<u style="width:' + pc(matRef) + '"></u><i style="width:' + pc(T.mat) + '"></i><em style="left:' + pc(matBase) + '"><span>a mi ritmo ' + plN(matBase) + '</span></em><em style="left:' + pc(R.meta) + ';background:#d9a21b"><span style="top:-18px">meta ' + R.meta + '</span></em>';
+            pl$('plFab').innerHTML = '<div><b>' + plN(T.ll) + '</b><small>📞 llamadas<br>' + plN(T.m) + ' a mano · ' + plN(T.r) + ' robot</small></div><div><b>' + plN(T.ch) + '</b><small>💬 chats<br>' + plN(T.ci) + ' sin respuesta</small></div><div><b>' + plN(T.p + T.cp) + '</b><small>✅ positivos<br>' + plN(T.q) + ' postergados</small></div><div><b>' + T.pre + '</b><small>📝 preinscritos<br>1 cada ' + plN(P.lpp) + ' llamadas</small></div><div><b>' + T.mat + '</b><small>🎓 matrículas<br>meta ' + R.meta + '</small></div>';
+            // Calendario
+            const p = D.mes.split('-'), ini = new Date(+p[0], +p[1] - 1, 1), fin = new Date(+p[0], +p[1], 0); let lun = plMas(ini, -((ini.getDay() + 6) % 7));
+            let h = PL_DIA.map(x => '<div class="pl-dh">' + x + '</div>').join('') + '<div class="pl-dh sem">semana</div>';
+            for (; lun <= fin; lun = plMas(lun, 7)) {
+                for (let i = 0; i < 7; i++) {
+                    const d = plMas(lun, i), k = plISO(d), x = a.d[k], e = plEval(x, d, R), fut = d > hasta, et = d.getDate() + (d.getMonth() !== ini.getMonth() ? ' ' + PL_MES[d.getMonth()] : '');
+                    if (fut) { const v = P.dia[k]; h += '<div class="pl-d fut"><div class="n">' + et + '</div><div class="v">' + (v ? '≈' + v : '—') + '</div>' + ((R.feriados || []).indexOf(k) >= 0 ? 'feriado' : v ? 'a tu ritmo' : '') + '</div>'; }
+                    else if (!e) h += '<div class="pl-d off"><div class="n">' + et + '</div><div class="v">—</div>' + (x && (x.pre || x.mat) ? (x.pre ? '📝' + x.pre + ' ' : '') + (x.mat ? '🎓' + x.mat : '') : 'no trabajó') + '<span class="pl-luz"></span></div>';
+                    else h += '<div class="pl-d' + (plDia === k ? ' sel' : '') + '" onclick="plDia=\'' + k + '\';plPintar()"><div class="n">' + et + '</div><div class="v">' + x.ll + '</div>' + (x.pre ? '📝' + x.pre + ' ' : '') + (x.mat ? '🎓' + x.mat : '') + '<span class="pl-luz ' + (e.mal ? 'on' : 'ok') + '" title="' + (e.mal ? 'No se cumplió una regla' : 'Día en regla') + '"></span></div>';
+                }
+                const w = plSemana(a, lun, R), enCurso = plMas(lun, 6) > hasta;
+                if (!w) h += '<div class="pl-w" style="opacity:.55">Sin datos</div>';
+                else { const b = (t, v, tope, mal, inv) => '<div>' + t + '</div><div class="pl-bar' + (mal ? ' mal' : '') + '"><i style="width:' + Math.max(4, Math.min(100, 100 * v / tope)).toFixed(0) + '%"></i></div>';
+                    h += '<div class="pl-w' + (w.n ? ' cast' : '') + '"><span class="pl-luz ' + (w.n ? 'on' : 'ok') + '"></span>' + b('📞 <b>' + plN(w.ll) + '</b> de ' + plN(w.meta) + ' llamadas', w.ll, w.meta, w.f.ll) + b('⏱ Fuera de cola <b>' + (w.fc == null ? '—' : plN(w.fc) + ' %') + '</b> (tope ' + R.fc + ')', w.fc || 0, R.fc, w.f.fc) + b('⌛ Time out <b>' + (w.toP == null ? '—' : plN(w.toP, 1) + ' %') + '</b> (tope ' + R.to + ')', w.toP || 0, R.to, w.f.to) + '<b class="' + (w.n ? 'pl-mal' : 'pl-ok') + '">' + (w.n ? '⚠️ ' + plEsc(R.castigo) : '✓ Semana en regla') + (enCurso ? ' · en curso' : '') + '</b></div>'; }
+            }
+            pl$('plCal').innerHTML = h;
+            // Detalle del día
+            const x = plDia && a.d[plDia], dd = plDia && plF(plDia), e = x && plEval(x, dd, R);
+            if (!e) pl$('plDet').innerHTML = '';
+            else { const fila = (t, v, regla, mal) => '<tr><td>' + t + '</td><td>' + v + '</td><td>' + (regla || '') + '</td><td class="' + (mal == null ? '' : mal ? 'pl-mal' : 'pl-ok') + '">' + (mal == null ? '' : mal ? '🔴 no cumple' : '✓ cumple') + '</td></tr>';
+                pl$('plDet').innerHTML = '<div class="pl-det"><h4>' + PL_DIA[(dd.getDay() + 6) % 7] + ' ' + dd.getDate() + ' de ' + PL_MES[dd.getMonth()] + (e.mal ? ' · <span class="pl-mal">piloto encendido</span>' : ' · <span class="pl-ok">día en regla</span>') + '</h4><table>' +
+                    fila('📞 Llamadas', plN(x.ll), 'mínimo ' + e.meta, e.f.ll) + fila('&nbsp;&nbsp;&nbsp;a mano · robot', plN(x.m) + ' · ' + plN(x.r)) +
+                    fila('⏱ Fuera de cola', x.fc == null ? 'sin dato' : x.fc + ' %', 'tope ' + R.fc + ' %', x.fc == null ? null : e.f.fc) + fila('⌛ Time out', e.toP == null ? 'sin dato' : x.to + ' (' + plN(e.toP, 1) + ' %)', 'tope ' + R.to + ' %', e.toP == null ? null : e.f.to) +
+                    fila('✅ Positivos en llamadas', plN(x.p), x.q ? x.q + ' postergados por volver a llamar' : '') + fila('💬 Chats', plN(x.ch), x.ch ? plN(x.cp) + ' positivos · ' + plN(x.ci) + ' sin respuesta' : '') + fila('📝 Preinscritos · 🎓 matrículas', (x.pre || 0) + ' · ' + (x.mat || 0)) + '</table></div>'; }
+            // De dónde vienen
+            const m = a.mix || {}, tm = (m.man || 0) + (m.rob || 0) + (m.chat || 0) + (m.sin || 0), seg = [['Llamada a mano', m.man, '#1c2541'], ['Llamada del robot', m.rob, '#7a5cc0'], ['Chat', m.chat, '#1e7f65'], ['Sin contacto registrado', m.sin, '#c9ced8']];
+            pl$('plMix').innerHTML = !tm ? '<div class="acnota">Aún no hay preinscritos en la ventana analizada.</div>' : '<div class="pl-mix">' + seg.map(s => s[1] ? '<i style="width:' + (100 * s[1] / tm).toFixed(1) + '%;background:' + s[2] + '"></i>' : '').join('') + '</div><div class="pl-mixl">' + seg.filter(s => s[1]).map(s => '<span><i style="background:' + s[2] + '"></i>' + s[0] + ' <b>' + s[1] + '</b></span>').join('') + '</div>';
+        }
+
         function showView(name, opts) {
             setTimeout(cjMount, 0);
             opts = opts || {};
@@ -1972,6 +2174,9 @@ window.CJ={init,ORIG};
             const cp = document.getElementById('chPage');
             if (cp) cp.hidden = name !== 'chats';
             if (name === 'chats') setTimeout(chInit, 0);
+            const lp = document.getElementById('plPage');
+            if (lp) lp.hidden = name !== 'piloto';
+            if (name === 'piloto') setTimeout(plInit, 0);
             const pp = document.getElementById('proyPage');
             if (pp) pp.hidden = name !== 'proy';
             document.body.setAttribute('data-cat', name);
