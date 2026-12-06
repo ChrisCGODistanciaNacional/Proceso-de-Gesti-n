@@ -2106,12 +2106,16 @@ window.CJ={init,ORIG};
             for (let d = new Date(+p[0], +p[1] - 1, 1); d <= fin; d = plMas(d, 1)) { if (d.getDay() === 0 || fer.indexOf(plISO(d)) >= 0) continue; tot++; if (d <= hasta) van++; }
             return { tot, van };
         }
-        function plCambia(s) { plAsesor = s; plDia = null; try { localStorage.setItem('cgo_sim_asesor', s); } catch (e) {} plPintar(); }
+        function plCambia(s) { plAsesor = s; plDia = null; try { localStorage.setItem('cgo_sim_asesor', s); if (s) localStorage.setItem(FICHA_KEY, s); } catch (e) {} plPintar(); }
         async function plInit() {
             if (!plDatos) { try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) plDatos = await r.json(); } catch (e) {} }
             if (!plDatos) { pl$('plEq').innerHTML = '<tr><td>No se pudo cargar piloto/datos.json.</td></tr>'; return; }
+            // 06/12 (Christopher): el mismo asesor en Ficha y Piloto, y su nombre completo como en la Ficha
+            if (!fichaIdx) { try { fichaIdx = await fichaLeerIndice(); } catch (e) {} }
+            try { const v = localStorage.getItem('cgo_sim_asesor'), st = v !== null ? v : (localStorage.getItem(FICHA_KEY) || ''); plAsesor = st && plDatos.a[st] ? st : ''; } catch (e) {}
             if (!plInit.ok) {
-                plInit.ok = true; const g = {}; Object.keys(plDatos.a).forEach(s => { const a = plDatos.a[s]; if (!Object.keys(a.d).length) return; const k = a.sede === 'HYO' ? 'Huancayo' : 'Miraflores'; (g[k] = g[k] || []).push([s, a.n]); });
+                plInit.ok = true; const g = {}, full = s => { const f = fichaIdx && (fichaIdx.asesores || []).find(x => x.s === s); return f ? fichaNombrePropio(f.n) : plDatos.a[s].n; };
+                Object.keys(plDatos.a).forEach(s => { const a = plDatos.a[s]; if (!Object.keys(a.d).length) return; const k = a.sede === 'HYO' ? 'Huancayo' : 'Miraflores'; (g[k] = g[k] || []).push([s, full(s)]); });
                 pl$('plSel').innerHTML = '<option value="">Equipo (semáforo de la semana)</option>' + Object.keys(g).sort().map(k => '<optgroup label="' + k + '">' + g[k].sort((x, y) => x[1].localeCompare(y[1])).map(x => '<option value="' + plEsc(x[0]) + '">' + plEsc(x[1]) + '</option>').join('') + '</optgroup>').join('');
             }
             pl$('plSel').value = plAsesor; plPintar();
@@ -2193,7 +2197,7 @@ window.CJ={init,ORIG};
             });
             if (!opts.silent) history.replaceState(null, '', '#' + name);
             if (!opts.keepScroll) window.scrollTo({ top: 0, behavior: 'auto' });
-            if (name === 'ficha') fichaAlVolver();
+            if (name === 'ficha') { fichaAlVolver(); try { const st = localStorage.getItem(FICHA_KEY) || ''; if (st && fichaIdx && st !== fichaSlug && fichaIdx.asesores.some(a => a.s === st)) { const sel = fichaEl('fichaSel'); if (sel) sel.value = st; fichaMostrar(st); } } catch (e) {} }
         }
         function currentView() {
             const t = document.querySelector('.tab[aria-selected="true"]');
@@ -2876,7 +2880,8 @@ window.CJ={init,ORIG};
             else { fichaEstado('bienvenida', fichaBienvenida); }
         }
         function fichaElegir(slug) {
-            try { if (slug) localStorage.setItem(FICHA_KEY, slug); else localStorage.removeItem(FICHA_KEY); } catch (e) {}
+            try { if (slug) { localStorage.setItem(FICHA_KEY, slug); localStorage.setItem('cgo_sim_asesor', slug); } else localStorage.removeItem(FICHA_KEY); } catch (e) {}
+            if (slug && typeof plAsesor !== 'undefined') { plAsesor = slug; plDia = null; }
             if (slug) { fichaMostrar(slug); return; }
             fichaSlug = ''; fichaCargada = false; fichaTitulo(null); fichaBotones(false);
             const fr = fichaEl('fichaFrame'); if (fr) fr.removeAttribute('src');
