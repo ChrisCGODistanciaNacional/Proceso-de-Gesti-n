@@ -284,8 +284,57 @@ def semaforo(card_html):
     return card_html
 
 
+def ocultar_seccion(card_html, titulo, nuevo_num=None):
+    """Oculta (no borra) una sección numerada de la ficha (cabecera .v3sec + su cuadro .v3c siguiente).
+    Pedido del 06/12/2026: el punto 6 «¿En qué estoy usando mi tiempo?» repite lo del 7 «Mi resumen»;
+    se oculta con display:none y la sección siguiente pasa a numerarse como 6 para no dejar un salto."""
+    m = re.search(r'<div class="v3sec"><span>(\d+)</span><div><h3>' + re.escape(titulo) + '</h3>', card_html)
+    if not m:
+        return card_html
+    num = int(m.group(1))
+    start = m.start()
+    # fin de la cabecera .v3sec (elemento balanceado) y del cuadro .v3c que le sigue
+    def fin_elemento(html, start):
+        tok = re.compile(r'<(/?)div(?=[\s>/])', re.I)
+        depth = 0
+        for mm in tok.finditer(html, start):
+            if mm.group(1):
+                depth -= 1
+            else:
+                close = html.find('>', mm.start())
+                if close > 0 and html[close - 1] == '/':
+                    continue
+                depth += 1
+            if depth == 0:
+                return html.find('>', mm.start()) + 1
+        return None
+    fin_sec = fin_elemento(card_html, start)
+    if fin_sec is None:
+        return card_html
+    mc = re.compile(r'<div class="v3c[^"]*"').search(card_html, fin_sec)
+    fin_c = fin_elemento(card_html, mc.start()) if mc and card_html[fin_sec:mc.start()].strip() == '' else None
+    oculto = ' hidden style="display:none!important" data-fx-oculto="%d"' % num
+    pieza = card_html[start:fin_c if fin_c else fin_sec]
+    pieza = pieza.replace('<div class="v3sec">', '<div class="v3sec"' + oculto + '>', 1)
+    if mc and fin_c:
+        pieza = re.sub(r'(<div class="v3c[^"]*")', lambda z: z.group(1) + oculto, pieza, count=1)
+    out = card_html[:start] + pieza + card_html[fin_c if fin_c else fin_sec:]
+    # renumerar las secciones siguientes (7 → 6, …)
+    if nuevo_num is not None:
+        def renum(mm):
+            n = int(mm.group(1))
+            return '<div class="v3sec"><span>%d</span>' % (n - 1) if n > num else mm.group(0)
+        out = re.sub(r'<div class="v3sec"><span>(\d+)</span>', renum, out)
+    return out
+
+
+SECCIONES_OCULTAS = [('¿En qué estoy usando mi tiempo?', True)]   # (título, renumerar las siguientes)
+
+
 def ficha_html(card_html, a, meta, css_v):
     card_html = semaforo(card_html)
+    for _t, _r in SECCIONES_OCULTAS:
+        card_html = ocultar_seccion(card_html, _t, True if _r else None)
     nombre_corto = a['d']
     titulo = 'Ficha de %s · CGO Distancia' % nombre_corto
     corte = meta.get('corte', '')
