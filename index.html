@@ -784,6 +784,7 @@
         .pl-luz.on { background: #d92d20; box-shadow: 0 0 0 3px #fbd5d1; } .pl-luz.ok { background: #1e7f65; }
         .pl-w { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; font-size: 11px; background: #fff; color: var(--ink-2); }
         .pl-w.cast { border-color: #d92d20; background: #fff6f5; } .pl-w b { color: var(--ink); }
+        .pl-eqd > summary { cursor: pointer; list-style: none; } .pl-eqd > summary::-webkit-details-marker { display: none; } .pl-eqd > summary::before { content: "▸ "; color: var(--ink-3, #6b7489); } .pl-eqd[open] > summary::before { content: "▾ "; }
         .pl-wp { display: flex; gap: 6px; margin: 0 14px 5px 0; flex-wrap: wrap; } .pl-wp span { background: #eef3ff; color: #23408e; border-radius: 8px; padding: 2px 7px; font-size: 11px; } .pl-wp b { color: #23408e; font-size: 13px; }
         .pl-bar { height: 6px; border-radius: 4px; background: #eceef4; margin: 2px 0 5px; position: relative; overflow: hidden; }
         .pl-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: #1e7f65; border-radius: 4px; } .pl-bar.mal i { background: #d92d20; }
@@ -855,11 +856,11 @@
                 </div>
             </div>
             <nav class="tabs" role="tablist" aria-label="Secciones">
-                <button class="tab" role="tab" data-view="ficha" aria-selected="true" onclick="showView('ficha')"><span class="tab-full">Ficha de asesor</span><span class="tab-mid">Ficha</span><span class="tab-short">Ficha</span></button>
-                <button class="tab" role="tab" data-view="piloto" aria-selected="false" onclick="showView('piloto')"><span class="tab-full">🚦 Piloto</span><span class="tab-mid">Piloto</span><span class="tab-short">Piloto</span></button>
-                <button class="tab" role="tab" data-view="sim" aria-selected="false" onclick="showView('sim')"><span class="tab-full">📞 Llamadas</span><span class="tab-mid">Llamadas</span><span class="tab-short">Llam.</span></button>
-                <button class="tab" role="tab" data-view="chats" aria-selected="false" onclick="showView('chats')"><span class="tab-full">💬 Chats</span><span class="tab-mid">Chats</span><span class="tab-short">Chats</span></button>
-                <button class="tab" role="tab" data-view="proy" aria-selected="false" onclick="showView('proy')"><span class="tab-full">Proyectos</span><span class="tab-mid">Proyectos</span><span class="tab-short">Proy.</span></button>
+                <button class="tab" role="tab" data-view="ficha" aria-selected="true" onclick="showView('ficha')"><span class="tab-full">Ficha</span><span class="tab-mid">Ficha</span><span class="tab-short">Ficha</span></button>
+                <button class="tab" role="tab" data-view="piloto" aria-selected="false" onclick="showView('piloto')"><span class="tab-full">🚦 Proyección</span><span class="tab-mid">Proyección</span><span class="tab-short">Proy.</span></button>
+                <button class="tab" role="tab" data-view="sim" aria-selected="false" hidden style="display:none" onclick="showView('sim')"><span class="tab-full">📞 Llamadas</span><span class="tab-mid">Llamadas</span><span class="tab-short">Llam.</span></button>
+                <button class="tab" role="tab" data-view="chats" aria-selected="false" hidden style="display:none" onclick="showView('chats')"><span class="tab-full">💬 Chats</span><span class="tab-mid">Chats</span><span class="tab-short">Chats</span></button>
+                <button class="tab" role="tab" data-view="proy" aria-selected="false" onclick="showView('proy')"><span class="tab-full">Proyectos</span><span class="tab-mid">Proyectos</span><span class="tab-short">Proyec.</span></button>
                 <button class="tab" role="tab" data-view="valores" aria-selected="false" onclick="showView('valores')"><span class="tab-full">Valores y pilares</span><span class="tab-mid">Valores</span><span class="tab-short">Valores</span></button>
                 <button class="tab" role="tab" data-view="mapa" aria-selected="false" onclick="showView('mapa')"><span class="tab-full">Proceso</span><span class="tab-mid">Proceso</span><span class="tab-short">Proceso</span></button>
                 <button class="tab" role="tab" data-view="lineamientos" aria-selected="false" hidden style="display:none" onclick="showView('lineamientos')"><span class="tab-full">Lineamientos</span><span class="tab-mid">Lineamientos</span><span class="tab-short">Reglas</span></button>
@@ -1004,7 +1005,7 @@
             <div class="card panel sim-panel">
                 <div class="panel-head ficha-head">
                     <div>
-                        <div class="panel-eyebrow">PILOTO · MI PRODUCCIÓN Y MIS REGLAS</div>
+                        <div class="panel-eyebrow">PROYECCIÓN · MI PRODUCCIÓN, MI META Y MIS REGLAS</div>
                         <h3>¿Cómo voy y a cuánto llego este mes?</h3>
                         <p>Tu producción real, lo que pide la meta y lo que lograrías a tu ritmo. Cada día tiene un piloto: si se enciende en rojo, ese día no se cumplió una regla.</p>
                     </div>
@@ -1020,24 +1021,24 @@
                     <div class="sim-sec" style="padding:0">🏭 Mi línea de producción del mes <small>de la llamada a la matrícula</small></div>
                     <div class="pl-fab" id="plFab"></div>
                     <div class="pl-segl" id="plSeg"></div>
-                    <div class="sim-sec" style="padding:0;margin-top:18px">📅 Mi mes día a día <small>llamadas del día · toca un día para ver el detalle · los días que faltan muestran lo que harías a tu ritmo</small></div>
+                    <div class="sim-sec" style="padding:0;margin-top:18px">📅 Mi mes día a día <small>llamadas del día · toca un día para ver el detalle · los días que faltan muestran tu meta de llamadas (fórmula del simulador: si un día haces menos, los siguientes piden más)</small></div>
                     <div class="pl-cal" id="plCal"></div>
                     <div id="plDet"></div>
                     <div class="sim-sec" style="padding:0;margin-top:18px">🧭 ¿De dónde vienen mis preinscritos? <small>la acción que los logró · primera lectura del 2 al 5 de diciembre</small></div>
                     <div id="plMix"></div>
                 </div>
                 <div class="pl-wrap">
-                    <div class="sim-sec" style="padding:0;margin-top:18px">🚦 Semáforo del equipo <small id="plEqT">semana en curso · toca un nombre para ver su mes</small></div>
-                    <div style="overflow-x:auto"><table class="pl-eq" id="plEq"></table></div>
+                    <details class="pl-eqd"><summary class="sim-sec" style="padding:0;margin-top:18px">🚦 Semáforo del equipo <small id="plEqT">semana en curso · toca un nombre para ver su mes</small></summary>
+                    <div style="overflow-x:auto"><table class="pl-eq" id="plEq"></table></div></details>
                     <div class="sim-sec" style="padding:0;margin-top:18px">📏 Las reglas del piloto</div>
                     <div class="pl-reg" id="plReg"></div>
                 </div>
                 <details class="sim-how"><summary>¿Cómo se calcula?</summary>
                     <ul>
                         <li><b>Voy</b>: tus matrículas y preinscritos del mes (CRM, por usuario de preinscripción).</li>
-                        <li><b>La meta pide</b>: la meta del mes repartida entre los días de trabajo (lunes a sábado, sin feriados).</li>
-                        <li><b>Llegaría</b>: los días que faltan con tu propio ritmo de llamadas (lunes a viernes; sábados y domingos según los que trabajaste antes) ÷ tus llamadas por preinscrito × 40 % que matricula.</li>
-                        <li><b>Si cumplo las reglas</b>: lo mismo con el mínimo diario de llamadas y 20 % más de conversión por seguimiento.</li>
+                        <li><b>La meta pide</b> (fórmula del Excel «Simulador de ventas del asesor»): preinscritos necesarios = meta ÷ (postulante→matrícula × matrícula efectiva del mes de campaña); llamadas del mes = el mayor entre preinscritos × llamadas por preinscrito del benchmark y el mínimo diario × días de trabajo (tope 200 al día).</li>
+                        <li><b>Meta de llamadas de cada día</b>: lo que falta del mes ÷ los días que faltan, nunca menos que el mínimo diario ni más de 200. Si un día haces menos, los días siguientes piden más.</li>
+                        <li><b>Llegaría</b>: tus llamadas y preinscritos de los días trabajados, proyectados a los días que faltan con tu mismo ritmo, y pasados a matrículas con las tasas del benchmark (pre→pos→ingreso→matrícula).</li>
                         <li><b>Piloto del día</b>: se enciende si las llamadas quedan bajo el mínimo, el fuera de cola pasa el tope o el time out pasa el tope.</li>
                         <li><b>Piloto de la semana</b>: promedio de fuera de cola, time out del total de llamadas y llamadas frente al mínimo de los días trabajados. Si uno falla, se activa la consecuencia.</li>
                     </ul>
@@ -2106,6 +2107,29 @@ window.CJ={init,ORIG};
             for (let d = new Date(+p[0], +p[1] - 1, 1); d <= fin; d = plMas(d, 1)) { if (d.getDay() === 0 || fer.indexOf(plISO(d)) >= 0) continue; tot++; if (d <= hasta) van++; }
             return { tot, van };
         }
+        /* 06/12/2026 (Christopher): la Proyección usa la misma fórmula del Excel «DISTANCIA_SIMULADOR_VENTAS_ASESOR» (simCalc),
+           con las llamadas y preinscritos del piloto. Días de trabajo = lunes a sábado sin feriados; el día del corte+1 es «hoy». */
+        function plSimCalc(a, D) {
+            const R = D.reglas, [anio, mes] = D.mes.split('-').map(Number), H = SIM_MES[mes]; if (!H) return null;
+            const meta = R.meta, hasta = plF(D.hasta), dias = Math.max(1, plDiasTrabajo(D.mes, R, hasta).tot);
+            const diasMes = new Date(anio, mes, 0).getDate(), cerca = H.ini <= SIM_CERCA;
+            const hoyD = (hasta.getFullYear() === anio && hasta.getMonth() + 1 === mes) ? hasta.getDate() + 1 : diasMes + 1;
+            let fila = SIM_MIN[0]; SIM_MIN.forEach(f => { if (meta >= f[0]) fila = f; });
+            const minD = Math.min(SIM_TOPE, cerca ? fila[2] : fila[1]), lpp = H.lp * (cerca ? SIM_TOP_CERCA : SIM_TOP_LEJOS);
+            const preNec = (H.pm * H.mm) ? Math.ceil(meta / (H.pm * H.mm) - 1e-9) : 0;
+            const llMes = Math.min(SIM_TOPE * dias, Math.max(Math.ceil(preNec * lpp - 1e-9), minD * dias)), metaIni = Math.ceil(llMes / dias - 1e-9);
+            const L = {}; let accE = 0, accG = 0, accF = 0;
+            for (let i = 1; i <= diasMes; i++) {
+                const k = D.mes + '-' + String(i).padStart(2, '0'), x = a.d[k] || {}, pas = i < hoyD;
+                const E = pas ? (x.ll || 0) : 0, F = pas ? (x.pre || 0) : 0, G = E >= 10 ? 1 : 0;
+                L[k] = Math.min(SIM_TOPE, Math.max(minD, Math.ceil(Math.max(0, llMes - accE) / Math.max(1, dias - accG) - 1e-9)));
+                accE += E; accG += G; accF += F;
+            }
+            const quedan = Math.max(0, dias - accG), llProy = accG ? accE + accE / accG * quedan : llMes, preProy = accG ? accF + accF / accG * quedan : llMes / lpp;
+            const mat = pre => pre * H.pp * H.pi * H.im * H.mm;
+            const preMeta = accF + quedan * (lpp ? metaIni / lpp : 0);
+            return { H, meta, dias, minD, lpp, preNec, llMes, metaIni, L, accE, accF, accG, quedan, llProy, preProy, matProy: mat(preProy), matCumple: mat(Math.max(preProy, accF + (llMes - accE > 0 ? (llMes - accE) / lpp : 0))), llHoy: accE, ritmo: accG ? accE / accG : 0 };
+        }
         function plCambia(s) { plAsesor = s; plDia = null; try { localStorage.setItem('cgo_sim_asesor', s); if (s) localStorage.setItem(FICHA_KEY, s); } catch (e) {} plPintar(); }
         async function plInit() {
             if (!plDatos) { try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) plDatos = await r.json(); } catch (e) {} }
@@ -2130,14 +2154,14 @@ window.CJ={init,ORIG};
             pl$('plEq').innerHTML = '<tr><th></th><th>Asesor</th><th>Sede</th><th>Días</th><th>Llamadas por día</th><th>Fuera de cola</th><th>Time out</th><th>Seguimiento</th><th>Consecuencia</th></tr>' + filas.map(x => { const w = x.w;
                 return '<tr onclick="pl$(\'plSel\').value=\'' + plEsc(x.s) + '\';plCambia(\'' + plEsc(x.s) + '\');window.scrollTo({top:0,behavior:\'smooth\'})"><td><span class="pl-luz ' + (w.n ? 'on' : 'ok') + '"></span></td><td><b>' + plEsc(x.a.n) + '</b></td><td>' + x.a.sede + '</td><td>' + w.dias + '</td><td class="' + (w.f.ll ? 'mal' : '') + '">' + plN(w.ll / w.dias) + ' <small>(mín. ' + plN(w.meta / w.dias) + ')</small></td><td class="' + (w.f.fc ? 'mal' : '') + '">' + (w.fc == null ? '—' : plN(w.fc) + ' %') + '</td><td class="' + (w.f.to ? 'mal' : '') + '">' + (w.toP == null ? '—' : plN(w.toP, 1) + ' %') + '</td><td>' + (x.a.seg ? plN(100 * x.a.seg.rell / x.a.seg.n) + ' % rellamado' : '—') + '</td><td>' + (w.n ? plEsc(R.castigo) : '✓ En regla') + '</td></tr>'; }).join('');
             const a = D.a[plAsesor]; pl$('plCuerpo').hidden = !a; if (!a) return;
-            // Voy · meta · llegaría
-            const T = plMesTot(a, D.mes), P = plProy(a, R, hasta), dt = plDiasTrabajo(D.mes, R, hasta);
-            const matBase = T.mat + P.preBase * R.conv, matRef = T.mat + P.preRef * R.conv, metaHoy = R.meta * dt.van / dt.tot;
-            pl$('plKpis').innerHTML = '<div class="pl-k"><small>VOY · producción real</small><b>' + T.mat + ' matrículas</b><span>' + T.pre + ' preinscritos en el mes</span></div>' +
-                '<div class="pl-k meta"><small>LA META PIDE · a la fecha</small><b>' + plN(metaHoy, 1) + ' de ' + R.meta + '</b><span>' + (T.mat >= metaHoy ? '✓ vas al día' : 'te faltan ' + plN(metaHoy - T.mat, 1) + ' para estar al día') + '</span></div>' +
-                '<div class="pl-k esp"><small>LLEGARÍA · al cierre del mes</small><b>' + plN(matBase) + ' a mi ritmo</b><span>' + plN(matRef) + ' si cumplo las reglas y hago mi seguimiento</span></div>';
-            const top = Math.max(R.meta, matRef) * 1.05, pc = v => Math.max(0, Math.min(100, 100 * v / top)).toFixed(1) + '%';
-            pl$('plTrack').innerHTML = '<u style="width:' + pc(matRef) + '"></u><i style="width:' + pc(T.mat) + '"></i><em style="left:' + pc(matBase) + '"><span>a mi ritmo ' + plN(matBase) + '</span></em><em style="left:' + pc(R.meta) + ';background:#d9a21b"><span style="top:-18px">meta ' + R.meta + '</span></em>';
+            // Voy · meta · llegaría (fórmula del simulador de llamadas)
+            const T = plMesTot(a, D.mes), P = plProy(a, R, hasta), S = plSimCalc(a, D), dt = plDiasTrabajo(D.mes, R, hasta);
+            const metaHoy = R.meta * dt.van / dt.tot, matBase = S ? S.matProy : T.mat + P.preBase * R.conv, matRef = S ? S.matCumple : T.mat + P.preRef * R.conv;
+            pl$('plKpis').innerHTML = '<div class="pl-k"><small>VOY · producción real</small><b>' + T.mat + ' matrículas</b><span>' + T.pre + ' preinscritos · ' + plN(T.ll) + ' llamadas en el mes</span></div>' +
+                '<div class="pl-k meta"><small>LA META PIDE · fórmula del simulador</small><b>' + (S ? plN(S.llMes) + ' llamadas' : plN(metaHoy, 1) + ' de ' + R.meta) + '</b><span>' + (S ? S.preNec + ' preinscritos para ' + R.meta + ' matrículas · ' + S.metaIni + ' llamadas por día (mín. ' + S.minD + ')' : '') + '</span></div>' +
+                '<div class="pl-k esp"><small>LLEGARÍA · al cierre del mes</small><b>' + plN(matBase, 1) + ' a mi ritmo</b><span>' + (S ? plN(S.ritmo) + ' llamadas/día y ' + plN(S.preProy) + ' preinscritos al cierre · ' + plN(matRef, 1) + ' si cumplo la meta de llamadas' : plN(matRef) + ' si cumplo las reglas') + '</span></div>';
+            const top = Math.max(R.meta, matRef, matBase) * 1.05, pc = v => Math.max(0, Math.min(100, 100 * v / top)).toFixed(1) + '%';
+            pl$('plTrack').innerHTML = '<u style="width:' + pc(matRef) + '"></u><i style="width:' + pc(T.mat) + '"></i><em style="left:' + pc(matBase) + '"><span>a mi ritmo ' + plN(matBase, 1) + '</span></em><em style="left:' + pc(R.meta) + ';background:#d9a21b"><span style="top:-18px">meta ' + R.meta + '</span></em>';
             pl$('plFab').innerHTML = '<div><b>' + plN(T.ll) + '</b><small>📞 llamadas<br>' + plN(T.m) + ' a mano · ' + plN(T.r) + ' robot</small></div><div><b>' + plN(T.ch) + '</b><small>💬 chats<br>' + plN(T.ci) + ' sin respuesta</small></div><div><b>' + plN(T.p + T.cp) + '</b><small>✅ positivos<br>' + plN(T.q) + ' postergados</small></div><div><b>' + T.pre + '</b><small>📝 preinscritos<br>1 cada ' + plN(P.lpp) + ' llamadas</small></div><div><b>' + T.mat + '</b><small>🎓 matrículas<br>meta ' + R.meta + '</small></div>';
             pl$('plSeg').innerHTML = !a.seg ? '' : '🔁 <b>Seguimiento:</b> de tus <b>' + a.seg.n + '</b> clientes con contacto positivo (25 nov al 3 dic) que aún no se preinscriben, <b>' + a.seg.rell + '</b> recibieron otra llamada entre el 2 y el 5 de dic (<b class="' + (a.seg.rell / a.seg.n < 0.5 ? 'pl-mal' : 'pl-ok') + '">' + plN(100 * a.seg.rell / a.seg.n) + ' %</b>) y solo <b>' + a.seg.mano + '</b> fue a mano. Quedan <b>' + (a.seg.n - a.seg.rell) + '</b> por volver a llamar.';
             // Calendario
@@ -2146,7 +2170,7 @@ window.CJ={init,ORIG};
             for (; lun <= fin; lun = plMas(lun, 7)) {
                 for (let i = 0; i < 7; i++) {
                     const d = plMas(lun, i), k = plISO(d), x = a.d[k], e = plEval(x, d, R), fut = d > hasta, et = d.getDate() + (d.getMonth() !== ini.getMonth() ? ' ' + PL_MES[d.getMonth()] : '');
-                    if (fut) { const v = P.dia[k]; h += '<div class="pl-d fut"><div class="n">' + et + '</div><div class="v">' + (v ? '≈' + v : '—') + '</div>' + ((R.feriados || []).indexOf(k) >= 0 ? 'feriado' : v ? 'a tu ritmo' : '') + '</div>'; }
+                    if (fut) { const fer = (R.feriados || []).indexOf(k) >= 0, dom = d.getDay() === 0, v = S && !fer && !dom ? S.L[k] : 0; h += '<div class="pl-d fut"><div class="n">' + et + '</div><div class="v">' + (v ? v : '—') + '</div>' + (fer ? 'feriado' : dom ? 'domingo' : v ? 'meta de llamadas' : '') + '</div>'; }
                     else if (!e) h += '<div class="pl-d off"><div class="n">' + et + '</div><div class="v">—</div>' + (x && (x.pre || x.mat) ? (x.pre ? '📝' + x.pre + ' ' : '') + (x.mat ? '🎓' + x.mat : '') : 'no trabajó') + '<span class="pl-luz"></span></div>';
                     else h += '<div class="pl-d' + (plDia === k ? ' sel' : '') + '" onclick="plDia=\'' + k + '\';plPintar()"><div class="n">' + et + '</div><div class="v">' + x.ll + '</div>' + (x.pre ? '📝' + x.pre + ' ' : '') + (x.mat ? '🎓' + x.mat : '') + '<span class="pl-luz ' + (e.mal ? 'on' : 'ok') + '" title="' + (e.mal ? 'No se cumplió una regla' : 'Día en regla') + '"></span></div>';
                 }
