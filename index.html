@@ -773,6 +773,27 @@
         .pl-fab { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
         .pl-fab div { background: #f6f4fb; border-radius: 10px; padding: 10px 6px; text-align: center; }
         .pl-fab b { display: block; font-size: 22px; font-family: var(--font-display); color: var(--ink); } .pl-fab small { font-size: 11.5px; color: var(--ink-2); font-weight: 600; }
+        /* 09/12/2026 (Christopher): meta de llamadas 130 al día · cuántas me faltan */
+        .pl-m130 { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 14px 16px; }
+        .pl-m130 h4 { margin: 0 0 10px; font-size: 14px; color: var(--ink); } .pl-m130 h4 small { font-weight: 500; color: var(--ink-2); }
+        .pl-m4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        .pl-m4 > div { border-radius: 10px; background: #f6f7fb; padding: 10px 12px; }
+        .pl-m4 small { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .02em; }
+        .pl-m4 b { display: block; font-family: var(--font-display); font-size: 26px; line-height: 1.15; color: var(--ink); }
+        .pl-m4 span { font-size: 12px; color: var(--ink-2); }
+        .pl-m4 .hoy { background: #fff3e0; } .pl-m4 .hoy b { color: #b35a00; } .pl-m4 .ok b { color: #1e7f65; }
+        .pl-mbar { position: relative; height: 12px; border-radius: 99px; background: #eceef4; margin: 14px 0 6px; overflow: visible; }
+        .pl-mbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: #1c2541; }
+        .pl-mbar u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: #c9d3ec; }
+        .pl-mbar em { position: absolute; top: -4px; width: 2px; height: 20px; background: #d9a21b; }
+        .pl-mleg { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-2); }
+        .pl-mleg b { color: var(--ink); }
+        .pl-mdias { display: flex; gap: 3px; align-items: flex-end; height: 54px; margin-top: 12px; }
+        .pl-mdias div { flex: 1; min-width: 6px; border-radius: 3px 3px 0 0; background: #1e7f65; position: relative; }
+        .pl-mdias div.bajo { background: #d64545; } .pl-mdias div.fut { background: repeating-linear-gradient(45deg,#ffe2bd,#ffe2bd 3px,#fff3e0 3px,#fff3e0 6px); border: 1px dashed #e0a458; }
+        .pl-mdias div.off { background: #e3e6ee; }
+        .pl-mline { position: relative; height: 0; border-top: 1px dashed #d9a21b; margin-top: -1px; }
+        @media (max-width: 980px) { .pl-m4 { grid-template-columns: 1fr 1fr; } }
         .pl-segl { margin-top: 8px; padding: 10px 14px; border-radius: 10px; background: #fff8e6; border: 1px solid #f0dfae; font-size: 13px; color: var(--ink-2); } .pl-segl:empty { display: none; } .pl-segl b { color: var(--ink); }
         .pl-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.7fr); gap: 5px; }
         .pl-dh { font-size: 11px; font-weight: 700; text-align: center; color: var(--ink-2); padding-bottom: 2px; }
@@ -1352,10 +1373,11 @@
                 <div class="pl-wrap" id="plCuerpo" hidden>
                     <div class="pl-3" id="plKpis"></div>
                     <div class="pl-track" id="plTrack"></div>
+                    <div class="pl-m130" id="plM130"></div>
                     <div class="sim-sec" style="padding:0">🏭 Mi línea de producción del mes <small>de la llamada a la matrícula</small></div>
                     <div class="pl-fab" id="plFab"></div>
                     <div class="pl-segl" id="plSeg"></div>
-                    <div class="sim-sec" style="padding:0;margin-top:18px">📅 Mi mes día a día <small>llamadas del día · toca un día para ver el detalle · los días que faltan muestran tu meta de llamadas (fórmula del simulador: si un día haces menos, los siguientes piden más)</small></div>
+                    <div class="sim-sec" style="padding:0;margin-top:18px">📅 Mi mes día a día <small>llamadas del día · toca un día para ver el detalle · los días que faltan muestran cuántas llamadas te tocan para llegar a 130 al día en el mes (si un día haces menos, los siguientes piden más)</small></div>
                     <div class="pl-cal" id="plCal"></div>
                     <div id="plDet"></div>
                     <div class="sim-sec" style="padding:0;margin-top:18px">🧭 ¿De dónde vienen mis preinscritos? <small>la acción que los logró · primera lectura del 2 al 5 de diciembre</small></div>
@@ -2464,6 +2486,15 @@ window.CJ={init,ORIG};
             const preMeta = accF + quedan * (lpp ? metaIni / lpp : 0);
             return { H, meta, dias, minD, lpp, preNec, llMes, metaIni, L, accE, accF, accG, quedan, llProy, preProy, matProy: mat(preProy), matCumple: mat(Math.max(preProy, accF + (llMes - accE > 0 ? (llMes - accE) / lpp : 0))), llHoy: accE, ritmo: accG ? accE / accG : 0 };
         }
+        /* 09/12/2026 (Christopher): meta de llamadas = 130 al día para todos (lunes a sábado sin feriados).
+           Meta del mes = 130 × días de trabajo. Faltan = meta − llamadas hechas. Por día = faltan ÷ días que quedan (nunca menos de 130). */
+        function plM130(a, D) {
+            const R = D.reglas, M = 130, hasta = plF(D.hasta), dt = plDiasTrabajo(D.mes, R, hasta), T = plMesTot(a, D.mes);
+            const meta = M * dt.tot, quedan = Math.max(0, dt.tot - dt.van), faltan = Math.max(0, meta - T.ll);
+            const porDia = quedan ? Math.max(M, Math.ceil(faltan / quedan)) : 0, ritmo = T.dias ? T.ll / T.dias : 0;
+            const llego = T.ll + ritmo * quedan, metaHoy = M * dt.van, dif = T.ll - metaHoy;
+            return { M, meta, quedan, faltan, porDia, ritmo, llego, metaHoy, dif, dt, T, hasta };
+        }
         function plCambia(s) { plAsesor = s; plDia = null; try { localStorage.setItem('cgo_sim_asesor', s); if (s) localStorage.setItem(FICHA_KEY, s); } catch (e) {} plPintar(); }
         async function plInit() {
             if (!plDatos) { try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) plDatos = await r.json(); } catch (e) {} }
@@ -2485,8 +2516,8 @@ window.CJ={init,ORIG};
             // Semáforo del equipo (semana del corte)
             const filas = Object.keys(D.a).map(s => ({ s, a: D.a[s], w: plSemana(D.a[s], lunHoy, R) })).filter(x => x.w).sort((x, y) => y.w.n - x.w.n || x.a.n.localeCompare(y.a.n));
             pl$('plEqT').textContent = 'semana del ' + lunHoy.getDate() + ' ' + PL_MES[lunHoy.getMonth()] + ' al ' + plMas(lunHoy, 6).getDate() + ' ' + PL_MES[plMas(lunHoy, 6).getMonth()] + ' · ' + filas.filter(x => x.w.n).length + ' de ' + filas.length + ' con el piloto encendido · toca un nombre para ver su mes';
-            pl$('plEq').innerHTML = '<tr><th></th><th>Asesor</th><th>Sede</th><th>Días</th><th>Llamadas por día</th><th>Fuera de cola</th><th>Time out</th><th>Seguimiento</th><th>Consecuencia</th></tr>' + filas.map(x => { const w = x.w;
-                return '<tr onclick="pl$(\'plSel\').value=\'' + plEsc(x.s) + '\';plCambia(\'' + plEsc(x.s) + '\');window.scrollTo({top:0,behavior:\'smooth\'})"><td><span class="pl-luz ' + (w.n ? 'on' : 'ok') + '"></span></td><td><b>' + plEsc(x.a.n) + '</b></td><td>' + x.a.sede + '</td><td>' + w.dias + '</td><td class="' + (w.f.ll ? 'mal' : '') + '">' + plN(w.ll / w.dias) + ' <small>(mín. ' + plN(w.meta / w.dias) + ')</small></td><td class="' + (w.f.fc ? 'mal' : '') + '">' + (w.fc == null ? '—' : plN(w.fc) + ' %') + '</td><td class="' + (w.f.to ? 'mal' : '') + '">' + (w.toP == null ? '—' : plN(w.toP, 1) + ' %') + '</td><td>' + (x.a.seg ? plN(100 * x.a.seg.rell / x.a.seg.n) + ' % rellamado' : '—') + '</td><td>' + (w.n ? plEsc(R.castigo) : '✓ En regla') + '</td></tr>'; }).join('');
+            pl$('plEq').innerHTML = '<tr><th></th><th>Asesor</th><th>Sede</th><th>Días</th><th>Llamadas por día</th><th>Fuera de cola</th><th>Time out</th><th>Para llegar a 130/día</th><th>Seguimiento</th><th>Consecuencia</th></tr>' + filas.map(x => { const w = x.w;
+                return '<tr onclick="pl$(\'plSel\').value=\'' + plEsc(x.s) + '\';plCambia(\'' + plEsc(x.s) + '\');window.scrollTo({top:0,behavior:\'smooth\'})"><td><span class="pl-luz ' + (w.n ? 'on' : 'ok') + '"></span></td><td><b>' + plEsc(x.a.n) + '</b></td><td>' + x.a.sede + '</td><td>' + w.dias + '</td><td class="' + (w.f.ll ? 'mal' : '') + '">' + plN(w.ll / w.dias) + ' <small>(mín. ' + plN(w.meta / w.dias) + ')</small></td><td class="' + (w.f.fc ? 'mal' : '') + '">' + (w.fc == null ? '—' : plN(w.fc) + ' %') + '</td><td class="' + (w.f.to ? 'mal' : '') + '">' + (w.toP == null ? '—' : plN(w.toP, 1) + ' %') + '</td><td>' + (function () { const G = plM130(x.a, D); return G.faltan ? '<b class="' + (G.porDia > G.M ? 'pl-mal' : '') + '">' + plN(G.porDia) + '</b> <small>por día · faltan ' + plN(G.faltan) + '</small>' : '<span class="pl-ok">✓ cumplida</span>'; })() + '</td><td>' + (x.a.seg ? plN(100 * x.a.seg.rell / x.a.seg.n) + ' % rellamado' : '—') + '</td><td>' + (w.n ? plEsc(R.castigo) : '✓ En regla') + '</td></tr>'; }).join('');
             const a = D.a[plAsesor]; pl$('plCuerpo').hidden = !a; if (!a) return;
             // Voy · meta · llegaría (fórmula del simulador de llamadas)
             const T = plMesTot(a, D.mes), P = plProy(a, R, hasta), S = plSimCalc(a, D), dt = plDiasTrabajo(D.mes, R, hasta);
@@ -2496,6 +2527,19 @@ window.CJ={init,ORIG};
                 '<div class="pl-k esp"><small>LLEGARÍA · al cierre del mes</small><b>' + plN(matBase, 1) + ' a mi ritmo</b><span>' + (S ? plN(S.ritmo) + ' llamadas/día y ' + plN(S.preProy) + ' preinscritos al cierre · ' + plN(matRef, 1) + ' si cumplo la meta de llamadas' : plN(matRef) + ' si cumplo las reglas') + '</span></div>';
             const top = Math.max(R.meta, matRef, matBase) * 1.05, pc = v => Math.max(0, Math.min(100, 100 * v / top)).toFixed(1) + '%';
             pl$('plTrack').innerHTML = '<u style="width:' + pc(matRef) + '"></u><i style="width:' + pc(T.mat) + '"></i><em style="left:' + pc(matBase) + '"><span>a mi ritmo ' + plN(matBase, 1) + '</span></em><em style="left:' + pc(R.meta) + ';background:#d9a21b"><span style="top:-18px">meta ' + R.meta + '</span></em>';
+            { const G = plM130(a, D), pcm = v => Math.max(0, Math.min(100, 100 * v / Math.max(G.meta, G.llego, 1) )).toFixed(1) + '%';
+              const p = D.mes.split('-'), fin = new Date(+p[0], +p[1], 0), fer = R.feriados || []; let bars = '';
+              for (let d = new Date(+p[0], +p[1] - 1, 1); d <= fin; d = plMas(d, 1)) { const k = plISO(d), x = a.d[k], lab = PL_DIA[(d.getDay() + 6) % 7] + ' ' + d.getDate();
+                if (d > G.hasta) { const libre = d.getDay() === 0 || fer.indexOf(k) >= 0; bars += '<div class="' + (libre ? 'off' : 'fut') + '" style="height:' + (libre ? 6 : Math.min(100, 100 * G.porDia / 200)).toFixed(0) + '%" title="' + lab + (libre ? ': libre' : ': te toca ' + G.porDia + ' llamadas') + '"></div>'; }
+                else { const v = x && x.ll || 0, libre = d.getDay() === 0 || fer.indexOf(k) >= 0; bars += '<div class="' + (v ? (v < G.M ? 'bajo' : '') : 'off') + '" style="height:' + (v ? Math.min(100, 100 * v / 200) : 6).toFixed(0) + '%" title="' + lab + ': ' + (v ? v + ' llamadas' + (v < G.M ? ' (' + (G.M - v) + ' menos que 130)' : '') : (libre ? 'libre' : 'sin llamadas')) + '"></div>'; } }
+              pl$('plM130').innerHTML = '<h4>🎯 Mi meta de llamadas del mes <small>· 130 al día para todos, lunes a sábado (sin domingos ni feriados)</small></h4>' +
+                '<div class="pl-m4"><div><small>Meta del mes</small><b>' + plN(G.meta) + '</b><span>130 × ' + G.dt.tot + ' días de trabajo</span></div>' +
+                '<div><small>Llevo</small><b>' + plN(G.T.ll) + '</b><span>' + G.T.dias + ' días trabajados · ' + plN(G.ritmo) + ' por día · ' + (G.dif >= 0 ? '<b style="display:inline;font-size:12px;color:#1e7f65">+' + plN(G.dif) + '</b> sobre lo esperado a hoy' : '<b style="display:inline;font-size:12px;color:#d64545">' + plN(G.dif) + '</b> frente a lo esperado a hoy (' + plN(G.metaHoy) + ')') + '</span></div>' +
+                '<div class="' + (G.faltan ? 'hoy' : 'ok') + '"><small>Me faltan</small><b>' + (G.faltan ? plN(G.porDia) + ' por día' : '¡Meta cumplida!') + '</b><span>' + (G.faltan ? plN(G.faltan) + ' llamadas en los ' + G.quedan + ' días que quedan' + (G.porDia > G.M ? ' · ' + (G.porDia - G.M) + ' más que 130 por lo que quedó atrás' : '') : 'ya pasaste las ' + plN(G.meta) + ' del mes') + '</span></div>' +
+                '<div class="' + (G.llego >= G.meta ? 'ok' : '') + '"><small>A mi ritmo llego a</small><b>' + plN(G.llego) + '</b><span>' + plN(100 * G.llego / G.meta) + ' % de la meta' + (G.llego < G.meta ? ' · quedarían ' + plN(G.meta - G.llego) + ' sin hacer' : '') + '</span></div></div>' +
+                '<div class="pl-mbar"><u style="width:' + pcm(G.llego) + '"></u><i style="width:' + pcm(G.T.ll) + '"></i><em style="left:' + pcm(G.meta) + '"></em></div>' +
+                '<div class="pl-mleg"><span>▮ <b>llevo</b> ' + plN(G.T.ll) + '</span><span style="color:#8ea0c9">▮ a mi ritmo ' + plN(G.llego) + '</span><span style="color:#b98a12">│ meta ' + plN(G.meta) + '</span></div>' +
+                '<div class="pl-mdias">' + bars + '</div><div class="pl-mleg" style="margin-top:4px"><span><b style="color:#1e7f65">▮</b> día con 130 o más</span><span><b style="color:#d64545">▮</b> día bajo 130</span><span><b style="color:#e0a458">▯</b> días que faltan: ' + plN(G.porDia) + ' llamadas cada uno</span></div>'; }
             pl$('plFab').innerHTML = '<div><b>' + plN(T.ll) + '</b><small>📞 llamadas<br>' + plN(T.m) + ' a mano · ' + plN(T.r) + ' robot</small></div><div><b>' + plN(T.ch) + '</b><small>💬 chats<br>' + plN(T.ci) + ' sin respuesta</small></div><div><b>' + plN(T.p + T.cp) + '</b><small>✅ positivos<br>' + plN(T.q) + ' postergados</small></div><div><b>' + T.pre + '</b><small>📝 preinscritos<br>1 cada ' + plN(P.lpp) + ' llamadas</small></div><div><b>' + T.mat + '</b><small>🎓 matrículas<br>meta ' + R.meta + '</small></div>';
             pl$('plSeg').innerHTML = !a.seg ? '' : '🔁 <b>Seguimiento:</b> de tus <b>' + a.seg.n + '</b> clientes con contacto positivo (25 nov al 3 dic) que aún no se preinscriben, <b>' + a.seg.rell + '</b> recibieron otra llamada entre el 2 y el 5 de dic (<b class="' + (a.seg.rell / a.seg.n < 0.5 ? 'pl-mal' : 'pl-ok') + '">' + plN(100 * a.seg.rell / a.seg.n) + ' %</b>) y solo <b>' + a.seg.mano + '</b> fue a mano. Quedan <b>' + (a.seg.n - a.seg.rell) + '</b> por volver a llamar.';
             // Calendario
@@ -2504,7 +2548,7 @@ window.CJ={init,ORIG};
             for (; lun <= fin; lun = plMas(lun, 7)) {
                 for (let i = 0; i < 7; i++) {
                     const d = plMas(lun, i), k = plISO(d), x = a.d[k], e = plEval(x, d, R), fut = d > hasta, et = d.getDate() + (d.getMonth() !== ini.getMonth() ? ' ' + PL_MES[d.getMonth()] : '');
-                    if (fut) { const fer = (R.feriados || []).indexOf(k) >= 0, dom = d.getDay() === 0, v = S && !fer && !dom ? S.L[k] : 0; h += '<div class="pl-d fut"><div class="n">' + et + '</div><div class="v">' + (v ? v : '—') + '</div>' + (fer ? 'feriado' : dom ? 'domingo' : v ? 'meta de llamadas' : '') + '</div>'; }
+                    if (fut) { const fer = (R.feriados || []).indexOf(k) >= 0, dom = d.getDay() === 0, v = !fer && !dom ? plM130(a, D).porDia : 0; h += '<div class="pl-d fut"><div class="n">' + et + '</div><div class="v">' + (v ? v : '—') + '</div>' + (fer ? 'feriado' : dom ? 'domingo' : v ? 'meta de llamadas' : '') + '</div>'; }
                     else if (!e) h += '<div class="pl-d off"><div class="n">' + et + '</div><div class="v">—</div>' + (x && (x.pre || x.mat) ? (x.pre ? '📝' + x.pre + ' ' : '') + (x.mat ? '🎓' + x.mat : '') : 'no trabajó') + '<span class="pl-luz"></span></div>';
                     else h += '<div class="pl-d' + (plDia === k ? ' sel' : '') + '" onclick="plDia=\'' + k + '\';plPintar()"><div class="n">' + et + '</div><div class="v">' + x.ll + '</div>' + (x.pre ? '📝' + x.pre + ' ' : '') + (x.mat ? '🎓' + x.mat : '') + '<span class="pl-luz ' + (e.mal ? 'on' : 'ok') + '" title="' + (e.mal ? 'No se cumplió una regla' : 'Día en regla') + '"></span></div>';
                 }
