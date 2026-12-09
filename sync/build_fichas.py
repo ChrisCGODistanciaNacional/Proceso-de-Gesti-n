@@ -464,3 +464,7 @@ if __name__ == '__main__':
         import sim_from_fichas; sim_from_fichas.main()
     except Exception as e:
         print('sim: no se actualizó (' + str(e) + ')')
+    try:  # 09/12: el Piloto (#piloto) también se actualiza solo (antes quedó al 05/12)
+        import piloto_from_fichas; piloto_from_fichas.main()
+    except Exception as e:
+        print('piloto: no se actualizó (' + str(e) + ')')
