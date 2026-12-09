@@ -159,6 +159,135 @@
             <div class="cb2-tcs">${col}</div></div>`;
     }
 
+    // ======== SISTEMA DE JUEGO (común a los 4 pilotos) · 09/12/2026 ========
+    // Puntaje semanal 0–100 (esquema ya definido): POS 30 · MAT 25 · conversión 20 · PRE 10 · seguimiento 10 · fuera de cola 5
+    // Candados (disciplina): llamadas · time out · fuera de cola · calidad ≥ 75. Niveles: Aprendiz <40 · Bronce 40+ · Plata 50+ (2) · Oro 60+ (3) · Diamante 70+ (4)
+    // XP de temporada (propuesta): se acumula y desbloquea premios.
+    const NIV = [['Diamante', 70, 4, '💎', '#7fd8ff'], ['Oro', 60, 3, '🥇', '#ffd23f'], ['Plata', 50, 2, '🥈', '#d7dce8'], ['Bronce', 40, 0, '🥉', '#e09a5a'], ['Aprendiz', 0, 0, '🌱', '#8fd18a']];
+    const PREMIOS = [[500, '🎟️', 'Entrada al sorteo del mes'], [1200, '🍿', 'Entradas al cine (2)'], [2000, '📅', 'Eliges tu turno de feriado'], [3000, '⏰', '1 h menos en turno de fin de semana'], [4500, '🏅', 'Medalla en LinkedIn + premio del mes']];
+    function juego(D, F, mio) {
+        const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), dia = Math.max(1, hoy.getDate()), avance = dia / dm;
+        const cl = x => Math.max(0, Math.min(1, x || 0));
+        const embPos = (D.emb.find(e => /POSTUL/i.test(e.n)) || {}).v || 0, embPre = (D.emb.find(e => /PREINS/i.test(e.n)) || {}).v || 0;
+        const q = D.q, f = k => q[k] && q[k].f != null ? cl(q[k].f) : 0;
+        const comp = [
+            ['Postulantes', 30, D.meta ? cl(embPos / (D.meta * 2 * avance)) : 0],
+            ['Matrículas', 25, D.meta ? cl((D.mat || 0) / (D.meta * avance)) : 0],
+            ['Conversión PRE→POS', 20, D.pasos[0] ? cl(D.pasos[0][0] / D.pasos[0][1]) : 0],
+            ['Preinscritos (ritmo)', 10, f('RIT')],
+            ['Seguimiento', 10, (f('PRG') + f('FRE')) / 2],
+            ['Fuera de cola', 5, q.FDC && q.FDC.e === 'ok' ? 1 : q.FDC && q.FDC.e === 'warn' ? 0.5 : 0]].map(c => ({ n: c[0], max: c[1], pts: Math.round(c[1] * c[2] * 10) / 10 }));
+        const pts = Math.round(comp.reduce((a, c) => a + c.pts, 0));
+        const cand = [['Llamadas', q.VOL && q.VOL.e === 'ok'], ['Time out', q.DIS && q.DIS.e === 'ok'], ['Fuera de cola', q.FDC && q.FDC.e === 'ok'], ['Calidad ≥ 75', D.cal != null && D.cal >= 75]].map(c => ({ n: c[0], ok: !!c[1] }));
+        const nc = cand.filter(c => c.ok).length;
+        let niv = NIV[NIV.length - 1]; for (const n of NIV) { if (pts >= n[1] && nc >= n[2]) { niv = n; break; } }
+        if (nc <= 1 && NIV.indexOf(niv) < 3) niv = NIV[3];
+        const sig = NIV[NIV.indexOf(niv) - 1] || null;
+        const falta = sig ? [sig[1] > pts ? (sig[1] - pts) + ' pts' : '', sig[2] > nc ? (sig[2] - nc) + ' candado' + (sig[2] - nc > 1 ? 's' : '') : ''].filter(Boolean).join(' y ') : '';
+        // XP del mes: resultados + disciplina + técnicas (propuesta de puntos)
+        const okInd = [...F.G, ...F.S].filter(x => x.e === 'ok').length + (F.punt && F.punt.e === 'ok' ? 1 : 0) + F.A.filter(a => a.e === 'ok').length;
+        const xpL = [['Matrículas', (D.mat || 0) * 300], ['Postulantes', embPos * 100], ['Preinscritos', embPre * 30], ['Indicadores en meta', okInd * 60], ['Candados cerrados', nc * 150], ['Técnicas desbloqueadas', (mio || 0) * 150]];
+        const xp = xpL.reduce((a, x) => a + x[1], 0);
+        const prox = PREMIOS.find(p => p[0] > xp) || null;
+        const piloto = [q.VOL && q.VOL.e === 'bad' ? 'llamadas bajo lo esperado' : '', q.DIS && q.DIS.e === 'bad' ? 'time out > 5 %' : '', q.FDC && q.FDC.e === 'bad' ? 'fuera de cola > 20 %' : ''].filter(Boolean);
+        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre };
+    }
+    function marcador(J) {
+        const n = J.niv;
+        return `<div class="cg-mk"><div class="cg-niv" style="--c:${n[4]}"><span>${n[3]}</span><div><small>NIVEL DE LA SEMANA</small><b>${n[0]}</b><em>${J.sig ? 'Para ' + J.sig[0] + ': te faltan ' + (J.falta || 'pocos detalles') : 'Nivel máximo'}</em></div></div>
+          <div class="cg-pt"><small>PUNTAJE</small><b>${J.pts}<i>/100</i></b><div class="cg-bar"><i style="width:${J.pts}%"></i>${[40, 50, 60, 70].map(x => `<u style="left:${x}%"></u>`).join('')}</div></div>
+          <div class="cg-cd"><small>CANDADOS ${J.nc}/4</small><div>${J.cand.map(c => `<span class="${c.ok ? 'ok' : 'no'}">${c.ok ? '🔓' : '🔒'} ${esc(c.n)}</span>`).join('')}</div></div>
+          <div class="cg-xp"><small>XP DEL MES</small><b>${J.xp.toLocaleString('es-PE')}</b><em>${J.prox ? 'Próximo premio: ' + J.prox[1] + ' ' + esc(J.prox[2]) + ' a ' + J.prox[0].toLocaleString('es-PE') + ' XP' : '🏆 todos los premios del mes desbloqueados'}</em></div>
+          ${J.piloto.length ? `<div class="cg-pil">🚨 Piloto encendido: ${esc(J.piloto.join(' · '))} → la semana siguiente, 2 días sin chats BIDI</div>` : ''}</div>`;
+    }
+    function detalleJuego(J) {
+        return `<details class="cg-det"><summary>¿Cómo se calculan mis puntos, mi XP y mis premios?</summary><div class="cg-dg">
+          <div><h4>Puntaje de la semana (0–100)</h4>${J.comp.map(c => `<div class="cg-r"><span>${esc(c.n)}</span><div><i style="width:${c.pts / c.max * 100}%"></i></div><b>${c.pts}<small>/${c.max}</small></b></div>`).join('')}<p>Se compara contra lo que deberías llevar al día de hoy.</p></div>
+          <div><h4>XP del mes</h4>${J.xpL.map(x => `<div class="cg-r2"><span>${esc(x[0])}</span><b>+${x[1].toLocaleString('es-PE')}</b></div>`).join('')}<p>1 matrícula = 300 · 1 postulante = 100 · 1 preinscrito = 30 · cada indicador en meta = 60 · cada candado = 150 · cada técnica = 150.</p></div>
+          <div><h4>Premios que se desbloquean</h4>${PREMIOS.map(p => `<div class="cg-r2 ${J.xp >= p[0] ? 'on' : ''}"><span>${p[1]} ${esc(p[2])}</span><b>${J.xp >= p[0] ? '✓' : p[0].toLocaleString('es-PE') + ' XP'}</b></div>`).join('')}<p>Niveles: 🌱 Aprendiz · 🥉 Bronce 40+ · 🥈 Plata 50+ con 2 candados · 🥇 Oro 60+ con 3 · 💎 Diamante 70+ con 4.</p></div></div></details>`;
+    }
+    // ---------- Piloto 2: auto de carrera ----------
+    function pAuto(D, F, J, T, mio, tot) {
+        const sp = Math.round(J.pts * 3), gear = Math.max(1, Math.min(6, Math.ceil(J.pts / 17)));
+        const rev = dial({ s: 300, f: J.pts / 100, col: J.pts >= 60 ? '#3ecf8e' : J.pts >= 40 ? '#f5b83d' : '#ff6b6b', big: sp, unit: 'km/h · puntaje ' + J.pts, red: .85, ticks: 20, sw: 18, fs: 62, label: 'Velocidad' });
+        const tyre = x => `<div class="ca-ty ${x.e}"><i></i><b>${esc(x.v)}</b><span>${esc(x.n)}</span></div>`;
+        const shift = [...F.G, ...F.S].map(x => `<i class="${x.e}" title="${esc(x.n)}"></i>`).join('');
+        return `<div class="ca">
+          <div class="ca-track"><svg viewBox="0 0 1600 180" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="caS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b0f3a"/><stop offset="1" stop-color="#ff7a3d"/></linearGradient></defs><rect width="1600" height="180" fill="url(#caS)"/><path d="M0 180 L700 70 H900 L1600 180z" fill="#26262e"/><path d="M800 76 V90 M800 104 V124 M800 140 V170" stroke="#fff" stroke-width="6" opacity=".8"/><path d="M0 180 L700 70 M1600 180 L900 70" stroke="#e33" stroke-width="10" stroke-dasharray="30 30"/></svg>
+            <div class="ca-hud"><div><small>PILOTO</small><b>${esc(D.nombre)}</b><span>${esc(D.sub)}</span></div><div class="ca-pos"><small>POSICIÓN</small><b>${esc(D.rank || '—')}</b><span>${esc(D.rankDe || '')}</span></div><div><small>VUELTA</small><b>${new Date().getDate()}<i>/${new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate()}</i></b><span>días del mes</span></div></div></div>
+          <div class="ca-shift">${shift}</div>
+          <div class="ca-dash">
+            <div class="ca-l"><h5>🛞 NEUMÁTICOS · gestión</h5><div class="ca-tys">${F.G.map(tyre).join('')}${F.punt ? tyre({ n: 'Puntualidad', v: F.punt.v, e: F.punt.e }) : ''}</div></div>
+            <div class="ca-c"><div class="ca-wheel">${rev}<div class="ca-gear">${gear}<small>marcha</small></div></div>
+              <div class="ca-fuel"><span>⛽ MATRÍCULAS</span><div><i style="width:${D.meta ? Math.min(100, (D.mat || 0) / D.meta * 100) : 0}%"></i></div><b>${D.mat == null ? '—' : D.mat} / ${D.meta || '—'}</b></div>
+              <div class="ca-fuel n"><span>🔋 POSTULANTES</span><div><i style="width:${D.meta ? Math.min(100, J.embPos / (D.meta * 2) * 100) : 0}%"></i></div><b>${J.embPos} / ${D.meta ? D.meta * 2 : '—'}</b></div></div>
+            <div class="ca-r"><h5>🔧 MOTOR · calidad</h5>${F.A.map(a => `<div class="ca-eng ${a.e}"><span>${esc(a.n)}</span><div><i style="width:${a.v || 0}%"></i><u style="left:85%"></u></div><b>${a.v == null ? '—' : a.v + '%'}</b></div>`).join('')}
+              <button class="cb2-tbtn" onclick="var t=document.getElementById('cabTree');if(t){t.hidden=!t.hidden;if(!t.hidden)t.scrollIntoView({behavior:'smooth'})}">🧰 Mejoras del auto (técnicas) <b>${mio} de ${tot}</b></button></div></div>
+          <div class="ca-pits"><h5>🏁 BOXES · seguimiento</h5><div>${[...F.S, ...F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e })), ...(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e }] : [])].map(x => `<div class="ca-pit ${x.e}"><b>${esc(x.v)}</b><span>${esc(x.n)}</span><small>meta ${esc(x.m)}</small></div>`).join('')}</div>
+            ${D.sem.length ? `<div class="ca-lap">${D.sem.map(s => `<span>${esc(s.n)}: <b class="${(s.act || 0) >= (s.ant || 0) ? 'ok' : 'bad'}">${s.act}</b> vs ${s.ant} la vuelta pasada</span>`).join('')}</div>` : ''}</div>
+        </div>${arbol(D, F.A, T)}`;
+    }
+    // ---------- Piloto 3: aventura / RPG ----------
+    function pRPG(D, F, J, T, mio, tot) {
+        const hp = D.cal == null ? 0 : D.cal, mp = Math.round(F.G.filter(x => x.e === 'ok').length / Math.max(1, F.G.length) * 100);
+        const lvlN = Math.max(1, Math.floor(J.xp / 500) + 1), xpIn = J.xp % 500;
+        const stat = (ic, n, x) => `<div class="cr-st ${x.e}"><span>${ic}</span><b>${esc(n)}</b><em>${esc(x.v)}</em><small>meta ${esc(x.m)}</small></div>`;
+        const ics = { VOL: '⚔️', RIT: '🏃', DIS: '🛡️', FDC: '🧭', CHT: '🗨️', PRG: '📜', FRE: '🌿', CIE: '🗝️' };
+        const mis = (D.foco || []).slice(0, 3).map((f, i) => `<li><em>${['⭐', '⭐⭐', '⭐⭐⭐'][i]}</em><div><b>${esc(f.t)}</b><small>${esc(f.dato)}${f.meta ? ' · Meta: ' + esc(f.meta) : ''}</small></div><span>+${(i + 1) * 100} XP</span></li>`).join('');
+        const mundos = F.C.map((c, i) => `<div class="cr-w ${c.e}"><span>${['🏰', '🌋', '🐉'][i] || '🏝️'}</span><b>${esc(c.n)}</b><em>${c.v}%<small> / ${c.m}%</small></em></div>`).join('');
+        return `<div class="cr">
+          <div class="cr-hero"><div class="cr-av">${(J.niv[3])}<i>Nv. ${lvlN}</i></div>
+            <div class="cr-hi"><small>${esc(J.niv[0].toUpperCase())} · ${esc(D.sub)}</small><h2>${esc(D.nombre)}</h2>
+              <div class="cr-bars"><div class="hp"><span>❤️ Vida (calidad)</span><div><i style="width:${hp}%"></i></div><b>${hp || '—'}%</b></div>
+                <div class="mp"><span>🔷 Energía (gestión en meta)</span><div><i style="width:${mp}%"></i></div><b>${mp}%</b></div>
+                <div class="xp"><span>✨ Experiencia</span><div><i style="width:${xpIn / 5}%"></i></div><b>${xpIn}/500</b></div></div></div>
+            <div class="cr-gold"><span>🪙</span><b>${J.xp.toLocaleString('es-PE')}</b><small>XP del mes</small><span>🏆</span><b>${esc(D.rank || '—')}</b><small>${esc(D.rankDe || '')}</small></div></div>
+          <div class="cr-grid">
+            <div class="cr-box"><h5>📊 Atributos · gestión y seguimiento</h5><div class="cr-sts">${[...F.G, ...F.S].map(x => stat(ics[x.k] || '•', x.n, x)).join('')}${F.punt ? stat('⏰', 'Puntualidad', { v: F.punt.v, m: '100%', e: F.punt.e }) : ''}${F.ttm ? stat('⌛', 'Time to market', { v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e }) : ''}</div></div>
+            <div class="cr-box"><h5>📜 Misiones de la semana</h5><ol class="cr-mis">${mis || '<li>Sin misiones en este corte.</li>'}</ol>
+              <h5>🗺️ Mundos del embudo</h5><div class="cr-ws">${mundos}</div>
+              <h5>🎯 Botín del mes</h5><div class="cr-loot"><div class="g"><span>💰</span><b>${D.mat == null ? '—' : D.mat}<small>/${D.meta || '—'}</small></b><em>matrículas</em></div><div class="b"><span>💎</span><b>${J.embPos}<small>/${D.meta ? D.meta * 2 : '—'}</small></b><em>postulantes</em></div></div></div>
+            <div class="cr-box"><h5>⚔️ Habilidades de combate · calidad</h5>${F.A.map(a => `<div class="cr-sk ${a.e}"><span>${esc(a.n)}</span><div><i style="width:${a.v || 0}%"></i></div><b>${a.v == null ? '—' : a.v}</b></div>`).join('')}
+              <button class="cb2-tbtn" onclick="var t=document.getElementById('cabTree');if(t){t.hidden=!t.hidden;if(!t.hidden)t.scrollIntoView({behavior:'smooth'})}">🌳 Árbol de habilidades <b>${mio} de ${tot}</b></button>
+              ${D.sem.length ? `<h5>⚖️ Duelo contra tu yo de la semana pasada</h5>${D.sem.map(s => `<div class="cr-duel"><span>${esc(s.n)}</span><b class="${(s.act || 0) >= (s.ant || 0) ? 'ok' : 'bad'}">${s.act}</b><i>vs</i><b>${s.ant}</b></div>`).join('')}` : ''}</div></div>
+        </div>${arbol(D, F.A, T)}`;
+    }
+    // ---------- Piloto 4: nave espacial ----------
+    function pNave(D, F, J, T, mio, tot) {
+        const trip = D.meta ? Math.min(1, (D.mat || 0) / D.meta) : 0, proyF = D.meta && D.proy != null ? Math.min(1.1, D.proy / D.meta) : null;
+        const shield = (n, v, e) => `<div class="cn-sh ${e}"><svg viewBox="0 0 60 70"><path d="M30 4 L56 14 V34 C56 52 42 62 30 66 C18 62 4 52 4 34 V14 Z"/></svg><b>${esc(v)}</b><span>${esc(n)}</span></div>`;
+        const planets = [['Preinscritos', J.embPre, '#6fd3ff'], ['Postulantes', J.embPos, '#b48bff'], ...D.emb.filter(e => /INGRES|MATRIC/i.test(e.n)).map((e, i) => [e.n.charAt(0) + e.n.slice(1).toLowerCase(), e.v, ['#ffb35c', '#5ff0a8'][i]])];
+        return `<div class="cn">
+          <div class="cn-space"><div class="cn-stars"></div>
+            <div class="cn-hud"><div><small>COMANDANTE</small><b>${esc(D.nombre)}</b><span>${esc(D.sub)}</span></div>
+              <div class="cn-mis"><small>MISIÓN DEL MES · LLEGAR A ${D.meta || '—'} MATRÍCULAS</small><div class="cn-route"><i style="width:${trip * 100}%"></i>${proyF != null ? `<u style="left:${Math.min(100, proyF * 100)}%" title="proyección"></u>` : ''}<span class="ship" style="left:${trip * 100}%">🚀</span><span class="goal">🪐</span></div>
+                <em>${D.mat == null ? '—' : D.mat} de ${D.meta || '—'} · ${D.proy != null ? 'trayectoria proyectada: ' + D.proy : ''}</em></div>
+              <div><small>RANGO</small><b>${esc(J.niv[3] + ' ' + J.niv[0])}</b><span>${esc(D.rank || '')} ${esc(D.rankDe || '')}</span></div></div>
+            <div class="cn-planets">${planets.map(p => `<div><i style="background:radial-gradient(circle at 35% 30%,#fff8,${p[2]} 45%,#0006)"></i><b>${p[1] == null ? '—' : p[1]}</b><span>${esc(p[0])}</span></div>`).join('<em>➝</em>')}</div></div>
+          <div class="cn-deck">
+            <div class="cn-box"><h5>🛡️ ESCUDOS · gestión</h5><div class="cn-shs">${F.G.map(x => shield(x.n, x.v, x.e)).join('')}${F.punt ? shield('Puntualidad', F.punt.v, F.punt.e) : ''}</div></div>
+            <div class="cn-box"><h5>⚡ REACTOR · calidad</h5><div class="cn-core ${D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad'}"><b>${D.cal == null ? '—' : D.cal + '%'}</b><small>meta 85 %</small></div>
+              ${F.A.map(a => `<div class="cn-rod ${a.e}"><span>${esc(a.n)}</span><div><i style="width:${a.v || 0}%"></i></div><b>${a.v == null ? '—' : a.v}</b></div>`).join('')}
+              <button class="cb2-tbtn" onclick="var t=document.getElementById('cabTree');if(t){t.hidden=!t.hidden;if(!t.hidden)t.scrollIntoView({behavior:'smooth'})}">🛰️ Módulos de la nave (técnicas) <b>${mio} de ${tot}</b></button></div>
+            <div class="cn-box"><h5>📡 RADAR · seguimiento</h5><div class="cn-rad">${[...F.S, ...F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e })), ...(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e }] : [])].map(x => `<div class="${x.e}"><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>/ ${esc(x.m)}</small></div>`).join('')}</div>
+              ${D.sem.length ? `<h5>🛰️ BITÁCORA · esta semana vs pasada</h5>${D.sem.map(s => `<div class="cn-log"><span>${esc(s.n)}</span><b class="${(s.act || 0) >= (s.ant || 0) ? 'ok' : 'bad'}">${s.act}</b><small>vs ${s.ant}</small></div>`).join('')}` : ''}</div></div>
+        </div>${arbol(D, F.A, T)}`;
+    }
+    // ---------- La liga: ranking de todos con el mismo puntaje ----------
+    window.cabLiga = async function () {
+        const box = $('cabLiga'); if (!box) return; box.hidden = false; box.innerHTML = '<div class="cb-msg">Calculando la liga con las fichas de todos…</div>';
+        const T = await tecnicas(); const rows = [];
+        await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); }
+            const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ a, D, J }); } catch (e) {} }));
+        rows.sort((x, y) => y.J.pts - x.J.pts || y.J.xp - x.J.xp);
+        const med = ['🥇', '🥈', '🥉'];
+        box.innerHTML = `<div class="cg-liga"><div class="cg-lh"><div><div class="cb-eye">LA LIGA · TODOS LOS ASESORES · MISMO PUNTAJE</div><h3>¿Quién va primero esta semana?</h3><p>Ordenado por puntaje (0–100) y, si empatan, por XP del mes. 🚨 = piloto encendido (consecuencia la semana siguiente).</p></div><button onclick="document.getElementById('cabLiga').hidden=true">Cerrar ✕</button></div>
+          <div class="cg-pod">${rows.slice(0, 3).map((r, i) => `<div class="p${i + 1}"><span>${med[i]}</span><b>${esc(r.D.nombre)}</b><em>${r.J.pts} pts · ${r.J.niv[3]} ${r.J.niv[0]}</em></div>`).join('')}</div>
+          <table><thead><tr><th>#</th><th>Asesor</th><th>Sede</th><th>Nivel</th><th>Puntaje</th><th>Candados</th><th>XP del mes</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.a.s === slug ? 'yo' : ''}"><td>${med[i] || i + 1}</td><td>${esc(r.D.nombre)}</td><td>${esc(r.a.sede || '')}</td><td>${r.J.niv[3]} ${r.J.niv[0]}</td><td><div class="cg-mini"><i style="width:${r.J.pts}%"></i></div><b>${r.J.pts}</b></td><td>${'🔓'.repeat(r.J.nc)}${'🔒'.repeat(4 - r.J.nc)}</td><td>${r.J.xp.toLocaleString('es-PE')}</td><td>${r.J.piloto.length ? '🚨' : ''}</td></tr>`).join('')}</tbody></table></div>`;
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    window.cabTema = t => { try { localStorage.setItem('cgo_cab_tema', t); } catch (e) {} if (slug && cache[slug]) pintar(cache[slug]); };
+
     // ---------- pintado ----------
     function pintar(D) {
         const F = frentes(D), AL = alertas(F, D), T = TEC;
@@ -214,6 +343,13 @@
             <div class="cb2-cons">${F.S.map(x => mini(x, 104)).join('')}${ttmG}<div class="cb2-thrs">${thr}</div>${sem}</div></div>
         </div>${arbol(D, F.A, T)}`;
 
+        let tema = 'avion'; try { tema = localStorage.getItem('cgo_cab_tema') || 'avion'; } catch (e) {}
+        const J = juego(D, F, mio);
+        const TEM = [['avion', '✈️ Piloto 1 · Avión'], ['auto', '🏎️ Piloto 2 · Carrera'], ['rpg', '🗡️ Piloto 3 · Aventura'], ['nave', '🚀 Piloto 4 · Nave']];
+        const tabs = `<div class="cg-tabs">${TEM.map(t => `<button class="${t[0] === tema ? 'on' : ''}" onclick="cabTema('${t[0]}')">${t[1]}</button>`).join('')}<button class="liga" onclick="cabLiga()">🏆 Ver la liga</button></div>`;
+        const cabT = tema === 'auto' ? pAuto(D, F, J, T, mio, tot) : tema === 'rpg' ? pRPG(D, F, J, T, mio, tot) : tema === 'nave' ? pNave(D, F, J, T, mio, tot) : cab;
+        const juegoH = tabs + marcador(J) + cabT + detalleJuego(J) + '<div id="cabLiga" hidden></div>';
+
         // ---- lo que no se repite de la ficha ----
         const bien = D.bien.map(b => `<li><b>${esc(b.t)}</b><span>${esc(b.d)}</span></li>`).join('') + (D.sigue.length ? `<li class="cb-sig"><b>En tus llamadas, sigue haciendo</b><span>${D.sigue.map(esc).join(' · ')}</span></li>` : '');
         const foco = D.foco.map((f, i) => `<li><em>${i + 1}</em><div><b>${esc(f.t)}</b><span class="d">${esc(f.dato)}</span>${f.meta ? `<span class="m">Meta de la semana: ${esc(f.meta)}</span>` : ''}</div></li>`).join('');
@@ -224,7 +360,7 @@
             <div class="cb-card ok"><h3>💪 Fortalezas</h3><ul class="cb-bien">${bien || '<li>Sin datos en este corte.</li>'}</ul></div>
             <div class="cb-card bad"><h3>🎯 Oportunidades · tu foco esta semana</h3>${D.plan ? `<p class="cb-plan">${esc(D.plan)}</p>` : ''}<ol class="cb-foco">${foco || '<li>Sin datos en este corte.</li>'}</ol></div>
             <div class="cb-card"><h3>📎 Información adicional</h3>${emb}${tiempo}${resumen}</div></div>`;
-        $('cabBody').innerHTML = cab + abajo;
+        $('cabBody').innerHTML = juegoH + abajo;
     }
 
     async function cargar(s) {
