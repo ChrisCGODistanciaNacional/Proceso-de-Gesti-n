@@ -165,7 +165,8 @@
     // Candados (disciplina): llamadas · time out · fuera de cola · calidad ≥ 75. Niveles: Aprendiz <40 · Bronce 40+ · Plata 50+ (2) · Oro 60+ (3) · Diamante 70+ (4)
     // XP de temporada (propuesta): se acumula y desbloquea premios.
     const NIV = [['Diamante', 70, 4, '💎', '#7fd8ff'], ['Oro', 60, 3, '🥇', '#ffd23f'], ['Plata', 50, 2, '🥈', '#d7dce8'], ['Bronce', 40, 0, '🥉', '#e09a5a'], ['Aprendiz', 0, 0, '🌱', '#8fd18a']];
-    const PREMIOS = [[500, '🎟️', 'Entrada al sorteo del mes'], [1200, '🍿', 'Entradas al cine (2)'], [2000, '📅', 'Eliges tu turno de feriado'], [3000, '⏰', '1 h menos en turno de fin de semana'], [4500, '🏅', 'Medalla en LinkedIn + premio del mes']];
+    const PREMIOS = [[1000, '🎟️', 'Entrada al sorteo del mes'], [2000, '🍿', 'Entradas al cine (2)'], [3000, '📅', 'Eliges tu turno de feriado'], [4500, '⏰', '1 h menos en turno de fin de semana'], [6000, '🏅', 'Medalla en LinkedIn + premio del mes']];
+    const XPW = { mat: 200, pos: 60, pre: 15, req: 50 }; // XP v2 (09/12 01:20): resultados + 50 por requisito cumplido cada semana
     function juego(D, F, mio) {
         const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), dia = Math.max(1, hoy.getDate()), avance = dia / dm;
         const cl = x => Math.max(0, Math.min(1, x || 0));
@@ -187,11 +188,20 @@
         const falta = sig ? [sig[1] > pts ? (sig[1] - pts) + ' pts' : '', sig[2] > nc ? (sig[2] - nc) + ' requisito' + (sig[2] - nc > 1 ? 's' : '') + ' de disciplina' : ''].filter(Boolean).join(' y ') : '';
         // XP del mes: resultados + disciplina + técnicas (propuesta de puntos)
         const okInd = [...F.G, ...F.S].filter(x => x.e === 'ok').length + (F.punt && F.punt.e === 'ok' ? 1 : 0) + F.A.filter(a => a.e === 'ok').length;
-        const xpL = [['Matrículas', (D.mat || 0) * 300], ['Postulantes', embPos * 100], ['Preinscritos', embPre * 30], ['Indicadores en meta', okInd * 60], ['Requisitos cumplidos', nc * 150], ['Técnicas desbloqueadas', (mio || 0) * 150]];
-        const xp = xpL.reduce((a, x) => a + x[1], 0);
+        // XP v2: lo que YA tienes (resultados del mes + requisitos de esta semana), lo que tendrías A TU RITMO al cierre y lo que PIERDES por requisitos que fallan
+        const semRest = Math.ceil(Math.max(0, dm - dia) / 7), mat = D.mat || 0;
+        const pMat = Math.max(mat, D.proy != null ? D.proy : Math.round(mat / avance)), pPos = Math.max(embPos, Math.round(embPos / avance)), pPre = Math.max(embPre, Math.round(embPre / avance));
+        const RQ = cand.map(c => ({ n: c.n.replace(' ≥ 75', ''), ok: c.ok, sem: c.ok ? XPW.req : 0, mes: c.ok ? XPW.req * (1 + semRest) : 0, pierde: c.ok ? 0 : XPW.req * (1 + semRest) }));
+        const RS = [['Matrículas', mat, pMat, XPW.mat, '🎓'], ['Postulantes', embPos, pPos, XPW.pos, '📨'], ['Preinscritos', embPre, pPre, XPW.pre, '📝']].map(r => ({ n: r[0], ic: r[4], c: r[1], pc: r[2], w: r[3], xp: r[1] * r[3], pxp: r[2] * r[3] }));
+        const ganada = RS.reduce((a, r) => a + r.xp, 0) + RQ.reduce((a, r) => a + r.sem, 0);
+        const proy = RS.reduce((a, r) => a + r.pxp, 0) + RQ.reduce((a, r) => a + r.mes, 0);
+        const perdida = RQ.reduce((a, r) => a + r.pierde, 0);
+        const XG = { ganada, proy, perdida, max: proy + perdida, RS, RQ, semRest };
+        const xpL = RS.map(r => [r.n + ' (' + r.c + ' × ' + r.w + ')', r.xp]).concat([['Requisitos cumplidos esta semana (' + nc + ' × ' + XPW.req + ')', nc * XPW.req]]);
+        const xp = ganada;
         const prox = PREMIOS.find(p => p[0] > xp) || null;
         const piloto = [q.VOL && q.VOL.e === 'bad' ? 'llamadas bajo lo esperado' : '', q.DIS && q.DIS.e === 'bad' ? 'time out > 5 %' : '', q.FDC && q.FDC.e === 'bad' ? 'fuera de cola > 20 %' : ''].filter(Boolean);
-        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre };
+        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre, XG };
     }
     function marcador(J) {
         const n = J.niv;
@@ -204,7 +214,7 @@
     function detalleJuego(J) {
         return `<details class="cg-det"><summary>¿Cómo se calculan mis puntos, mi XP y mis premios?</summary><div class="cg-dg">
           <div><h4>Puntaje de la semana (0–100)</h4>${J.comp.map(c => `<div class="cg-r"><span>${esc(c.n)}</span><div><i style="width:${c.pts / c.max * 100}%"></i></div><b>${c.pts}<small>/${c.max}</small></b></div>`).join('')}<p>Se compara contra lo que deberías llevar al día de hoy.</p></div>
-          <div><h4>XP del mes</h4>${J.xpL.map(x => `<div class="cg-r2"><span>${esc(x[0])}</span><b>+${x[1].toLocaleString('es-PE')}</b></div>`).join('')}<p>1 matrícula = 300 · 1 postulante = 100 · 1 preinscrito = 30 · cada indicador en meta = 60 · cada requisito cumplido = 150 · cada técnica = 150.</p></div>
+          <div><h4>XP del mes</h4>${J.xpL.map(x => `<div class="cg-r2"><span>${esc(x[0])}</span><b>+${x[1].toLocaleString('es-PE')}</b></div>`).join('')}<p>1 matrícula = 200 · 1 postulante = 60 · 1 preinscrito = 15 · cada requisito de disciplina cumplido = 50 por semana (si falla, esa semana se pierde).</p></div>
           <div><h4>Premios que se desbloquean</h4>${PREMIOS.map(p => `<div class="cg-r2 ${J.xp >= p[0] ? 'on' : ''}"><span>${p[1]} ${esc(p[2])}</span><b>${J.xp >= p[0] ? '✓' : p[0].toLocaleString('es-PE') + ' XP'}</b></div>`).join('')}<p>Niveles: 🌱 Aprendiz · 🥉 Bronce 40+ · 🥈 Plata 50+ con 2 requisitos · 🥇 Oro 60+ con 3 · 💎 Diamante 70+ con 4.</p></div></div></details>`;
     }
     // ---------- Piloto 2: auto de carrera ----------
@@ -307,6 +317,21 @@
         const bg = dir === 'bajo' ? `linear-gradient(90deg,#2fd08f 0 ${a}%,#f5b83d ${a}% ${b}%,#ff5d6c ${b}% 100%)` : `linear-gradient(90deg,#ff5d6c 0 ${p(lim * 0.8)}%,#f5b83d ${p(lim * 0.8)}% ${p(lim)}%,#2fd08f ${p(lim)}% 100%)`;
         return `<div class="gm"><div class="gm-t" style="background:${bg}"></div><u style="left:${p(lim)}%"></u><i style="left:${p(v)}%"></i></div>`;
     }
+    function xpPanel(J) {
+        const G = J.XG, top = Math.max(PREMIOS[PREMIOS.length - 1][0], G.max), p = x => Math.min(100, x / top * 100), entreg = (window.CAB_PREM[slug] || []);
+        const fm = x => Math.round(x).toLocaleString('es-PE');
+        const prox = PREMIOS.find(q => q[0] > G.ganada), proxR = PREMIOS.find(q => q[0] > G.proy);
+        const bar = `<div class="gx-tr"><div class="gx-b"><i class="pi" style="left:${p(G.proy)}%;width:${p(G.perdida)}%"></i><i class="pr" style="width:${p(G.proy)}%"></i><i class="ga" style="width:${p(G.ganada)}%"></i></div>
+          ${PREMIOS.map(q => { const got = G.ganada >= q[0], va = !got && G.proy >= q[0], dado = entreg.find(e => +e.xp === q[0]); return `<div class="gx-ms ${got ? 'got' : va ? 'va' : ''} ${dado ? 'dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])}"><em>${q[1]}</em><small>${fm(q[0] / 1000)}k</small></div>`; }).join('')}</div>`;
+        const leg = `<div class="gx-lg"><span><i class="ga"></i>Tienes <b>${fm(G.ganada)}</b></span><span><i class="pr"></i>A tu ritmo al cierre <b>${fm(G.proy)}</b></span><span><i class="pi"></i>Pierdes por requisitos <b>−${fm(G.perdida)}</b></span></div>`;
+        const rows = G.RS.map(r => `<tr><td>${r.ic} ${r.n}</td><td>${r.c} × ${r.w}</td><td class="ga">${fm(r.xp)}</td><td class="pr">${fm(r.pxp)}<small> (${r.pc})</small></td><td>—</td></tr>`).join('') +
+          G.RQ.map(r => `<tr class="${r.ok ? '' : 'no'}"><td>${r.ok ? '✅' : '✖'} ${esc(r.n)}</td><td>${r.ok ? 'cumple' : 'falla'}</td><td class="ga">${r.ok ? fm(XPW.req) : '0'}</td><td class="pr">${fm(r.mes)}</td><td class="pi">${r.pierde ? '−' + fm(r.pierde) : '—'}</td></tr>`).join('');
+        const msg = proxR && proxR !== prox ? `A tu ritmo llegas a <b>${proxR[1]} ${esc(proxR[2])}</b>` : '';
+        return bar + leg + `<p class="gq-tip">${prox ? `Próximo premio: <b>${prox[1]} ${esc(prox[2])}</b>, te faltan <b>${fm(prox[0] - G.ganada)} XP</b>. ` : '🏆 Todos los premios desbloqueados. '}${G.proy >= (prox || [Infinity])[0] ? '✅ A tu ritmo lo alcanzas este mes.' : '⚠️ A tu ritmo no lo alcanzas: sube resultados o recupera requisitos.'}${G.perdida ? ` Si recuperas los requisitos que fallan, sumas hasta <b>+${fm(G.perdida)} XP</b>.` : ''}</p>
+          <details class="gx-d"><summary>Ver de dónde sale tu XP</summary><table><thead><tr><th></th><th>Hoy</th><th>Tienes</th><th>A tu ritmo</th><th>Pierdes</th></tr></thead><tbody>${rows}</tbody></table>
+          <p>Resultados: matrícula ${XPW.mat} · postulante ${XPW.pos} · preinscrito ${XPW.pre}. Requisitos: ${XPW.req} XP por cada uno, cada semana (quedan ${G.semRest} semana${G.semRest === 1 ? '' : 's'} después de esta). Al desbloquear un premio, avisa a tu supervisor: él lo valida y lo entrega a fin de mes.</p>
+          <ul class="gq-pl">${PREMIOS.map(q => { const got = G.ganada >= q[0], dado = entreg.find(e => +e.xp === q[0]); return `<li class="${got ? 'got' : ''}"><em>${q[1]}</em><span>${esc(q[2])}</span><b>${dado ? '✔ entregado ' + esc(dado.f || '') : got ? '🔓 ¡desbloqueado!' : fm(q[0]) + ' XP'}</b></li>`; }).join('')}</ul></details>`;
+    }
     function hudStrip(D, J) {
         const n = J.niv, pr = J.prox, base = (PREMIOS.filter(p => p[0] <= J.xp).slice(-1)[0] || [0])[0];
         const pxp = Math.min(100, Math.round(J.xp / PREMIOS[PREMIOS.length - 1][0] * 100));
@@ -322,10 +347,7 @@
           <section class="gq-c gq-req"><div class="gq-h">✅ Requisitos de disciplina <span>${nok} de 4</span></div>
             <p class="gq-sub">Además de los puntos, cada nivel pide cumplir reglas: Plata 2 · Oro 3 · Diamante 4.</p>
             ${ok.map(x => `<div class="gq-rq ${x.ok ? 'ok' : 'no'}"><em>${x.r[3]}</em><div><b>${x.r[1]}</b><small>${x.d ? esc(x.d.vt) + ' · ' + esc(x.d.lt) : 'sin dato'}</small>${x.d ? medidor(x.d.v, x.d.lim, x.r[2]) : ''}</div><span>${x.ok ? 'Cumple' : 'Falta'}</span></div>`).join('')}</section>
-          <section class="gq-c gq-pre"><div class="gq-h">🎁 Premios del mes <span>${J.xp.toLocaleString('es-PE')} XP</span></div>
-            <div class="gq-tr"><div class="gq-tb"><i style="width:${pxp}%"></i></div>${PREMIOS.map(p => { const pos = p[0] / PREMIOS[PREMIOS.length - 1][0] * 100, got = J.xp >= p[0], dado = entreg.find(e => +e.xp === p[0]); return `<div class="gq-ms ${got ? 'got' : ''} ${dado ? 'dado' : ''}" style="left:${pos}%"><em>${p[1]}</em><small>${(p[0] / 1000).toLocaleString('es-PE')}k</small></div>`; }).join('')}</div>
-            <ul class="gq-pl">${PREMIOS.map(p => { const got = J.xp >= p[0], dado = entreg.find(e => +e.xp === p[0]); return `<li class="${got ? 'got' : ''}"><em>${p[1]}</em><span>${esc(p[2])}</span><b>${dado ? '✔ entregado ' + esc(dado.f || '') : got ? '🔓 ¡desbloqueado!' : p[0].toLocaleString('es-PE') + ' XP'}</b></li>`; }).join('')}</ul>
-            <p class="gq-tip">Se gana XP solo con tus resultados del mes: matrícula 300 · postulante 100 · preinscrito 30 · regla cumplida 150. Al desbloquear un premio, avisa a tu supervisor: él lo valida y lo entrega a fin de mes.</p></section>
+          <section class="gq-c gq-pre"><div class="gq-h">⚡ Experiencia y premios del mes <span>${J.xp.toLocaleString('es-PE')} XP</span></div>${xpPanel(J)}</section>
         </div>`;
     }
     function mision(D, J) {
