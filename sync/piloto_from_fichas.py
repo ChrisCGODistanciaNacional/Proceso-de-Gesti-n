@@ -5,7 +5,8 @@ Por día y asesor:
 - ll · m · r: Genesys (sim/genesys_dia.json: total «Manejo» y robot «Contestar»; m = total − robot) cuando el día
   está ahí; si no, la actividad de la ficha (.fx-act d[DD].l: n, m, r).
 - p · q (positivos, postergados) y ch · cp · ci (chats, programados, sin respuesta): actividad de la ficha.
-- pre: sim/datos.json (CRM). fc, to, pos, mat: se conservan los que ya estaban (no se inventan).
+- fc · to: Genesys por día (sim/genesys_dia.json claves fc y to) cuando están; si no, se conservan.
+- pre: sim/datos.json (CRM). pos, mat: se conservan los que ya estaban (no se inventan).
 """
 import html, json, os, re, unicodedata
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -52,6 +53,13 @@ def main():
                 if tot >= 10: D.update({'ll': tot, 'r': rb, 'm': max(0, tot - rb)}); ng += 1; ult = max(ult, f)
                 else:
                     for kk in ('ll', 'm', 'r'): D.pop(kk, None)
+        # fuera de cola % (Estado del agente) y time out (cantidad) por día, leídos de Genesys con el filtro «Hoy» y la flecha de días
+        for key, campo in (('fc', 'fc'), ('to', 'to')):
+            for dd, filas in (G.get(key) or {}).items():
+                f = '%s-%s' % (G['mes'], dd)
+                for ag, val in filas:
+                    s = slug_de(ag, slugs)
+                    if s and val is not None: A[s].setdefault('d', {}).setdefault(f, {})[campo] = val
     if os.path.exists(FS):
         S = json.load(open(FS, encoding='utf-8'))
         for s, x in (S.get('a') or {}).items():

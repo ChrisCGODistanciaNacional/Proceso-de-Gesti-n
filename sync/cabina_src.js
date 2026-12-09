@@ -87,6 +87,9 @@
         D.bien = []; const cb = Array.from(d.querySelectorAll('.v3c')).find(c => /Lo que haces bien/.test(txt(c.querySelector('h4'))));
         if (cb) cb.querySelectorAll('.v3it').forEach(it => D.bien.push({ t: txt(it.querySelector('.v3ith b')), d: txt(it.querySelector('small')) }));
         D.sigue = cb ? Array.from(cb.querySelectorAll('.v3ul li')).map(txt) : [];
+        // rivales (09/12): «Frente al equipo» + podio de conversión de la ficha
+        D.fq = []; d.querySelectorAll('.fq').forEach(q => D.fq.push({ i: txt(q.querySelector('.fqi')), n: txt(q.querySelector('.fqn b')), d: txt(q.querySelector('.fqn small')), v: txt(q.querySelector('.fqv')), e: /\bok\b/.test(q.className) ? 'ok' : /warn/.test(q.className) ? 'warn' : 'bad', p: txt(q.querySelector('.fqp')), r: txt(q.querySelector('.fqr')), f: txt(q.querySelector('.fqf')), w: num((q.querySelector('.fqfill') || {}).style ? q.querySelector('.fqfill').style.width : null), t: Array.from(q.querySelectorAll('.fqt i')).map(i => ({ l: num(i.style.left), t: i.getAttribute('title') })) }));
+        D.podio = Array.from(d.querySelectorAll('.cvtop')).map(x => txt(x)); D.cvgap = txt(d.querySelector('.cvgap')); D.cvYo = txt(d.querySelector('.cvleg span'));
         D.act = null; try { const fa = d.querySelector('.fx-act'); if (fa) D.act = JSON.parse(fa.getAttribute('data-act')); } catch (e) {}
         D.foco = []; const cf = Array.from(d.querySelectorAll('.v3c')).find(c => /foco esta semana/.test(txt(c.querySelector('h4'))));
         if (cf) cf.querySelectorAll('.v3f').forEach(f => { const pasos = Array.from(f.querySelectorAll('li, p')).map(txt).filter(Boolean); D.foco.push({ t: txt(f.querySelector('.v3fh b')), dato: txt(f.querySelector('.v3fh em')), meta: (txt(f).match(/Meta de la semana:\s*(.+)$/) || [])[1] || '', pasos: pasos.slice(0, 3), guion: txt(f.querySelector('q, blockquote, .v3fq')) }); });
@@ -365,6 +368,15 @@
           ${f.guion ? `<q>${esc(f.guion)}</q>` : ''}${f.meta ? `<p class="gq-goal">🏁 ${esc(f.meta)}</p>` : ''}
           ${(D.foco || []).slice(1, 3).length ? `<div class="gq-nx"><small>Después:</small>${(D.foco || []).slice(1, 3).map((x, i) => `<span>${i + 2}. ${esc(x.t)}</span>`).join('')}</div>` : ''}</section>`;
     }
+    function rivales(D) {
+        if (!D.fq || !D.fq.length) return '';
+        const fila = q => `<div class="gr2 ${q.e}"><div class="gr2-h"><span>${esc(q.i)} <b>${esc(q.n)}</b></span><em>${esc(q.p)}</em></div>
+            <div class="gr2-t"><i class="me" style="width:${Math.min(100, q.w || 0)}%"></i>${q.t.map(t => `<u style="left:${Math.min(100, t.l || 0)}%" title="${esc(t.t)}"></u>`).join('')}</div>
+            <div class="gr2-v"><strong>Tú ${esc(q.v)}</strong><small>${esc(q.r)}</small></div>${q.f ? `<small class="gr2-f">${esc(q.f)}</small>` : ''}</div>`;
+        const pod = D.podio && D.podio.length ? `<div class="gr2-pod"><small>🏆 Podio de conversión PRE → MAT</small><div>${D.podio.map(p => `<span>${esc(p)}</span>`).join('')}</div>${D.cvYo ? `<small>${esc(D.cvYo)}</small>` : ''}${D.cvgap ? `<p>${esc(D.cvgap)}</p>` : ''}</div>` : '';
+        const n = D.fq.filter(q => q.e === 'ok').length;
+        return `<section class="gq-c gq-riv"><div class="gq-h">⚔️ Rivales: tú vs el equipo <span>${n} de ${D.fq.length} ganados</span></div>${D.fq.map(fila).join('')}${pod}</section>`;
+    }
     function radar(D, F, J) {
         const L = [], hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), rest = Math.max(1, dm - hoy.getDate());
         const fix = { VOL: 'llega al mínimo de llamadas cada día que queda', DIS: 'nada de pausas sin aviso: baja el time out', FDC: 'quédate en cola: baja el fuera de cola' };
@@ -462,7 +474,7 @@
         const TEM = [['avion', '✈️ Piloto 1 · Avión'], ['auto', '🏎️ Piloto 2 · Carrera'], ['rpg', '🗡️ Piloto 3 · Aventura'], ['nave', '🚀 Piloto 4 · Nave']];
         const tabs = `<div class="cg-tabs">${TEM.map(t => `<button class="${t[0] === tema ? 'on' : ''}" onclick="cabTema('${t[0]}')">${t[1]}</button>`).join('')}<button class="liga" onclick="cabLiga()">🏆 Ver la liga</button></div>`;
         const cabT = tema === 'auto' ? pAuto(D, F, J, T, mio, tot) : tema === 'rpg' ? pRPG(D, F, J, T, mio, tot) : tema === 'nave' ? pNave(D, F, J, T, mio, tot) : cab;
-        const juegoH = tabs + '<div class="gq">' + hudStrip(D, J) + '<div class="cg-stage"><aside class="cg-rail">' + mision(D, J) + radar(D, F, J) + '</aside><div class="cg-main">' + cabT + '</div></div></div>' + bitacora(D) + detalleJuego(J) + '<div id="cabLiga" hidden></div>';
+        const juegoH = tabs + '<div class="gq">' + hudStrip(D, J) + '<div class="cg-stage"><aside class="cg-rail">' + mision(D, J) + radar(D, F, J) + rivales(D) + '</aside><div class="cg-main">' + cabT + '</div></div></div>' + bitacora(D) + detalleJuego(J) + '<div id="cabLiga" hidden></div>';
 
         // ---- lo que no se repite de la ficha ----
         const bien = D.bien.map(b => `<li><b>${esc(b.t)}</b><span>${esc(b.d)}</span></li>`).join('') + (D.sigue.length ? `<li class="cb-sig"><b>En tus llamadas, sigue haciendo</b><span>${D.sigue.map(esc).join(' · ')}</span></li>` : '');
