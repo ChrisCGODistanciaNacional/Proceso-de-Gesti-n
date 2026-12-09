@@ -1,0 +1,177 @@
+{
+ "nota": "Foto de '🏆 TECNICAS' (archivo I) del 08/12/2026 23:5x: ningún asesor tiene técnicas marcadas todavía. Al marcar casillas, regenerar este archivo.",
+ "pasos": [
+  {
+   "n": "Ganar confianza",
+   "peso": 15,
+   "tec": [
+    {
+     "e": "👥",
+     "t": "Usa Prueba Social Específica",
+     "c": "Prueba social específica"
+    },
+    {
+     "e": "🕊️",
+     "t": "Dar la Sensación de Control",
+     "c": "Sensación de control"
+    },
+    {
+     "e": "🎁",
+     "t": "Entregue Algo Antes a los Clientes sin Interes",
+     "c": "Entrega algo antes"
+    },
+    {
+     "e": "🚪",
+     "t": "Permiso de dos minutos"
+    },
+    {
+     "e": "🎣",
+     "t": "Gancho en diez segundos"
+    },
+    {
+     "e": "🔀",
+     "t": "Entra por donde te abran"
+    },
+    {
+     "e": "🙋",
+     "t": "¿Para ti o para alguien más?"
+    }
+   ]
+  },
+  {
+   "n": "Identificar necesidades",
+   "peso": 26,
+   "tec": [
+    {
+     "e": "🪞",
+     "t": "Devuelve el Dolor con las Palabras del Cliente",
+     "c": "Espejo: devuelve el dolor"
+    },
+    {
+     "e": "✅",
+     "t": "Construye Pequeños \"Sí\" (micro-compromisos)",
+     "c": "Pequeños «sí»"
+    },
+    {
+     "e": "🔎",
+     "t": "Las 4 preguntas SPIN"
+    },
+    {
+     "e": "🏷️",
+     "t": "Ponle nombre a la emoción"
+    },
+    {
+     "e": "⏰",
+     "t": "¿Por qué ahora?"
+    },
+    {
+     "e": "📏",
+     "t": "Del 1 al 10"
+    },
+    {
+     "e": "🧾",
+     "t": "Resumen puente"
+    }
+   ]
+  },
+  {
+   "n": "Solucionar problemas",
+   "peso": 36,
+   "tec": [
+    {
+     "e": "⚓",
+     "t": "Ancla un Número Mayor Antes",
+     "c": "Ancla un número mayor"
+    },
+    {
+     "e": "🛡️",
+     "t": "Mata la Objeción Antes de que Nazca",
+     "c": "Mata la objeción antes"
+    },
+    {
+     "e": "🎓",
+     "t": "Habla Como Si Ya Fuera Suyo",
+     "c": "Como si ya fuera suyo"
+    },
+    {
+     "e": "📖",
+     "t": "Cuenta la Historia de Otro Cliente",
+     "c": "Historia de otro cliente"
+    },
+    {
+     "e": "📉",
+     "t": "Muestra el Costo de No Decidir",
+     "c": "Costo de no decidir"
+    },
+    {
+     "e": "🔄",
+     "t": "«Y eso para ti significa…»"
+    },
+    {
+     "e": "💬",
+     "t": "Siente · Sentí · Encontré"
+    },
+    {
+     "e": "❔",
+     "t": "Devuelve la objeción con una pregunta"
+    },
+    {
+     "e": "🆚",
+     "t": "Elige tú el terreno de comparación"
+    },
+    {
+     "e": "✔️",
+     "t": "Cierre parcial"
+    }
+   ]
+  },
+  {
+   "n": "Cerrar",
+   "peso": 23,
+   "tec": [
+    {
+     "e": "🧠",
+     "t": "Haz que el Cliente Concluya por Sí Mismo",
+     "c": "Que concluya él"
+    },
+    {
+     "e": "🔀",
+     "t": "Promueve la decisión"
+    },
+    {
+     "e": "⏳",
+     "t": "Escasez Verdadera, Nunca Inventada",
+     "c": "Escasez verdadera"
+    },
+    {
+     "e": "❓",
+     "t": "Pregunta lo que Falta para Cerrar",
+     "c": "Lo que falta para cerrar"
+    },
+    {
+     "e": "📅",
+     "t": "Si No Confirma al momento Termina con un Próximo Paso",
+     "c": "Próximo paso"
+    },
+    {
+     "e": "🐛",
+     "t": "Deja el Bichito de la Curiosidad",
+     "c": "Bichito de la curiosidad"
+    },
+    {
+     "e": "🧮",
+     "t": "Cierre resumen"
+    },
+    {
+     "e": "🤫",
+     "t": "Pide y calla"
+    },
+    {
+     "e": "🪜",
+     "t": "Llave en mano"
+    }
+   ]
+  }
+ ],
+ "asesores": {}
+}
