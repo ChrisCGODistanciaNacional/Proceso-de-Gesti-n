@@ -459,3 +459,8 @@ def unescape_html(s):
 
 if __name__ == '__main__':
     main()
+    try:  # 09/12: el Simulador (Llamadas) toma las llamadas por día de las fichas
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import sim_from_fichas; sim_from_fichas.main()
+    except Exception as e:
+        print('sim: no se actualizó (' + str(e) + ')')
