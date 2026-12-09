@@ -184,10 +184,10 @@
         let niv = NIV[NIV.length - 1]; for (const n of NIV) { if (pts >= n[1] && nc >= n[2]) { niv = n; break; } }
         if (nc <= 1 && NIV.indexOf(niv) < 3) niv = NIV[3];
         const sig = NIV[NIV.indexOf(niv) - 1] || null;
-        const falta = sig ? [sig[1] > pts ? (sig[1] - pts) + ' pts' : '', sig[2] > nc ? (sig[2] - nc) + ' candado' + (sig[2] - nc > 1 ? 's' : '') : ''].filter(Boolean).join(' y ') : '';
+        const falta = sig ? [sig[1] > pts ? (sig[1] - pts) + ' pts' : '', sig[2] > nc ? (sig[2] - nc) + ' requisito' + (sig[2] - nc > 1 ? 's' : '') + ' de disciplina' : ''].filter(Boolean).join(' y ') : '';
         // XP del mes: resultados + disciplina + técnicas (propuesta de puntos)
         const okInd = [...F.G, ...F.S].filter(x => x.e === 'ok').length + (F.punt && F.punt.e === 'ok' ? 1 : 0) + F.A.filter(a => a.e === 'ok').length;
-        const xpL = [['Matrículas', (D.mat || 0) * 300], ['Postulantes', embPos * 100], ['Preinscritos', embPre * 30], ['Indicadores en meta', okInd * 60], ['Candados cerrados', nc * 150], ['Técnicas desbloqueadas', (mio || 0) * 150]];
+        const xpL = [['Matrículas', (D.mat || 0) * 300], ['Postulantes', embPos * 100], ['Preinscritos', embPre * 30], ['Indicadores en meta', okInd * 60], ['Requisitos cumplidos', nc * 150], ['Técnicas desbloqueadas', (mio || 0) * 150]];
         const xp = xpL.reduce((a, x) => a + x[1], 0);
         const prox = PREMIOS.find(p => p[0] > xp) || null;
         const piloto = [q.VOL && q.VOL.e === 'bad' ? 'llamadas bajo lo esperado' : '', q.DIS && q.DIS.e === 'bad' ? 'time out > 5 %' : '', q.FDC && q.FDC.e === 'bad' ? 'fuera de cola > 20 %' : ''].filter(Boolean);
@@ -205,7 +205,7 @@
         return `<details class="cg-det"><summary>¿Cómo se calculan mis puntos, mi XP y mis premios?</summary><div class="cg-dg">
           <div><h4>Puntaje de la semana (0–100)</h4>${J.comp.map(c => `<div class="cg-r"><span>${esc(c.n)}</span><div><i style="width:${c.pts / c.max * 100}%"></i></div><b>${c.pts}<small>/${c.max}</small></b></div>`).join('')}<p>Se compara contra lo que deberías llevar al día de hoy.</p></div>
           <div><h4>XP del mes</h4>${J.xpL.map(x => `<div class="cg-r2"><span>${esc(x[0])}</span><b>+${x[1].toLocaleString('es-PE')}</b></div>`).join('')}<p>1 matrícula = 300 · 1 postulante = 100 · 1 preinscrito = 30 · cada indicador en meta = 60 · cada candado = 150 · cada técnica = 150.</p></div>
-          <div><h4>Premios que se desbloquean</h4>${PREMIOS.map(p => `<div class="cg-r2 ${J.xp >= p[0] ? 'on' : ''}"><span>${p[1]} ${esc(p[2])}</span><b>${J.xp >= p[0] ? '✓' : p[0].toLocaleString('es-PE') + ' XP'}</b></div>`).join('')}<p>Niveles: 🌱 Aprendiz · 🥉 Bronce 40+ · 🥈 Plata 50+ con 2 candados · 🥇 Oro 60+ con 3 · 💎 Diamante 70+ con 4.</p></div></div></details>`;
+          <div><h4>Premios que se desbloquean</h4>${PREMIOS.map(p => `<div class="cg-r2 ${J.xp >= p[0] ? 'on' : ''}"><span>${p[1]} ${esc(p[2])}</span><b>${J.xp >= p[0] ? '✓' : p[0].toLocaleString('es-PE') + ' XP'}</b></div>`).join('')}<p>Niveles: 🌱 Aprendiz · 🥉 Bronce 40+ · 🥈 Plata 50+ con 2 requisitos · 🥇 Oro 60+ con 3 · 💎 Diamante 70+ con 4.</p></div></div></details>`;
     }
     // ---------- Piloto 2: auto de carrera ----------
     function pAuto(D, F, J, T, mio, tot) {
@@ -284,43 +284,70 @@
         const med = ['🥇', '🥈', '🥉'];
         box.innerHTML = `<div class="cg-liga"><div class="cg-lh"><div><div class="cb-eye">LA LIGA · TODOS LOS ASESORES · MISMO PUNTAJE</div><h3>¿Quién va primero esta semana?</h3><p>Ordenado por puntaje (0–100) y, si empatan, por XP del mes. 🚨 = piloto encendido (consecuencia la semana siguiente).</p></div><button onclick="document.getElementById('cabLiga').hidden=true">Cerrar ✕</button></div>
           <div class="cg-pod">${rows.slice(0, 3).map((r, i) => `<div class="p${i + 1}"><span>${med[i]}</span><b>${esc(r.D.nombre)}</b><em>${r.J.pts} pts · ${r.J.niv[3]} ${r.J.niv[0]}</em></div>`).join('')}</div>
-          <table><thead><tr><th>#</th><th>Asesor</th><th>Sede</th><th>Nivel</th><th>Puntaje</th><th>Candados</th><th>XP del mes</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.a.s === slug ? 'yo' : ''}"><td>${med[i] || i + 1}</td><td>${esc(r.D.nombre)}</td><td>${esc(r.a.sede || '')}</td><td>${r.J.niv[3]} ${r.J.niv[0]}</td><td><div class="cg-mini"><i style="width:${r.J.pts}%"></i></div><b>${r.J.pts}</b></td><td>${'🔓'.repeat(r.J.nc)}${'🔒'.repeat(4 - r.J.nc)}</td><td>${r.J.xp.toLocaleString('es-PE')}</td><td>${r.J.piloto.length ? '🚨' : ''}</td></tr>`).join('')}</tbody></table></div>`;
+          <table><thead><tr><th>#</th><th>Asesor</th><th>Sede</th><th>Nivel</th><th>Puntaje</th><th>Requisitos</th><th>XP del mes</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.a.s === slug ? 'yo' : ''}"><td>${med[i] || i + 1}</td><td>${esc(r.D.nombre)}</td><td>${esc(r.a.sede || '')}</td><td>${r.J.niv[3]} ${r.J.niv[0]}</td><td><div class="cg-mini"><i style="width:${r.J.pts}%"></i></div><b>${r.J.pts}</b></td><td>${'🔓'.repeat(r.J.nc)}${'🔒'.repeat(4 - r.J.nc)}</td><td>${r.J.xp.toLocaleString('es-PE')}</td><td>${r.J.piloto.length ? '🚨' : ''}</td></tr>`).join('')}</tbody></table></div>`;
         box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     window.cabTema = t => { try { localStorage.setItem('cgo_cab_tema', t); } catch (e) {} if (slug && cache[slug]) pintar(cache[slug]); };
 
-    // ======== CASCARÓN DE JUEGO (09/12 00:30): HUD arriba · misión y radar a la izquierda · escena del piloto · bitácora del mes ========
+    // ======== CONSOLA DE JUEGO v2 (09/12 01:10): todo en un solo panel oscuro ========
+    // Arriba: Nivel · Requisitos (antes «candados») · Premios del mes. Izquierda: Misión y Radar (medidores de distancia al choque).
+    window.CAB_PREM = window.CAB_PREM || {};
+    try { fetch('premios.json?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { window.CAB_PREM = j || {}; }).catch(() => {}); } catch (e) {}
+    const REQ = [['VOL', 'Llamadas por día', 'alto', '📞'], ['DIS', 'Time out', 'bajo', '⏳'], ['FDC', 'Fuera de cola', 'bajo', '🚶'], ['CAL', 'Calidad', 'alto', '🎧']];
+    function reqDato(D, k) {
+        if (k === 'CAL') return D.cal == null ? null : { v: D.cal, lim: 75, vt: D.cal + '%', lt: 'mín. 75%' };
+        const x = D.q[k]; if (!x) return null;
+        const v = num(x.v), lim = num(x.m); if (v == null || lim == null) return null;
+        const pct = /%/.test(x.v); return { v, lim, vt: x.v, lt: (REQ.find(r => r[0] === k)[2] === 'bajo' ? 'máx. ' : 'mín. ') + lim + (pct ? '%' : '') };
+    }
+    // medidor: zona verde / ámbar / roja, línea del límite y marcador con el valor
+    function medidor(v, lim, dir) {
+        const max = dir === 'bajo' ? lim * 2 : lim * 1.6, p = x => Math.max(0, Math.min(100, x / max * 100));
+        const a = p(dir === 'bajo' ? lim * 0.8 : lim), b = p(dir === 'bajo' ? lim : lim * 1.0);
+        const bg = dir === 'bajo' ? `linear-gradient(90deg,#2fd08f 0 ${a}%,#f5b83d ${a}% ${b}%,#ff5d6c ${b}% 100%)` : `linear-gradient(90deg,#ff5d6c 0 ${p(lim * 0.8)}%,#f5b83d ${p(lim * 0.8)}% ${p(lim)}%,#2fd08f ${p(lim)}% 100%)`;
+        return `<div class="gm"><div class="gm-t" style="background:${bg}"></div><u style="left:${p(lim)}%"></u><i style="left:${p(v)}%"></i></div>`;
+    }
     function hudStrip(D, J) {
-        const n = J.niv, pr = J.prox, prev = PREMIOS.filter(p => p[0] <= J.xp).slice(-1)[0], base = prev ? prev[0] : 0;
-        const pxp = pr ? Math.round((J.xp - base) / (pr[0] - base) * 100) : 100;
-        return `<div class="ghud">
-          <div class="ghud-who"><span class="ghud-av" style="--c:${n[4]}">${n[3]}</span><div><b>${esc(D.nombre)}</b><small>${esc(n[0])} · ${esc(D.rank || '—')} ${esc(D.rankDe || '')}</small></div></div>
-          <div class="ghud-pts"><div class="ghud-lab"><span>PUNTAJE DE LA SEMANA</span><b>${J.pts}<i>/100</i></b></div><div class="ghud-bar"><i style="width:${J.pts}%"></i>${[['40', '🥉'], ['50', '🥈'], ['60', '🥇'], ['70', '💎']].map(x => `<u style="left:${x[0]}%"><em>${x[1]}</em></u>`).join('')}</div><small>${J.sig ? 'Para ' + J.sig[3] + ' ' + J.sig[0] + ': ' + esc(J.falta) : 'Nivel máximo'}</small></div>
-          <div class="ghud-cd"><span>CANDADOS</span><div>${J.cand.map(c => `<i class="${c.ok ? 'ok' : 'no'}" title="${esc(c.n)}">${c.ok ? '🔓' : '🔒'}<small>${esc(c.n.replace(' ≥ 75', ''))}</small></i>`).join('')}</div></div>
-          <div class="ghud-xp"><div class="ghud-lab"><span>XP DEL MES</span><b>${J.xp.toLocaleString('es-PE')}</b></div><div class="ghud-bar x"><i style="width:${pxp}%"></i></div><small>${pr ? 'Próximo: ' + pr[1] + ' ' + esc(pr[2]) + ' (' + pr[0].toLocaleString('es-PE') + ')' : '🏆 premios del mes completos'}</small></div>
+        const n = J.niv, pr = J.prox, base = (PREMIOS.filter(p => p[0] <= J.xp).slice(-1)[0] || [0])[0];
+        const pxp = Math.min(100, Math.round(J.xp / PREMIOS[PREMIOS.length - 1][0] * 100));
+        const ok = REQ.map(r => { const d = reqDato(D, r[0]); const c = J.cand[REQ.indexOf(r)] || {}; return { r, d, ok: !!c.ok }; });
+        const nok = ok.filter(x => x.ok).length;
+        const entreg = (window.CAB_PREM[slug] || []);
+        const escalera = NIV.slice().reverse().map(x => `<span class="${x[0] === n[0] ? 'on' : (J.pts >= x[1] ? 'pas' : '')}" style="--c:${x[4]}"><em>${x[3]}</em>${x[0]}<small>${x[1] ? x[1] + '+ pts' : 'inicio'}${x[2] ? ' · ' + x[2] + ' req.' : ''}</small></span>`).join('');
+        return `<div class="gq-hud">
+          <section class="gq-c gq-niv"><div class="gq-h">🏅 Tu nivel de la semana</div>
+            <div class="gq-nv"><span class="gq-av" style="--c:${n[4]}">${n[3]}</span><div><b>${esc(n[0])}</b><small>${esc(D.nombre)} · puesto ${esc(D.rank || '—')} ${esc(D.rankDe || '')}</small></div><div class="gq-pt"><b>${J.pts}</b><small>de 100 pts</small></div></div>
+            <div class="gq-esc">${escalera}</div>
+            <p class="gq-tip">${J.sig ? `Para subir a <b>${J.sig[3]} ${J.sig[0]}</b> te falta: <b>${esc(J.falta)}</b>.` : '💎 Estás en el nivel más alto.'}</p></section>
+          <section class="gq-c gq-req"><div class="gq-h">✅ Requisitos de disciplina <span>${nok} de 4</span></div>
+            <p class="gq-sub">Además de los puntos, cada nivel pide cumplir reglas: Plata 2 · Oro 3 · Diamante 4.</p>
+            ${ok.map(x => `<div class="gq-rq ${x.ok ? 'ok' : 'no'}"><em>${x.r[3]}</em><div><b>${x.r[1]}</b><small>${x.d ? esc(x.d.vt) + ' · ' + esc(x.d.lt) : 'sin dato'}</small>${x.d ? medidor(x.d.v, x.d.lim, x.r[2]) : ''}</div><span>${x.ok ? 'Cumple' : 'Falta'}</span></div>`).join('')}</section>
+          <section class="gq-c gq-pre"><div class="gq-h">🎁 Premios del mes <span>${J.xp.toLocaleString('es-PE')} XP</span></div>
+            <div class="gq-tr"><div class="gq-tb"><i style="width:${pxp}%"></i></div>${PREMIOS.map(p => { const pos = p[0] / PREMIOS[PREMIOS.length - 1][0] * 100, got = J.xp >= p[0], dado = entreg.find(e => +e.xp === p[0]); return `<div class="gq-ms ${got ? 'got' : ''} ${dado ? 'dado' : ''}" style="left:${pos}%"><em>${p[1]}</em><small>${(p[0] / 1000).toLocaleString('es-PE')}k</small></div>`; }).join('')}</div>
+            <ul class="gq-pl">${PREMIOS.map(p => { const got = J.xp >= p[0], dado = entreg.find(e => +e.xp === p[0]); return `<li class="${got ? 'got' : ''}"><em>${p[1]}</em><span>${esc(p[2])}</span><b>${dado ? '✔ entregado ' + esc(dado.f || '') : got ? '🔓 ¡desbloqueado!' : p[0].toLocaleString('es-PE') + ' XP'}</b></li>`; }).join('')}</ul>
+            <p class="gq-tip">Se gana XP solo con tus resultados del mes: matrícula 300 · postulante 100 · preinscrito 30 · regla cumplida 150. Al desbloquear un premio, avisa a tu supervisor: él lo valida y lo entrega a fin de mes.</p></section>
         </div>`;
     }
     function mision(D, J) {
-        const f = (D.foco || [])[0];
-        if (!f) return '';
-        return `<section class="gr-box gr-mis"><h4>🎯 Tu misión de esta semana</h4><b>${esc(f.t)}</b><small>${esc(f.dato)}</small>
+        const f = (D.foco || [])[0]; if (!f) return '';
+        return `<section class="gq-c gq-mis"><div class="gq-h">🎯 Misión de la semana <span>+100 XP</span></div><b class="gq-mt">${esc(f.t)}</b><small class="gq-md">${esc(f.dato)}</small>
           ${f.pasos && f.pasos.length ? `<ol>${f.pasos.slice(0, 3).map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
-          ${f.guion ? `<q>${esc(f.guion)}</q>` : ''}${f.meta ? `<em>🏁 Meta: ${esc(f.meta)} · <b>+100 XP</b></em>` : ''}
-          ${(D.foco || []).slice(1, 3).map((x, i) => `<div class="gr-sm"><span>${i + 2}</span>${esc(x.t)}</div>`).join('')}</section>`;
+          ${f.guion ? `<q>${esc(f.guion)}</q>` : ''}${f.meta ? `<p class="gq-goal">🏁 ${esc(f.meta)}</p>` : ''}
+          ${(D.foco || []).slice(1, 3).length ? `<div class="gq-nx"><small>Después:</small>${(D.foco || []).slice(1, 3).map((x, i) => `<span>${i + 2}. ${esc(x.t)}</span>`).join('')}</div>` : ''}</section>`;
     }
     function radar(D, F, J) {
-        const q = D.q, L = [], hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), rest = Math.max(1, dm - hoy.getDate());
-        const fix = { VOL: 'llega a 130 llamadas por día lo que queda de la semana', DIS: 'baja tu time out a 5 % o menos: nada de pausas sin aviso', FDC: 'quédate en cola: baja el fuera de cola a 20 % o menos' };
-        ['VOL', 'DIS', 'FDC'].forEach(k => { const x = q[k]; if (!x) return; if (x.e === 'bad') L.push({ s: 'crash', t: `${x.n}: ${x.v} (meta ${x.m})`, c: 'Piloto encendido → la semana siguiente 2 días sin chats BIDI', a: fix[k] }); else if (x.e === 'warn') L.push({ s: 'warn', t: `${x.n}: ${x.v} (meta ${x.m})`, c: 'Cerca del límite: si empeora, se enciende el piloto', a: fix[k] }); });
-        if (D.meta && D.proy != null && D.proy < D.meta) { const need = Math.max(0, D.meta - (D.mat || 0)); L.push({ s: D.proy >= D.meta * 0.7 ? 'warn' : 'crash', t: `Matrículas: proyectas ${D.proy} de ${D.meta}`, c: 'Con este ritmo no llegas a la meta del mes', a: `necesitas ${(need / rest).toFixed(1)} matrículas por día en los ${rest} días que quedan` }); }
-        if (D.nec != null && D.ritmo != null && D.ritmo < D.nec) L.push({ s: 'warn', t: `Ritmo de PRE: ${D.ritmo} por día`, c: 'Tus preinscritos no alcanzan para tu meta', a: `sube a ${D.nec} preinscritos por día` });
-        const cur = J.niv; if (cur[1] > 0 && J.pts - cur[1] <= 3) L.push({ s: 'warn', t: `Puntaje ${J.pts}: a ${J.pts - cur[1]} pts de bajar de ${cur[0]}`, c: 'Si bajas del umbral pierdes el nivel el lunes', a: 'asegura tus postulantes y matrículas de esta semana' });
-        if (J.sig && J.sig[2] > J.nc) L.push({ s: 'up', t: `Te falta ${J.sig[2] - J.nc} candado para ${J.sig[0]}`, c: 'Aunque tengas puntos, sin candados no subes', a: 'cierra: ' + J.cand.filter(c => !c.ok).map(c => c.n).join(' · ') });
-        const ord = { crash: 0, warn: 1, up: 2 }; L.sort((a, b) => ord[a.s] - ord[b.s]);
-        const st = L.some(x => x.s === 'crash') ? 'crash' : L.some(x => x.s === 'warn') ? 'warn' : 'ok';
-        return `<section class="gr-box gr-rad ${st}"><h4>📡 Radar de alertas <small>${st === 'crash' ? 'RIESGO DE CHOQUE' : st === 'warn' ? 'PRECAUCIÓN' : 'CIELO DESPEJADO'}</small></h4>
-          <div class="gr-scope"><i></i>${L.slice(0, 6).map((x, i) => `<b class="${x.s}" style="--a:${(i * 57 + 20) % 360}deg;--r:${x.s === 'crash' ? 24 : x.s === 'warn' ? 42 : 58}px"></b>`).join('')}</div>
-          ${L.length ? L.slice(0, 5).map(x => `<div class="gr-al ${x.s}"><span>${x.s === 'crash' ? '⛔' : x.s === 'warn' ? '⚠️' : '⬆️'}</span><div><b>${esc(x.t)}</b><small>${esc(x.c)}</small><em>Para evitarlo: ${esc(x.a)}</em></div></div>`).join('') : '<p class="gr-ok">✅ Nada en el radar: sigue así.</p>'}</section>`;
+        const L = [], hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), rest = Math.max(1, dm - hoy.getDate());
+        const fix = { VOL: 'llega al mínimo de llamadas cada día que queda', DIS: 'nada de pausas sin aviso: baja el time out', FDC: 'quédate en cola: baja el fuera de cola' };
+        REQ.slice(0, 3).forEach(r => { const x = D.q[r[0]], d = reqDato(D, r[0]); if (!x || !d || x.e === 'ok') return; L.push({ s: x.e === 'bad' ? 'crash' : 'warn', t: r[1], v: d.vt, lt: d.lt, g: medidor(d.v, d.lim, r[2]), c: x.e === 'bad' ? 'Choque: se enciende el piloto (2 días sin chats BIDI la próxima semana)' : 'Cerca del límite', a: fix[r[0]] }); });
+        if (D.meta && D.proy != null && D.proy < D.meta) { const need = Math.max(0, D.meta - (D.mat || 0)); L.push({ s: D.proy >= D.meta * 0.7 ? 'warn' : 'crash', t: 'Matrículas del mes', v: 'proyectas ' + D.proy, lt: 'meta ' + D.meta, g: medidor(D.proy, D.meta, 'alto'), c: 'A este ritmo no llegas a la meta', a: `${(need / rest).toFixed(1)} matrículas por día en los ${rest} días que quedan` }); }
+        if (D.nec != null && D.ritmo != null && D.ritmo < D.nec) L.push({ s: 'warn', t: 'Preinscritos por día', v: String(D.ritmo), lt: 'necesitas ' + D.nec, g: medidor(D.ritmo, D.nec, 'alto'), c: 'Tus preinscritos no alcanzan para la meta', a: `sube a ${D.nec} por día` });
+        if (J.niv[1] > 0 && J.pts - J.niv[1] <= 3) L.push({ s: 'warn', t: 'Tu nivel ' + J.niv[0], v: J.pts + ' pts', lt: 'piso ' + J.niv[1], g: '', c: `Estás a ${J.pts - J.niv[1]} pts de bajar de nivel`, a: 'asegura postulantes y matrículas esta semana' });
+        const ord = { crash: 0, warn: 1 }; L.sort((a, b) => ord[a.s] - ord[b.s]);
+        const nc = L.filter(x => x.s === 'crash').length, nw = L.length - nc, st = nc ? 'crash' : nw ? 'warn' : 'ok';
+        return `<section class="gq-c gq-rad ${st}"><div class="gq-h">📡 Radar de choques</div>
+          <div class="gq-rs"><div class="gq-scope"><i></i>${L.slice(0, 6).map((x, i) => `<b class="${x.s}" style="--a:${i * 61 + 25}deg;--r:${x.s === 'crash' ? 12 : 22}px"></b>`).join('')}</div>
+            <div><b>${st === 'crash' ? 'Riesgo de choque' : st === 'warn' ? 'Precaución' : 'Cielo despejado'}</b><small>${nc} choque${nc === 1 ? '' : 's'} · ${nw} precaución${nw === 1 ? '' : 'es'}</small><small class="gq-lg"><i class="g"></i>en regla <i class="a"></i>cerca <i class="r"></i>choque</small></div></div>
+          ${L.length ? L.slice(0, 5).map(x => `<div class="gq-al ${x.s}"><div class="gq-at"><b>${x.s === 'crash' ? '⛔' : '⚠️'} ${esc(x.t)}</b><span>${esc(x.v)} <small>· ${esc(x.lt)}</small></span></div>${x.g}<small>${esc(x.c)}</small><em>➜ ${esc(x.a)}</em></div>`).join('') : '<p class="gq-okp">✅ Nada en el radar. ¡Sigue así!</p>'}</section>`;
     }
     function bitacora(D) {
         const A = D.act; if (!A || !A.d) return '';
@@ -382,7 +409,7 @@
               <div class="cb2-hudc"><div class="cb2-hudt">${focoT ? `🎯 FOCO: ${esc(focoT)}` : 'SIN FOCO EN ESTE CORTE'}</div>
                 <div class="cb2-hudal">${top3.map(a => `<span class="${a.e}">${a.e === 'bad' ? '⚠' : '△'} ${esc(a.n)} <b>${esc(a.v)}</b><small>/ ${esc(a.m)}</small></span>`).join('') || '<span class="ok">✓ todo en regla</span>'}</div>
                 <div class="cb2-hudn"><i class="bad">${cnt.bad}</i> revisar · <i class="warn">${cnt.warn}</i> cerca · <i class="ok">${cnt.ok}</i> en regla</div></div>
-              <div class="cb2-ref"><div><span>NIVEL</span><b>${esc(D.nivel || '—')}</b></div><div><span>RANKING</span><b>${esc(D.rank || '—')}</b><small>${esc(D.rankDe || '')}</small></div></div>
+              <div class="cb2-ref"><div><span>NIVEL FICHA</span><b>${esc(D.nivel || '—')}</b></div><div><span>RANKING</span><b>${esc(D.rank || '—')}</b><small>${esc(D.rankDe || '')}</small></div></div>
             </div>
           </div>
           <div class="cb2-glare"><span>GESTIÓN</span><span>MOTORES DEL MES</span><span>ATENCIÓN</span></div>
@@ -405,7 +432,7 @@
         const TEM = [['avion', '✈️ Piloto 1 · Avión'], ['auto', '🏎️ Piloto 2 · Carrera'], ['rpg', '🗡️ Piloto 3 · Aventura'], ['nave', '🚀 Piloto 4 · Nave']];
         const tabs = `<div class="cg-tabs">${TEM.map(t => `<button class="${t[0] === tema ? 'on' : ''}" onclick="cabTema('${t[0]}')">${t[1]}</button>`).join('')}<button class="liga" onclick="cabLiga()">🏆 Ver la liga</button></div>`;
         const cabT = tema === 'auto' ? pAuto(D, F, J, T, mio, tot) : tema === 'rpg' ? pRPG(D, F, J, T, mio, tot) : tema === 'nave' ? pNave(D, F, J, T, mio, tot) : cab;
-        const juegoH = tabs + hudStrip(D, J) + '<div class="cg-stage"><aside class="cg-rail">' + mision(D, J) + radar(D, F, J) + '</aside><div class="cg-main">' + cabT + '</div></div>' + bitacora(D) + detalleJuego(J) + '<div id="cabLiga" hidden></div>';
+        const juegoH = tabs + '<div class="gq">' + hudStrip(D, J) + '<div class="cg-stage"><aside class="cg-rail">' + mision(D, J) + radar(D, F, J) + '</aside><div class="cg-main">' + cabT + '</div></div></div>' + bitacora(D) + detalleJuego(J) + '<div id="cabLiga" hidden></div>';
 
         // ---- lo que no se repite de la ficha ----
         const bien = D.bien.map(b => `<li><b>${esc(b.t)}</b><span>${esc(b.d)}</span></li>`).join('') + (D.sigue.length ? `<li class="cb-sig"><b>En tus llamadas, sigue haciendo</b><span>${D.sigue.map(esc).join(' · ')}</span></li>` : '');
