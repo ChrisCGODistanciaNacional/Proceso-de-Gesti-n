@@ -3607,7 +3607,7 @@ window.CJ={init,ORIG};
     function detalleJuego(J) {
         return `<details class="cg-det"><summary>¿Cómo se calculan mis puntos, mi XP y mis premios?</summary><div class="cg-dg">
           <div><h4>Puntaje de la semana (0–100)</h4>${J.comp.map(c => `<div class="cg-r"><span>${esc(c.n)}</span><div><i style="width:${c.pts / c.max * 100}%"></i></div><b>${c.pts}<small>/${c.max}</small></b></div>`).join('')}<p>Se compara contra lo que deberías llevar al día de hoy.</p></div>
-          <div><h4>XP del mes</h4>${J.xpL.map(x => `<div class="cg-r2"><span>${esc(x[0])}</span><b>+${x[1].toLocaleString('es-PE')}</b></div>`).join('')}<p>1 matrícula = 300 · 1 postulante = 100 · 1 preinscrito = 30 · cada indicador en meta = 60 · cada candado = 150 · cada técnica = 150.</p></div>
+          <div><h4>XP del mes</h4>${J.xpL.map(x => `<div class="cg-r2"><span>${esc(x[0])}</span><b>+${x[1].toLocaleString('es-PE')}</b></div>`).join('')}<p>1 matrícula = 300 · 1 postulante = 100 · 1 preinscrito = 30 · cada indicador en meta = 60 · cada requisito cumplido = 150 · cada técnica = 150.</p></div>
           <div><h4>Premios que se desbloquean</h4>${PREMIOS.map(p => `<div class="cg-r2 ${J.xp >= p[0] ? 'on' : ''}"><span>${p[1]} ${esc(p[2])}</span><b>${J.xp >= p[0] ? '✓' : p[0].toLocaleString('es-PE') + ' XP'}</b></div>`).join('')}<p>Niveles: 🌱 Aprendiz · 🥉 Bronce 40+ · 🥈 Plata 50+ con 2 requisitos · 🥇 Oro 60+ con 3 · 💎 Diamante 70+ con 4.</p></div></div></details>`;
     }
     // ---------- Piloto 2: auto de carrera ----------
