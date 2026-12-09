@@ -312,3 +312,5 @@
 .gx-d{margin-top:8px}.gx-d summary{cursor:pointer;font-size:12px;color:#9fe0ff}.gx-d table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}.gx-d th{font-size:10.5px;color:#7f8bab;text-align:right;font-weight:500;padding:4px}.gx-d th:first-child{text-align:left}
 .gx-d td{padding:5px 4px;border-top:1px solid rgba(255,255,255,.06);text-align:right;color:#c9d1ec}.gx-d td:first-child{text-align:left}.gx-d td.ga{color:#d6c2ff;font-weight:600}.gx-d td.pr{color:#b9a3ef}.gx-d td.pi{color:#ff8a95;font-weight:600}.gx-d td small{color:#7f8bab}
 .gx-d tr.no td:first-child{color:#ff8a95}.gx-d p{font-size:11.5px;color:#93a0c0;line-height:1.45}
+
+.gx-w{display:inline-block;font-style:normal;font-size:9.5px;margin-left:4px;padding:1px 5px;border-radius:6px;background:rgba(255,255,255,.08);color:#93a0c0;vertical-align:middle}.gx-w.ok{background:rgba(47,208,143,.18);color:#5ff0b0}.gx-w.no{background:rgba(255,93,108,.18);color:#ff8a95}.gx-w.hoy{outline:1px dashed rgba(255,255,255,.3)}

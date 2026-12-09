@@ -1172,6 +1172,7 @@
 .gx-d td{padding:5px 4px;border-top:1px solid rgba(255,255,255,.06);text-align:right;color:#c9d1ec}.gx-d td:first-child{text-align:left}.gx-d td.ga{color:#d6c2ff;font-weight:600}.gx-d td.pr{color:#b9a3ef}.gx-d td.pi{color:#ff8a95;font-weight:600}.gx-d td small{color:#7f8bab}
 .gx-d tr.no td:first-child{color:#ff8a95}.gx-d p{font-size:11.5px;color:#93a0c0;line-height:1.45}
 
+.gx-w{display:inline-block;font-style:normal;font-size:9.5px;margin-left:4px;padding:1px 5px;border-radius:6px;background:rgba(255,255,255,.08);color:#93a0c0;vertical-align:middle}.gx-w.ok{background:rgba(47,208,143,.18);color:#5ff0b0}.gx-w.no{background:rgba(255,93,108,.18);color:#ff8a95}.gx-w.hoy{outline:1px dashed rgba(255,255,255,.3)}
 </style>
 </head>
 <body>
@@ -3651,9 +3652,15 @@ window.CJ={init,ORIG};
         // XP v2: lo que YA tienes (resultados del mes + requisitos de esta semana), lo que tendrías A TU RITMO al cierre y lo que PIERDES por requisitos que fallan
         const semRest = Math.ceil(Math.max(0, dm - dia) / 7), mat = D.mat || 0;
         const pMat = Math.max(mat, D.proy != null ? D.proy : Math.round(mat / avance)), pPos = Math.max(embPos, Math.round(embPos / avance)), pPre = Math.max(embPre, Math.round(embPre / avance));
-        const RQ = cand.map(c => ({ n: c.n.replace(' ≥ 75', ''), ok: c.ok, sem: c.ok ? XPW.req : 0, mes: c.ok ? XPW.req * (1 + semRest) : 0, pierde: c.ok ? 0 : XPW.req * (1 + semRest) }));
+        // semanas cerradas del mes (juego/semanas.json): lo ganado o perdido ya queda; la semana actual usa el estado de hoy
+        const SW = ((window.CAB_SEM && window.CAB_SEM.sem) || []).filter(w => w.cerrada), KQ = ['VOL', 'DIS', 'FDC', 'CAL'];
+        const RQ = cand.map((c, i) => {
+            const hist = SW.map(w => { const a = (w.a || {})[D._s || slug], v = a && a[KQ[i]]; return { s: w.id, ok: v ? v[0] : null, v: v ? v[1] : null }; });
+            const pg = hist.filter(h => h.ok === true).length * XPW.req, pl = hist.filter(h => h.ok === false).length * XPW.req;
+            return { n: c.n.replace(' ≥ 75', ''), ok: c.ok, hist, sem: (c.ok ? XPW.req : 0), tiene: pg + (c.ok ? XPW.req : 0), mes: pg + (c.ok ? XPW.req * (1 + semRest) : 0), yaPerdio: pl, pierde: pl + (c.ok ? 0 : XPW.req * (1 + semRest)) };
+        });
         const RS = [['Matrículas', mat, pMat, XPW.mat, '🎓'], ['Postulantes', embPos, pPos, XPW.pos, '📨'], ['Preinscritos', embPre, pPre, XPW.pre, '📝']].map(r => ({ n: r[0], ic: r[4], c: r[1], pc: r[2], w: r[3], xp: r[1] * r[3], pxp: r[2] * r[3] }));
-        const ganada = RS.reduce((a, r) => a + r.xp, 0) + RQ.reduce((a, r) => a + r.sem, 0);
+        const ganada = RS.reduce((a, r) => a + r.xp, 0) + RQ.reduce((a, r) => a + r.tiene, 0);
         const proy = RS.reduce((a, r) => a + r.pxp, 0) + RQ.reduce((a, r) => a + r.mes, 0);
         const perdida = RQ.reduce((a, r) => a + r.pierde, 0);
         const XG = { ganada, proy, perdida, max: proy + perdida, RS, RQ, semRest };
@@ -3747,8 +3754,8 @@ window.CJ={init,ORIG};
     // ---------- La liga: ranking de todos con el mismo puntaje ----------
     window.cabLiga = async function () {
         const box = $('cabLiga'); if (!box) return; box.hidden = false; box.innerHTML = '<div class="cb-msg">Calculando la liga con las fichas de todos…</div>';
-        const T = await tecnicas(); const rows = [];
-        await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); }
+        const T = await tecnicas(); await semanasJ(); const rows = [];
+        await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ a, D, J }); } catch (e) {} }));
         rows.sort((x, y) => y.J.pts - x.J.pts || y.J.xp - x.J.xp);
         const med = ['🥇', '🥈', '🥉'];
@@ -3777,6 +3784,8 @@ window.CJ={init,ORIG};
         const bg = dir === 'bajo' ? `linear-gradient(90deg,#2fd08f 0 ${a}%,#f5b83d ${a}% ${b}%,#ff5d6c ${b}% 100%)` : `linear-gradient(90deg,#ff5d6c 0 ${p(lim * 0.8)}%,#f5b83d ${p(lim * 0.8)}% ${p(lim)}%,#2fd08f ${p(lim)}% 100%)`;
         return `<div class="gm"><div class="gm-t" style="background:${bg}"></div><u style="left:${p(lim)}%"></u><i style="left:${p(v)}%"></i></div>`;
     }
+    window.CAB_SEM = window.CAB_SEM || null;
+    async function semanasJ() { if (window.CAB_SEM) return; try { const r = await fetch('juego/semanas.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_SEM = r.ok ? await r.json() : { sem: [] }; } catch (e) { window.CAB_SEM = { sem: [] }; } }
     function xpPanel(J) {
         const G = J.XG, top = Math.max(PREMIOS[PREMIOS.length - 1][0], G.max), p = x => Math.min(100, x / top * 100), entreg = (window.CAB_PREM[slug] || []);
         const fm = x => Math.round(x).toLocaleString('es-PE');
@@ -3785,11 +3794,11 @@ window.CJ={init,ORIG};
           ${PREMIOS.map(q => { const got = G.ganada >= q[0], va = !got && G.proy >= q[0], dado = entreg.find(e => +e.xp === q[0]); return `<div class="gx-ms ${got ? 'got' : va ? 'va' : ''} ${dado ? 'dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])}"><em>${q[1]}</em><small>${fm(q[0] / 1000)}k</small></div>`; }).join('')}</div>`;
         const leg = `<div class="gx-lg"><span><i class="ga"></i>Tienes <b>${fm(G.ganada)}</b></span><span><i class="pr"></i>A tu ritmo al cierre <b>${fm(G.proy)}</b></span><span><i class="pi"></i>Pierdes por requisitos <b>−${fm(G.perdida)}</b></span></div>`;
         const rows = G.RS.map(r => `<tr><td>${r.ic} ${r.n}</td><td>${r.c} × ${r.w}</td><td class="ga">${fm(r.xp)}</td><td class="pr">${fm(r.pxp)}<small> (${r.pc})</small></td><td>—</td></tr>`).join('') +
-          G.RQ.map(r => `<tr class="${r.ok ? '' : 'no'}"><td>${r.ok ? '✅' : '✖'} ${esc(r.n)}</td><td>${r.ok ? 'cumple' : 'falla'}</td><td class="ga">${r.ok ? fm(XPW.req) : '0'}</td><td class="pr">${fm(r.mes)}</td><td class="pi">${r.pierde ? '−' + fm(r.pierde) : '—'}</td></tr>`).join('');
+          G.RQ.map(r => `<tr class="${r.ok ? '' : 'no'}"><td>${r.ok ? '✅' : '✖'} ${esc(r.n)}${r.hist.map(h => `<i class="gx-w ${h.ok === true ? 'ok' : h.ok === false ? 'no' : ''}" title="${h.s}: ${h.ok === null ? 'sin dato' : h.v}">${h.s}</i>`).join('')}<i class="gx-w hoy ${r.ok ? 'ok' : 'no'}" title="semana actual">hoy</i></td><td>${r.ok ? 'cumple' : 'falla'}</td><td class="ga">${fm(r.tiene)}</td><td class="pr">${fm(r.mes)}</td><td class="pi">${r.pierde ? '−' + fm(r.pierde) : '—'}</td></tr>`).join('');
         const msg = proxR && proxR !== prox ? `A tu ritmo llegas a <b>${proxR[1]} ${esc(proxR[2])}</b>` : '';
         return bar + leg + `<p class="gq-tip">${prox ? `Próximo premio: <b>${prox[1]} ${esc(prox[2])}</b>, te faltan <b>${fm(prox[0] - G.ganada)} XP</b>. ` : '🏆 Todos los premios desbloqueados. '}${G.proy >= (prox || [Infinity])[0] ? '✅ A tu ritmo lo alcanzas este mes.' : '⚠️ A tu ritmo no lo alcanzas: sube resultados o recupera requisitos.'}${G.perdida ? ` Si recuperas los requisitos que fallan, sumas hasta <b>+${fm(G.perdida)} XP</b>.` : ''}</p>
           <details class="gx-d"><summary>Ver de dónde sale tu XP</summary><table><thead><tr><th></th><th>Hoy</th><th>Tienes</th><th>A tu ritmo</th><th>Pierdes</th></tr></thead><tbody>${rows}</tbody></table>
-          <p>Resultados: matrícula ${XPW.mat} · postulante ${XPW.pos} · preinscrito ${XPW.pre}. Requisitos: ${XPW.req} XP por cada uno, cada semana (quedan ${G.semRest} semana${G.semRest === 1 ? '' : 's'} después de esta). Al desbloquear un premio, avisa a tu supervisor: él lo valida y lo entrega a fin de mes.</p>
+          <p>Resultados: matrícula ${XPW.mat} · postulante ${XPW.pos} · preinscrito ${XPW.pre}. Requisitos: ${XPW.req} XP por cada uno, cada semana. Las semanas cerradas ya quedaron (verde = ganó, rojo = perdió); la actual cuenta según cómo vas hoy y quedan ${G.semRest} semana${G.semRest === 1 ? '' : 's'} después de esta. Calidad solo se mide en la semana actual. Al desbloquear un premio, avisa a tu supervisor: él lo valida y lo entrega a fin de mes.</p>
           <ul class="gq-pl">${PREMIOS.map(q => { const got = G.ganada >= q[0], dado = entreg.find(e => +e.xp === q[0]); return `<li class="${got ? 'got' : ''}"><em>${q[1]}</em><span>${esc(q[2])}</span><b>${dado ? '✔ entregado ' + esc(dado.f || '') : got ? '🔓 ¡desbloqueado!' : fm(q[0]) + ' XP'}</b></li>`; }).join('')}</ul></details>`;
     }
     function hudStrip(D, J) {
@@ -3933,7 +3942,7 @@ window.CJ={init,ORIG};
         slug = s; try { localStorage.setItem(KEY, s); } catch (e) {}
         const body = $('cabBody'); body.innerHTML = '<div class="cb-msg">Cargando la cabina…</div>';
         try {
-            await tecnicas(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); }
+            await tecnicas(); await semanasJ(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
             pintar(cache[s]);
         } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudo leer la ficha (' + esc(e.message || e) + '). Ábrela desde la página en línea.</div>'; }
     }

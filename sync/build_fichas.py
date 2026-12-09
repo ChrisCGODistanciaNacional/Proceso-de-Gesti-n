@@ -468,3 +468,7 @@ if __name__ == '__main__':
         import piloto_from_fichas; piloto_from_fichas.main()
     except Exception as e:
         print('piloto: no se actualizó (' + str(e) + ')')
+    try:  # 09/12: historial semanal de requisitos para el XP de la cabina
+        import semanas_juego; semanas_juego.main()
+    except Exception as e:
+        print('semanas: no se actualizó (' + str(e) + ')')
