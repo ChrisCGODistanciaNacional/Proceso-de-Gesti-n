@@ -1047,6 +1047,14 @@
 @media (max-width:1250px){.cg-mk{grid-template-columns:1fr 1fr}.cg-dg{grid-template-columns:1fr}.ca-dash,.cr-grid,.cn-deck{grid-template-columns:1fr 1fr}.ca-c{grid-column:1/-1;order:-1}}
 @media (max-width:760px){.cg-mk,.ca-dash,.cr-grid,.cn-deck,.cn-hud,.cr-hero,.ca-hud{grid-template-columns:1fr}.ca-wheel{width:260px;height:260px}.cr-bars>div{grid-template-columns:130px 1fr 60px}.cg-tabs button.liga{margin-left:0}}
 
+
+/* 09/12: la cabina nunca pasa del borde de la pantalla */
+.page-cabina{max-width:100%!important;box-sizing:border-box;overflow-x:clip}
+.page-cabina *{box-sizing:border-box}
+.cb2 *,.ca *,.cr *,.cn *,.cg-mk *,.cg-tabs,.cb2-tree *{min-width:0}
+.cb2-ins svg,.ca-wheel svg{max-width:100%;height:auto}
+.ca-wheel{max-width:100%;aspect-ratio:1;height:auto}
+.cg-mk>div,.cb2-hudc,.cb2-hudal span{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
