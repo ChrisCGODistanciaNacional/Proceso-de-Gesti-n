@@ -87,6 +87,7 @@
         D.bien = []; const cb = Array.from(d.querySelectorAll('.v3c')).find(c => /Lo que haces bien/.test(txt(c.querySelector('h4'))));
         if (cb) cb.querySelectorAll('.v3it').forEach(it => D.bien.push({ t: txt(it.querySelector('.v3ith b')), d: txt(it.querySelector('small')) }));
         D.sigue = cb ? Array.from(cb.querySelectorAll('.v3ul li')).map(txt) : [];
+        D.act = null; try { const fa = d.querySelector('.fx-act'); if (fa) D.act = JSON.parse(fa.getAttribute('data-act')); } catch (e) {}
         D.foco = []; const cf = Array.from(d.querySelectorAll('.v3c')).find(c => /foco esta semana/.test(txt(c.querySelector('h4'))));
         if (cf) cf.querySelectorAll('.v3f').forEach(f => { const pasos = Array.from(f.querySelectorAll('li, p')).map(txt).filter(Boolean); D.foco.push({ t: txt(f.querySelector('.v3fh b')), dato: txt(f.querySelector('.v3fh em')), meta: (txt(f).match(/Meta de la semana:\s*(.+)$/) || [])[1] || '', pasos: pasos.slice(0, 3), guion: txt(f.querySelector('q, blockquote, .v3fq')) }); });
         D.plan = txt(Array.from(d.querySelectorAll('.v3sec')).find(s => /Mi plan/.test(txt(s))) ? Array.from(d.querySelectorAll('.v3sec')).find(s => /Mi plan/.test(txt(s))).querySelector('p') : null);
@@ -288,6 +289,59 @@
     };
     window.cabTema = t => { try { localStorage.setItem('cgo_cab_tema', t); } catch (e) {} if (slug && cache[slug]) pintar(cache[slug]); };
 
+    // ======== CASCARÓN DE JUEGO (09/12 00:30): HUD arriba · misión y radar a la izquierda · escena del piloto · bitácora del mes ========
+    function hudStrip(D, J) {
+        const n = J.niv, pr = J.prox, prev = PREMIOS.filter(p => p[0] <= J.xp).slice(-1)[0], base = prev ? prev[0] : 0;
+        const pxp = pr ? Math.round((J.xp - base) / (pr[0] - base) * 100) : 100;
+        return `<div class="ghud">
+          <div class="ghud-who"><span class="ghud-av" style="--c:${n[4]}">${n[3]}</span><div><b>${esc(D.nombre)}</b><small>${esc(n[0])} · ${esc(D.rank || '—')} ${esc(D.rankDe || '')}</small></div></div>
+          <div class="ghud-pts"><div class="ghud-lab"><span>PUNTAJE DE LA SEMANA</span><b>${J.pts}<i>/100</i></b></div><div class="ghud-bar"><i style="width:${J.pts}%"></i>${[['40', '🥉'], ['50', '🥈'], ['60', '🥇'], ['70', '💎']].map(x => `<u style="left:${x[0]}%"><em>${x[1]}</em></u>`).join('')}</div><small>${J.sig ? 'Para ' + J.sig[3] + ' ' + J.sig[0] + ': ' + esc(J.falta) : 'Nivel máximo'}</small></div>
+          <div class="ghud-cd"><span>CANDADOS</span><div>${J.cand.map(c => `<i class="${c.ok ? 'ok' : 'no'}" title="${esc(c.n)}">${c.ok ? '🔓' : '🔒'}<small>${esc(c.n.replace(' ≥ 75', ''))}</small></i>`).join('')}</div></div>
+          <div class="ghud-xp"><div class="ghud-lab"><span>XP DEL MES</span><b>${J.xp.toLocaleString('es-PE')}</b></div><div class="ghud-bar x"><i style="width:${pxp}%"></i></div><small>${pr ? 'Próximo: ' + pr[1] + ' ' + esc(pr[2]) + ' (' + pr[0].toLocaleString('es-PE') + ')' : '🏆 premios del mes completos'}</small></div>
+        </div>`;
+    }
+    function mision(D, J) {
+        const f = (D.foco || [])[0];
+        if (!f) return '';
+        return `<section class="gr-box gr-mis"><h4>🎯 Tu misión de esta semana</h4><b>${esc(f.t)}</b><small>${esc(f.dato)}</small>
+          ${f.pasos && f.pasos.length ? `<ol>${f.pasos.slice(0, 3).map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}
+          ${f.guion ? `<q>${esc(f.guion)}</q>` : ''}${f.meta ? `<em>🏁 Meta: ${esc(f.meta)} · <b>+100 XP</b></em>` : ''}
+          ${(D.foco || []).slice(1, 3).map((x, i) => `<div class="gr-sm"><span>${i + 2}</span>${esc(x.t)}</div>`).join('')}</section>`;
+    }
+    function radar(D, F, J) {
+        const q = D.q, L = [], hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), rest = Math.max(1, dm - hoy.getDate());
+        const fix = { VOL: 'llega a 130 llamadas por día lo que queda de la semana', DIS: 'baja tu time out a 5 % o menos: nada de pausas sin aviso', FDC: 'quédate en cola: baja el fuera de cola a 20 % o menos' };
+        ['VOL', 'DIS', 'FDC'].forEach(k => { const x = q[k]; if (!x) return; if (x.e === 'bad') L.push({ s: 'crash', t: `${x.n}: ${x.v} (meta ${x.m})`, c: 'Piloto encendido → la semana siguiente 2 días sin chats BIDI', a: fix[k] }); else if (x.e === 'warn') L.push({ s: 'warn', t: `${x.n}: ${x.v} (meta ${x.m})`, c: 'Cerca del límite: si empeora, se enciende el piloto', a: fix[k] }); });
+        if (D.meta && D.proy != null && D.proy < D.meta) { const need = Math.max(0, D.meta - (D.mat || 0)); L.push({ s: D.proy >= D.meta * 0.7 ? 'warn' : 'crash', t: `Matrículas: proyectas ${D.proy} de ${D.meta}`, c: 'Con este ritmo no llegas a la meta del mes', a: `necesitas ${(need / rest).toFixed(1)} matrículas por día en los ${rest} días que quedan` }); }
+        if (D.nec != null && D.ritmo != null && D.ritmo < D.nec) L.push({ s: 'warn', t: `Ritmo de PRE: ${D.ritmo} por día`, c: 'Tus preinscritos no alcanzan para tu meta', a: `sube a ${D.nec} preinscritos por día` });
+        const cur = J.niv; if (cur[1] > 0 && J.pts - cur[1] <= 3) L.push({ s: 'warn', t: `Puntaje ${J.pts}: a ${J.pts - cur[1]} pts de bajar de ${cur[0]}`, c: 'Si bajas del umbral pierdes el nivel el lunes', a: 'asegura tus postulantes y matrículas de esta semana' });
+        if (J.sig && J.sig[2] > J.nc) L.push({ s: 'up', t: `Te falta ${J.sig[2] - J.nc} candado para ${J.sig[0]}`, c: 'Aunque tengas puntos, sin candados no subes', a: 'cierra: ' + J.cand.filter(c => !c.ok).map(c => c.n).join(' · ') });
+        const ord = { crash: 0, warn: 1, up: 2 }; L.sort((a, b) => ord[a.s] - ord[b.s]);
+        const st = L.some(x => x.s === 'crash') ? 'crash' : L.some(x => x.s === 'warn') ? 'warn' : 'ok';
+        return `<section class="gr-box gr-rad ${st}"><h4>📡 Radar de alertas <small>${st === 'crash' ? 'RIESGO DE CHOQUE' : st === 'warn' ? 'PRECAUCIÓN' : 'CIELO DESPEJADO'}</small></h4>
+          <div class="gr-scope"><i></i>${L.slice(0, 6).map((x, i) => `<b class="${x.s}" style="--a:${(i * 57 + 20) % 360}deg;--r:${x.s === 'crash' ? 24 : x.s === 'warn' ? 42 : 58}px"></b>`).join('')}</div>
+          ${L.length ? L.slice(0, 5).map(x => `<div class="gr-al ${x.s}"><span>${x.s === 'crash' ? '⛔' : x.s === 'warn' ? '⚠️' : '⬆️'}</span><div><b>${esc(x.t)}</b><small>${esc(x.c)}</small><em>Para evitarlo: ${esc(x.a)}</em></div></div>`).join('') : '<p class="gr-ok">✅ Nada en el radar: sigue así.</p>'}</section>`;
+    }
+    function bitacora(D) {
+        const A = D.act; if (!A || !A.d) return '';
+        const [y, m] = (A.mes || '').split('-').map(Number); if (!y) return '';
+        const dm = new Date(y, m, 0).getDate(), off = (new Date(y, m - 1, 1).getDay() + 6) % 7, hoy = new Date(), hd = (hoy.getFullYear() === y && hoy.getMonth() + 1 === m) ? hoy.getDate() : 99;
+        const MES = ['', 'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+        let cells = '', sol = 0, nub = 0, llu = 0, best = null;
+        for (let i = 0; i < off; i++) cells += '<div class="gb-c e"></div>';
+        for (let d = 1; d <= dm; d++) {
+            const k = String(d).padStart(2, '0'), x = A.d[k] || {}, l = x.l || {}, c = x.k || {}, n = l.n || 0, p = (l.p || 0) + (c.p || 0), dow = (off + d - 1) % 7;
+            let w = '', cls = '';
+            if (d > hd) { w = ''; cls = 'fut'; } else if (d === hd && !n && !(c.n)) { w = '🛫'; cls = 'off'; } else if (!n && !(c.n)) { w = dow === 6 ? '🛌' : '💤'; cls = 'off'; }
+            else if (n >= 130 && p >= 3) { w = '☀️'; cls = 'sun'; sol++; } else if (n >= 100 || p >= 2) { w = '⛅'; cls = 'cloud'; nub++; } else { w = '🌧️'; cls = 'rain'; llu++; }
+            if (n && (!best || p > best.p)) best = { d, p };
+            cells += `<div class="gb-c ${cls} ${d === hd ? 'hoy' : ''}"><span>${d}</span><i>${w}</i>${n || c.n ? `<b>📞 ${n}</b><small>✅ ${p}${c.n ? ' · 💬 ' + c.n : ''}</small>` : ''}</div>`;
+        }
+        return `<section class="gb"><div class="gb-h"><div><h4>📖 Bitácora de vuelo · ${MES[m]} ${y}</h4><p>Cada día según tus llamadas y positivos: ☀️ 130+ llamadas y 3+ positivos · ⛅ 100+ llamadas o 2+ positivos · 🌧️ día bajo · 💤 sin actividad.</p></div>
+          <div class="gb-sum"><span>☀️ <b>${sol}</b></span><span>⛅ <b>${nub}</b></span><span>🌧️ <b>${llu}</b></span>${best ? `<span>🏆 mejor día: <b>${best.d}</b> (${best.p} positivos)</span>` : ''}</div></div>
+          <div class="gb-g">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<div class="gb-w">${x}</div>`).join('')}${cells}</div></section>`;
+    }
+
     // ---------- pintado ----------
     function pintar(D) {
         const F = frentes(D), AL = alertas(F, D), T = TEC;
@@ -310,15 +364,18 @@
         const sem = D.sem.length ? `<div class="cb2-mfd"><div class="cb2-mfh"><b>SEMANA ACTUAL vs PASADA</b><span><i class="a"></i>esta semana <i class="p"></i>pasada</span></div>${D.sem.map(s => {
             const up = (s.act || 0) >= (s.ant || 0); return `<div class="cb2-sr"><span>${esc(s.n)}</span><div class="cb2-sb"><i class="p" style="width:${Math.round((s.ant || 0) / semMax * 100)}%"></i><i class="a ${up ? 'ok' : 'bad'}" style="width:${Math.round((s.act || 0) / semMax * 100)}%"></i></div><b class="${up ? 'ok' : 'bad'}">${s.act == null ? '—' : s.act}<small> vs ${s.ant == null ? '—' : s.ant}</small></b></div>`; }).join('')}</div>` : '';
         const focoT = D.foco && D.foco[0] ? D.foco[0].t : '';
-        const cab = `<div class="cb2">
+        const Jw = juego(D, F, mio), wx = Jw.piloto.length || Jw.pts < 40 ? 'storm' : Jw.pts < 60 ? 'cloud' : 'sun';
+        const SKY = { sun: ['#2f6fd6', '#7fb6ff', '#cfe6ff', '#3c5a7a'], cloud: ['#0d1b3d', '#3b5ea8', '#f2a65a', '#2a2140'], storm: ['#05070f', '#1b2436', '#3a4458', '#0d0f18'] }[wx];
+        const cab = `<div class="cb2 w-${wx}">
           <div class="cb2-wind">
             <svg class="cb2-sky" viewBox="0 0 1600 300" preserveAspectRatio="none" aria-hidden="true"><defs>
-              <linearGradient id="cbW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b3d"/><stop offset=".55" stop-color="#3b5ea8"/><stop offset=".78" stop-color="#f2a65a"/><stop offset="1" stop-color="#2a2140"/></linearGradient>
+              <linearGradient id="cbW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[0]}"/><stop offset=".55" stop-color="${SKY[1]}"/><stop offset=".78" stop-color="${SKY[2]}"/><stop offset="1" stop-color="${SKY[3]}"/></linearGradient>
               <radialGradient id="cbSun" cx=".5" cy=".78" r=".35"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient></defs>
               <rect width="1600" height="300" fill="url(#cbW)"/><rect width="1600" height="300" fill="url(#cbSun)"/>
               <path d="M0 236 Q400 222 800 230 T1600 226 V300 H0z" fill="#1b1730"/>
               <path d="M760 300 L792 232 H808 L840 300z" fill="#2e2c44"/><path d="M800 238 V246 M800 254 V266 M800 276 V296" stroke="#f2f4fa" stroke-width="3" opacity=".7"/>
               <g fill="#fff" opacity=".18"><ellipse cx="260" cy="90" rx="140" ry="16"/><ellipse cx="1240" cy="70" rx="180" ry="18"/><ellipse cx="900" cy="130" rx="110" ry="10"/></g></svg>
+            <div class="wx"></div><div class="cb2-wxt">${wx === 'sun' ? '☀️ Cielo despejado' : wx === 'cloud' ? '⛅ Nubes: cuidado' : '⛈️ Tormenta: piloto encendido'}</div>
             <div class="cb2-frame"></div>
             <div class="cb2-hud">
               <div class="cb2-who"><div class="cb-eye">CABINA DE ${esc((D.nombre || '').toUpperCase())}</div><h2>${esc(D.nombre)}</h2><small>${esc(D.sub)}</small></div>
@@ -348,7 +405,7 @@
         const TEM = [['avion', '✈️ Piloto 1 · Avión'], ['auto', '🏎️ Piloto 2 · Carrera'], ['rpg', '🗡️ Piloto 3 · Aventura'], ['nave', '🚀 Piloto 4 · Nave']];
         const tabs = `<div class="cg-tabs">${TEM.map(t => `<button class="${t[0] === tema ? 'on' : ''}" onclick="cabTema('${t[0]}')">${t[1]}</button>`).join('')}<button class="liga" onclick="cabLiga()">🏆 Ver la liga</button></div>`;
         const cabT = tema === 'auto' ? pAuto(D, F, J, T, mio, tot) : tema === 'rpg' ? pRPG(D, F, J, T, mio, tot) : tema === 'nave' ? pNave(D, F, J, T, mio, tot) : cab;
-        const juegoH = tabs + marcador(J) + cabT + detalleJuego(J) + '<div id="cabLiga" hidden></div>';
+        const juegoH = tabs + hudStrip(D, J) + '<div class="cg-stage"><aside class="cg-rail">' + mision(D, J) + radar(D, F, J) + '</aside><div class="cg-main">' + cabT + '</div></div>' + bitacora(D) + detalleJuego(J) + '<div id="cabLiga" hidden></div>';
 
         // ---- lo que no se repite de la ficha ----
         const bien = D.bien.map(b => `<li><b>${esc(b.t)}</b><span>${esc(b.d)}</span></li>`).join('') + (D.sigue.length ? `<li class="cb-sig"><b>En tus llamadas, sigue haciendo</b><span>${D.sigue.map(esc).join(' · ')}</span></li>` : '');
