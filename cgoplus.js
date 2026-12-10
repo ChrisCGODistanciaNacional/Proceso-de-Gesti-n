@@ -1,12 +1,12 @@
 /* CGO+ (10/12/2026) · módulo común de Propuesta de Valor, Biblioteca de Mensajes y Proceso de Gestión.
    Un solo archivo (vive en el repo proceso-de-gesti-n) y cada app lo carga con:
-   <script>window.CGOPLUS_APP='pv'|'bib'|'pg'</script><script src="https://chriscgodistancianacional.github.io/proceso-de-gesti-n/cgoplus.js" defer></script>
+   <script>window.CGOPLUS_APP='pv'|'bib'|'pg'</script><script src="https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/cgoplus.js" defer></script>
    G3 «Mi día» · U1 enlaces entre apps · U2 buscador en las 3 apps · U3 aviso del supervisor (aviso.json) · U5 funciona sin internet (sw.js) */
 (function () {
   if (window.__cgoplus) return; window.__cgoplus = 1;
   const APP = window.CGOPLUS_APP || 'pv';
   const BASE = 'https://chriscgodistancianacional.github.io/';
-  const URL = { pv: BASE + 'Propuesta-de-Valor/', bib: BASE + 'Biblioteca-de-Mensajes/', pg: BASE + 'proceso-de-gesti-n/' };
+  const URL = { pv: BASE + 'Propuesta-de-Valor/', bib: BASE + 'Biblioteca-de-Mensajes/', pg: BASE + 'Proceso-de-Gesti-n/' };
   const NOM = { pv: '🏛️ Propuesta de Valor', bib: '💬 Biblioteca de Mensajes', pg: '🗺️ Proceso de Gestión' };
   const PG = URL.pg;
   const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
