@@ -541,6 +541,165 @@
             ${TABS.map(t => `<div class="c3-pane" data-p="${t[0]}" ${t[0] === tab ? '' : 'hidden'}>${panes[t[0]]}</div>`).join('')}</section>`;
         return `<div class="gq c3">${c3Nivel(D, J)}${wind}${c3XP(J)}${ges}${mot}${ate}${c3Req(D, J)}${seg}${c3Radar(D, F, J)}${mfd}</div>`;
     }
+    // ======== CABINA v4 (09/12/2026 23:00): 4 propuestas de juego para elegir + gremios ========
+    // A ⭐ Estrellas · B ✈️ Millas · C 🏆 Liga · D 🛡️ Gremios. Arriba: barra de nivel y barra de XP/premios a todo el ancho.
+    const PROPS = [['A', '⭐', 'Estrellas', '5 estrellas por semana, una por frente'], ['B', '✈️', 'Millas', 'Una sola moneda: tus millas del mes'], ['C', '🏆', 'Liga', 'Divisiones con ascenso y descenso'], ['D', '🛡️', 'Gremios', 'Estrellas + equipo: tu gremio suma contigo']];
+    const FR5 = [['mot', '🎓', 'Resultados'], ['ges', '⚙️', 'Gestión'], ['ate', '🎧', 'Atención'], ['seg', '🔁', 'Seguimiento'], ['dis', '✅', 'Disciplina']];
+    const NIVS = [['Aprendiz', '🌱', '#8fd18a'], ['Bronce', '🥉', '#e09a5a'], ['Plata', '🥈', '#d7dce8'], ['Oro', '🥇', '#ffd23f'], ['Diamante', '💎', '#7fd8ff']];
+    const MILLAS = [0, 1000, 2500, 4000, 6000];
+    const GREM = [['A', '🦅', 'Halcones', '#5aa9ff'], ['B', '🐺', 'Lobos', '#b48bff'], ['C', '🦁', 'Leones', '#ffd23f'], ['D', '🐉', 'Dragones', '#ff7a6b'], ['E', '🦈', 'Tiburones', '#3ecf8e']];
+    const GXP = 20; // XP extra por cada punto que logra tu gremio en la semana (propuesta)
+    function tanque(J, k) { const c = J.comp.filter(x => x.k === k), max = c.reduce((a, x) => a + x.max, 0); return max ? c.reduce((a, x) => a + x.pts, 0) / max : 0; }
+    function estrellas(J) {
+        return FR5.map(f => { const v = f[0] === 'dis' ? J.nc / 4 : tanque(J, f[0]); const ok = f[0] === 'dis' ? J.nc === 4 : v >= 0.75; return { k: f[0], ic: f[1], n: f[2], v, ok }; });
+    }
+    function nivA(st) { const n = st.filter(s => s.ok).length; return n >= 5 ? 4 : n === 4 ? 3 : n === 3 ? 2 : n === 2 ? 1 : 0; }
+    function nivB(xp) { let i = 0; MILLAS.forEach((m, j) => { if (xp >= m) i = j; }); return i; }
+    let ALL = null;
+    async function todos() {
+        if (ALL) return ALL;
+        const T = await tecnicas(); await semanasJ(); const rows = [];
+        await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
+            const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ s: a.s, sede: a.sede, D, J, st: estrellas(J) }); } catch (e) {} }));
+        rows.sort((x, y) => y.J.pts - x.J.pts || y.J.xp - x.J.xp);
+        let G = null; try { const r = await fetch('juego/gremios.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) G = await r.json(); } catch (e) {}
+        const asig = {}; let fijo = false;
+        if (G && G.gremios) { fijo = true; Object.keys(G.gremios).forEach(g => G.gremios[g].forEach(s => { asig[s] = g; })); }
+        const L = GREM.map(g => g[0]); let i = 0;
+        rows.forEach(r => { if (!asig[r.s]) { const ronda = Math.floor(i / L.length), p = i % L.length; asig[r.s] = L[ronda % 2 ? L.length - 1 - p : p]; i++; } r.g = asig[r.s]; });
+        const grem = GREM.map(g => {
+            const m = rows.filter(r => r.g === g[0]), pts = {};
+            FR5.forEach(f => { const n = m.filter(r => r.st.find(s => s.k === f[0]).ok).length; pts[f[0]] = { n, full: m.length && n === m.length }; });
+            const total = FR5.reduce((a, f) => a + pts[f[0]].n + (pts[f[0]].full ? 1 : 0), 0), max = FR5.length * (m.length + 1);
+            return { g, m, pts, total, max, pct: max ? total / max : 0 };
+        }).sort((a, b) => b.pct - a.pct);
+        ALL = { rows, grem, fijo };
+        return ALL;
+    }
+    window.cabGremiosPropuestos = async () => { const A = await todos(); const o = {}; A.grem.forEach(x => { o[x.g[0]] = x.m.map(r => r.s); }); return o; };
+    function getProp() { let p = 'A'; try { p = localStorage.getItem('cgo_cab_prop') || 'A'; } catch (e) {} return PROPS.some(x => x[0] === p) ? p : 'A'; }
+    window.cabProp = p => { try { localStorage.setItem('cgo_cab_prop', p); } catch (e) {} if (slug && cache[slug]) pintar(cache[slug]); };
+    // barra horizontal con hitos y un avión que avanza
+    function escalaBar(o) {
+        // o: {pos 0..1, hitos:[{p, ic, t, on}], ok: texto izq, der: texto der, col}
+        return `<div class="c4-bar"><div class="c4-bt"><i style="width:${Math.round(Math.max(0, Math.min(1, o.pos)) * 100)}%;background:${o.col || '#ffd23f'}"></i></div>
+          ${o.hitos.map(h => `<div class="c4-hi ${h.on ? 'on' : ''} ${h.cur ? 'cur' : ''}" style="left:${(h.p * 100).toFixed(1)}%"><em>${h.ic}</em><small>${esc(h.t)}</small></div>`).join('')}
+          <span class="c4-pl" style="left:${(Math.max(0, Math.min(1, o.pos)) * 100).toFixed(1)}%">✈️</span></div>`;
+    }
+    function barraNivel(D, J, st, prop, A) {
+        if (prop === 'A' || prop === 'D') {
+            const n = st.filter(s => s.ok).length, lv = nivA(st);
+            const hit = [[0, 0], [2, 1], [3, 2], [4, 3], [5, 4]].map(x => ({ p: x[0] / 5, ic: NIVS[x[1]][1], t: NIVS[x[1]][0] + (x[0] ? ' · ' + x[0] + '⭐' : ''), on: n >= x[0], cur: lv === x[1] }));
+            const sig = [2, 3, 4, 5].find(x => x > n);
+            return { lv, html: escalaBar({ pos: n / 5, hitos: hit, col: 'linear-gradient(90deg,#ffd23f,#ffb347)' }), txt: `<b>${'⭐'.repeat(n)}${'☆'.repeat(5 - n)}</b> ${n} de 5 estrellas esta semana`, falta: sig ? `Para ${NIVS[nivA(Array(sig).fill({ ok: true }))][0]} te ${sig - n === 1 ? 'falta 1 estrella' : 'faltan ' + (sig - n) + ' estrellas'}: ${st.filter(s => !s.ok).map(s => s.ic + ' ' + s.n).join(' · ')}` : '💎 Nivel máximo: 5 estrellas' };
+        }
+        if (prop === 'B') {
+            const xp = J.XG.ganada, lv = nivB(xp), top = MILLAS[MILLAS.length - 1] * 1.08;
+            const hit = MILLAS.map((m, i) => ({ p: m / top, ic: NIVS[i][1], t: NIVS[i][0] + (m ? ' · ' + (m / 1000) + 'k' : ''), on: xp >= m, cur: lv === i }));
+            const sig = MILLAS[lv + 1];
+            return { lv, html: escalaBar({ pos: xp / top, hitos: hit, col: 'linear-gradient(90deg,#5aa9ff,#a77cff)' }), txt: `<b>${xp.toLocaleString('es-PE')}</b> millas del mes · a tu ritmo ${J.XG.proy.toLocaleString('es-PE')}`, falta: sig ? `Para ${NIVS[lv + 1][0]} te faltan ${(sig - xp).toLocaleString('es-PE')} millas${J.XG.proy >= sig ? ' (a tu ritmo llegas)' : ''}` : '💎 Nivel máximo' };
+        }
+        // C · Liga: divisiones por puesto de la semana
+        const R = A ? A.rows : null, pos = R ? R.findIndex(r => r.s === slug) + 1 : 0, N = R ? R.length : 21;
+        const cortes = [[1, 3, 4], [4, 8, 3], [9, 13, 2], [14, 18, 1], [19, 99, 0]], dv = cortes.find(c => pos >= c[0] && pos <= c[1]) || cortes[4], lv = pos ? dv[2] : 0;
+        const hit = [[N, 0, '19+'], [18, 1, '14–18'], [13, 2, '9–13'], [8, 3, '4–8'], [3, 4, 'Top 3']].map(x => ({ p: 1 - (x[0] - 1) / Math.max(1, N - 1), ic: NIVS[x[1]][1], t: NIVS[x[1]][0] + ' · ' + x[2], on: lv >= x[1], cur: lv === x[1] }));
+        const zona = !pos ? '' : pos === dv[0] && lv < 4 ? '⬆️ Zona de ascenso: si sigues así, subes de división' : pos === Math.min(dv[1], N) && lv > 0 ? '⬇️ Zona de descenso: cuida tu puesto' : 'Zona segura de tu división';
+        return { lv, html: escalaBar({ pos: pos ? 1 - (pos - 1) / Math.max(1, N - 1) : 0, hitos: hit, col: 'linear-gradient(90deg,#3ecf8e,#ffd23f)' }), txt: pos ? `Puesto <b>#${pos}</b> de ${N} esta semana · ${J.pts} pts` : 'Calculando la liga…', falta: zona };
+    }
+    function luces(D, J) {
+        return `<div class="c4-lz">${REQ.map((r, i) => { const d = reqDato(D, r[0]), ok = !!(J.cand[i] || {}).ok; return `<div class="${ok ? 'ok' : 'no'}" title="${esc(r[1])} · ${d ? esc(d.lt) : 'sin dato'}"><em>${r[3]}</em><b>${d ? esc(d.vt) : '—'}</b><small>${esc(r[1].replace(' por día', ''))}</small><i>${ok ? '✓' : '✗'}</i></div>`; }).join('')}</div>
+          ${J.piloto.length ? `<p class="c3-pil">🚨 Piloto encendido → 2 días sin chats BIDI la próxima semana</p>` : '<p class="c3-okp">🟢 Piloto apagado</p>'}`;
+    }
+    function proximo(D, F, J, st) {
+        const L = [], hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), rest = Math.max(1, dm - hoy.getDate());
+        const tip = { VOL: ['📞', 'Llamadas', 'llega a 130 por día'], DIS: ['⏳', 'Time out', 'avisa antes de cada pausa'], FDC: ['🚶', 'Fuera de cola', 'quédate en cola'] };
+        ['VOL', 'DIS', 'FDC'].forEach(k => { const x = D.q[k]; if (x && x.e === 'bad') L.push({ s: 'bad', ic: tip[k][0], n: tip[k][1], v: x.v, a: tip[k][2] }); });
+        if (D.meta && D.proy != null && D.proy < D.meta) L.push({ s: D.proy < D.meta * 0.7 ? 'bad' : 'warn', ic: '🎓', n: 'Matrículas', v: (D.meta - (D.mat || 0)) + ' faltan', a: ((D.meta - (D.mat || 0)) / rest).toFixed(1) + ' por día' });
+        if (D.nec != null && D.ritmo != null && D.ritmo < D.nec) L.push({ s: 'warn', ic: '📝', n: 'Preinscritos', v: D.ritmo + ' / día', a: 'sube a ' + D.nec + ' por día' });
+        const peor = F.A.filter(a => a.v != null).sort((a, b) => a.v - b.v)[0]; if (peor && peor.v < 85) L.push({ s: peor.v < 75 ? 'bad' : 'warn', ic: '🎧', n: peor.n, v: peor.v + '%', a: 'practica esta etapa' });
+        L.sort((a, b) => (a.s === 'bad' ? 0 : 1) - (b.s === 'bad' ? 0 : 1));
+        return L.length ? `<div class="c4-px">${L.slice(0, 3).map(x => `<div class="${x.s}"><em>${x.ic}</em><div><b>${esc(x.n)} <span>${esc(x.v)}</span></b><small>➜ ${esc(x.a)}</small></div></div>`).join('')}</div>` : '<p class="c3-okp">✅ Todo en regla. ¡Sigue así!</p>';
+    }
+    function atencionBarras(F, D) {
+        const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
+        return `<div class="c4-at"><div class="c4-eq">${F.A.map(a => `<div class="${a.e}"><div class="c4-eqt"><i style="height:${Math.max(3, Math.min(100, a.v || 0))}%"></i><u></u></div><b>${a.v == null ? '—' : a.v + '%'}</b><small>${esc(a.n)}</small></div>`).join('')}</div>
+          ${D.cal != null ? `<div class="c3-cal ${calE}"><b>${D.cal}%</b><small>promedio<br>meta 85 %<br>última ${D.calUlt != null ? D.calUlt + '%' : '—'}</small></div>` : ''}</div>`;
+    }
+    function panelProp(D, J, st, prop, A) {
+        const fm = x => Math.round(x).toLocaleString('es-PE');
+        if (prop === 'A') return `<div class="c3-h">⭐ TUS 5 ESTRELLAS <span>${st.filter(s => s.ok).length} de 5</span></div><div class="c4-st">${st.map(s => `<div class="${s.ok ? 'ok' : 'no'}"><em>${s.ok ? '⭐' : '☆'}</em><b>${s.ic} ${esc(s.n)}</b><div><i style="width:${Math.round(Math.min(1, s.v) * 100)}%"></i><u></u></div><small>${s.k === 'dis' ? J.nc + ' de 4 requisitos' : Math.round(s.v * 100) + ' % · estrella desde 75 %'}</small></div>`).join('')}</div>`;
+        if (prop === 'B') { const G = J.XG; return `<div class="c3-h">✈️ TUS MILLAS <span>${fm(G.ganada)}</span></div><div class="c4-mi">${G.RS.map(r => `<div><span>${r.ic} ${r.n} <small>${r.c} × ${r.w}</small></span><b>${fm(r.xp)}</b></div>`).join('')}${G.RQ.map(r => `<div class="${r.ok ? '' : 'no'}"><span>${r.ok ? '✅' : '🌀'} ${esc(r.n)} <small>${r.ok ? 'cumple' : 'turbulencia'}</small></span><b>${r.ok ? '+' + fm(r.tiene) : '−' + fm(r.pierde)}</b></div>`).join('')}</div><p class="c3-sub">🌀 Turbulencia = requisito que falla: esa semana no suma sus millas.</p>`; }
+        if (!A) return `<div class="c3-h">${prop === 'C' ? '🏆 TU DIVISIÓN' : '🛡️ TU GREMIO'}</div><p class="c3-okp">Calculando con las fichas de todo el equipo…</p>`;
+        if (prop === 'C') {
+            const R = A.rows, pos = R.findIndex(r => r.s === slug), cortes = [[0, 2], [3, 7], [8, 12], [13, 17], [18, 99]], dv = cortes.find(c => pos >= c[0] && pos <= c[1]) || cortes[4];
+            const lv = 4 - cortes.indexOf(dv), mem = R.slice(dv[0], Math.min(R.length, dv[1] + 1));
+            return `<div class="c3-h">🏆 DIVISIÓN ${esc(NIVS[lv][0].toUpperCase())} ${NIVS[lv][1]} <span>#${pos + 1} de ${R.length}</span></div><div class="c4-dv">${mem.map((r, i) => `<div class="${r.s === slug ? 'yo' : ''} ${i === 0 && lv < 4 ? 'up' : i === mem.length - 1 && lv > 0 ? 'down' : ''}"><em>${R.indexOf(r) + 1}</em><span>${esc(r.D.nombre)}</span><small>${r.sede || ''}</small><b>${r.J.pts}</b></div>`).join('')}</div><p class="c3-sub">⬆️ el primero de la división sube · ⬇️ el último baja. Se recalcula cada lunes.</p>`;
+        }
+        const me = A.rows.find(r => r.s === slug), gg = me ? A.grem.find(x => x.g[0] === me.g) : null; if (!gg) return '<p class="c3-okp">Sin gremio.</p>';
+        const rk = A.grem.indexOf(gg) + 1, ayuda = [];
+        if (me) me.st.filter(s => !s.ok).forEach(s => { const h = gg.m.find(r => r.s !== slug && r.st.find(x => x.k === s.k).ok); if (h) ayuda.push(`${s.ic} ${s.n}: apóyate en <b>${esc(h.D.nombre)}</b>`); });
+        const doy = me ? me.st.filter(s => s.ok).map(s => { const q = gg.m.filter(r => r.s !== slug && !r.st.find(x => x.k === s.k).ok); return q.length ? `${s.ic} ${s.n}: ayuda a <b>${q.map(r => esc(r.D.nombre)).join(', ')}</b>` : ''; }).filter(Boolean) : [];
+        return `<div class="c3-h" style="--gc:${gg.g[3]}">${gg.g[1]} GREMIO ${gg.g[0]} · ${esc(gg.g[2].toUpperCase())} <span>#${rk} de 5 · ${gg.total} pts</span></div>
+          <table class="c4-gt"><thead><tr><th></th>${FR5.map(f => `<th title="${esc(f[2])}">${f[1]}</th>`).join('')}</tr></thead><tbody>${gg.m.map(r => `<tr class="${r.s === slug ? 'yo' : ''}"><td>${esc(r.D.nombre)}</td>${FR5.map(f => `<td>${r.st.find(s => s.k === f[0]).ok ? '⭐' : '·'}</td>`).join('')}</tr>`).join('')}
+          <tr class="tot"><td>Gremio</td>${FR5.map(f => `<td>${gg.pts[f[0]].n}${gg.pts[f[0]].full ? '<sup>+1</sup>' : ''}</td>`).join('')}</tr></tbody></table>
+          ${ayuda.length || doy.length ? `<div class="c4-ay">${ayuda.slice(0, 2).map(x => `<span>🤝 ${x}</span>`).join('')}${doy.slice(0, 2).map(x => `<span>💪 ${x}</span>`).join('')}</div>` : ''}
+          <p class="c3-sub">Cada estrella de un integrante = +1 al gremio. Si todos logran la misma estrella, +1 extra. Tu bono: +${GXP} XP por punto del gremio (${gg.total * GXP} XP).</p>`;
+    }
+    function rankGremios(A) {
+        if (!A) return '<p class="c3-okp">Calculando gremios…</p>';
+        return `<div class="c4-gr">${A.grem.map((x, i) => `<div style="--gc:${x.g[3]}"><em>${['🥇', '🥈', '🥉', '4', '5'][i]}</em><b>${x.g[1]} Gremio ${x.g[0]} · ${esc(x.g[2])}</b><div><i style="width:${Math.round(x.pct * 100)}%"></i></div><span>${x.total}<small>/${x.max}</small></span><small class="mm">${x.m.map(r => esc(r.D.nombre)).join(' · ')}</small></div>`).join('')}</div>
+          <p class="c3-sub">${A.fijo ? 'Gremios fijos del mes.' : 'Gremios propuestos: repartidos en zigzag por puntaje para que queden parejos (HYO y MIR mezclados).'} El gremio campeón del mes gana un premio grupal y todos sus integrantes suben un escalón de premio.</p>`;
+    }
+    function comoProp(prop) {
+        const T = {
+            A: ['⭐ Estrellas', ['Cada semana puedes ganar 5 estrellas: 🎓 Resultados, ⚙️ Gestión, 🎧 Atención, 🔁 Seguimiento y ✅ Disciplina.', 'Ganas la estrella del frente cuando llegas al 75 % o más; la de Disciplina, cuando cumples los 4 requisitos.', 'Nivel: 2⭐ Bronce · 3⭐ Plata · 4⭐ Oro · 5⭐ Diamante. Se reinicia cada lunes.', 'Premios: con tu XP del mes (barra de arriba). Castigo: sin estrella de Disciplina por time out, fuera de cola o llamadas en rojo = piloto encendido.']],
+            B: ['✈️ Millas', ['Todo es una sola moneda: millas (XP). Matrícula 200 · postulante 60 · preinscrito 15 · requisito cumplido 50 por semana.', 'Tu nivel sale de tus millas del mes: Bronce 1 000 · Plata 2 500 · Oro 4 000 · Diamante 6 000.', 'Turbulencia: el requisito que falla esa semana no suma sus millas.', 'Los mismos premios de la barra de XP. Fácil de entender; ojo: premia más el volumen que la calidad.']],
+            C: ['🏆 Liga', ['Todos compiten con el mismo puntaje (4 tanques: motores 40, gestión 20, atención 20, seguimiento 20).', 'Divisiones por puesto de la semana: Diamante top 3 · Oro 4–8 · Plata 9–13 · Bronce 14–18 · Aprendiz el resto.', 'El primero de cada división sube y el último baja la semana siguiente.', 'Motiva a los competitivos; úsala con cuidado para que no se sienta como exposición pública.']],
+            D: ['🛡️ Gremios', ['Juegas con las 5 estrellas (propuesta A) y además perteneces a un gremio de 4–5 asesores (A a E), mezclando HYO y MIR.', 'Cada estrella de un integrante suma +1 al gremio en esa cualidad; si todos la logran, +1 extra.', `Tu bono: +${GXP} XP por cada punto de tu gremio. El gremio campeón del mes gana un premio grupal.`, 'Así los fuertes en un frente ayudan a los que les falta: la cabina te dice a quién pedir apoyo y a quién ayudar.']]
+        };
+        return PROPS.map(p => `<div class="${p[0] === prop ? 'on' : ''}"><h5>${p[0]} · ${T[p[0]][0]}</h5><ul>${T[p[0]][1].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+    }
+    function cabina4(D, F, J, T, mio, tot) {
+        const prop = getProp(), st = estrellas(J), A = ALL;
+        const NB = barraNivel(D, J, st, prop, A), NV = NIVS[NB.lv];
+        if (prop === 'D' && A) { const me = A.rows.find(r => r.s === slug), gg = me && A.grem.find(x => x.g[0] === me.g); if (gg) J = Object.assign({}, J, { XG: Object.assign({}, J.XG, { ganada: J.XG.ganada + gg.total * GXP, proy: J.XG.proy + gg.total * GXP }), xp: J.xp + gg.total * GXP }); }
+        const sel = `<div class="c4-props">${PROPS.map(p => `<button class="${p[0] === prop ? 'on' : ''}" onclick="cabProp('${p[0]}')"><b>${p[1]} ${p[0]} · ${p[2]}</b><small>${p[3]}</small></button>`).join('')}</div>`;
+        const top = `<section class="c3-box c4-top"><div class="c4-lv" style="--c:${NV[2]}"><span class="c3-av">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b></div></div>
+            <div class="c4-mid"><div class="c4-tx">${NB.txt}</div>${NB.html}<p class="c3-tip">${NB.falta}</p></div></section>
+          <section class="c3-box c4-top c4-xpb"><div class="c4-lv"><span class="c3-av" style="--c:#a77cff">⚡</span><div><small>XP DEL MES${prop === 'D' ? ' · con bono de gremio' : ''}</small><b>${J.XG.ganada.toLocaleString('es-PE')}</b></div></div><div class="c4-mid">${xpPanel(J)}</div></section>`;
+        // reusar piezas de la v3
+        const full = cabina3(D, F, J, T, mio, tot);
+        const tmp = document.createElement('div'); tmp.innerHTML = full;
+        const pick = s => { const e = tmp.querySelector(s); return e ? e.outerHTML : ''; };
+        const wind = pick('.c3-wind'), ges = pick('.c3-ges'), mot = pick('.c3-mot'), seg = pick('.c3-seg');
+        const ate = `<section class="c3-box c3-ate"><div class="c3-h">🎧 ATENCIÓN <span>${Math.round(tanque(J, 'ate') * 20)}/20</span></div>${atencionBarras(F, D)}<button class="cb2-tbtn" onclick="cabTab('tec')">🎮 Árbol de técnicas <b>${mio} de ${tot}</b> ▸</button></section>`;
+        const left = `<section class="c3-box c4-left"><div class="c3-h">✅ DISCIPLINA <span>${J.nc} de 4</span></div>${luces(D, J)}<div class="c3-h" style="margin-top:12px">👉 PRÓXIMO PASO</div>${proximo(D, F, J, st)}</section>`;
+        const right = `<section class="c3-box c4-right" id="c4Right">${panelProp(D, J, st, prop, A)}</section>`;
+        const mfdEl = tmp.querySelector('.c3-mfd');
+        if (mfdEl) {
+            const nav = mfdEl.querySelector('nav'), how = mfdEl.querySelector('[data-p="how"]');
+            if (how) how.innerHTML = `<div class="c4-how">${comoProp(prop)}</div>`;
+            if (nav && !nav.querySelector('[data-t="gre"]')) { const b = document.createElement('button'); b.dataset.t = 'gre'; b.setAttribute('onclick', "cabTab('gre')"); b.textContent = '🛡️ Gremios'; nav.insertBefore(b, nav.querySelector('[data-t="how"]')); const p = document.createElement('div'); p.className = 'c3-pane'; p.dataset.p = 'gre'; p.hidden = true; p.id = 'c4Gre'; p.innerHTML = rankGremios(A); mfdEl.appendChild(p); }
+            let tab = 'inf'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'inf'; } catch (e) {}
+            mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(p => { p.hidden = p.dataset.p !== tab; });
+        }
+        const html = `${sel}<div class="gq c3 c4">${top}${left}${wind}${right}${ges}${mot}${ate}${seg.replace('c3-box c3-seg', 'c3-box c3-seg c4-seg')}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
+        if (!A && (prop === 'C' || prop === 'D')) todos().then(() => { if (slug && cache[slug] && getProp() === prop) pintar(cache[slug]); });
+        else if (!A) todos().then(() => { const g = document.getElementById('c4Gre'); if (g) g.innerHTML = rankGremios(ALL); });
+        return html;
+    }
+    // Liga según la propuesta elegida (v4)
+    window.cabLiga = async function () {
+        const box = $('cabLiga'); if (!box) return; box.hidden = false; box.innerHTML = '<div class="cb-msg">Calculando la liga con las fichas de todos…</div>';
+        const A = await todos(), prop = getProp(), med = ['🥇', '🥈', '🥉'];
+        const R = A.rows.map((r, i) => { const n = r.st.filter(s => s.ok).length; const lv = prop === 'B' ? nivB(r.J.XG.ganada) : prop === 'C' ? (i < 3 ? 4 : i < 8 ? 3 : i < 13 ? 2 : i < 18 ? 1 : 0) : nivA(r.st); return Object.assign({ n, lv, key: prop === 'B' ? r.J.XG.ganada : prop === 'C' ? r.J.pts : n * 1000 + r.J.pts }, r); });
+        R.sort((x, y) => y.lv - x.lv || y.key - x.key || y.J.xp - x.J.xp);
+        const P = PROPS.find(p => p[0] === getProp());
+        box.innerHTML = `<div class="cg-liga"><div class="cg-lh"><div><div class="cb-eye">LA LIGA · PROPUESTA ${P[0]} · ${esc(P[2].toUpperCase())}</div><h3>¿Quién va primero esta semana?</h3><p>${prop === 'B' ? 'Ordenado por millas del mes.' : prop === 'C' ? 'Ordenado por puntaje (4 tanques).' : 'Ordenado por estrellas y, si empatan, por puntaje.'} 🚨 = piloto encendido.</p></div></div>
+          <div class="cg-pod">${R.slice(0, 3).map((r, i) => `<div class="p${i + 1}"><span>${med[i]}</span><b>${esc(r.D.nombre)}</b><em>${NIVS[r.lv][1]} ${NIVS[r.lv][0]}</em></div>`).join('')}</div>
+          <table><thead><tr><th>#</th><th>Asesor</th><th>Sede</th><th>Gremio</th><th>Nivel</th><th>Estrellas</th><th>Puntaje</th><th>XP del mes</th><th></th></tr></thead><tbody>${R.map((r, i) => { const g = GREM.find(x => x[0] === r.g) || ['', '', '']; return `<tr class="${r.s === slug ? 'yo' : ''}"><td>${med[i] || i + 1}</td><td>${esc(r.D.nombre)}</td><td>${esc(r.sede || '')}</td><td>${g[1]} ${g[0]}</td><td>${NIVS[r.lv][1]} ${NIVS[r.lv][0]}</td><td>${r.st.map(s => s.ok ? '⭐' : '☆').join('')}</td><td><div class="cg-mini"><i style="width:${r.J.pts}%"></i></div><b>${r.J.pts}</b></td><td>${r.J.xp.toLocaleString('es-PE')}</td><td>${r.J.piloto.length ? '🚨' : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+    };
+
     window.cabTab = t => {
         try { sessionStorage.setItem('cgo_cab_tab', t); } catch (e) {}
         document.querySelectorAll('.c3-mfd nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
@@ -624,7 +783,7 @@
             <div class="cb-card ok"><h3>💪 Fortalezas</h3><ul class="cb-bien">${bien || '<li>Sin datos en este corte.</li>'}</ul></div>
             <div class="cb-card bad"><h3>🎯 Oportunidades · tu foco esta semana</h3>${D.plan ? `<p class="cb-plan">${esc(D.plan)}</p>` : ''}<ol class="cb-foco">${foco || '<li>Sin datos en este corte.</li>'}</ol></div>
             <div class="cb-card"><h3>📎 Información adicional</h3>${emb}${tiempo}${resumen}</div></div>`;
-        $('cabBody').innerHTML = cabina3(D, F, J, T, mio, tot); // v3: un solo avión (los pilotos 2–4 y el armado anterior quedan sin usar)
+        $('cabBody').innerHTML = cabina4(D, F, J, T, mio, tot); // v3: un solo avión (los pilotos 2–4 y el armado anterior quedan sin usar)
     }
 
     async function cargar(s) {
