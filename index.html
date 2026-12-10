@@ -4406,7 +4406,9 @@ window.CJ={init,ORIG};
     }
     window.cabInfo = function (k, el) {
         let I = INFO[k]; if (!I) return; if (I.alias) { k = I.alias; I = INFO[k]; }
-        const D = cache[slug] || {}, val = el ? ((el.querySelector('b') || {}).textContent || '').trim() : '';
+        const D = cache[slug] || {}, lns = el ? (el.innerText || '').split('\n').map(x => x.trim()).filter(Boolean) : [];
+        const val = (lns.find(x => /\d/.test(x) && !/meta/i.test(x) && x.length < 14) || '').replace(/\s+/g, ' ');
+        const metaEl = (lns.find(x => /meta|\/\s*\d/i.test(x) && /\d/.test(x)) || '').replace(/^\/\s*/, 'meta ');
         let hist = '';
         const ei = ETQ.findIndex(e => e[1] === k);
         if (ei >= 0 || k === 'Calidad promedio') { const H = historialCal(D).slice(-5); if (H.length) hist = `<div class="c5-mh2">Últimas evaluaciones</div><div class="c5-hist">${H.map(h => { const v = ei >= 0 ? h.e[ei] : h.sc; return `<div class="${v == null ? 'na' : v >= 85 ? 'ok' : v >= 75 ? 'warn' : 'bad'}"><i style="height:${Math.max(4, v || 0)}%"></i><b>${v == null ? '—' : v}</b><small>${h.ft}</small></div>`; }).join('')}</div>`; }
@@ -4416,7 +4418,7 @@ window.CJ={init,ORIG};
         const corto = t => { const x = String(t || '').split(/(?<=\.)\s/)[0]; return x; };
         m.innerHTML = `<div class="c5-card c7-card" role="dialog" aria-label="${esc(k)}"><button class="c5-x" aria-label="Cerrar">✕</button><h3>${esc(k)}${val ? ` <span>${esc(val)}</span>` : ''}</h3>
             <p class="c7-q">${esc(corto(I.q))}</p>
-            <div class="c7-row"><small>🎯 META</small><b>${esc(corto(I.ideal))}</b></div>
+            <div class="c7-row"><small>🎯 META</small><b>${metaEl ? esc(metaEl.replace(/^meta/i, 'Tu meta:')) + (/ficha|cabina/i.test(I.ideal) ? '' : ' · ' + esc(corto(I.ideal))) : esc(corto(I.ideal))}</b></div>
             ${est[0] ? `<div class="c7-row ${est[0]}"><small>${est[1]}</small><b>${esc(corto(est[2]))}</b></div>` : ''}
             ${I.a ? `<div class="c7-row go"><small>➜ QUÉ HACER</small><b>${esc(I.a)}</b></div>` : ''}${hist}</div>`;
         m.hidden = false;
