@@ -427,6 +427,20 @@
 .c5-click{cursor:pointer;transition:transform .12s,box-shadow .12s}.c5-click:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(243,201,105,.55),0 0 14px rgba(243,201,105,.22)!important}
 .c4 .cb2-ins.c5-click:before,.c4 .c4-lz>.c5-click:before{content:"ⓘ";position:absolute;right:6px;bottom:4px;font-size:10px;color:#f3c969;opacity:.65;z-index:2}
 .c4 .c3-ate{grid-column:auto}
+/* v7 (10/12 06:30): más compacto, seguimiento con relojes, ventana táctica */
+.c7-card{max-width:400px!important;padding:16px 18px!important}.c7-card h3{margin:0 26px 6px 0;font-size:18px}.c7-card h3 span{font-size:15px}
+.c7-q{font-size:12.5px;color:#aab4cc;margin:0 0 8px;line-height:1.4}.c7-row{display:grid;grid-template-columns:118px 1fr;gap:8px;align-items:start;padding:7px 9px;border-radius:9px;background:#0b0f17;border:1px solid #232c3b;margin-top:5px}
+.c7-row small{font:700 9.5px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.8px;color:#8f9ab3;padding-top:2px}.c7-row b{font-size:12.5px;font-weight:500;color:#e6ebf7;line-height:1.35}
+.c7-row.ok{border-color:#1f5a3f}.c7-row.ok small{color:#5ff0b0}.c7-row.bad{border-color:#6a2730}.c7-row.bad small{color:#ff6b78}.c7-row.warn{border-color:#5f4b1c}.c7-row.warn small{color:#ffd23f}.c7-row.go{background:#14203a;border-color:#2c4a80}.c7-row.go small{color:#7fb2ff}.c7-row.go b{font-weight:600}
+.c7-card .c5-hist{margin-top:4px}
+.c4 .c3-box{padding:10px 11px}.c4.gq{gap:8px}
+.c4 .c3-mot .cb2-ins.big svg{max-width:190px}.c4 .c3-mot .cb2-mid{gap:6px}
+.c4 .c3-ges .cb2-ins svg{max-width:84px}.c4 .c3-ges .cb2-g3{gap:6px}
+.c4 .c6-ate .c5-chart{max-height:150px}.c4 .c6-k b{font-size:16px}.c4 .c6-et{margin-top:6px}.c4 .c6-et button{padding:4px 8px}
+.c7-seg{display:grid;grid-template-columns:auto 1fr auto;gap:8px 14px;align-items:center}.c7-seg>.c3-h{grid-column:1/-1}
+.c7-seg .c3-s1{display:flex;gap:6px;grid-template-columns:none}.c7-seg .c3-s1 .cb2-ins svg{max-width:78px}.c7-seg .c3-s2{display:contents}
+.c7-seg .cb2-thrs{display:flex;gap:8px;justify-content:center}.c7-seg .cb2-thrt{height:74px}.c7-seg .cb2-mfd{min-width:260px;max-width:340px}
+@media (max-width:1100px){.c7-seg{grid-template-columns:1fr}.c7-seg .c3-s1{flex-wrap:wrap}}
 /* v6 (10/12): calidad compacta, araña en el parabrisas, seguimiento en una línea */
 .c6-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}.c6-k>div{background:#070b12;border:1px solid #1f2735;border-radius:10px;padding:6px 6px 5px;text-align:center;font-family:"IBM Plex Mono",ui-monospace,monospace}
 .c6-k small{display:block;font-size:8.5px;letter-spacing:1px;color:#8f9ab3}.c6-k b{display:block;font-size:18px;line-height:1.2}.c6-k em{display:block;font-style:normal;font-size:9.5px;color:#aab4cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
