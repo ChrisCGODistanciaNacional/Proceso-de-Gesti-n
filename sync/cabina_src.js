@@ -175,13 +175,8 @@
         const cl = x => Math.max(0, Math.min(1, x || 0));
         const embPos = (D.emb.find(e => /POSTUL/i.test(e.n)) || {}).v || 0, embPre = (D.emb.find(e => /PREINS/i.test(e.n)) || {}).v || 0;
         const q = D.q, f = k => q[k] && q[k].f != null ? cl(q[k].f) : 0;
-        const comp = [
-            ['Postulantes', 30, D.meta ? cl(embPos / (D.meta * 2 * avance)) : 0],
-            ['Matrículas', 25, D.meta ? cl((D.mat || 0) / (D.meta * avance)) : 0],
-            ['Conversión PRE→POS', 20, D.pasos[0] ? cl(D.pasos[0][0] / D.pasos[0][1]) : 0],
-            ['Preinscritos (ritmo)', 10, f('RIT')],
-            ['Seguimiento', 10, (f('PRG') + f('FRE')) / 2],
-            ['Fuera de cola', 5, q.FDC && q.FDC.e === 'ok' ? 1 : q.FDC && q.FDC.e === 'warn' ? 0.5 : 0]].map(c => ({ n: c[0], max: c[1], pts: Math.round(c[1] * c[2] * 10) / 10 }));
+        // v3 (09/12 22:30): 4 tanques = Motores 40 (MAT 24 + POS 16) · Gestión 20 · Atención 20 · Seguimiento 20
+        const comp = puntaje3(D, F);
         const pts = Math.round(comp.reduce((a, c) => a + c.pts, 0));
         const cand = [['Llamadas', q.VOL && q.VOL.e === 'ok'], ['Time out', q.DIS && q.DIS.e === 'ok'], ['Fuera de cola', q.FDC && q.FDC.e === 'ok'], ['Calidad ≥ 75', D.cal != null && D.cal >= 75]].map(c => ({ n: c[0], ok: !!c[1] }));
         const nc = cand.filter(c => c.ok).length;
@@ -299,9 +294,9 @@
         const T = await tecnicas(); await semanasJ(); const rows = [];
         await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ a, D, J }); } catch (e) {} }));
-        rows.sort((x, y) => y.J.pts - x.J.pts || y.J.xp - x.J.xp);
+        rows.sort((x, y) => NIV.indexOf(x.J.niv) - NIV.indexOf(y.J.niv) || y.J.pts - x.J.pts || y.J.xp - x.J.xp); // v3: primero el nivel (puntaje + requisitos), luego puntaje y XP
         const med = ['🥇', '🥈', '🥉'];
-        box.innerHTML = `<div class="cg-liga"><div class="cg-lh"><div><div class="cb-eye">LA LIGA · TODOS LOS ASESORES · MISMO PUNTAJE</div><h3>¿Quién va primero esta semana?</h3><p>Ordenado por puntaje (0–100) y, si empatan, por XP del mes. 🚨 = piloto encendido (consecuencia la semana siguiente).</p></div><button onclick="document.getElementById('cabLiga').hidden=true">Cerrar ✕</button></div>
+        box.innerHTML = `<div class="cg-liga"><div class="cg-lh"><div><div class="cb-eye">LA LIGA · TODOS LOS ASESORES · MISMO PUNTAJE</div><h3>¿Quién va primero esta semana?</h3><p>Ordenado por nivel (puntaje + requisitos), luego por puntaje y, si empatan, por XP del mes. 🚨 = piloto encendido (consecuencia la semana siguiente).</p></div><button onclick="document.getElementById('cabLiga').hidden=true">Cerrar ✕</button></div>
           <div class="cg-pod">${rows.slice(0, 3).map((r, i) => `<div class="p${i + 1}"><span>${med[i]}</span><b>${esc(r.D.nombre)}</b><em>${r.J.pts} pts · ${r.J.niv[3]} ${r.J.niv[0]}</em></div>`).join('')}</div>
           <table><thead><tr><th>#</th><th>Asesor</th><th>Sede</th><th>Nivel</th><th>Puntaje</th><th>Requisitos</th><th>XP del mes</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr class="${r.a.s === slug ? 'yo' : ''}"><td>${med[i] || i + 1}</td><td>${esc(r.D.nombre)}</td><td>${esc(r.a.sede || '')}</td><td>${r.J.niv[3]} ${r.J.niv[0]}</td><td><div class="cg-mini"><i style="width:${r.J.pts}%"></i></div><b>${r.J.pts}</b></td><td>${'🔓'.repeat(r.J.nc)}${'🔒'.repeat(4 - r.J.nc)}</td><td>${r.J.xp.toLocaleString('es-PE')}</td><td>${r.J.piloto.length ? '🚨' : ''}</td></tr>`).join('')}</tbody></table></div>`;
         box.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -411,6 +406,149 @@
           <div class="gb-g">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<div class="gb-w">${x}</div>`).join('')}${cells}</div></section>`;
     }
 
+    // ======== CABINA v3 (09/12/2026 22:30): un solo avión, parabrisas al centro, todo en 4 franjas simétricas ========
+    // Techo: Nivel (izq.) · Parabrisas (centro) · XP y premios (der.)
+    // Panel: Gestión · Motores (MAT y POS) · Atención
+    // Pedestal: Requisitos (checklist de despegue) · Seguimiento · Radar de choques
+    // Pantalla de abajo (pestañas): Informe · Misión · Rivales · Bitácora · Cómo se juega · Liga
+    const T3 = [['mot', '🎓', 'Motores', 40, 'Matrículas y postulantes contra lo que deberías llevar hoy'], ['ges', '⚙️', 'Gestión', 20, 'Llamadas, ritmo, time out, fuera de cola, chats y puntualidad'], ['ate', '🎧', 'Atención', 20, 'Calidad de tus llamadas contra la meta de 85 %'], ['seg', '🔁', 'Seguimiento', 20, 'Programados, leads recientes, cierre, conversiones y time to market']];
+    function puntaje3(D, F) {
+        const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), av = Math.max(1, hoy.getDate()) / dm;
+        const cl = x => Math.max(0, Math.min(1, x || 0)), sc = e => e === 'ok' ? 1 : e === 'warn' ? 0.5 : e === 'bad' ? 0 : null;
+        const prom = L => { const v = L.map(x => sc(x.e)).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0.5; };
+        const pos = (D.emb.find(e => /POSTUL/i.test(e.n)) || {}).v || 0;
+        const fMat = D.meta ? cl((D.mat || 0) / (D.meta * av)) : 0, fPos = D.meta ? cl(pos / (D.meta * 2 * av)) : 0;
+        const fGes = prom([...F.G, ...(F.punt ? [F.punt] : [])]);
+        const fAte = D.cal != null ? cl(D.cal / 85) : (F.A.some(a => a.v != null) ? cl(F.A.filter(a => a.v != null).reduce((a, b) => a + b.v, 0) / F.A.filter(a => a.v != null).length / 85) : 0.5);
+        const fSeg = prom([...F.S, ...F.C, ...(F.ttm ? [F.ttm] : [])]);
+        const r1 = x => Math.round(x * 10) / 10;
+        const comp = [
+            { k: 'mot', n: 'Motores: matrículas', max: 24, pts: r1(24 * fMat) }, { k: 'mot', n: 'Motores: postulantes', max: 16, pts: r1(16 * fPos) },
+            { k: 'ges', n: 'Gestión', max: 20, pts: r1(20 * fGes) }, { k: 'ate', n: 'Atención', max: 20, pts: r1(20 * fAte) }, { k: 'seg', n: 'Seguimiento', max: 20, pts: r1(20 * fSeg) }];
+        return comp;
+    }
+    function tanques(J) {
+        return T3.map(t => { const c = J.comp.filter(x => x.k === t[0]), p = c.reduce((a, x) => a + x.pts, 0), f = p / t[3];
+            return `<div class="c3-tk ${f >= .75 ? 'ok' : f >= .5 ? 'warn' : 'bad'}" title="${esc(t[4])}"><span>${t[1]} ${t[2]}</span><div><i style="width:${Math.round(f * 100)}%"></i></div><b>${Math.round(p)}<small>/${t[3]}</small></b></div>`; }).join('');
+    }
+    function c3Nivel(D, J) {
+        const n = J.niv;
+        const esc5 = NIV.slice().reverse().map(x => `<span class="${x[0] === n[0] ? 'on' : (J.pts >= x[1] ? 'pas' : '')}" style="--c:${x[4]}" title="${x[0]}: ${x[1] ? x[1] + '+ pts' : 'inicio'}${x[2] ? ' y ' + x[2] + ' requisitos' : ''}"><em>${x[3]}</em><small>${x[1] || '0'}</small></span>`).join('');
+        return `<section class="c3-box c3-niv"><div class="c3-h">🏅 ALTITUD · nivel de la semana</div>
+          <div class="c3-nv"><span class="c3-av" style="--c:${n[4]}">${n[3]}</span><div><b>${esc(n[0])}</b><small>${J.nc} de 4 requisitos</small></div><div class="c3-pt"><b>${J.pts}</b><small>/100 pts</small></div></div>
+          <div class="c3-esc">${esc5}</div>
+          <div class="c3-tks">${tanques(J)}</div>
+          <p class="c3-tip">${J.sig ? `Para <b>${J.sig[3]} ${J.sig[0]}</b> te falta <b>${esc(J.falta)}</b>.` : '💎 Nivel más alto.'}</p></section>`;
+    }
+    function c3XP(J) {
+        return `<section class="c3-box c3-xp"><div class="c3-h">⚡ XP DEL MES · premios <span>${J.xp.toLocaleString('es-PE')} XP</span></div>${xpPanel(J)}</section>`;
+    }
+    function c3Req(D, J) {
+        const R = REQ.map((r, i) => ({ r, d: reqDato(D, r[0]), ok: !!(J.cand[i] || {}).ok }));
+        return `<section class="c3-box c3-req"><div class="c3-h">✅ CHECKLIST DE DESPEGUE <span>${J.nc} de 4</span></div>
+          <p class="c3-sub">Plata pide 2 · Oro 3 · Diamante 4. Cada uno suma ${XPW.req} XP por semana.</p>
+          ${R.map(x => `<div class="c3-rq ${x.ok ? 'ok' : 'no'}"><em>${x.r[3]}</em><div><b>${x.r[1]} <small>${x.d ? esc(x.d.vt) + ' · ' + esc(x.d.lt) : 'sin dato'}</small></b>${x.d ? medidor(x.d.v, x.d.lim, x.r[2]) : ''}</div><span>${x.ok ? '✓' : '✗'}</span></div>`).join('')}
+          ${J.piloto.length ? `<p class="c3-pil">🚨 Piloto encendido: ${esc(J.piloto.join(' · '))}. La semana siguiente: 2 días sin chats BIDI.</p>` : '<p class="c3-okp">🟢 Piloto apagado: sin castigo la próxima semana.</p>'}</section>`;
+    }
+    function c3Radar(D, F, J) {
+        const L = [], hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), rest = Math.max(1, dm - hoy.getDate());
+        const fix = { VOL: 'llega al mínimo de llamadas cada día que queda', DIS: 'nada de pausas sin aviso: baja el time out', FDC: 'quédate en cola: baja el fuera de cola' };
+        REQ.slice(0, 3).forEach(r => { const x = D.q[r[0]], d = reqDato(D, r[0]); if (!x || !d || x.e === 'ok') return; L.push({ s: x.e === 'bad' ? 'crash' : 'warn', t: r[1], v: d.vt, lt: d.lt, a: fix[r[0]] }); });
+        if (D.meta && D.proy != null && D.proy < D.meta) { const need = Math.max(0, D.meta - (D.mat || 0)); L.push({ s: D.proy >= D.meta * 0.7 ? 'warn' : 'crash', t: 'Matrículas del mes', v: 'proyectas ' + D.proy, lt: 'meta ' + D.meta, a: `${(need / rest).toFixed(1)} matrículas por día en los ${rest} días que quedan` }); }
+        if (D.nec != null && D.ritmo != null && D.ritmo < D.nec) L.push({ s: 'warn', t: 'Preinscritos por día', v: String(D.ritmo), lt: 'necesitas ' + D.nec, a: `sube a ${D.nec} por día` });
+        if (J.niv[1] > 0 && J.pts - J.niv[1] <= 3) L.push({ s: 'warn', t: 'Nivel ' + J.niv[0], v: J.pts + ' pts', lt: 'piso ' + J.niv[1], a: `estás a ${J.pts - J.niv[1]} pts de bajar: asegura postulantes y matrículas` });
+        L.sort((a, b) => (a.s === 'crash' ? 0 : 1) - (b.s === 'crash' ? 0 : 1));
+        const nc = L.filter(x => x.s === 'crash').length, st = nc ? 'crash' : L.length ? 'warn' : 'ok';
+        return `<section class="c3-box c3-rad ${st}"><div class="c3-h">📡 RADAR DE CHOQUES <span class="${st}">${st === 'crash' ? nc + ' choque' + (nc > 1 ? 's' : '') : st === 'warn' ? 'precaución' : 'despejado'}</span></div>
+          ${L.length ? L.slice(0, 4).map(x => `<div class="c3-al ${x.s}"><div><b>${x.s === 'crash' ? '⛔' : '⚠️'} ${esc(x.t)}</b><span>${esc(x.v)} · ${esc(x.lt)}</span></div><em>➜ ${esc(x.a)}</em></div>`).join('') : '<p class="c3-okp">✅ Nada en el radar. ¡Sigue así!</p>'}</section>`;
+    }
+    function c3Informe(D) {
+        const bien = D.bien.map(b => `<li><b>${esc(b.t)}</b><span>${esc(b.d)}</span></li>`).join('') + (D.sigue.length ? `<li><b>En tus llamadas, sigue haciendo</b><span>${D.sigue.map(esc).join(' · ')}</span></li>` : '');
+        const foco = D.foco.map((f, i) => `<li><em>${i + 1}</em><div><b>${esc(f.t)}</b><span>${esc(f.dato)}</span>${f.meta ? `<span class="m">🏁 ${esc(f.meta)}</span>` : ''}</div></li>`).join('');
+        const emb = D.emb.length ? `<div class="c3-emb">${D.emb.map((e, i) => `<div><span>${esc(e.n)}</span><b>${e.v}</b>${i && D.pasos[i - 1] ? `<small>${D.pasos[i - 1][0]} % · meta ${D.pasos[i - 1][1]} %</small>` : '<small>&nbsp;</small>'}</div>`).join('')}</div>` : '';
+        const tiempo = D.tiempo.length ? `<h5>¿En qué uso mi tiempo?</h5>${D.tiempo.map(t => `<div class="c3-tr"><span>${esc(t.n)} <small>${esc(t.meta)}${t.top != null ? ' · los que avanzan ' + t.top + '%' : ''}</small></span><b>${t.tu == null ? 's/d' : t.tu + '%'}</b></div>`).join('')}` : '';
+        const res = D.resumen.length ? `<h5>Mi resumen en 6 puntos <small>80+ fuerte</small></h5>${D.resumen.map(r => `<div class="c3-rs"><span>${esc(r.n)}</span><div><i class="${r.v == null ? '' : r.v >= 80 ? 'ok' : r.v >= 60 ? 'warn' : 'bad'}" style="width:${r.v || 0}%"></i></div><b>${r.v == null ? 's/d' : r.v}</b></div>`).join('')}` : '';
+        return `<div class="c3-inf"><div class="c3-ic ok"><h4>💪 Lo que haces bien</h4><ul class="c3-bien">${bien || '<li>Sin datos en este corte.</li>'}</ul></div>
+          <div class="c3-ic bad"><h4>🎯 Tu plan de vuelo esta semana</h4>${D.plan ? `<p class="c3-plan">${esc(D.plan)}</p>` : ''}<ol class="c3-plf">${foco || '<li>Sin datos en este corte.</li>'}</ol></div>
+          <div class="c3-ic"><h4>📎 Mis números del mes</h4>${emb}${tiempo}${res}</div></div>`;
+    }
+    function c3Mision(D) {
+        const f = (D.foco || [])[0]; if (!f) return '<p class="c3-okp">Sin misión en este corte.</p>';
+        return `<div class="c3-mis"><div><small>MISIÓN DE LA SEMANA</small><b>${esc(f.t)}</b><span>${esc(f.dato)}</span>${f.meta ? `<p>🏁 ${esc(f.meta)}</p>` : ''}</div>
+          <div>${f.pasos && f.pasos.length ? `<ol>${f.pasos.slice(0, 3).map(p => `<li>${esc(p)}</li>`).join('')}</ol>` : ''}${f.guion ? `<q>${esc(f.guion)}</q>` : ''}
+          ${(D.foco || []).slice(1, 3).length ? `<p class="c3-nx">Después: ${(D.foco || []).slice(1, 3).map((x, i) => `<span>${i + 2}. ${esc(x.t)}</span>`).join('')}</p>` : ''}</div></div>`;
+    }
+    function c3Juego(J) {
+        const fm = x => Math.round(x).toLocaleString('es-PE');
+        return `<div class="c3-how">
+          <div><h5>1 · Altitud (nivel de la semana)</h5><p>Tu puntaje de 0 a 100 se llena con 4 tanques, igual que la cabina:</p>
+            ${T3.map(t => `<div class="c3-r"><span>${t[1]} <b>${t[2]}</b> <small>${esc(t[4])}</small></span><b>${t[3]}</b></div>`).join('')}
+            <p>Verde vale completo, ámbar la mitad y rojo cero. Se compara con lo que deberías llevar a la fecha.</p></div>
+          <div><h5>2 · Checklist de despegue</h5><p>4 requisitos: llamadas por día, time out, fuera de cola y calidad ≥ 75 %.</p>
+            ${NIV.slice().reverse().map(x => `<div class="c3-r"><span>${x[3]} <b>${x[0]}</b></span><b>${x[1] ? x[1] + '+ pts' : 'inicio'}${x[2] ? ' · ' + x[2] + ' req.' : ''}</b></div>`).join('')}
+            <p>Con 0–1 requisitos el tope es Bronce. 🚨 Piloto encendido (time out, fuera de cola o llamadas en rojo) = 2 días sin chats BIDI la semana siguiente.</p></div>
+          <div><h5>3 · XP del mes → premios</h5>
+            <div class="c3-r"><span>🎓 Matrícula</span><b>${XPW.mat}</b></div><div class="c3-r"><span>📨 Postulante</span><b>${XPW.pos}</b></div><div class="c3-r"><span>📝 Preinscrito</span><b>${XPW.pre}</b></div><div class="c3-r"><span>✅ Requisito cumplido, cada semana</span><b>${XPW.req}</b></div>
+            ${PREMIOS.map(p => `<div class="c3-r ${J.xp >= p[0] ? 'on' : ''}"><span>${p[1]} ${esc(p[2])}</span><b>${J.xp >= p[0] ? '✓' : fm(p[0])}</b></div>`).join('')}
+            <p>El nivel se reinicia cada lunes; el XP se acumula en el mes. Al desbloquear un premio, avisa a tu supervisor.</p></div></div>`;
+    }
+    function cabina3(D, F, J, T, mio, tot) {
+        const AL = alertas(F, D), hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), dia = hoy.getDate();
+        const embPos = (D.emb.find(e => /POSTUL/i.test(e.n)) || {}).v, metaPos = D.meta ? D.meta * 2 : null, proyPos = embPos != null ? Math.round(embPos / Math.max(1, dia) * dm) : null;
+        const ins = (inner, cls) => `<div class="cb2-ins ${cls || ''}">${inner}</div>`;
+        const big = (v, meta, proy, col, lab, unit) => ins(dial({ s: 200, f: meta ? v / meta : 0, col, big: v == null ? '—' : v, unit, marker: meta && proy != null ? proy / meta : null, ticks: 20, sw: 14, fs: 50, label: lab }) +
+            `<b style="color:${col}">${lab}</b><small>${meta ? Math.round((v || 0) / meta * 100) + ' % de ' + meta : ''}${proy != null ? ' · proyecta ' + proy : ''}</small>`, 'big');
+        const mini = (x, s) => ins(dial({ s: s || 96, f: x.f == null ? 0 : x.f, col: COL[x.e], big: x.v, ticks: 4, sw: 7, fs: 17, label: x.n }) + `<b>${esc(x.n)}</b><small>meta ${esc(x.m)}</small>`, 'mini ' + x.e);
+        const bad = AL.filter(a => a.e === 'bad'), top3 = (bad.length ? bad : AL.filter(a => a.e === 'warn')).slice(0, 3);
+        const cnt = { ok: 0, warn: 0, bad: 0 }; AL.forEach(a => { if (cnt[a.e] != null) cnt[a.e]++; });
+        const hz = horizonte(F.A, D.cal), calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
+        const ttmG = F.ttm ? ins(dial({ s: 96, f: Math.min(1, F.ttm.v / Math.max(1, F.ttm.m * 4)), col: COL[F.ttm.e], big: F.ttm.v + ' d', ticks: 4, sw: 7, fs: 17, marker: 0.25, label: 'Time to market' }) + `<b>Time to market</b><small>meta ${F.ttm.m} d</small>`, 'mini ' + F.ttm.e) : '';
+        const thr = F.C.map(c => `<div class="cb2-thr ${c.e}"><div class="cb2-thrt"><i style="height:${Math.max(3, Math.min(100, c.v))}%"></i><u style="bottom:${Math.min(100, c.m)}%"><em>${c.m}%</em></u></div><b>${c.v}%</b><span>${esc(c.n)}</span></div>`).join('');
+        const semMax = Math.max(1, ...D.sem.map(s => Math.max(s.ant || 0, s.act || 0)));
+        const sem = D.sem.length ? `<div class="cb2-mfd"><div class="cb2-mfh"><b>ESTA SEMANA vs PASADA</b></div>${D.sem.map(s => { const up = (s.act || 0) >= (s.ant || 0);
+            return `<div class="cb2-sr"><span>${esc(s.n)}</span><div class="cb2-sb"><i class="p" style="width:${Math.round((s.ant || 0) / semMax * 100)}%"></i><i class="a ${up ? 'ok' : 'bad'}" style="width:${Math.round((s.act || 0) / semMax * 100)}%"></i></div><b class="${up ? 'ok' : 'bad'}">${s.act == null ? '—' : s.act}<small> vs ${s.ant == null ? '—' : s.ant}</small></b></div>`; }).join('')}</div>` : '';
+        const focoT = D.foco && D.foco[0] ? D.foco[0].t : '';
+        const wx = J.piloto.length || J.pts < 40 ? 'storm' : J.pts < 60 ? 'cloud' : 'sun';
+        const SKY = { sun: ['#2f6fd6', '#7fb6ff', '#cfe6ff', '#3c5a7a'], cloud: ['#0d1b3d', '#3b5ea8', '#f2a65a', '#2a2140'], storm: ['#05070f', '#1b2436', '#3a4458', '#0d0f18'] }[wx];
+        const wind = `<section class="c3-wind w-${wx}">
+            <svg class="c3-sky" viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><defs>
+              <linearGradient id="c3W" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${SKY[0]}"/><stop offset=".55" stop-color="${SKY[1]}"/><stop offset=".8" stop-color="${SKY[2]}"/><stop offset="1" stop-color="${SKY[3]}"/></linearGradient></defs>
+              <rect width="800" height="300" fill="url(#c3W)"/><path d="M0 250 Q200 238 400 244 T800 240 V300 H0z" fill="#1b1730"/>
+              <path d="M380 300 L396 246 H404 L420 300z" fill="#2e2c44"/><g fill="#fff" opacity=".16"><ellipse cx="150" cy="80" rx="90" ry="10"/><ellipse cx="640" cy="64" rx="110" ry="12"/></g></svg>
+            <div class="c3-post"></div>
+            <div class="c3-hud">
+              <div class="c3-top"><div><small>CABINA DE</small><h2>${esc(D.nombre)}</h2><span>${esc(D.sub)}</span></div>
+                <div class="c3-chips"><div><small>RANKING</small><b>${esc(D.rank || '—')}</b><em>${esc(D.rankDe || '')}</em></div><div><small>NIVEL FICHA</small><b>${esc(D.nivel || '—')}</b></div></div></div>
+              <div class="c3-foco">${focoT ? `🎯 FOCO: ${esc(focoT)}` : 'Sin foco en este corte'}</div>
+              <div class="c3-hal">${top3.map(a => `<span class="${a.e}">${a.e === 'bad' ? '⚠' : '△'} ${esc(a.n)} <b>${esc(a.v)}</b><small>/ ${esc(a.m)}</small></span>`).join('') || '<span class="ok">✓ todo en regla</span>'}</div>
+              <div class="c3-hn"><span class="c3-wx">${wx === 'sun' ? '☀️ Cielo despejado' : wx === 'cloud' ? '⛅ Nubes: cuidado' : '⛈️ Tormenta'}</span><span><i class="bad">${cnt.bad}</i> revisar · <i class="warn">${cnt.warn}</i> cerca · <i class="ok">${cnt.ok}</i> en regla</span></div>
+            </div></section>`;
+        const ges = `<section class="c3-box c3-ges"><div class="c3-h">⚙️ GESTIÓN <span>${Math.round(J.comp.filter(c => c.k === 'ges').reduce((a, c) => a + c.pts, 0))}/20</span></div>
+            <div class="cb2-g3">${F.G.map(x => mini(x)).join('')}${F.punt ? ins(`<div class="cb2-lamp ${F.punt.e}"><i></i></div><b>Puntualidad</b><small>${esc(F.punt.v)} de días</small>`, 'mini lamp ' + F.punt.e) : ''}</div></section>`;
+        const mot = `<section class="c3-box c3-mot"><div class="c3-h">🎓 MOTORES DEL MES <span>${Math.round(J.comp.filter(c => c.k === 'mot').reduce((a, c) => a + c.pts, 0))}/40</span></div>
+            <div class="cb2-mid">${big(D.mat, D.meta, D.proy, '#e0bb3f', 'MATRÍCULAS', 'matrículas')}${big(embPos, metaPos, proyPos, '#5aa9ff', 'POSTULANTES', 'postulantes')}</div></section>`;
+        const ate = `<section class="c3-box c3-ate"><div class="c3-h">🎧 ATENCIÓN <span>${Math.round(J.comp.filter(c => c.k === 'ate').reduce((a, c) => a + c.pts, 0))}/20</span></div>
+            <div class="c3-att">${ins(hz.svg + `<b class="${hz.lvl}">${esc(hz.txt)}</b>`, 'ai')}
+              <div class="cb2-att2">${D.cal != null ? `<div class="c3-cal ${calE}"><b>${D.cal}%</b><small>promedio · meta 85 %<br>última ${D.calUlt != null ? D.calUlt + '%' : '—'}</small></div>` : ''}
+                <div class="cb2-ets">${F.A.map(a => `<div class="${a.e}"><span>${esc(a.n)}</span><b>${a.v == null ? '—' : a.v + '%'}</b></div>`).join('')}</div></div></div>
+            <button class="cb2-tbtn" onclick="cabTab('tec')">🎮 Árbol de técnicas <b>${mio} de ${tot}</b> ▸</button></section>`;
+        const seg = `<section class="c3-box c3-seg"><div class="c3-h">🔁 SEGUIMIENTO <span>${Math.round(J.comp.filter(c => c.k === 'seg').reduce((a, c) => a + c.pts, 0))}/20</span></div>
+            <div class="c3-s1">${F.S.map(x => mini(x, 92)).join('')}${ttmG}</div><div class="c3-s2"><div class="cb2-thrs">${thr}</div>${sem}</div></section>`;
+        let tab = 'inf'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'inf'; } catch (e) {}
+        const TABS = [['inf', '📋 Informe'], ['mis', '🎯 Misión'], ['riv', '⚔️ Rivales'], ['bit', '📖 Bitácora'], ['tec', '🎮 Técnicas'], ['how', '🧮 Cómo se juega'], ['liga', '🏆 Liga']];
+        const panes = { inf: c3Informe(D), mis: c3Mision(D), riv: rivales(D) || '<p class="c3-okp">Sin comparación en este corte.</p>', bit: bitacora(D) || '<p class="c3-okp">Sin bitácora en este corte.</p>', tec: (arbol(D, F.A, T) || '<p class="c3-okp">Sin árbol de técnicas.</p>').replace(' id="cabTree" hidden', ' id="cabTree"'), how: c3Juego(J), liga: '<div id="cabLiga"><p class="c3-okp">Pulsa la pestaña para calcular la liga.</p></div>' };
+        const mfd = `<section class="c3-mfd"><nav>${TABS.map(t => `<button data-t="${t[0]}" class="${t[0] === tab ? 'on' : ''}" onclick="cabTab('${t[0]}')">${t[1]}</button>`).join('')}</nav>
+            ${TABS.map(t => `<div class="c3-pane" data-p="${t[0]}" ${t[0] === tab ? '' : 'hidden'}>${panes[t[0]]}</div>`).join('')}</section>`;
+        return `<div class="gq c3">${c3Nivel(D, J)}${wind}${c3XP(J)}${ges}${mot}${ate}${c3Req(D, J)}${seg}${c3Radar(D, F, J)}${mfd}</div>`;
+    }
+    window.cabTab = t => {
+        try { sessionStorage.setItem('cgo_cab_tab', t); } catch (e) {}
+        document.querySelectorAll('.c3-mfd nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+        document.querySelectorAll('.c3-pane').forEach(p => { p.hidden = p.dataset.p !== t; });
+        if (t === 'liga' && window.cabLiga) window.cabLiga();
+        const m = document.querySelector('.c3-mfd'); if (m && t === 'tec') m.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
     // ---------- pintado ----------
     function pintar(D) {
         const F = frentes(D), AL = alertas(F, D), T = TEC;
@@ -486,7 +624,7 @@
             <div class="cb-card ok"><h3>💪 Fortalezas</h3><ul class="cb-bien">${bien || '<li>Sin datos en este corte.</li>'}</ul></div>
             <div class="cb-card bad"><h3>🎯 Oportunidades · tu foco esta semana</h3>${D.plan ? `<p class="cb-plan">${esc(D.plan)}</p>` : ''}<ol class="cb-foco">${foco || '<li>Sin datos en este corte.</li>'}</ol></div>
             <div class="cb-card"><h3>📎 Información adicional</h3>${emb}${tiempo}${resumen}</div></div>`;
-        $('cabBody').innerHTML = juegoH + abajo;
+        $('cabBody').innerHTML = cabina3(D, F, J, T, mio, tot); // v3: un solo avión (los pilotos 2–4 y el armado anterior quedan sin usar)
     }
 
     async function cargar(s) {
