@@ -1286,7 +1286,24 @@
 .c5-mode span{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700;letter-spacing:2px;color:#f3c969;font-size:13px}.c5-mode small{color:#aab4cc;font-size:12px}
 .c5-click{cursor:pointer;transition:transform .12s,box-shadow .12s}.c5-click:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(243,201,105,.55),0 0 14px rgba(243,201,105,.22)!important}
 .c4 .cb2-ins.c5-click:before,.c4 .c4-lz>.c5-click:before{content:"ⓘ";position:absolute;right:6px;bottom:4px;font-size:10px;color:#f3c969;opacity:.65;z-index:2}
-.c4 .c3-ate{grid-column:1/-1}
+.c4 .c3-ate{grid-column:auto}
+/* v6 (10/12): calidad compacta, araña en el parabrisas, seguimiento en una línea */
+.c6-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}.c6-k>div{background:#070b12;border:1px solid #1f2735;border-radius:10px;padding:6px 6px 5px;text-align:center;font-family:"IBM Plex Mono",ui-monospace,monospace}
+.c6-k small{display:block;font-size:8.5px;letter-spacing:1px;color:#8f9ab3}.c6-k b{display:block;font-size:18px;line-height:1.2}.c6-k em{display:block;font-style:normal;font-size:9.5px;color:#aab4cc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c6-k .ok b{color:#5ff0b0}.c6-k .warn b{color:#ffd23f}.c6-k .bad b{color:#ff6b78}.c6-k .meta b{color:#ffd23f}.c6-k .best b{color:#3ecf8e}.c6-k .avg b{color:#5aa9ff}
+.c6-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10px;color:#9aa6c2;margin-top:2px}.c6-leg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.c6-leg i.d{height:0;border-top:2px dashed}
+.c6-et{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}.c6-et button{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid #232c3b;background:#0b0f17;border-radius:9px;padding:5px 9px;color:#cfd6ea;font:12px Lexend,sans-serif;cursor:pointer}
+.c6-et b{font-family:"IBM Plex Mono",ui-monospace,monospace}.c6-et .ok b{color:#5ff0b0}.c6-et .warn b{color:#ffd23f}.c6-et .bad b{color:#ff6b78}
+.c6-ate .cb2-tbtn{margin-top:8px}
+.c4 .c3-wind .c3-hud{flex-direction:row;align-items:center;gap:14px}.c4 .c3-wind .c3-top{flex-direction:column;flex:0 0 36%;gap:10px}.c4 .c3-wind .c3-chips{flex-wrap:wrap}
+.c6-spw{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}.c6-st{font:700 10px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:1.6px;color:#bfffe0;text-shadow:0 0 6px rgba(95,240,176,.6)}
+.c6-spi{width:100%;max-width:250px;height:auto;filter:drop-shadow(0 0 6px rgba(95,240,176,.35))}.c6-sl{font:600 9.5px Lexend,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:2.5px}
+.c6-sf{font-size:11px;color:#ffe08a;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.c6-seg{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:8px 14px!important}.c6-sh{font:700 11px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:1.5px;color:#f3c969;white-space:nowrap}.c6-sh b{margin-left:6px;color:#7dffc4}
+.c6-sl2{display:flex;flex-wrap:wrap;gap:6px;flex:1}.c6-sl2>div{display:flex;align-items:center;gap:5px;background:#0b0f17;border:1px solid #232c3b;border-radius:99px;padding:4px 10px;font-size:11.5px;color:#cfd6ea}
+.c6-sl2 i{width:8px;height:8px;border-radius:50%;background:#9aa6c2}.c6-sl2 .ok i{background:#3ecf8e}.c6-sl2 .warn i{background:#f5b83d}.c6-sl2 .bad i{background:#ff5d6c}.c6-sl2 b{font-family:"IBM Plex Mono",ui-monospace,monospace;color:#fff}.c6-sl2 small{color:#8f9ab3}
+@media (max-width:1250px){.c4 .c6-ate{grid-column:1/-1}}
+@media (max-width:760px){.c4 .c3-wind .c3-hud{flex-direction:column}.c4 .c3-wind .c3-top{flex:none;width:100%}.c6-k{grid-template-columns:1fr 1fr}.c6-seg{flex-direction:column;align-items:flex-start}}
 .c5-crec{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px}
 .c5-mfd{background:#05080e;border:1px solid #1f2735;border-radius:12px;padding:8px 10px 6px;box-shadow:inset 0 0 0 3px #090c12,inset 0 0 26px rgba(0,0,0,.8);position:relative;overflow:hidden}
 .c5-mfd:after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.05),transparent 30%),repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px);pointer-events:none}
@@ -4287,6 +4304,63 @@ window.CJ={init,ORIG};
             <div class="c5-side">${lado}<div class="c5-last"><small>ÚLTIMA EVALUACIÓN</small><b>${u.ft}</b><span>${u.sc}% ${u.sc - p.sc > 0 ? '▲' : u.sc - p.sc < 0 ? '▼' : '='} ${Math.abs(u.sc - p.sc)}</span></div></div></div>
           <div class="c5-chips">${chips}</div><p class="c3-sub">👆 Toca cada etapa para ver de qué trata, un ejemplo y su valor ideal.</p>`;
     }
+    // ---------- v6 (10/12 06:15): calidad compacta (total vs mejor vs equipo vs meta), araña de gestión comercial, seguimiento en una línea ----------
+    function refCal(A) {
+        const R = (A && A.rows || []).filter(r => r.D && r.D.cal != null);
+        if (!R.length) return null;
+        const best = R.slice().sort((a, b) => b.D.cal - a.D.cal)[0];
+        return { best: best.D.cal, bestN: best.D.nombre, avg: Math.round(R.reduce((a, r) => a + r.D.cal, 0) / R.length) };
+    }
+    function graficoCal(H, ref) {
+        const W = 420, Ht = 180, l = 30, r = 12, t = 12, b = 24, n = H.length;
+        const vs = H.map(h => h.sc).concat(ref ? [ref.best, ref.avg] : []).filter(v => v != null), lo = Math.max(40, Math.min(70, Math.floor((Math.min(...vs) - 5) / 10) * 10));
+        const X = i => l + (n === 1 ? (W - l - r) / 2 : i * (W - l - r) / (n - 1)), Y = v => t + (100 - Math.max(lo, Math.min(100, v))) / (100 - lo) * (Ht - t - b);
+        let s = `<svg class="c5-chart" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Tu puntaje de calidad frente a la meta, el mejor asesor y el promedio del equipo">`;
+        for (let g = lo; g <= 100; g += 10) s += `<line x1="${l}" x2="${W - r}" y1="${Y(g)}" y2="${Y(g)}" stroke="rgba(120,200,255,.08)"/><text x="${l - 5}" y="${Y(g) + 3.5}" text-anchor="end" class="c5-ax">${g}</text>`;
+        const hl = (v, col, dash) => `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${col}" stroke-dasharray="${dash}" stroke-width="1.6"/>`;
+        s += hl(85, '#ffd23f', '6 4');
+        if (ref) { s += hl(ref.best, '#3ecf8e', '2 3'); s += hl(ref.avg, '#5aa9ff', '2 3'); }
+        H.forEach((h, i) => { if (n <= 8 || i % 2 === 0 || i === n - 1) s += `<text x="${X(i)}" y="${Ht - 7}" text-anchor="middle" class="c5-ax">${h.ft}</text>`; });
+        const ps = H.map((h, i) => [X(i), Y(h.sc)]);
+        s += `<polyline points="${ps.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#f3c969" stroke-width="3" stroke-linejoin="round"/>`;
+        H.forEach((h, i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(h.sc).toFixed(1)}" r="${i === n - 1 ? 5 : 3}" fill="${h.sc >= 85 ? '#3ecf8e' : h.sc >= 75 ? '#f5b83d' : '#ff6b6b'}" stroke="#05080f" stroke-width="1.5"><title>${h.ft}: ${h.sc}%</title></circle>`; });
+        return s + '</svg>';
+    }
+    function calidadV6(F, D, A) {
+        const H = historialCal(D).slice(-10), ref = refCal(A);
+        const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
+        const u = H[H.length - 1], p = H[H.length - 2];
+        const kpis = `<div class="c6-k">
+            <div class="${calE}" data-info="Calidad promedio"><small>TU PROMEDIO</small><b>${D.cal != null ? D.cal + '%' : '—'}</b>${u ? `<em>última ${u.sc}%${p ? (u.sc > p.sc ? ' ▲' : u.sc < p.sc ? ' ▼' : '') : ''}</em>` : ''}</div>
+            <div class="meta"><small>META</small><b>85%</b><em>${D.cal != null ? (D.cal >= 85 ? 'cumplida' : 'faltan ' + (85 - D.cal) + ' pts') : ''}</em></div>
+            <div class="best"><small>MEJOR ASESOR</small><b>${ref ? ref.best + '%' : '—'}</b><em>${ref ? esc(ref.bestN) : ''}</em></div>
+            <div class="avg"><small>PROMEDIO EQUIPO</small><b>${ref ? ref.avg + '%' : '—'}</b><em>${ref && D.cal != null ? (D.cal >= ref.avg ? 'estás arriba' : 'estás debajo') : ''}</em></div></div>`;
+        const graf = H.length >= 2 ? `<div class="c5-mfd">${graficoCal(H, ref)}<div class="c6-leg"><span><i style="background:#f3c969"></i>Tu puntaje</span><span><i class="d" style="border-color:#ffd23f"></i>Meta</span><span><i class="d" style="border-color:#3ecf8e"></i>Mejor</span><span><i class="d" style="border-color:#5aa9ff"></i>Equipo</span></div></div>` : atencionBarras(F, D);
+        const et = F.A.length ? `<div class="c6-et">${F.A.map(a => `<button class="${a.e}" data-info="${esc(a.n)}"><span>${esc(a.n)}</span><b>${a.v == null ? '—' : a.v + '%'}</b></button>`).join('')}</div>` : '';
+        return kpis + graf + et;
+    }
+    function aranaGestion(D) {
+        const K = [['VOL', 'Llamadas'], ['RIT', 'Ritmo PRE'], ['PRG', 'Programa'], ['FRE', 'Recientes'], ['CIE', 'Cierre PRE'], ['CHT', 'Chats'], ['DIS', 'Time out'], ['FDC', 'F. de cola']];
+        const ax = K.filter(k => D.q && D.q[k[0]] && D.q[k[0]].f != null).map(k => ({ k: k[0], n: k[1], f: Math.max(0, Math.min(1, D.q[k[0]].f)), e: D.q[k[0]].e, v: D.q[k[0]].v, m: D.q[k[0]].m }));
+        if (D.punt != null) ax.push({ k: 'PUN', n: 'Puntual', f: Math.max(0, Math.min(1, D.punt / 100)), e: D.punt >= 95 ? 'ok' : D.punt >= 85 ? 'warn' : 'bad', v: D.punt + '%', m: '95%' });
+        if (ax.length < 3) return '';
+        const S = 260, c = S / 2, R = 88, N = ax.length, P = (i, f) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N; return [c + Math.cos(a) * R * f, c + Math.sin(a) * R * f]; };
+        const CO = { ok: '#5ff0b0', warn: '#ffd23f', bad: '#ff6b78', na: '#9aa6c2' };
+        let s = `<svg viewBox="0 0 ${S} ${S}" class="c6-spi" role="img" aria-label="Gestión comercial: cada indicador frente a su meta">`;
+        [.25, .5, .75, 1].forEach(g => { s += `<polygon points="${ax.map((_, i) => P(i, g).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="rgba(160,255,210,${g === 1 ? .55 : .16})" stroke-width="${g === 1 ? 1.4 : 1}" ${g === 1 ? 'stroke-dasharray="4 3"' : ''}/>`; });
+        ax.forEach((a, i) => { const q = P(i, 1); s += `<line x1="${c}" y1="${c}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="rgba(160,255,210,.14)"/>`; });
+        s += `<polygon points="${ax.map((a, i) => P(i, Math.max(.04, a.f)).map(v => v.toFixed(1)).join(',')).join(' ')}" fill="rgba(95,240,176,.22)" stroke="#5ff0b0" stroke-width="2" stroke-linejoin="round"/>`;
+        ax.forEach((a, i) => { const q = P(i, Math.max(.04, a.f)), L = P(i, 1.24); s += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="3.6" fill="${CO[a.e] || CO.na}"><title>${esc(a.n)}: ${esc(a.v)} / meta ${esc(a.m)}</title></circle><text x="${L[0].toFixed(1)}" y="${(L[1] + 3).toFixed(1)}" text-anchor="middle" class="c6-sl" fill="${CO[a.e] || CO.na}">${esc(a.n)}</text>`; });
+        const peor = ax.filter(a => a.e === 'bad').map(a => a.n);
+        return `<div class="c6-spw"><div class="c6-st">GESTIÓN COMERCIAL · vs meta</div>${s}</svg><div class="c6-sf">${peor.length ? '⚠ Falla en: ' + peor.slice(0, 3).map(esc).join(' · ') : '✓ Todo cerca o en meta'}</div></div>`;
+    }
+    function seguimientoLinea(F, J) {
+        const it = [];
+        F.S.forEach(x => it.push({ n: x.n, v: x.v, m: x.m, e: x.e }));
+        if (F.ttm) it.push({ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e });
+        F.C.forEach(x => it.push({ n: x.n, v: x.v + '%', m: x.m + '%', e: x.e }));
+        return `<section class="c3-box c6-seg"><div class="c6-sh">🔁 SEGUIMIENTO <b>${Math.round(tanque(J, 'seg') * 20)}/20</b></div><div class="c6-sl2">${it.map(x => `<div class="${x.e}" data-info="${esc(x.n)}"><i></i><span>${esc(x.n)}</span><b>${esc(String(x.v))}</b><small>/ ${esc(String(x.m))}</small></div>`).join('')}</div></section>`;
+    }
     // Ficha de cada indicador
     const INFO = {
         'Ganar confianza': { q: 'Los primeros segundos de la llamada: saludas, te presentas con tu nombre y el de la UC, dices por qué llamas y generas un trato cercano.', ej: '«Hola María, te saluda Luis de la Universidad Continental. Vi que te interesa Derecho a distancia, ¿tienes 2 minutos?»', ideal: '85 % o más en cada evaluación (pesa 15 % del puntaje).', b: 'El cliente te escucha, responde con confianza y acepta seguir la conversación.', m: 'Si fallas aquí, el cliente cuelga rápido o responde a la defensiva: pierdes la llamada antes de empezar.' },
@@ -4376,8 +4450,10 @@ window.CJ={init,ORIG};
         const full = cabina3(D, F, J, T, mio, tot);
         const tmp = document.createElement('div'); tmp.innerHTML = full;
         const pick = s => { const e = tmp.querySelector(s); return e ? e.outerHTML : ''; };
-        const wind = pick('.c3-wind'), ges = pick('.c3-ges'), mot = pick('.c3-mot'), seg = pick('.c3-seg');
-        const ate = `<section class="c3-box c3-ate"><div class="c3-h">🎧 CALIDAD · ATENCIÓN <span>${Math.round(tanque(J, 'ate') * 20)}/20</span></div>${calidadCrec(F, D)}<button class="cb2-tbtn" onclick="cabTab('tec')">🎮 Árbol de técnicas <b>${mio} de ${tot}</b> ▸</button></section>`;
+        const wEl = tmp.querySelector('.c3-wind'); if (wEl) { wEl.querySelectorAll('.c3-foco, .c3-hal, .c3-hn').forEach(e => e.remove()); const hud = wEl.querySelector('.c3-hud'); if (hud) hud.insertAdjacentHTML('beforeend', aranaGestion(D)); }
+        const wind = pick('.c3-wind'), ges = pick('.c3-ges'), mot = pick('.c3-mot');
+        const seg = seguimientoLinea(F, J);
+        const ate = `<section class="c3-box c3-ate c6-ate"><div class="c3-h">🎧 CALIDAD · ATENCIÓN <span>${Math.round(tanque(J, 'ate') * 20)}/20</span></div>${calidadV6(F, D, A)}<button class="cb2-tbtn" onclick="cabTab('tec')">🎮 Árbol de técnicas <b>${mio} de ${tot}</b> ▸</button></section>`;
         const left = `<section class="c3-box c4-left"><div class="c3-h">✅ DISCIPLINA <span>${J.nc} de 4</span></div>${luces(D, J)}<div class="c3-h" style="margin-top:12px">👉 PRÓXIMO PASO</div>${proximo(D, F, J, st)}</section>`;
         const right = `<section class="c3-box c4-right" id="c4Right">${panelProp(D, J, st, prop, A)}</section>`;
         const mfdEl = tmp.querySelector('.c3-mfd');
@@ -4388,7 +4464,7 @@ window.CJ={init,ORIG};
             let tab = 'inf'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'inf'; } catch (e) {}
             mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(p => { p.hidden = p.dataset.p !== tab; });
         }
-        const html = `${sel}<div class="gq c3 c4">${top}${left}${wind}${right}${ges}${mot}${ate}${seg.replace('c3-box c3-seg', 'c3-box c3-seg c4-seg')}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
+        const html = `${sel}<div class="gq c3 c4">${top}${left}${wind}${right}${ges}${mot}${ate}${seg}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
         if (!A && (prop === 'C' || prop === 'D')) todos().then(() => { if (slug && cache[slug] && getProp() === prop) pintar(cache[slug]); });
         else if (!A) todos().then(() => { const g = document.getElementById('c4Gre'); if (g) g.innerHTML = rankGremios(ALL); });
         return html;
