@@ -766,6 +766,22 @@
         });
         root.querySelectorAll('[data-info]').forEach(el => el.classList.add('c5-click'));
     }
+    // v7b: en verde, «Mantén» + a quién de tu gremio puedes ayudar en ese indicador
+    const QK = { 'Llamadas por día': 'VOL', 'Ritmo de PRE': 'RIT', 'Programa': 'PRG', 'Leads recientes': 'FRE', 'Cierre de PRE': 'CIE', 'Chats que preinscribe': 'CHT', 'Time out': 'DIS', 'Fuera de cola': 'FDC' };
+    function flojo(r, k) {
+        const D = r.D || {};
+        if (QK[k]) { const q = D.q && D.q[QK[k]]; return q ? q.e === 'bad' || q.e === 'warn' : false; }
+        if (k === 'Calidad promedio' || ETQ.some(e => e[1] === k)) return D.cal != null && D.cal < 85;
+        if (k === 'Puntualidad') return D.punt != null && D.punt < 95;
+        return false;
+    }
+    function manten(k) {
+        const base = 'Sigue igual: cuida este número cada día de la semana.';
+        if (!ALL) return esc(base);
+        const me = ALL.rows.find(r => r.s === slug); if (!me) return esc(base);
+        const mates = ALL.rows.filter(r => r.g === me.g && r.s !== slug && flojo(r, k)).map(r => r.D.nombre);
+        return mates.length ? `${esc(base)} Tu gremio suma si ayudas a <u>${mates.slice(0, 2).map(esc).join(' y ')}</u>: cuéntale cómo lo haces.` : `${esc(base)} Todo tu gremio está bien aquí: mantengan la racha.`;
+    }
     window.cabInfo = function (k, el) {
         let I = INFO[k]; if (!I) return; if (I.alias) { k = I.alias; I = INFO[k]; }
         const D = cache[slug] || {}, lns = el ? (el.innerText || '').split('\n').map(x => x.trim()).filter(Boolean) : [];
@@ -782,7 +798,7 @@
             <p class="c7-q">${esc(corto(I.q))}</p>
             <div class="c7-row"><small>🎯 META</small><b>${metaEl ? esc(metaEl.replace(/^meta/i, 'Tu meta:')) + (/ficha|cabina/i.test(I.ideal) ? '' : ' · ' + esc(corto(I.ideal))) : esc(corto(I.ideal))}</b></div>
             ${est[0] ? `<div class="c7-row ${est[0]}"><small>${est[1]}</small><b>${esc(corto(est[2]))}</b></div>` : ''}
-            ${I.a ? `<div class="c7-row go"><small>➜ QUÉ HACER</small><b>${esc(I.a)}</b></div>` : ''}${hist}</div>`;
+            ${est[0] === 'ok' ? `<div class="c7-row go"><small>✅ MANTÉN</small><b>${manten(k)}</b></div>` : I.a ? `<div class="c7-row go"><small>➜ QUÉ HACER</small><b>${esc(I.a)}</b></div>` : ''}${hist}</div>`;
         m.hidden = false;
     };
     document.addEventListener('click', e => { const t = e.target.closest('#cabBody [data-info]'); if (!t) return; const b = e.target.closest('button'); if (b && b !== t) return; cabInfo(t.dataset.info, t); });
