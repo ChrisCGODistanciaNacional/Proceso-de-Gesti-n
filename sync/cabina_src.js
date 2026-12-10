@@ -577,7 +577,7 @@
         return ALL;
     }
     window.cabGremiosPropuestos = async () => { const A = await todos(); const o = {}; A.grem.forEach(x => { o[x.g[0]] = x.m.map(r => r.s); }); return o; };
-    function getProp() { let p = 'A'; try { p = localStorage.getItem('cgo_cab_prop') || 'A'; } catch (e) {} return PROPS.some(x => x[0] === p) ? p : 'A'; }
+    function getProp() { return 'D'; } // v5 (10/12): se eligió la propuesta D · Gremios
     window.cabProp = p => { try { localStorage.setItem('cgo_cab_prop', p); } catch (e) {} if (slug && cache[slug]) pintar(cache[slug]); };
     // barra horizontal con hitos y un avión que avanza
     function escalaBar(o) {
@@ -625,6 +625,104 @@
         return `<div class="c4-at"><div class="c4-eq">${F.A.map(a => `<div class="${a.e}"><div class="c4-eqt"><i style="height:${Math.max(3, Math.min(100, a.v || 0))}%"></i><u></u></div><b>${a.v == null ? '—' : a.v + '%'}</b><small>${esc(a.n)}</small></div>`).join('')}</div>
           ${D.cal != null ? `<div class="c3-cal ${calE}"><b>${D.cal}%</b><small>promedio<br>meta 85 %<br>última ${D.calUlt != null ? D.calUlt + '%' : '—'}</small></div>` : ''}</div>`;
     }
+    // ---------- v5 (10/12): calidad como cuadro de crecimiento + ficha de cada indicador al hacer clic ----------
+    let PVD = null;
+    async function pvData() {
+        if (PVD) return PVD;
+        try { const r = await fetch('../Propuesta-de-Valor/data.json?v=' + Date.now(), { cache: 'no-store' }); PVD = r.ok ? await r.json() : { evaluacion: [] }; } catch (e) { PVD = { evaluacion: [] }; }
+        return PVD;
+    }
+    const plano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+    const ETQ = [['conf', 'Ganar confianza', '#5aa9ff', 15], ['nec', 'Identificar necesidades', '#a77cff', 26], ['sol', 'Solucionar problemas', '#3ecf8e', 36], ['cie', 'Cerrar', '#ff9f5a', 23]];
+    function historialCal(D) {
+        const ev = (PVD && PVD.evaluacion) || []; if (!ev.length) return [];
+        const a = idx && idx.asesores ? idx.asesores.find(x => x.s === (D._s || slug)) : null;
+        const mio = plano((a && a.n) || D.full || D.nombre);
+        const nombres = [...new Set(ev.map(r => r.ASESOR).filter(Boolean))];
+        let best = null, bs = 0; nombres.forEach(n => { const t = plano(n), s = mio.filter(w => t.includes(w)).length; if (s > bs) { bs = s; best = n; } });
+        if (!best || bs < 2) return [];
+        const pc = v => { const m = String(v == null ? '' : v).replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? Math.round(parseFloat(m[0])) : null; };
+        const fe = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+        const key = n => Object.keys(ev[0]).find(k => k.startsWith(n) && !/Fortaleza|Oportunidad/.test(k));
+        const K = ETQ.map(e => key(e[1]));
+        return ev.filter(r => r.ASESOR === best).map(r => ({ f: fe(r.Fecha || r['FECHA DE EVA.']), ft: String(r.Fecha || '').slice(0, 5), sc: pc(r['Score cualitativo']), e: K.map(k => k ? pc(r[k]) : null), ev: r.Evaluador || '' }))
+            .filter(x => x.f && x.sc != null).sort((a, b) => a.f - b.f);
+    }
+    function graficoCrec(H) {
+        const W = 560, Ht = 200, l = 34, r = 24, t = 14, b = 30, n = H.length;
+        const vs = H.flatMap(h => [h.sc, ...h.e]).filter(v => v != null), lo = Math.max(40, Math.min(60, Math.floor((Math.min(...vs) - 5) / 10) * 10));
+        const X = i => l + (n === 1 ? (W - l - r) / 2 : i * (W - l - r) / (n - 1)), Y = v => t + (100 - Math.max(lo, Math.min(100, v))) / (100 - lo) * (Ht - t - b);
+        let s = `<svg class="c5-chart" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Crecimiento de calidad en las últimas ${n} evaluaciones">`;
+        s += `<rect x="${l}" y="${Y(75)}" width="${W - l - r}" height="${Ht - b - Y(75)}" fill="rgba(255,93,108,.07)"/>`;
+        for (let g = lo; g <= 100; g += 10) s += `<line x1="${l}" x2="${W - r}" y1="${Y(g)}" y2="${Y(g)}" stroke="rgba(120,200,255,.10)"/><text x="${l - 6}" y="${Y(g) + 3.5}" text-anchor="end" class="c5-ax">${g}</text>`;
+        s += `<line x1="${l}" x2="${W - r}" y1="${Y(85)}" y2="${Y(85)}" stroke="#ffd23f" stroke-dasharray="5 4" stroke-width="1.4"/><text x="${W - r}" y="${Y(85) - 4}" text-anchor="end" class="c5-ax c5-meta">META 85</text>`;
+        H.forEach((h, i) => { if (n <= 10 || i % 2 === 0 || i === n - 1) s += `<text x="${X(i)}" y="${Ht - 10}" text-anchor="middle" class="c5-ax">${h.ft}</text>`; });
+        ETQ.forEach((e, k) => { const p = H.map((h, i) => h.e[k] == null ? null : [X(i), Y(h.e[k])]).filter(Boolean); if (p.length > 1) s += `<polyline class="c5-ln" data-k="${e[0]}" points="${p.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${e[2]}" stroke-width="1.6" stroke-opacity=".75" stroke-linejoin="round"/>`; });
+        const ps = H.map((h, i) => [X(i), Y(h.sc)]);
+        s += `<polygon points="${ps.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')} ${X(n - 1).toFixed(1)},${Ht - b} ${X(0).toFixed(1)},${Ht - b}" fill="url(#c5g)" opacity=".5"/>`;
+        s += `<defs><linearGradient id="c5g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f" stop-opacity=".35"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></linearGradient></defs>`;
+        s += `<polyline points="${ps.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linejoin="round" filter="drop-shadow(0 0 4px rgba(255,210,63,.6))"/>`;
+        H.forEach((h, i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(h.sc).toFixed(1)}" r="${i === n - 1 ? 5 : 3.2}" fill="${h.sc >= 85 ? '#3ecf8e' : h.sc >= 75 ? '#f5b83d' : '#ff6b6b'}" stroke="#05080f" stroke-width="1.5"><title>${h.ft}: ${h.sc}%${h.ev ? ' · ' + esc(h.ev) : ''}</title></circle>`; });
+        return s + '</svg>';
+    }
+    function calidadCrec(F, D) {
+        const H = historialCal(D).slice(-10);
+        const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
+        const lado = D.cal != null ? `<div class="c3-cal ${calE}" data-info="Calidad promedio"><b>${D.cal}%</b><small>promedio<br>meta 85 %<br>última ${D.calUlt != null ? D.calUlt + '%' : '—'}</small></div>` : '';
+        if (H.length < 2) return atencionBarras(F, D);
+        const u = H[H.length - 1], p = H[H.length - 2], k3 = Math.min(3, Math.floor(H.length / 2));
+        const avg = a => a.reduce((x, y) => x + y, 0) / a.length, ant = avg(H.slice(0, k3).map(h => h.sc)), rec = avg(H.slice(-k3).map(h => h.sc)), dt = Math.round(rec - ant);
+        const tend = dt >= 3 ? ['up', `▲ Subiendo +${dt} pts`] : dt <= -3 ? ['down', `▼ Bajando ${dt} pts`] : ['flat', '◆ Estable'];
+        const chips = ETQ.map((e, k) => { const v = u.e[k], pv = p.e[k], d = v != null && pv != null ? v - pv : null, st = v == null ? 'na' : v >= 85 ? 'ok' : v >= 75 ? 'warn' : 'bad';
+            return `<button class="c5-chip ${st}" style="--lc:${e[2]}" data-info="${esc(e[1])}" data-k="${e[0]}"><i></i><span>${esc(e[1])}<small>pesa ${e[3]} %</small></span><b>${v == null ? '—' : v + '%'}</b><em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d == null ? '' : d > 0 ? '▲' + d : d < 0 ? '▼' + Math.abs(d) : '='}</em></button>`; }).join('');
+        return `<div class="c5-crec"><div class="c5-mfd"><div class="c5-mh"><span>CRECIMIENTO · ÚLTIMAS ${H.length} EVALUACIONES</span><em class="${tend[0]}">${tend[1]}</em></div>${graficoCrec(H)}
+              <div class="c5-leg"><span><i style="background:#ffd23f"></i>Puntaje total</span>${ETQ.map(e => `<span><i style="background:${e[2]}"></i>${esc(e[1])}</span>`).join('')}</div></div>
+            <div class="c5-side">${lado}<div class="c5-last"><small>ÚLTIMA EVALUACIÓN</small><b>${u.ft}</b><span>${u.sc}% ${u.sc - p.sc > 0 ? '▲' : u.sc - p.sc < 0 ? '▼' : '='} ${Math.abs(u.sc - p.sc)}</span></div></div></div>
+          <div class="c5-chips">${chips}</div><p class="c3-sub">👆 Toca cada etapa para ver de qué trata, un ejemplo y su valor ideal.</p>`;
+    }
+    // Ficha de cada indicador
+    const INFO = {
+        'Ganar confianza': { q: 'Los primeros segundos de la llamada: saludas, te presentas con tu nombre y el de la UC, dices por qué llamas y generas un trato cercano.', ej: '«Hola María, te saluda Luis de la Universidad Continental. Vi que te interesa Derecho a distancia, ¿tienes 2 minutos?»', ideal: '85 % o más en cada evaluación (pesa 15 % del puntaje).', b: 'El cliente te escucha, responde con confianza y acepta seguir la conversación.', m: 'Si fallas aquí, el cliente cuelga rápido o responde a la defensiva: pierdes la llamada antes de empezar.' },
+        'Identificar necesidades': { q: 'Preguntas antes de ofrecer: trabajo, horario, carrera, para qué quiere estudiar y qué le preocupa.', ej: '«¿Trabajas actualmente? ¿En qué horario te quedaría mejor estudiar? ¿Qué te motiva a empezar este año?»', ideal: '85 % o más (pesa 26 %).', b: 'Sabes exactamente qué beneficio mostrar y el cliente siente que lo entiendes.', m: 'Hablas de precios y requisitos sin saber qué busca: aparecen más objeciones y «lo voy a pensar».' },
+        'Solucionar problemas': { q: 'Conectas la propuesta de valor con lo que te dijo y respondes sus dudas u objeciones. Es la etapa que más pesa.', ej: '«Como trabajas de día, las clases grabadas te permiten estudiar en la noche y no pierdes ninguna sesión.»', ideal: '85 % o más (pesa 36 %, la más importante).', b: 'El cliente ve que la carrera encaja con su vida y avanza a preinscribirse o pagar.', m: 'Las dudas quedan abiertas, el cliente compara con otras opciones y se enfría.' },
+        'Cerrar': { q: 'Dejas un siguiente paso concreto (día y hora), registras el compromiso y te despides con tu nombre y el de la UC.', ej: '«Te registro ahora y el jueves a las 7 pm te llamo para tu evaluación. Soy Luis, de la Continental.»', ideal: '85 % o más (pesa 23 %).', b: 'El lead queda programado con fecha: sube la conversión a postulante y matrícula.', m: 'La llamada termina en «te escribo luego»: el lead se enfría y hay que empezar de nuevo.' },
+        'Calidad promedio': { q: 'Promedio de tus llamadas evaluadas por calidad. Junta las 4 etapas con su peso: confianza 15 %, necesidades 26 %, soluciones 36 % y cierre 23 %.', ej: 'Si sacas 100 en confianza, 80 en necesidades, 75 en soluciones y 80 en cierre, tu puntaje es ≈ 81 %.', ideal: '85 % o más. Menos de 75 % enciende el piloto de Disciplina.', b: 'Llamadas bien hechas convierten más con los mismos leads.', m: 'Con calidad baja se gastan leads: llamas mucho pero matriculas poco.' },
+        'Calidad': { alias: 'Calidad promedio' },
+        'Llamadas por día': { q: 'Cuántas llamadas haces en promedio por día en Genesys.', ej: 'Si en la semana hiciste 650 llamadas en 5 días, tu promedio es 130 por día.', ideal: 'La meta que marca tu cabina (≈130 por día).', b: 'Más contactos útiles = más preinscritos y más oportunidades de cierre.', m: 'Pocas llamadas dejan leads frescos sin atender. Ojo: muchas llamadas muy cortas tampoco sirven.' },
+        'Ritmo de PRE': { q: 'Cuántos preinscritos logras por día en el mes.', ej: '0,9 por día en 20 días = 18 preinscritos.', ideal: 'Lo que necesitas por día para llegar a tu meta de matrículas (lo indica tu ficha).', b: 'Un buen ritmo de PRE asegura el embudo de la próxima semana.', m: 'Si el ritmo baja, en 2–3 semanas faltan postulantes y matrículas.' },
+        'Time out': { q: 'Tiempo que el sistema te marca en pausa o sin tipificar la llamada a tiempo.', ej: 'Si terminas la llamada y no tipificas, Genesys corta por time out y ese tiempo no cuenta.', ideal: 'Por debajo del máximo que marca tu cabina (cuanto menos, mejor).', b: 'Más tiempo disponible para recibir y hacer llamadas.', m: 'Mucho time out baja tus llamadas y enciende el piloto de Disciplina.' },
+        'Fuera de cola': { q: 'Tiempo que estás conectado pero fuera de la cola de llamadas.', ej: 'Salir de la cola 20 minutos para hacer chats sin avisar.', ideal: 'Por debajo del máximo de tu cabina; avisa siempre a tu supervisor.', b: 'Estando en cola, el sistema te pasa leads frescos.', m: 'Fuera de cola los leads esperan, se enfrían o se los lleva otro.' },
+        'Chats que preinscribe': { q: 'De tus chats atendidos, cuántos terminan en preinscripción.', ej: 'De 20 chats, 3 preinscritos = 15 %.', ideal: 'La meta de tu ficha.', b: 'Aprovechas el canal que el cliente prefiere.', m: 'Chats sin cierre: pasa a llamada cuando el chat se estanque.' },
+        'Puntualidad': { q: '% de días que llegaste a tiempo a tu turno.', ej: '19 de 20 días puntual = 95 %.', ideal: '95 % o más.', b: 'Tomas los leads más frescos del inicio del turno y das el ejemplo.', m: 'Llegar tarde te quita los mejores leads y te puede dejar sin base en el corte.' },
+        'Programa': { q: 'Leads que dejas programados con fecha y hora de seguimiento.', ej: '«Te llamo el lunes 10 am» y queda registrado en el CRM.', ideal: 'La meta de tu ficha.', b: 'Seguimientos ordenados: no se te escapa ningún cliente.', m: 'Sin programación el lead queda en el aire y se enfría.' },
+        'Leads recientes': { q: 'Qué parte de tus llamadas van a leads nuevos (frescos) y no a leads muy llamados.', ej: 'De 100 llamadas, 60 a leads de los últimos 3 días.', ideal: 'La meta de tu ficha.', b: 'Los leads frescos convierten mucho más.', m: 'Insistir en leads muy llamados gasta tiempo con poca respuesta.' },
+        'Cierre de PRE': { q: 'De los preinscritos, cuántos avanzan (postulan o pagan).', ej: 'De 10 preinscritos, 5 postulan = 50 %.', ideal: 'La meta de tu ficha.', b: 'Tus preinscritos sí avanzan: menos esfuerzo por matrícula.', m: 'Preinscritos que no avanzan: revisa el cierre con fecha y el uso de ganchos.' },
+        'Time to market': { q: 'Días que pasan desde que llega el lead hasta que lo preinscribes.', ej: 'Lead del lunes preinscrito el miércoles = 2 días.', ideal: 'Igual o menos que la meta de tu ficha.', b: 'Rapidez = el cliente aún está interesado.', m: 'Mientras más días, más probable que elija otra opción.' },
+        'MATRÍCULAS': { q: 'Matrículas del mes contra tu meta. La aguja blanca es tu proyección a fin de mes.', ej: '8 de 22 al día 10 → proyección 11.', ideal: 'Proyectar tu meta completa (100 %).', b: 'Es la venta real: lo que cuenta para tu comisión.', m: 'Si la proyección queda corta, refuerza postulantes e ingresantes esta semana.' },
+        'POSTULANTES': { q: 'Postulantes del mes: clientes que ya rindieron o programaron su evaluación.', ej: '30 postulantes con meta 44.', ideal: 'El doble de tu meta de matrículas.', b: 'Asegura las matrículas de las próximas semanas.', m: 'Pocos postulantes hoy = pocas matrículas mañana.' }
+    };
+    const INFOK = Object.keys(INFO).sort((a, b) => b.length - a.length);
+    function decorar(root) {
+        if (!root) return;
+        root.querySelectorAll('.cb2-ins, .c4-lz > div, .c3-tk, .cb2-thr, .c4-eq > div').forEach(el => {
+            if (el.dataset.info) return; const tx = el.textContent || ''; const k = INFOK.find(x => tx.indexOf(x) >= 0); if (k) { el.dataset.info = k; }
+        });
+        root.querySelectorAll('[data-info]').forEach(el => el.classList.add('c5-click'));
+    }
+    window.cabInfo = function (k, el) {
+        let I = INFO[k]; if (!I) return; if (I.alias) { k = I.alias; I = INFO[k]; }
+        const D = cache[slug] || {}, val = el ? ((el.querySelector('b') || {}).textContent || '').trim() : '';
+        let hist = '';
+        const ei = ETQ.findIndex(e => e[1] === k);
+        if (ei >= 0 || k === 'Calidad promedio') { const H = historialCal(D).slice(-6); if (H.length) hist = `<div class="c5-mh2">Tus últimas evaluaciones</div><div class="c5-hist">${H.map(h => { const v = ei >= 0 ? h.e[ei] : h.sc; return `<div class="${v == null ? 'na' : v >= 85 ? 'ok' : v >= 75 ? 'warn' : 'bad'}"><i style="height:${Math.max(4, v || 0)}%"></i><b>${v == null ? '—' : v}</b><small>${h.ft}</small></div>`; }).join('')}</div>`; }
+        let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('.c5-x')) m.hidden = true; }); }
+        m.innerHTML = `<div class="c5-card" role="dialog" aria-label="${esc(k)}"><button class="c5-x" aria-label="Cerrar">✕</button><div class="c5-eye">INDICADOR DE TU CABINA</div><h3>${esc(k)}${val ? ` <span>${esc(val)}</span>` : ''}</h3>
+            <p class="c5-q">${esc(I.q)}</p><div class="c5-ej"><small>EJEMPLO</small>${esc(I.ej)}</div><div class="c5-id"><small>🎯 VALOR IDEAL</small><b>${esc(I.ideal)}</b></div>
+            <div class="c5-bm"><div class="ok"><small>✅ SI LO CUMPLES</small>${esc(I.b)}</div><div class="bad"><small>⚠️ SI NO LO CUMPLES</small>${esc(I.m)}</div></div>${hist}</div>`;
+        m.hidden = false;
+    };
+    document.addEventListener('click', e => { const t = e.target.closest('#cabBody [data-info]'); if (!t) return; const b = e.target.closest('button'); if (b && b !== t) return; cabInfo(t.dataset.info, t); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('c5Modal'); if (m) m.hidden = true; } });
     function panelProp(D, J, st, prop, A) {
         const fm = x => Math.round(x).toLocaleString('es-PE');
         if (prop === 'A') return `<div class="c3-h">⭐ TUS 5 ESTRELLAS <span>${st.filter(s => s.ok).length} de 5</span></div><div class="c4-st">${st.map(s => `<div class="${s.ok ? 'ok' : 'no'}"><em>${s.ok ? '⭐' : '☆'}</em><b>${s.ic} ${esc(s.n)}</b><div><i style="width:${Math.round(Math.min(1, s.v) * 100)}%"></i><u></u></div><small>${s.k === 'dis' ? J.nc + ' de 4 requisitos' : Math.round(s.v * 100) + ' % · estrella desde 75 %'}</small></div>`).join('')}</div>`;
@@ -657,13 +755,13 @@
             C: ['🏆 Liga', ['Todos compiten con el mismo puntaje (4 tanques: motores 40, gestión 20, atención 20, seguimiento 20).', 'Divisiones por puesto de la semana: Diamante top 3 · Oro 4–8 · Plata 9–13 · Bronce 14–18 · Aprendiz el resto.', 'El primero de cada división sube y el último baja la semana siguiente.', 'Motiva a los competitivos; úsala con cuidado para que no se sienta como exposición pública.']],
             D: ['🛡️ Gremios', ['Juegas con las 5 estrellas (propuesta A) y además perteneces a un gremio de 4–5 asesores (A a E), mezclando HYO y MIR.', 'Cada estrella de un integrante suma +1 al gremio en esa cualidad; si todos la logran, +1 extra.', `Tu bono: +${GXP} XP por cada punto de tu gremio. El gremio campeón del mes gana un premio grupal.`, 'Así los fuertes en un frente ayudan a los que les falta: la cabina te dice a quién pedir apoyo y a quién ayudar.']]
         };
-        return PROPS.map(p => `<div class="${p[0] === prop ? 'on' : ''}"><h5>${p[0]} · ${T[p[0]][0]}</h5><ul>${T[p[0]][1].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+        return PROPS.filter(p => p[0] === prop).map(p => `<div class="${p[0] === prop ? 'on' : ''}"><h5>${p[0]} · ${T[p[0]][0]}</h5><ul>${T[p[0]][1].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
     }
     function cabina4(D, F, J, T, mio, tot) {
         const prop = getProp(), st = estrellas(J), A = ALL;
         const NB = barraNivel(D, J, st, prop, A), NV = NIVS[NB.lv];
         if (prop === 'D' && A) { const me = A.rows.find(r => r.s === slug), gg = me && A.grem.find(x => x.g[0] === me.g); if (gg) J = Object.assign({}, J, { XG: Object.assign({}, J.XG, { ganada: J.XG.ganada + gg.total * GXP, proy: J.XG.proy + gg.total * GXP }), xp: J.xp + gg.total * GXP }); }
-        const sel = `<div class="c4-props">${PROPS.map(p => `<button class="${p[0] === prop ? 'on' : ''}" onclick="cabProp('${p[0]}')"><b>${p[1]} ${p[0]} · ${p[2]}</b><small>${p[3]}</small></button>`).join('')}</div>`;
+        const sel = `<div class="c5-mode"><span>🛡️ MODO GREMIOS</span><small>Estrellas + equipo: tu gremio suma contigo · toca cualquier indicador para ver qué es y su valor ideal</small></div>`;
         const top = `<section class="c3-box c4-top"><div class="c4-lv" style="--c:${NV[2]}"><span class="c3-av">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b></div></div>
             <div class="c4-mid"><div class="c4-tx">${NB.txt}</div>${NB.html}<p class="c3-tip">${NB.falta}</p></div></section>
           <section class="c3-box c4-top c4-xpb"><div class="c4-lv"><span class="c3-av" style="--c:#a77cff">⚡</span><div><small>XP DEL MES${prop === 'D' ? ' · con bono de gremio' : ''}</small><b>${J.XG.ganada.toLocaleString('es-PE')}</b></div></div><div class="c4-mid">${xpPanel(J)}</div></section>`;
@@ -672,7 +770,7 @@
         const tmp = document.createElement('div'); tmp.innerHTML = full;
         const pick = s => { const e = tmp.querySelector(s); return e ? e.outerHTML : ''; };
         const wind = pick('.c3-wind'), ges = pick('.c3-ges'), mot = pick('.c3-mot'), seg = pick('.c3-seg');
-        const ate = `<section class="c3-box c3-ate"><div class="c3-h">🎧 ATENCIÓN <span>${Math.round(tanque(J, 'ate') * 20)}/20</span></div>${atencionBarras(F, D)}<button class="cb2-tbtn" onclick="cabTab('tec')">🎮 Árbol de técnicas <b>${mio} de ${tot}</b> ▸</button></section>`;
+        const ate = `<section class="c3-box c3-ate"><div class="c3-h">🎧 CALIDAD · ATENCIÓN <span>${Math.round(tanque(J, 'ate') * 20)}/20</span></div>${calidadCrec(F, D)}<button class="cb2-tbtn" onclick="cabTab('tec')">🎮 Árbol de técnicas <b>${mio} de ${tot}</b> ▸</button></section>`;
         const left = `<section class="c3-box c4-left"><div class="c3-h">✅ DISCIPLINA <span>${J.nc} de 4</span></div>${luces(D, J)}<div class="c3-h" style="margin-top:12px">👉 PRÓXIMO PASO</div>${proximo(D, F, J, st)}</section>`;
         const right = `<section class="c3-box c4-right" id="c4Right">${panelProp(D, J, st, prop, A)}</section>`;
         const mfdEl = tmp.querySelector('.c3-mfd');
@@ -783,14 +881,14 @@
             <div class="cb-card ok"><h3>💪 Fortalezas</h3><ul class="cb-bien">${bien || '<li>Sin datos en este corte.</li>'}</ul></div>
             <div class="cb-card bad"><h3>🎯 Oportunidades · tu foco esta semana</h3>${D.plan ? `<p class="cb-plan">${esc(D.plan)}</p>` : ''}<ol class="cb-foco">${foco || '<li>Sin datos en este corte.</li>'}</ol></div>
             <div class="cb-card"><h3>📎 Información adicional</h3>${emb}${tiempo}${resumen}</div></div>`;
-        $('cabBody').innerHTML = cabina4(D, F, J, T, mio, tot); // v3: un solo avión (los pilotos 2–4 y el armado anterior quedan sin usar)
+        $('cabBody').innerHTML = cabina4(D, F, J, T, mio, tot); decorar($('cabBody')); // v3: un solo avión (los pilotos 2–4 y el armado anterior quedan sin usar)
     }
 
     async function cargar(s) {
         slug = s; try { localStorage.setItem(KEY, s); } catch (e) {}
         const body = $('cabBody'); body.innerHTML = '<div class="cb-msg">Cargando la cabina…</div>';
         try {
-            await tecnicas(); await semanasJ(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
+            await tecnicas(); await semanasJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
             pintar(cache[s]);
         } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudo leer la ficha (' + esc(e.message || e) + '). Ábrela desde la página en línea.</div>'; }
     }

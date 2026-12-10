@@ -1258,6 +1258,67 @@
 .gb-c.hoy:after{bottom:auto;top:8px;left:26px}
 @media (max-width:1250px){.gq.c4{grid-template-columns:1fr 1fr}.c4 .c3-wind{grid-column:1/-1;order:0}.c4-top{order:-2}.c4-props{grid-template-columns:1fr 1fr}.c4-how{grid-template-columns:1fr 1fr}.c4-seg{grid-template-columns:1fr}}
 @media (max-width:760px){.gq.c4{grid-template-columns:1fr}.c4-top{grid-template-columns:1fr;gap:6px}.c4-bar{margin:4px 14px 0}.c4-hi small{display:none}.c4-gr>div{grid-template-columns:30px 1fr 50px}.c4-gr>div>div{grid-column:2/-1}.c4-how{grid-template-columns:1fr}.c4-props{grid-template-columns:1fr 1fr;gap:6px}.c4-props button small{display:none}.c4-props button b{font-size:13px}.c4-seg .c3-s1{grid-template-columns:repeat(2,1fr)}}
+/* ---- Cabina v5 (10/12/2026): cabina realista · calidad como crecimiento · ficha por indicador ---- */
+.gq.c4{--ink:#e8ecf4;--mut:#8f9ab3;--amb:#f3c969;--lcd:#7dffc4;background:
+  radial-gradient(900px 260px at 50% -40px,rgba(120,150,210,.16),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 5px),
+  linear-gradient(180deg,#1c212c 0,#12161f 40%,#0b0e14 100%);
+  border-radius:30px 30px 22px 22px;padding:22px 16px 16px;position:relative;
+  box-shadow:0 26px 60px rgba(5,8,16,.55),inset 0 0 0 1px #2c3343,inset 0 2px 0 rgba(255,255,255,.05),inset 0 -8px 24px rgba(0,0,0,.5)}
+.gq.c4:before{content:"";position:absolute;left:6%;right:6%;top:0;height:12px;border-radius:0 0 40px 40px;background:linear-gradient(180deg,#05070b,#151a24);box-shadow:0 2px 0 rgba(255,255,255,.04)}
+.c4 .c3-box{position:relative;border-radius:14px;border:1px solid #2a3140;
+  background:
+   radial-gradient(circle at 9px 9px,#7a8394 0 1.6px,#2a303b 2.2px,#0c0f15 3.4px,transparent 4px),
+   radial-gradient(circle at calc(100% - 9px) 9px,#7a8394 0 1.6px,#2a303b 2.2px,#0c0f15 3.4px,transparent 4px),
+   radial-gradient(circle at 9px calc(100% - 9px),#7a8394 0 1.6px,#2a303b 2.2px,#0c0f15 3.4px,transparent 4px),
+   radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#7a8394 0 1.6px,#2a303b 2.2px,#0c0f15 3.4px,transparent 4px),
+   linear-gradient(180deg,#181d28,#10141c);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 0 5px #0d1017,inset 0 0 0 6px #232a37,0 8px 18px rgba(0,0,0,.45);padding:16px 18px}
+.c4 .c3-h{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;color:var(--amb);text-shadow:0 0 6px rgba(243,201,105,.35);letter-spacing:2px;border-bottom:1px solid rgba(243,201,105,.14);padding-bottom:7px}
+.c4 .c3-h span{font-family:"IBM Plex Mono",ui-monospace,monospace;color:var(--lcd);background:#04140d;border:1px solid #12392a;border-radius:6px;box-shadow:inset 0 0 8px rgba(0,0,0,.8);text-shadow:0 0 6px rgba(125,255,196,.55)}
+.c4 .cb2-ins{position:relative;background:radial-gradient(120% 90% at 50% 0,#121a2b,#070a11 70%);border:1px solid #262e3d;border-radius:12px;box-shadow:inset 0 0 0 3px #0a0d13,inset 0 0 18px rgba(0,0,0,.7);overflow:hidden}
+.c4 .cb2-ins:after{content:"";position:absolute;inset:0;background:linear-gradient(150deg,rgba(255,255,255,.07),transparent 35%);pointer-events:none}
+.c4 b,.c4 .c3-cal b,.c4-lz b{font-variant-numeric:tabular-nums}
+.c4 .c4-lz>div{background:linear-gradient(180deg,#0c1018,#070a10);box-shadow:inset 0 0 10px rgba(0,0,0,.7)}
+.c4 .c4-lz .ok{box-shadow:inset 0 0 10px rgba(0,0,0,.7),0 0 10px rgba(62,207,142,.18)}.c4 .c4-lz .no{box-shadow:inset 0 0 10px rgba(0,0,0,.7),0 0 10px rgba(255,93,108,.2)}
+.c4 .c3-wind{box-shadow:inset 0 0 0 6px #0a0d13,0 0 0 2px #3a4254,0 10px 24px rgba(0,0,0,.5)}
+.c5-mode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:9px 14px;border-radius:12px;background:#10141c;border:1px solid #2a3140;font-family:Lexend,sans-serif}
+.c5-mode span{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700;letter-spacing:2px;color:#f3c969;font-size:13px}.c5-mode small{color:#aab4cc;font-size:12px}
+.c5-click{cursor:pointer;transition:transform .12s,box-shadow .12s}.c5-click:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(243,201,105,.55),0 0 14px rgba(243,201,105,.22)!important}
+.c4 .cb2-ins.c5-click:before,.c4 .c4-lz>.c5-click:before{content:"ⓘ";position:absolute;right:6px;bottom:4px;font-size:10px;color:#f3c969;opacity:.65;z-index:2}
+.c4 .c3-ate{grid-column:1/-1}
+.c5-crec{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px}
+.c5-mfd{background:#05080e;border:1px solid #1f2735;border-radius:12px;padding:8px 10px 6px;box-shadow:inset 0 0 0 3px #090c12,inset 0 0 26px rgba(0,0,0,.8);position:relative;overflow:hidden}
+.c5-mfd:after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.05),transparent 30%),repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px);pointer-events:none}
+.c5-mh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:1.6px;color:#7fb4ff}
+.c5-mh em{font-style:normal;font-size:11px;letter-spacing:.5px;padding:2px 8px;border-radius:6px}.c5-mh .up{color:#7dffc4;background:rgba(62,207,142,.12)}.c5-mh .down{color:#ff9aa3;background:rgba(255,93,108,.12)}.c5-mh .flat{color:#f3c969;background:rgba(243,201,105,.1)}
+.c5-chart{width:100%;height:auto;display:block;margin-top:4px}.c5-ax{font:11px "IBM Plex Mono",ui-monospace,monospace;fill:#6e7a96}.c5-meta{fill:#ffd23f}
+.c5-leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:10.5px;color:#9aa6c2}.c5-leg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.c5-side{display:grid;gap:8px;align-content:stretch}.c5-side .c3-cal{height:auto}
+.c5-last{background:#07120d;border:1px solid #163a2a;border-radius:12px;padding:8px;text-align:center;font-family:"IBM Plex Mono",ui-monospace,monospace}
+.c5-last small{display:block;font-size:9px;letter-spacing:1.4px;color:#6fb995}.c5-last b{display:block;font-size:20px;color:#7dffc4;text-shadow:0 0 8px rgba(125,255,196,.45)}.c5-last span{font-size:12px;color:#cfe}
+.c5-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.c5-chip{display:grid;grid-template-columns:5px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:0 9px;align-items:center;text-align:left;cursor:pointer;border-radius:11px;padding:8px 10px;border:1px solid #273042;background:linear-gradient(180deg,#121722,#0b0e15);color:#e8ecf4;font-family:Lexend,sans-serif}
+.c5-chip i{grid-row:1/3;align-self:stretch;border-radius:4px;background:var(--lc);box-shadow:0 0 8px var(--lc)}
+.c5-chip span{grid-column:2;grid-row:1/3;font-size:12px;line-height:1.2}.c5-chip span small{display:block;font-size:10px;color:#8f9ab3}
+.c5-chip b{font-size:18px;grid-column:3;grid-row:1;text-align:right}.c5-chip em{grid-column:3;grid-row:2;font-style:normal;font-size:11px;text-align:right;color:#8f9ab3}.c5-chip em.up{color:#7dffc4}.c5-chip em.down{color:#ff9aa3}
+.c5-chip.ok b{color:#7dffc4}.c5-chip.warn b{color:#f5b83d}.c5-chip.bad b{color:#ff8a95}
+.c5-modal{position:fixed;inset:0;z-index:9999;background:rgba(4,6,12,.72);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px}
+.c5-modal[hidden]{display:none}
+.c5-card{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#181d28,#0e1219);border:1px solid #2e3647;border-radius:18px;padding:22px 22px 18px;color:#e8ecf4;font-family:Lexend,sans-serif;box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 5px #0d1017}
+.c5-x{position:absolute;top:12px;right:12px;border:1px solid #333c4e;background:#10141c;color:#cfd6ea;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:14px}
+.c5-eye{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:2px;color:#f3c969}
+.c5-card h3{margin:4px 36px 10px 0;font-size:21px}.c5-card h3 span{font-size:15px;color:#7dffc4;background:#04140d;border:1px solid #12392a;border-radius:6px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.c5-q{color:#cfd6ea;line-height:1.5;margin:0 0 10px;font-size:14px}
+.c5-ej{background:#0a0e15;border-left:3px solid #5aa9ff;border-radius:8px;padding:9px 12px;font-size:13.5px;font-style:italic;color:#dfe6f6;margin-bottom:10px}
+.c5-ej small,.c5-id small,.c5-bm small{display:block;font-style:normal;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10px;letter-spacing:1.5px;color:#8f9ab3;margin-bottom:3px}
+.c5-id{background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.3);border-radius:10px;padding:9px 12px;margin-bottom:10px}.c5-id b{color:#ffd23f;font-size:14px}
+.c5-bm{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;line-height:1.45}.c5-bm>div{border-radius:10px;padding:9px 11px}.c5-bm .ok{background:rgba(62,207,142,.08);border:1px solid rgba(62,207,142,.3)}.c5-bm .bad{background:rgba(255,93,108,.08);border:1px solid rgba(255,93,108,.3)}
+.c5-mh2{margin:14px 0 6px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:10.5px;letter-spacing:1.6px;color:#7fb4ff}
+.c5-hist{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;height:110px;background:#05080e;border-radius:10px;padding:8px}
+.c5-hist>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.c5-hist i{width:60%;border-radius:4px 4px 0 0;background:#6b7690}
+.c5-hist .ok i{background:#3ecf8e}.c5-hist .warn i{background:#f5b83d}.c5-hist .bad i{background:#ff6b6b}.c5-hist b{font-size:11.5px}.c5-hist small{font-size:9.5px;color:#8f9ab3}
+@media (max-width:760px){.c5-crec{grid-template-columns:1fr}.c5-side{grid-template-columns:1fr 1fr}.c5-chips{grid-template-columns:1fr 1fr}.c5-bm{grid-template-columns:1fr}.c4 .c3-box{padding:14px 13px}}
 </style>
 </head>
 <body>
@@ -2176,7 +2237,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-08T19:20:00.000Z";
+        const DATA_VERSION = "2026-12-10T05:45:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4123,7 +4184,7 @@ window.CJ={init,ORIG};
         return ALL;
     }
     window.cabGremiosPropuestos = async () => { const A = await todos(); const o = {}; A.grem.forEach(x => { o[x.g[0]] = x.m.map(r => r.s); }); return o; };
-    function getProp() { let p = 'A'; try { p = localStorage.getItem('cgo_cab_prop') || 'A'; } catch (e) {} return PROPS.some(x => x[0] === p) ? p : 'A'; }
+    function getProp() { return 'D'; } // v5 (10/12): se eligió la propuesta D · Gremios
     window.cabProp = p => { try { localStorage.setItem('cgo_cab_prop', p); } catch (e) {} if (slug && cache[slug]) pintar(cache[slug]); };
     // barra horizontal con hitos y un avión que avanza
     function escalaBar(o) {
@@ -4171,6 +4232,104 @@ window.CJ={init,ORIG};
         return `<div class="c4-at"><div class="c4-eq">${F.A.map(a => `<div class="${a.e}"><div class="c4-eqt"><i style="height:${Math.max(3, Math.min(100, a.v || 0))}%"></i><u></u></div><b>${a.v == null ? '—' : a.v + '%'}</b><small>${esc(a.n)}</small></div>`).join('')}</div>
           ${D.cal != null ? `<div class="c3-cal ${calE}"><b>${D.cal}%</b><small>promedio<br>meta 85 %<br>última ${D.calUlt != null ? D.calUlt + '%' : '—'}</small></div>` : ''}</div>`;
     }
+    // ---------- v5 (10/12): calidad como cuadro de crecimiento + ficha de cada indicador al hacer clic ----------
+    let PVD = null;
+    async function pvData() {
+        if (PVD) return PVD;
+        try { const r = await fetch('../Propuesta-de-Valor/data.json?v=' + Date.now(), { cache: 'no-store' }); PVD = r.ok ? await r.json() : { evaluacion: [] }; } catch (e) { PVD = { evaluacion: [] }; }
+        return PVD;
+    }
+    const plano = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+    const ETQ = [['conf', 'Ganar confianza', '#5aa9ff', 15], ['nec', 'Identificar necesidades', '#a77cff', 26], ['sol', 'Solucionar problemas', '#3ecf8e', 36], ['cie', 'Cerrar', '#ff9f5a', 23]];
+    function historialCal(D) {
+        const ev = (PVD && PVD.evaluacion) || []; if (!ev.length) return [];
+        const a = idx && idx.asesores ? idx.asesores.find(x => x.s === (D._s || slug)) : null;
+        const mio = plano((a && a.n) || D.full || D.nombre);
+        const nombres = [...new Set(ev.map(r => r.ASESOR).filter(Boolean))];
+        let best = null, bs = 0; nombres.forEach(n => { const t = plano(n), s = mio.filter(w => t.includes(w)).length; if (s > bs) { bs = s; best = n; } });
+        if (!best || bs < 2) return [];
+        const pc = v => { const m = String(v == null ? '' : v).replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? Math.round(parseFloat(m[0])) : null; };
+        const fe = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+        const key = n => Object.keys(ev[0]).find(k => k.startsWith(n) && !/Fortaleza|Oportunidad/.test(k));
+        const K = ETQ.map(e => key(e[1]));
+        return ev.filter(r => r.ASESOR === best).map(r => ({ f: fe(r.Fecha || r['FECHA DE EVA.']), ft: String(r.Fecha || '').slice(0, 5), sc: pc(r['Score cualitativo']), e: K.map(k => k ? pc(r[k]) : null), ev: r.Evaluador || '' }))
+            .filter(x => x.f && x.sc != null).sort((a, b) => a.f - b.f);
+    }
+    function graficoCrec(H) {
+        const W = 560, Ht = 200, l = 34, r = 24, t = 14, b = 30, n = H.length;
+        const vs = H.flatMap(h => [h.sc, ...h.e]).filter(v => v != null), lo = Math.max(40, Math.min(60, Math.floor((Math.min(...vs) - 5) / 10) * 10));
+        const X = i => l + (n === 1 ? (W - l - r) / 2 : i * (W - l - r) / (n - 1)), Y = v => t + (100 - Math.max(lo, Math.min(100, v))) / (100 - lo) * (Ht - t - b);
+        let s = `<svg class="c5-chart" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Crecimiento de calidad en las últimas ${n} evaluaciones">`;
+        s += `<rect x="${l}" y="${Y(75)}" width="${W - l - r}" height="${Ht - b - Y(75)}" fill="rgba(255,93,108,.07)"/>`;
+        for (let g = lo; g <= 100; g += 10) s += `<line x1="${l}" x2="${W - r}" y1="${Y(g)}" y2="${Y(g)}" stroke="rgba(120,200,255,.10)"/><text x="${l - 6}" y="${Y(g) + 3.5}" text-anchor="end" class="c5-ax">${g}</text>`;
+        s += `<line x1="${l}" x2="${W - r}" y1="${Y(85)}" y2="${Y(85)}" stroke="#ffd23f" stroke-dasharray="5 4" stroke-width="1.4"/><text x="${W - r}" y="${Y(85) - 4}" text-anchor="end" class="c5-ax c5-meta">META 85</text>`;
+        H.forEach((h, i) => { if (n <= 10 || i % 2 === 0 || i === n - 1) s += `<text x="${X(i)}" y="${Ht - 10}" text-anchor="middle" class="c5-ax">${h.ft}</text>`; });
+        ETQ.forEach((e, k) => { const p = H.map((h, i) => h.e[k] == null ? null : [X(i), Y(h.e[k])]).filter(Boolean); if (p.length > 1) s += `<polyline class="c5-ln" data-k="${e[0]}" points="${p.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${e[2]}" stroke-width="1.6" stroke-opacity=".75" stroke-linejoin="round"/>`; });
+        const ps = H.map((h, i) => [X(i), Y(h.sc)]);
+        s += `<polygon points="${ps.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')} ${X(n - 1).toFixed(1)},${Ht - b} ${X(0).toFixed(1)},${Ht - b}" fill="url(#c5g)" opacity=".5"/>`;
+        s += `<defs><linearGradient id="c5g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd23f" stop-opacity=".35"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></linearGradient></defs>`;
+        s += `<polyline points="${ps.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linejoin="round" filter="drop-shadow(0 0 4px rgba(255,210,63,.6))"/>`;
+        H.forEach((h, i) => { s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(h.sc).toFixed(1)}" r="${i === n - 1 ? 5 : 3.2}" fill="${h.sc >= 85 ? '#3ecf8e' : h.sc >= 75 ? '#f5b83d' : '#ff6b6b'}" stroke="#05080f" stroke-width="1.5"><title>${h.ft}: ${h.sc}%${h.ev ? ' · ' + esc(h.ev) : ''}</title></circle>`; });
+        return s + '</svg>';
+    }
+    function calidadCrec(F, D) {
+        const H = historialCal(D).slice(-10);
+        const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
+        const lado = D.cal != null ? `<div class="c3-cal ${calE}" data-info="Calidad promedio"><b>${D.cal}%</b><small>promedio<br>meta 85 %<br>última ${D.calUlt != null ? D.calUlt + '%' : '—'}</small></div>` : '';
+        if (H.length < 2) return atencionBarras(F, D);
+        const u = H[H.length - 1], p = H[H.length - 2], k3 = Math.min(3, Math.floor(H.length / 2));
+        const avg = a => a.reduce((x, y) => x + y, 0) / a.length, ant = avg(H.slice(0, k3).map(h => h.sc)), rec = avg(H.slice(-k3).map(h => h.sc)), dt = Math.round(rec - ant);
+        const tend = dt >= 3 ? ['up', `▲ Subiendo +${dt} pts`] : dt <= -3 ? ['down', `▼ Bajando ${dt} pts`] : ['flat', '◆ Estable'];
+        const chips = ETQ.map((e, k) => { const v = u.e[k], pv = p.e[k], d = v != null && pv != null ? v - pv : null, st = v == null ? 'na' : v >= 85 ? 'ok' : v >= 75 ? 'warn' : 'bad';
+            return `<button class="c5-chip ${st}" style="--lc:${e[2]}" data-info="${esc(e[1])}" data-k="${e[0]}"><i></i><span>${esc(e[1])}<small>pesa ${e[3]} %</small></span><b>${v == null ? '—' : v + '%'}</b><em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d == null ? '' : d > 0 ? '▲' + d : d < 0 ? '▼' + Math.abs(d) : '='}</em></button>`; }).join('');
+        return `<div class="c5-crec"><div class="c5-mfd"><div class="c5-mh"><span>CRECIMIENTO · ÚLTIMAS ${H.length} EVALUACIONES</span><em class="${tend[0]}">${tend[1]}</em></div>${graficoCrec(H)}
+              <div class="c5-leg"><span><i style="background:#ffd23f"></i>Puntaje total</span>${ETQ.map(e => `<span><i style="background:${e[2]}"></i>${esc(e[1])}</span>`).join('')}</div></div>
+            <div class="c5-side">${lado}<div class="c5-last"><small>ÚLTIMA EVALUACIÓN</small><b>${u.ft}</b><span>${u.sc}% ${u.sc - p.sc > 0 ? '▲' : u.sc - p.sc < 0 ? '▼' : '='} ${Math.abs(u.sc - p.sc)}</span></div></div></div>
+          <div class="c5-chips">${chips}</div><p class="c3-sub">👆 Toca cada etapa para ver de qué trata, un ejemplo y su valor ideal.</p>`;
+    }
+    // Ficha de cada indicador
+    const INFO = {
+        'Ganar confianza': { q: 'Los primeros segundos de la llamada: saludas, te presentas con tu nombre y el de la UC, dices por qué llamas y generas un trato cercano.', ej: '«Hola María, te saluda Luis de la Universidad Continental. Vi que te interesa Derecho a distancia, ¿tienes 2 minutos?»', ideal: '85 % o más en cada evaluación (pesa 15 % del puntaje).', b: 'El cliente te escucha, responde con confianza y acepta seguir la conversación.', m: 'Si fallas aquí, el cliente cuelga rápido o responde a la defensiva: pierdes la llamada antes de empezar.' },
+        'Identificar necesidades': { q: 'Preguntas antes de ofrecer: trabajo, horario, carrera, para qué quiere estudiar y qué le preocupa.', ej: '«¿Trabajas actualmente? ¿En qué horario te quedaría mejor estudiar? ¿Qué te motiva a empezar este año?»', ideal: '85 % o más (pesa 26 %).', b: 'Sabes exactamente qué beneficio mostrar y el cliente siente que lo entiendes.', m: 'Hablas de precios y requisitos sin saber qué busca: aparecen más objeciones y «lo voy a pensar».' },
+        'Solucionar problemas': { q: 'Conectas la propuesta de valor con lo que te dijo y respondes sus dudas u objeciones. Es la etapa que más pesa.', ej: '«Como trabajas de día, las clases grabadas te permiten estudiar en la noche y no pierdes ninguna sesión.»', ideal: '85 % o más (pesa 36 %, la más importante).', b: 'El cliente ve que la carrera encaja con su vida y avanza a preinscribirse o pagar.', m: 'Las dudas quedan abiertas, el cliente compara con otras opciones y se enfría.' },
+        'Cerrar': { q: 'Dejas un siguiente paso concreto (día y hora), registras el compromiso y te despides con tu nombre y el de la UC.', ej: '«Te registro ahora y el jueves a las 7 pm te llamo para tu evaluación. Soy Luis, de la Continental.»', ideal: '85 % o más (pesa 23 %).', b: 'El lead queda programado con fecha: sube la conversión a postulante y matrícula.', m: 'La llamada termina en «te escribo luego»: el lead se enfría y hay que empezar de nuevo.' },
+        'Calidad promedio': { q: 'Promedio de tus llamadas evaluadas por calidad. Junta las 4 etapas con su peso: confianza 15 %, necesidades 26 %, soluciones 36 % y cierre 23 %.', ej: 'Si sacas 100 en confianza, 80 en necesidades, 75 en soluciones y 80 en cierre, tu puntaje es ≈ 81 %.', ideal: '85 % o más. Menos de 75 % enciende el piloto de Disciplina.', b: 'Llamadas bien hechas convierten más con los mismos leads.', m: 'Con calidad baja se gastan leads: llamas mucho pero matriculas poco.' },
+        'Calidad': { alias: 'Calidad promedio' },
+        'Llamadas por día': { q: 'Cuántas llamadas haces en promedio por día en Genesys.', ej: 'Si en la semana hiciste 650 llamadas en 5 días, tu promedio es 130 por día.', ideal: 'La meta que marca tu cabina (≈130 por día).', b: 'Más contactos útiles = más preinscritos y más oportunidades de cierre.', m: 'Pocas llamadas dejan leads frescos sin atender. Ojo: muchas llamadas muy cortas tampoco sirven.' },
+        'Ritmo de PRE': { q: 'Cuántos preinscritos logras por día en el mes.', ej: '0,9 por día en 20 días = 18 preinscritos.', ideal: 'Lo que necesitas por día para llegar a tu meta de matrículas (lo indica tu ficha).', b: 'Un buen ritmo de PRE asegura el embudo de la próxima semana.', m: 'Si el ritmo baja, en 2–3 semanas faltan postulantes y matrículas.' },
+        'Time out': { q: 'Tiempo que el sistema te marca en pausa o sin tipificar la llamada a tiempo.', ej: 'Si terminas la llamada y no tipificas, Genesys corta por time out y ese tiempo no cuenta.', ideal: 'Por debajo del máximo que marca tu cabina (cuanto menos, mejor).', b: 'Más tiempo disponible para recibir y hacer llamadas.', m: 'Mucho time out baja tus llamadas y enciende el piloto de Disciplina.' },
+        'Fuera de cola': { q: 'Tiempo que estás conectado pero fuera de la cola de llamadas.', ej: 'Salir de la cola 20 minutos para hacer chats sin avisar.', ideal: 'Por debajo del máximo de tu cabina; avisa siempre a tu supervisor.', b: 'Estando en cola, el sistema te pasa leads frescos.', m: 'Fuera de cola los leads esperan, se enfrían o se los lleva otro.' },
+        'Chats que preinscribe': { q: 'De tus chats atendidos, cuántos terminan en preinscripción.', ej: 'De 20 chats, 3 preinscritos = 15 %.', ideal: 'La meta de tu ficha.', b: 'Aprovechas el canal que el cliente prefiere.', m: 'Chats sin cierre: pasa a llamada cuando el chat se estanque.' },
+        'Puntualidad': { q: '% de días que llegaste a tiempo a tu turno.', ej: '19 de 20 días puntual = 95 %.', ideal: '95 % o más.', b: 'Tomas los leads más frescos del inicio del turno y das el ejemplo.', m: 'Llegar tarde te quita los mejores leads y te puede dejar sin base en el corte.' },
+        'Programa': { q: 'Leads que dejas programados con fecha y hora de seguimiento.', ej: '«Te llamo el lunes 10 am» y queda registrado en el CRM.', ideal: 'La meta de tu ficha.', b: 'Seguimientos ordenados: no se te escapa ningún cliente.', m: 'Sin programación el lead queda en el aire y se enfría.' },
+        'Leads recientes': { q: 'Qué parte de tus llamadas van a leads nuevos (frescos) y no a leads muy llamados.', ej: 'De 100 llamadas, 60 a leads de los últimos 3 días.', ideal: 'La meta de tu ficha.', b: 'Los leads frescos convierten mucho más.', m: 'Insistir en leads muy llamados gasta tiempo con poca respuesta.' },
+        'Cierre de PRE': { q: 'De los preinscritos, cuántos avanzan (postulan o pagan).', ej: 'De 10 preinscritos, 5 postulan = 50 %.', ideal: 'La meta de tu ficha.', b: 'Tus preinscritos sí avanzan: menos esfuerzo por matrícula.', m: 'Preinscritos que no avanzan: revisa el cierre con fecha y el uso de ganchos.' },
+        'Time to market': { q: 'Días que pasan desde que llega el lead hasta que lo preinscribes.', ej: 'Lead del lunes preinscrito el miércoles = 2 días.', ideal: 'Igual o menos que la meta de tu ficha.', b: 'Rapidez = el cliente aún está interesado.', m: 'Mientras más días, más probable que elija otra opción.' },
+        'MATRÍCULAS': { q: 'Matrículas del mes contra tu meta. La aguja blanca es tu proyección a fin de mes.', ej: '8 de 22 al día 10 → proyección 11.', ideal: 'Proyectar tu meta completa (100 %).', b: 'Es la venta real: lo que cuenta para tu comisión.', m: 'Si la proyección queda corta, refuerza postulantes e ingresantes esta semana.' },
+        'POSTULANTES': { q: 'Postulantes del mes: clientes que ya rindieron o programaron su evaluación.', ej: '30 postulantes con meta 44.', ideal: 'El doble de tu meta de matrículas.', b: 'Asegura las matrículas de las próximas semanas.', m: 'Pocos postulantes hoy = pocas matrículas mañana.' }
+    };
+    const INFOK = Object.keys(INFO).sort((a, b) => b.length - a.length);
+    function decorar(root) {
+        if (!root) return;
+        root.querySelectorAll('.cb2-ins, .c4-lz > div, .c3-tk, .cb2-thr, .c4-eq > div').forEach(el => {
+            if (el.dataset.info) return; const tx = el.textContent || ''; const k = INFOK.find(x => tx.indexOf(x) >= 0); if (k) { el.dataset.info = k; }
+        });
+        root.querySelectorAll('[data-info]').forEach(el => el.classList.add('c5-click'));
+    }
+    window.cabInfo = function (k, el) {
+        let I = INFO[k]; if (!I) return; if (I.alias) { k = I.alias; I = INFO[k]; }
+        const D = cache[slug] || {}, val = el ? ((el.querySelector('b') || {}).textContent || '').trim() : '';
+        let hist = '';
+        const ei = ETQ.findIndex(e => e[1] === k);
+        if (ei >= 0 || k === 'Calidad promedio') { const H = historialCal(D).slice(-6); if (H.length) hist = `<div class="c5-mh2">Tus últimas evaluaciones</div><div class="c5-hist">${H.map(h => { const v = ei >= 0 ? h.e[ei] : h.sc; return `<div class="${v == null ? 'na' : v >= 85 ? 'ok' : v >= 75 ? 'warn' : 'bad'}"><i style="height:${Math.max(4, v || 0)}%"></i><b>${v == null ? '—' : v}</b><small>${h.ft}</small></div>`; }).join('')}</div>`; }
+        let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('.c5-x')) m.hidden = true; }); }
+        m.innerHTML = `<div class="c5-card" role="dialog" aria-label="${esc(k)}"><button class="c5-x" aria-label="Cerrar">✕</button><div class="c5-eye">INDICADOR DE TU CABINA</div><h3>${esc(k)}${val ? ` <span>${esc(val)}</span>` : ''}</h3>
+            <p class="c5-q">${esc(I.q)}</p><div class="c5-ej"><small>EJEMPLO</small>${esc(I.ej)}</div><div class="c5-id"><small>🎯 VALOR IDEAL</small><b>${esc(I.ideal)}</b></div>
+            <div class="c5-bm"><div class="ok"><small>✅ SI LO CUMPLES</small>${esc(I.b)}</div><div class="bad"><small>⚠️ SI NO LO CUMPLES</small>${esc(I.m)}</div></div>${hist}</div>`;
+        m.hidden = false;
+    };
+    document.addEventListener('click', e => { const t = e.target.closest('#cabBody [data-info]'); if (!t) return; const b = e.target.closest('button'); if (b && b !== t) return; cabInfo(t.dataset.info, t); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = document.getElementById('c5Modal'); if (m) m.hidden = true; } });
     function panelProp(D, J, st, prop, A) {
         const fm = x => Math.round(x).toLocaleString('es-PE');
         if (prop === 'A') return `<div class="c3-h">⭐ TUS 5 ESTRELLAS <span>${st.filter(s => s.ok).length} de 5</span></div><div class="c4-st">${st.map(s => `<div class="${s.ok ? 'ok' : 'no'}"><em>${s.ok ? '⭐' : '☆'}</em><b>${s.ic} ${esc(s.n)}</b><div><i style="width:${Math.round(Math.min(1, s.v) * 100)}%"></i><u></u></div><small>${s.k === 'dis' ? J.nc + ' de 4 requisitos' : Math.round(s.v * 100) + ' % · estrella desde 75 %'}</small></div>`).join('')}</div>`;
@@ -4203,13 +4362,13 @@ window.CJ={init,ORIG};
             C: ['🏆 Liga', ['Todos compiten con el mismo puntaje (4 tanques: motores 40, gestión 20, atención 20, seguimiento 20).', 'Divisiones por puesto de la semana: Diamante top 3 · Oro 4–8 · Plata 9–13 · Bronce 14–18 · Aprendiz el resto.', 'El primero de cada división sube y el último baja la semana siguiente.', 'Motiva a los competitivos; úsala con cuidado para que no se sienta como exposición pública.']],
             D: ['🛡️ Gremios', ['Juegas con las 5 estrellas (propuesta A) y además perteneces a un gremio de 4–5 asesores (A a E), mezclando HYO y MIR.', 'Cada estrella de un integrante suma +1 al gremio en esa cualidad; si todos la logran, +1 extra.', `Tu bono: +${GXP} XP por cada punto de tu gremio. El gremio campeón del mes gana un premio grupal.`, 'Así los fuertes en un frente ayudan a los que les falta: la cabina te dice a quién pedir apoyo y a quién ayudar.']]
         };
-        return PROPS.map(p => `<div class="${p[0] === prop ? 'on' : ''}"><h5>${p[0]} · ${T[p[0]][0]}</h5><ul>${T[p[0]][1].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+        return PROPS.filter(p => p[0] === prop).map(p => `<div class="${p[0] === prop ? 'on' : ''}"><h5>${p[0]} · ${T[p[0]][0]}</h5><ul>${T[p[0]][1].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
     }
     function cabina4(D, F, J, T, mio, tot) {
         const prop = getProp(), st = estrellas(J), A = ALL;
         const NB = barraNivel(D, J, st, prop, A), NV = NIVS[NB.lv];
         if (prop === 'D' && A) { const me = A.rows.find(r => r.s === slug), gg = me && A.grem.find(x => x.g[0] === me.g); if (gg) J = Object.assign({}, J, { XG: Object.assign({}, J.XG, { ganada: J.XG.ganada + gg.total * GXP, proy: J.XG.proy + gg.total * GXP }), xp: J.xp + gg.total * GXP }); }
-        const sel = `<div class="c4-props">${PROPS.map(p => `<button class="${p[0] === prop ? 'on' : ''}" onclick="cabProp('${p[0]}')"><b>${p[1]} ${p[0]} · ${p[2]}</b><small>${p[3]}</small></button>`).join('')}</div>`;
+        const sel = `<div class="c5-mode"><span>🛡️ MODO GREMIOS</span><small>Estrellas + equipo: tu gremio suma contigo · toca cualquier indicador para ver qué es y su valor ideal</small></div>`;
         const top = `<section class="c3-box c4-top"><div class="c4-lv" style="--c:${NV[2]}"><span class="c3-av">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b></div></div>
             <div class="c4-mid"><div class="c4-tx">${NB.txt}</div>${NB.html}<p class="c3-tip">${NB.falta}</p></div></section>
           <section class="c3-box c4-top c4-xpb"><div class="c4-lv"><span class="c3-av" style="--c:#a77cff">⚡</span><div><small>XP DEL MES${prop === 'D' ? ' · con bono de gremio' : ''}</small><b>${J.XG.ganada.toLocaleString('es-PE')}</b></div></div><div class="c4-mid">${xpPanel(J)}</div></section>`;
@@ -4218,7 +4377,7 @@ window.CJ={init,ORIG};
         const tmp = document.createElement('div'); tmp.innerHTML = full;
         const pick = s => { const e = tmp.querySelector(s); return e ? e.outerHTML : ''; };
         const wind = pick('.c3-wind'), ges = pick('.c3-ges'), mot = pick('.c3-mot'), seg = pick('.c3-seg');
-        const ate = `<section class="c3-box c3-ate"><div class="c3-h">🎧 ATENCIÓN <span>${Math.round(tanque(J, 'ate') * 20)}/20</span></div>${atencionBarras(F, D)}<button class="cb2-tbtn" onclick="cabTab('tec')">🎮 Árbol de técnicas <b>${mio} de ${tot}</b> ▸</button></section>`;
+        const ate = `<section class="c3-box c3-ate"><div class="c3-h">🎧 CALIDAD · ATENCIÓN <span>${Math.round(tanque(J, 'ate') * 20)}/20</span></div>${calidadCrec(F, D)}<button class="cb2-tbtn" onclick="cabTab('tec')">🎮 Árbol de técnicas <b>${mio} de ${tot}</b> ▸</button></section>`;
         const left = `<section class="c3-box c4-left"><div class="c3-h">✅ DISCIPLINA <span>${J.nc} de 4</span></div>${luces(D, J)}<div class="c3-h" style="margin-top:12px">👉 PRÓXIMO PASO</div>${proximo(D, F, J, st)}</section>`;
         const right = `<section class="c3-box c4-right" id="c4Right">${panelProp(D, J, st, prop, A)}</section>`;
         const mfdEl = tmp.querySelector('.c3-mfd');
@@ -4329,14 +4488,14 @@ window.CJ={init,ORIG};
             <div class="cb-card ok"><h3>💪 Fortalezas</h3><ul class="cb-bien">${bien || '<li>Sin datos en este corte.</li>'}</ul></div>
             <div class="cb-card bad"><h3>🎯 Oportunidades · tu foco esta semana</h3>${D.plan ? `<p class="cb-plan">${esc(D.plan)}</p>` : ''}<ol class="cb-foco">${foco || '<li>Sin datos en este corte.</li>'}</ol></div>
             <div class="cb-card"><h3>📎 Información adicional</h3>${emb}${tiempo}${resumen}</div></div>`;
-        $('cabBody').innerHTML = cabina4(D, F, J, T, mio, tot); // v3: un solo avión (los pilotos 2–4 y el armado anterior quedan sin usar)
+        $('cabBody').innerHTML = cabina4(D, F, J, T, mio, tot); decorar($('cabBody')); // v3: un solo avión (los pilotos 2–4 y el armado anterior quedan sin usar)
     }
 
     async function cargar(s) {
         slug = s; try { localStorage.setItem(KEY, s); } catch (e) {}
         const body = $('cabBody'); body.innerHTML = '<div class="cb-msg">Cargando la cabina…</div>';
         try {
-            await tecnicas(); await semanasJ(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
+            await tecnicas(); await semanasJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
             pintar(cache[s]);
         } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudo leer la ficha (' + esc(e.message || e) + '). Ábrela desde la página en línea.</div>'; }
     }
