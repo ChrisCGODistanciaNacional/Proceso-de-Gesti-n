@@ -778,3 +778,4 @@
 .c11-ac.naranja .lz{background:#ff9f5a;box-shadow:0 0 12px #ff9f5a}.c11-ac.naranja .c11-pil b{color:#ffb680}
 .c11-pil .lz{width:44px!important;height:44px!important}.c11-pil b{font-size:24px!important;letter-spacing:.5px}.c11-ac>div:not(.c11-pil){background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)}.c11-ac>div>b{font-size:24px!important}
 @media (max-width:900px){.c18-pts{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media (min-width:901px){.c18-pts{grid-template-columns:repeat(4,minmax(0,1fr))!important}}

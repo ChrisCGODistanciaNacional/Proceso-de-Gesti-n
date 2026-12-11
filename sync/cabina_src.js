@@ -174,7 +174,7 @@
     // XP de temporada (propuesta): se acumula y desbloquea premios.
     const NIV = [['Diamante', 70, 4, '💎', '#7fd8ff'], ['Oro', 60, 3, '🥇', '#ffd23f'], ['Plata', 50, 2, '🥈', '#d7dce8'], ['Bronce', 40, 0, '🥉', '#e09a5a'], ['Aprendiz', 0, 0, '🌱', '#8fd18a']];
     const PREMIOS = [[1000, '🎬', 'Entrada al cine'], [2000, '🎟️', 'Entrada doble al cine'], [3000, '🍿', 'Entrada doble al cine + canchita'], [4500, '🎁', 'Premio sorpresa'], [6000, '🏅', 'Medalla en LinkedIn + premio del mes']]; // 11/12 (Christopher)
-    const XPW = { mat: 200, pos: 60, pre: 15, req: 100, dia: 20 }; // 11/12: estrella 100 (antes 50) + 20 por cada día en verde del mes (constancia) // XP v2 (09/12 01:20): resultados + 50 por requisito cumplido cada semana
+    const XPW = { mat: 200, pos: 60, pre: 15, req: 100, dia: 20, estd: 10, cierre: 300 }; // v21 (11/12 09:10): estrella encendida +10 por día · estrella que llega encendida al cierre del domingo +300 // // 11/12: estrella 100 (antes 50) + 20 por cada día en verde del mes (constancia) // XP v2 (09/12 01:20): resultados + 50 por requisito cumplido cada semana
     function juego(D, F, mio) {
         const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), dia = Math.max(1, hoy.getDate()), avance = dia / dm;
         const cl = x => Math.max(0, Math.min(1, x || 0));
@@ -204,21 +204,26 @@
         const RS = [['Matrículas', mat, pMat, XPW.mat, '🎓'], ['Postulantes', embPos, pPos, XPW.pos, '📨'], ['Preinscritos', embPre, pPre, XPW.pre, '📝']].map(r => ({ n: r[0], ic: r[4], c: r[1], pc: r[2], w: r[3], xp: r[1] * r[3], pxp: r[2] * r[3] }));
         // v8 (10/12): los puntos ya no restan. Suman resultados + 50 por estrella de la semana; las reglas van por tarjetas (amarilla → roja).
         const tq = k => { const c = comp.filter(x => x.k === k), mx = c.reduce((a, x) => a + x.max, 0); return mx ? c.reduce((a, x) => a + x.pts, 0) / mx : 0; };
-        const stN = (tq('ges') >= .75 ? 1 : 0) + (cand[3].ok ? 1 : 0) + (tq('seg') >= .75 ? 1 : 0);
+        const stV = (tq('ges') >= .75 ? '1' : '0') + (cand[3].ok ? '1' : '0') + (tq('seg') >= .75 ? '1' : '0'), stN = stV.split('1').length - 1;
+        // v21: historial diario de estrellas (juego/estrellas.json). Cada día con la estrella encendida suma; la que llega encendida al cierre de la semana (último corte de lunes a domingo) da el bono grande.
+        const EV = (() => { const E = ((window.CAB_EST || {}).dias) || {}, sl = D._s || slug, iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), hI = iso(hoy), ym = hI.slice(0, 7), n1 = v => String(v || '').split('1').length - 1;
+            const lun = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (hoy.getDay() + 6) % 7), lI = iso(lun); let d = stN, cz = 0; const W = {};
+            Object.keys(E).sort().forEach(k => { if (k.slice(0, 7) !== ym || k >= hI) return; const v = (E[k] || {})[sl]; d += n1(v); if (k < lI) { const p = k.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]); W[iso(new Date(p[0], p[1] - 1, p[2] - (dt.getDay() + 6) % 7))] = v; } });
+            Object.keys(W).forEach(k => { cz += n1(W[k]); }); return { d, cz }; })();
         const diasV = (() => { const P = window.CAB_PIL || {}, R = Object.assign({ ll: 130, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug]; if (!a) return 0; const ym = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0'); let n = 0;
             Object.keys(a.d).forEach(k => { if (k.slice(0, 7) !== ym) return; const x = a.d[k]; if (!(x.ll >= 10)) return; const p = k.split('-').map(Number), w = (new Date(p[0], p[1] - 1, p[2]).getDay() + 6) % 7, toP = x.to == null ? null : 100 * x.to / x.ll; if (!(x.ll < (w < 5 ? R.ll : R.llf) || (x.fc != null && x.fc > R.fc) || (toP != null && toP > R.to))) n++; }); return n; })();
-        const ganada = RS.reduce((a, r) => a + r.xp, 0) + stN * XPW.req + diasV * XPW.dia;
-        const proy = RS.reduce((a, r) => a + r.pxp, 0) + stN * XPW.req * (1 + semRest) + Math.round(diasV / Math.max(.05, avance)) * XPW.dia;
+        const ganada = RS.reduce((a, r) => a + r.xp, 0) + EV.d * XPW.estd + EV.cz * XPW.cierre + diasV * XPW.dia;
+        const proy = RS.reduce((a, r) => a + r.pxp, 0) + Math.round(EV.d / Math.max(.05, avance)) * XPW.estd + (EV.cz + stN * (1 + semRest)) * XPW.cierre + Math.round(diasV / Math.max(.05, avance)) * XPW.dia;
         const perdida = 0;
         const pa = SW.length ? (SW[SW.length - 1].a || {})[D._s || slug] : null;
         const TJ = [['VOL', 'Llamadas por día'], ['DIS', 'Time out'], ['FDC', 'Fuera de cola']].map(x => ({ k: x[0], n: x[1], v: q[x[0]] ? q[x[0]].v : '—', now: !!(q[x[0]] && q[x[0]].e === 'bad'), prev: !!(pa && pa[x[0]] && pa[x[0]][0] === false) }));
         const tarj = TJ.some(t => t.now && t.prev) ? 'roja' : TJ.some(t => t.now) ? 'amarilla' : 'verde';
         const XG = { ganada, proy, perdida, max: proy + perdida, RS, RQ, semRest };
-        const xpL = RS.map(r => [r.n + ' (' + r.c + ' × ' + r.w + ')', r.xp]).concat([['Estrellas de esta semana (' + stN + ' × ' + XPW.req + ')', stN * XPW.req]]);
+        const xpL = RS.map(r => [r.n + ' (' + r.c + ' × ' + r.w + ')', r.xp]).concat([['Estrellas encendidas por día (' + EV.d + ' × ' + XPW.estd + ')', EV.d * XPW.estd], ['Estrellas al cierre de semana (' + EV.cz + ' × ' + XPW.cierre + ')', EV.cz * XPW.cierre]]);
         const xp = ganada;
         const prox = PREMIOS.find(p => p[0] > xp) || null;
         const piloto = [q.VOL && q.VOL.e === 'bad' ? 'llamadas bajo lo esperado' : '', q.DIS && q.DIS.e === 'bad' ? 'time out > 5 %' : '', q.FDC && q.FDC.e === 'bad' ? 'fuera de cola > 20 %' : ''].filter(Boolean);
-        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre, XG, TJ, tarj, stN, diasV };
+        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre, XG, TJ, tarj, stN, stV, diasV, estD: EV.d, estC: EV.cz };
     }
     function marcador(J) {
         const n = J.niv;
@@ -304,7 +309,7 @@
     // ---------- La liga: ranking de todos con el mismo puntaje ----------
     window.cabLiga = async function () {
         const box = $('cabLiga'); if (!box) return; box.hidden = false; box.innerHTML = '<div class="cb-msg">Calculando la liga con las fichas de todos…</div>';
-        const T = await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await incJ(); const rows = [];
+        const T = await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await estJ(); await incJ(); const rows = [];
         await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ a, D, J }); } catch (e) {} }));
         rows.sort((x, y) => NIV.indexOf(x.J.niv) - NIV.indexOf(y.J.niv) || y.J.pts - x.J.pts || y.J.xp - x.J.xp); // v3: primero el nivel (puntaje + requisitos), luego puntaje y XP
@@ -574,7 +579,7 @@
     let ALL = null;
     async function todos() {
         if (ALL) return ALL;
-        const T = await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await incJ(); const rows = [];
+        const T = await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await estJ(); await incJ(); const rows = [];
         await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ s: a.s, sede: a.sede, D, J, st: estrellas(J) }); } catch (e) {} }));
         rows.sort((x, y) => y.J.pts - x.J.pts || y.J.xp - x.J.xp);
@@ -951,6 +956,8 @@
     }
     // ======== v11 (11/12/2026): ventana del indicador más gráfica · escena de la nave según el puntaje · aporte de cada asesor al gremio · bitácora de la semana ========
     window.CAB_PIL = window.CAB_PIL || null;
+    window.CAB_EST = window.CAB_EST || null;
+    async function estJ() { if (window.CAB_EST) return; try { const r = await fetch('juego/estrellas.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_EST = r.ok ? await r.json() : { dias: {} }; } catch (e) { window.CAB_EST = { dias: {} }; } }
     async function pilJ() { if (window.CAB_PIL) return; try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_PIL = r.ok ? await r.json() : { a: {}, reglas: {} }; } catch (e) { window.CAB_PIL = { a: {}, reglas: {} }; } }
     const ICN = { 'Llamadas por día': '📞', 'Ritmo de PRE': '📝', 'Time out': '⏳', 'Fuera de cola': '🚶', 'Chats que preinscribe': '💬', 'Puntualidad': '⏰', 'Calidad promedio': '🎧', 'Programa': '📅', 'Leads recientes': '🆕', 'Cierre de PRE': '🤝', 'Time to market': '⚡', 'Agenda con fecha': '🗓️', 'Seguimiento cumplido': '🔁', 'MATRÍCULAS': '🎓', 'POSTULANTES': '📨', 'PREINSCRITOS': '📝' };
     const GCOL = ['#5fe0ff', '#ffc94a', '#ff8fa3', '#9d8cff', '#5ff0b0', '#ffa86b'];
@@ -1064,6 +1071,7 @@
               ${pie ? `<p>${pie}</p>` : ''}</div></div>`;
     }
     // ======== v13 (11/12/2026 07:40): evolución en línea, estrellas en vertical, ventana de premios, producción sin «mal», gremios por sede, encabezado equilibrado ========
+    window.cabStars = () => ALL ? ALL.rows.map(r => ({ s: r.s, v: r.J.stV })) : null;
     window.cabRows = () => ALL ? ALL.rows.map(r => ({ s: r.s, sede: r.sede, n: r.D.nombre, p: Math.round(r.J.pts), g: r.g })) : null;
     function c13Linea(H, pick) {
         const P = H.map(h => ({ v: pick(h), f: h.f })).filter(x => x.v != null); if (!P.length) return '';
@@ -1085,11 +1093,11 @@
         m.innerHTML = `<div class="c5-card c11-card c13-pr" role="dialog" aria-label="Premios"><button class="c5-x" aria-label="Cerrar">✕</button>
             <header><span class="c11-ic">🎁</span><div><h3>Premios y puntos</h3><p>Tienes <b>${fm(pts)} puntos</b> este mes.</p></div></header>
             <div class="c13-sec">➕ ASÍ SUMAS PUNTOS</div>
-            <div class="c18-pts"><div><em>🎓</em><b>+${XPW.mat}</b><span>matrícula</span></div><div><em>📨</em><b>+${XPW.pos}</b><span>postulante</span></div><div><em>📝</em><b>+${XPW.pre}</b><span>preinscrito</span></div><div><em>⭐</em><b>+${XPW.req}</b><span>estrella de la semana</span></div><div><em>🟢</em><b>+${XPW.dia}</b><span>día en verde</span></div><div><em>🛡️</em><b>+${GXP}</b><span>punto de tu gremio</span></div></div>
+            <div class="c18-pts"><div><em>🎓</em><b>+${XPW.mat}</b><span>matrícula</span></div><div><em>📨</em><b>+${XPW.pos}</b><span>postulante</span></div><div><em>📝</em><b>+${XPW.pre}</b><span>preinscrito</span></div><div><em>🏁</em><b>+${XPW.cierre}</b><span>estrella al cierre de la semana</span></div><div><em>⭐</em><b>+${XPW.estd}</b><span>estrella encendida, cada día</span></div><div><em>🟢</em><b>+${XPW.dia}</b><span>día en verde</span></div><div><em>🛡️</em><b>+${GXP}</b><span>punto de tu gremio</span></div></div>
             <div class="c13-sec">🏆 PREMIOS · cada semana y por puntos del mes</div>
             <div class="c13-pl">${PREMIOS.map(q => { const ok = pts >= q[0]; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])}</b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small>${ok ? '✓ ganado' : 'te faltan ' + fm(q[0] - pts)}</small></strong></div>`; }).join('')}<div class="top"><em>🔥</em><div><b>Entrar a la Cola TOP</b><span style="background:none;height:auto;font-size:11px;color:#aab5d0;margin-top:2px">cada semana · la mejor base para llamar</span></div><strong>Top ${TOPN}<small>del ranking</small></strong></div></div>
             <div class="c13-sec">📘 EL JUEGO EN 3 IDEAS</div>
-            <div class="c18-como"><div><em>🏆</em><b>Puntos = premios</b>Todo lo que logras en el mes suma puntos. Con puntos ganas los premios.</div><div><em>⭐</em><b>Estrellas = cómo trabajas</b>Hay 3: Gestión, Atención y Seguimiento. Cada una que ganas en la semana te da +${XPW.req} puntos.</div><div><em>🚦</em><b>Piloto = tu constancia</b>Llamadas, fuera de cola y time out. Cada día que cumples las 3 queda en verde y te da +${XPW.dia} puntos.</div></div>
+            <div class="c18-como"><div><em>🏆</em><b>Puntos = premios</b>Todo lo que logras en el mes suma puntos. Con puntos ganas los premios.</div><div><em>⭐</em><b>Estrellas = cómo trabajas</b>Hay 3: Gestión, Atención y Seguimiento. Cada día encendida te da +${XPW.estd}; si llega encendida al cierre del domingo, +${XPW.cierre}.</div><div><em>🚦</em><b>Piloto = tu constancia</b>Llamadas, fuera de cola y time out. Cada día que cumples las 3 queda en verde y te da +${XPW.dia} puntos.</div></div>
             <a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Cartilla para imprimir</a></div>`;
         m.hidden = false;
     };
@@ -1286,7 +1294,7 @@
         const fr = frente(sx('ges'), RG, 'Motores|cómo usas tu tiempo') + frente(sx('ate'), RA, 'Comunicaciones|cómo atiendes la llamada') + frente(sx('seg'), RS, 'Navegación|cómo avanzan tus clientes');
         // ---- resultados ----
         const res = [['🎓', 'Matrículas', D.mat || 0, D.meta, XPW.mat, '#a98be6'], ['📨', 'Postulantes', J.embPos, D.meta ? D.meta * 2 : null, XPW.pos, '#3ecf8e'], ['📝', 'Preinscritos', J.embPre, null, XPW.pre, '#f5c542']];
-        const PT = J.XG.RS.map(r => [r.ic, r.n, r.c + ' × ' + r.w, r.xp, { 'Matrículas': '#a98be6', 'Postulantes': '#3ecf8e', 'Preinscritos': '#f5c542' }[r.n] || '#7fe3ff']).concat([['⭐', 'Estrellas de la semana', (J.stN || 0) + ' × ' + XPW.req, (J.stN || 0) * XPW.req, '#ffc94a'], ['🟢', 'Días en verde', (J.diasV || 0) + ' × ' + XPW.dia, (J.diasV || 0) * XPW.dia, '#6ff0b6'], ['🛡️', 'Puntos de tu gremio', (gg ? gg.total : 0) + ' × ' + GXP, bono, '#5fe0ff']]), ptMax = Math.max(1, ...PT.map(x => x[3]));
+        const PT = J.XG.RS.map(r => [r.ic, r.n, r.c + ' × ' + r.w, r.xp, { 'Matrículas': '#a98be6', 'Postulantes': '#3ecf8e', 'Preinscritos': '#f5c542' }[r.n] || '#7fe3ff']).concat([['⭐', 'Estrellas encendidas', (J.estD || 0) + ' × ' + XPW.estd + ' por día', (J.estD || 0) * XPW.estd, '#ffc94a'], ['🏁', 'Estrellas al cierre de semana', (J.estC || 0) + ' × ' + XPW.cierre + ((J.stN || 0) ? ' · en juego +' + (J.stN * XPW.cierre) : ''), (J.estC || 0) * XPW.cierre, '#ff9f43'], ['🟢', 'Días en verde', (J.diasV || 0) + ' × ' + XPW.dia, (J.diasV || 0) * XPW.dia, '#6ff0b6'], ['🛡️', 'Puntos de tu gremio', (gg ? gg.total : 0) + ' × ' + GXP, bono, '#5fe0ff']]), ptMax = Math.max(1, ...PT.map(x => x[3]));
         const resH = `<section class="c8-box c8-res"><div class="c8-h">🏆 TUS PUNTOS DEL MES <span>de dónde salen</span></div>
             <div class="c19-pt">${PT.map(x => `<div><span>${x[0]} ${esc(x[1])}<small>${esc(x[2])}</small></span><div><i style="--w:${Math.round(x[3] / ptMax * 100)}%;background:${x[4]}"></i></div><b>+${fm(x[3])}</b></div>`).join('')}</div>
             <div class="c19-tot"><span>Total del mes${prox ? ` · próximo premio ${prox[1]} a ${fm(prox[0] - pts)} pts` : ''}</span><b>${fm(pts)}</b></div></section>`;
@@ -1414,7 +1422,7 @@
         slug = s; try { localStorage.setItem(KEY, s); } catch (e) {}
         const body = $('cabBody'); body.innerHTML = '<div class="cb-msg">Cargando la cabina…</div>';
         try {
-            await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await incJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
+            await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await estJ(); await incJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
             pintar(cache[s]);
         } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudo leer la ficha (' + esc(e.message || e) + '). Ábrela desde la página en línea.</div>'; }
     }

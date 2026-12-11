@@ -1,0 +1,29 @@
+{
+ "dias": {
+  "2026-12-11": {
+   "ana-maria-padilla-parra": "000",
+   "angelo-franco-sarmiento": "010",
+   "betsabeth-alexandra-rojas-palacios": "010",
+   "cecilia-esther-aliaga-lapa": "010",
+   "diana-carol-taipe-rojas": "010",
+   "edgard-chavez-vizcarra": "010",
+   "edward-nelson-gonzales-villaneda": "000",
+   "isai-yulino-mercado-bravo": "000",
+   "jean-carlos-espinoza": "010",
+   "jimena-del-rosario-vera-osores": "000",
+   "jorge-luis-valencia-cardenas": "000",
+   "jostyn-flores-solano": "000",
+   "judith-rocio-vila-ingaroca": "010",
+   "lisette-valeriana-blanco-chuco": "000",
+   "maria-alejandra-pino-contreras": "011",
+   "melissa-leslie-fernandez-avalos": "010",
+   "milagros-torres-santos": "000",
+   "nicol-alisson-romero-espinoza": "010",
+   "orlando-jesus-pintado-sandoval": "000",
+   "patricia-roxana-mercado-zacarias": "000",
+   "ruth-alexandra-mauricio-verde": "010"
+  }
+ },
+ "nota": "Orden de cada valor: Gestión, Atención, Seguimiento (1 = estrella encendida en el último corte de ese día).",
+ "upd": "Corte 11/12 07:17"
+}
