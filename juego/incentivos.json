@@ -1,5 +1,5 @@
 {
- "nota": "Incentivos adicionales. Christopher indica las reglas y aquí se registran; el juego calcula con piloto/datos.json (preinscritos por día).",
+ "nota": "Incentivos adicionales y concursos. Cada uno con id, tipo (pre_dia | pagos_tramo), desde, hasta y sus tramos; la ficha los muestra en un selector. pagos_tramo suma juego/pagos.json (pagos de admisión por día) dentro de sus fechas.",
  "lista": [
   {
    "id": "pre-dia",
@@ -24,6 +24,32 @@
      20
     ]
    ]
+  },
+  {
+   "id": "cgo-1113",
+   "tipo": "pagos_tramo",
+   "ic": "🏆",
+   "n": "Concurso CGO",
+   "sub": "¡Genera preinscritos, logra pagos y gana!",
+   "desde": "2026-12-11",
+   "hasta": "2026-12-13",
+   "estado": "",
+   "txt": "Cada preinscrito tuyo que paga su admisión (sin convenio) en estas fechas suma un pago.",
+   "tramos": [
+    [
+     0,
+     0
+    ],
+    [
+     6,
+     15
+    ],
+    [
+     14,
+     25
+    ]
+   ],
+   "regla": "Tramos de Distancia · más pagos, mayores incentivos"
   }
  ],
  "aceleradores": {
@@ -64,24 +90,5 @@
    ]
   },
   "nota": "Calidad = tu nota promedio del mes. Conversión = matrículas de este mes ÷ preinscritos de este mes. Bajo 70 % de calidad o 30 % de conversión no hay premio ni penalización. El pago final lo define la liquidación de comisiones."
- },
- "concurso": {
-  "n": "Concurso CGO · Distancia",
-  "sub": "¡Genera preinscritos, logra pagos y gana! Más pagos, mayores incentivos.",
-  "tramos": [
-   [
-    0,
-    0
-   ],
-   [
-    6,
-    15
-   ],
-   [
-    14,
-    25
-   ]
-  ],
-  "txt": "Cuenta cada preinscrito tuyo que pagó admisión este mes (sin convenio). Tramos de Arequipa · Huancayo · Cusco · Distancia · IN."
  }
 }

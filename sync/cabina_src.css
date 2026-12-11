@@ -829,3 +829,6 @@
 .c25-rk.c26-rk>div{grid-template-columns:28px minmax(0,1fr) 62px 30px 62px}
 .c25-img td .t0{color:#9aa3b5}.c25-img td .t1{color:#14864f;font-weight:700}.c25-img td .t2{background:#dff5e9;color:#14864f;font-weight:800;border-radius:6px;padding:2px 8px}
 @media (max-width:560px){.c25-rk.c26-rk>div{grid-template-columns:24px minmax(0,1fr) 54px 26px 54px;gap:5px;padding:6px 8px}}
+
+.c27-sel{display:flex;align-items:center;gap:8px;margin:-2px 0 8px}.c27-sel label{font:700 10px "IBM Plex Mono",monospace;letter-spacing:1.2px;color:#ffc94a}.c27-sel select{flex:1;min-width:0;border:1px solid rgba(255,201,74,.45);background:#14203a;color:#fff;border-radius:12px;padding:8px 10px;font:600 13px Lexend,sans-serif;cursor:pointer}
+.c27-vg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;font-size:12.5px}.c27-vg span{border-radius:99px;padding:2px 10px;font-weight:700;font-size:11.5px}.c27-vg span.vig{background:rgba(62,207,142,.2);color:#3ecf8e}.c27-vg span.prox{background:rgba(255,201,74,.18);color:#ffc94a}.c27-vg span.fin{background:rgba(255,255,255,.08);color:#aab5d0}.c27-vg em{font-style:normal;font-size:11px;color:#aab5d0;border:1px solid rgba(255,255,255,.15);border-radius:99px;padding:1px 8px}

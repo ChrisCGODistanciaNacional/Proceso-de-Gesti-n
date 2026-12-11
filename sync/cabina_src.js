@@ -1204,7 +1204,7 @@
     function incDias(I) { const out = [], iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), p = I.desde.split('-').map(Number), hoy = new Date(), fin = I.hasta && I.hasta < iso(hoy) ? I.hasta : iso(hoy);
         for (let d = new Date(p[0], p[1] - 1, p[2]); iso(d) <= fin && out.length < 62; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) out.push(iso(d)); return out; }
     function incCalc(I, s) { const a = ((window.CAB_PIL || {}).a || {})[s], dias = incDias(I); let tot = 0, ok = 0; const det = dias.map(k => { const x = a && a.d[k], n = x && x.pre != null ? x.pre : (x ? 0 : null), pg = n == null ? 0 : incPago(I, n); tot += pg; if (pg) ok++; return { k, n, pg }; }); return { det, tot, ok }; }
-    function incTotal(s) { return ((window.CAB_INC || {}).lista || []).reduce((a, I) => a + incCalc(I, s).tot, 0); }
+    function incTotal(s) { const m = isoD(new Date()).slice(0, 7); return ((window.CAB_INC || {}).lista || []).filter(I => I.desde.slice(0, 7) === m || (I.hasta || '9999').slice(0, 7) >= m && I.desde.slice(0, 7) <= m).reduce((a, I) => a + (I.tipo === 'pagos_tramo' ? conCalc(I, s).tot : incCalc(I, s).tot), 0); }
 
     // v24 (11/12 13:25, Christopher): aceleradores de 5 y 10 % sobre la comisión (calidad + conversión). Tramos en juego/incentivos.json → aceleradores.
     function acelCfg() { return (window.CAB_INC || {}).aceleradores || null; }
@@ -1236,31 +1236,37 @@
           <p class="c25-ft">${esc(A.fase || '')} · bajo ${A.calidad.tramos[0][0]} % de calidad o ${A.conversion.tramos[0][0]} % de conversión no suma ni resta</p>`;
     }
 
-    // v26 (11/12 14:24, Christopher): Concurso CGO · tramos de Distancia por pagos de admisión del mes (preinscrito que pagó admisión, sin convenio).
-    function conCfg() { return (window.CAB_INC || {}).concurso || null; }
-    function conPagos(s) { const P = window.CAB_PAG; if (P && P.a && P.a[s] != null) return P.a[s]; const r = ALL && ALL.rows.find(x => x.s === s); return r ? r.J.embPos || 0 : (s === slug && cache[slug] ? ((cache[slug].emb.find(e => /POSTUL/i.test(e.n)) || {}).v || 0) : 0); }
-    function conCalc(s) { const C = conCfg(); if (!C) return null; const n = conPagos(s), T = C.tramos; let i = 0; T.forEach((t, k) => { if (n >= t[0]) i = k; }); const sig = T[i + 1] || null; return { n, i, pc: T[i][1], tot: n * T[i][1], sig }; }
-    function conFilas() { const C = conCfg(); if (!C) return []; const L = ALL ? ALL.rows.map(r => ({ s: r.s, n: r.D.nombre, sede: r.sede })) : []; return L.map(z => Object.assign(z, { c: conCalc(z.s) })).sort((a, b) => b.c.tot - a.c.tot || b.c.n - a.c.n || a.n.localeCompare(b.n)); }
-    function conTotal(s) { const x = conCalc(s); return x ? x.tot : 0; }
-    function conBody() {
-        const C = conCfg(), X = conCalc(slug) || { n: 0, i: 0, tot: 0, sig: null }, T = C.tramos, F = conFilas(), mx = Math.max(T[T.length - 1][0] + 6, X.n + 2);
-        const tr = (k) => k === 0 ? 'Sin incentivo' : 'S/ ' + T[k][1] + ' por pago';
-        const msg = X.sig ? `Te ${X.sig[0] - X.n === 1 ? 'falta' : 'faltan'} <b>${X.sig[0] - X.n} pago${X.sig[0] - X.n === 1 ? '' : 's'}</b> para el Tramo ${X.i + 2}: <b>S/ ${X.sig[0] * X.sig[1]}</b>` : `¡Tramo más alto! Cada pago más suma <b>S/ ${T[X.i][1]}</b> 🔥`;
+    // v27 (11/12 14:29, Christopher): los concursos viven dentro de «Incentivos adicionales» con un selector; cada uno con sus fechas (juego/incentivos.json → lista).
+    //   tipo 'pre_dia' = preinscritos del día · tipo 'pagos_tramo' = pagos de admisión (sin convenio) sumados en las fechas del concurso, pagados según el tramo alcanzado.
+    const isoD = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const fdc = k => k ? k.slice(8) + '/' + k.slice(5, 7) : '';
+    function incEstado(I) { const h = isoD(new Date()); return I.desde > h ? 'prox' : I.hasta && I.hasta < h ? 'fin' : 'vig'; }
+    const EST = { vig: '🟢 Vigente', prox: '⏳ Próximo', fin: '✅ Terminó' };
+    function conPagos(I, s) { const A = ((window.CAB_PAG || {}).a || {})[s] || {}, h = isoD(new Date()), fin = I.hasta && I.hasta < h ? I.hasta : h; let n = 0; Object.keys(A).forEach(k => { if (k >= I.desde && k <= fin) n += A[k]; }); return n; }
+    function conCalc(I, s) { const n = conPagos(I, s), T = I.tramos; let i = 0; T.forEach((t, k) => { if (n >= t[0]) i = k; }); const sig = T[i + 1] || null; return { n, i, pc: T[i][1], tot: n * T[i][1], sig }; }
+    function conFilas(I) { const L = ALL ? ALL.rows.map(r => ({ s: r.s, n: r.D.nombre, sede: r.sede })) : []; return L.map(z => Object.assign(z, { c: conCalc(I, z.s) })).sort((a, b) => b.c.tot - a.c.tot || b.c.n - a.c.n || a.n.localeCompare(b.n)); }
+    function conBody(I) {
+        const X = conCalc(I, slug), T = I.tramos, F = conFilas(I), mx = Math.max(T[T.length - 1][0] + 6, X.n + 2), est = incEstado(I);
+        const tr = k => k === 0 ? 'Sin incentivo' : 'S/ ' + T[k][1] + ' por pago';
+        const msg = est === 'prox' ? `Empieza el <b>${fdc(I.desde)}</b>` : X.sig ? `Te ${X.sig[0] - X.n === 1 ? 'falta' : 'faltan'} <b>${X.sig[0] - X.n} pago${X.sig[0] - X.n === 1 ? '' : 's'}</b> para el Tramo ${X.i + 2}: <b>S/ ${X.sig[0] * X.sig[1]}</b>` : `¡Tramo más alto! Cada pago más suma <b>S/ ${T[X.i][1]}</b> 🔥`;
         const bar = `<div class="c26-bar">${T.map((t, k) => { const a = t[0] / mx * 100, b = (k < T.length - 1 ? T[k + 1][0] : mx) / mx * 100; return `<u class="z${k}" style="left:${a}%;width:${b - a}%"><i>Tramo ${k + 1}</i></u>`; }).join('')}<b style="left:${Math.min(100, X.n / mx * 100)}%"><em>${X.n}</em></b></div><div class="c26-tk">${T.map(t => `<span style="left:${t[0] / mx * 100}%">${t[0]}</span>`).join('')}</div>`;
-        return `<div class="c25-hero"><div><small>TUS PAGOS DEL MES</small><b>${X.n}</b><span>Tramo ${X.i + 1} · ${tr(X.i)}</span></div><div class="c25-hoy"><small>TU INCENTIVO</small><b class="c26-big">S/ ${X.tot}</b><span>${msg}</span></div></div>
+        return `<div class="c25-hero"><div><small>TUS PAGOS EN EL CONCURSO</small><b>${X.n}</b><span>Tramo ${X.i + 1} · ${tr(X.i)}</span></div><div class="c25-hoy"><small>TU INCENTIVO</small><b class="c26-big">S/ ${X.tot}</b><span>${msg}</span></div></div>
           ${bar}
           <div class="c25-rule c26-rule">${T.map((t, k) => `<div class="${k === X.i ? 'on' : ''} ${k === 0 ? 'no' : ''}"><b>Tramo ${k + 1}</b><span>${k < T.length - 1 ? t[0] + ' a ' + (T[k + 1][0] - 1) : t[0] + ' o más'} pagos</span><em>${k === 0 ? 'sin incentivo' : 'S/ ' + t[1] + ' c/u'}</em></div>`).join('')}</div>
-          <div class="c25-rk c26-rk">${F.map((f, i) => `<div class="${f.s === slug ? 'yo' : ''} ${f.c.tot ? '' : 'cero'}"><em>${f.c.tot && i < 3 ? MED[i] : i + 1}</em><span>${esc(f.n)} ${sedeTag(f.sede)}</span><small>${f.c.n} pagos</small><small class="${f.c.i ? 'ok' : ''}">T${f.c.i + 1}</small><b>S/ ${f.c.tot}</b></div>`).join('')}</div>
-          <p class="c25-ft">${esc(C.txt || '')}${(window.CAB_PAG || {}).upd ? ' · datos ' + esc(window.CAB_PAG.upd) : ''}</p>`;
+          <div class="c25-rk c26-rk">${F.map((f, i) => `<div class="${f.s === slug ? 'yo' : ''} ${f.c.tot ? '' : 'cero'}"><em>${f.c.tot && i < 3 ? MED[i] : i + 1}</em><span>${esc(f.n)} ${sedeTag(f.sede)}</span><small>${f.c.n} pago${f.c.n === 1 ? '' : 's'}</small><small class="${f.c.i ? 'ok' : ''}">T${f.c.i + 1}</small><b>S/ ${f.c.tot}</b></div>`).join('')}</div>
+          <p class="c25-ft">${esc(I.regla || '')}${(window.CAB_PAG || {}).upd ? ' · datos ' + esc(window.CAB_PAG.upd) : ''}</p>`;
     }
+    function incDefecto(LI) { const o = { vig: 0, prox: 1, fin: 2 }; return LI.slice().sort((a, b) => o[incEstado(a)] - o[incEstado(b)] || (a.tipo === 'pagos_tramo' ? -1 : 1) - (b.tipo === 'pagos_tramo' ? -1 : 1) || (b.desde > a.desde ? 1 : -1))[0]; }
     window.cabIncent = function (id) {
         const LI = (window.CAB_INC || {}).lista || []; if (!LI.length && !acelCfg()) return;
-        const tab = id === 'con' && conCfg() ? 'con' : (id === 'acel' && acelCfg()) || !LI.length ? 'acel' : 'inc', I = LI.find(x => x.id === id) || LI[0];
+        const tab = (id === 'acel' && acelCfg()) || !LI.length ? 'acel' : 'inc', I = LI.find(x => x.id === id) || incDefecto(LI);
         let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
+        const sel = tab === 'inc' ? `<div class="c27-sel"><label>CONCURSO</label><select onchange="cabIncent(this.value)">${LI.slice().sort((a, b) => b.desde.localeCompare(a.desde)).map(x => `<option value="${esc(x.id)}" ${x.id === I.id ? 'selected' : ''}>${x.ic || '💰'} ${esc(x.n)} · ${fdc(x.desde)}${x.hasta ? ' al ' + fdc(x.hasta) : ' en adelante'} · ${EST[incEstado(x)]}</option>`).join('')}</select></div>
+            <div class="c27-vg"><span class="${incEstado(I)}">${EST[incEstado(I)]}</span><b>📅 ${fdc(I.desde)}${I.hasta ? ' al ' + fdc(I.hasta) : ' en adelante'}</b>${I.estado ? `<em>${esc(I.estado)}</em>` : ''}</div>` : '';
         m.innerHTML = `<div class="c5-card c11-card c16-inc c25" role="dialog" aria-label="Incentivos"><button class="c5-x" aria-label="Cerrar">✕</button>
             <header class="c25-top"><span class="c11-ic">💰</span><h3>Incentivos</h3><button type="button" class="c25-cam" onclick="cabIncShot('${tab}','${esc(I ? I.id : '')}')" title="Copiar la tabla como imagen para WhatsApp">📷</button></header>
-            <nav class="c25-tabs">${LI.map(x => `<button type="button" class="${tab === 'inc' && x.id === I.id ? 'on' : ''}" onclick="cabIncent('${esc(x.id)}')">${x.ic || '💰'} ${LI.length > 1 ? esc(x.n) : 'Adicionales'}</button>`).join('')}${conCfg() ? `<button type="button" class="${tab === 'con' ? 'on' : ''}" onclick="cabIncent('con')">🏆 Concurso CGO</button>` : ''}${acelCfg() ? `<button type="button" class="${tab === 'acel' ? 'on' : ''}" onclick="cabIncent('acel')">🚀 Aceleradores</button>` : ''}</nav>
-            ${tab === 'acel' ? acelBody() : tab === 'con' ? `<p class="c25-sub">${esc(conCfg().sub || '')}</p>` + conBody() : `<p class="c25-sub">${esc(I.txt || '')}</p>` + incBody(I)}</div>`;
+            <nav class="c25-tabs">${LI.length ? `<button type="button" class="${tab === 'inc' ? 'on' : ''}" onclick="cabIncent('${esc(I.id)}')">💰 Incentivos adicionales</button>` : ''}${acelCfg() ? `<button type="button" class="${tab === 'acel' ? 'on' : ''}" onclick="cabIncent('acel')">🚀 Aceleradores 5 y 10 %</button>` : ''}</nav>
+            ${tab === 'acel' ? acelBody() : sel + `<p class="c25-sub">${esc(I.txt || '')}</p>` + (I.tipo === 'pagos_tramo' ? conBody(I) : incBody(I))}</div>`;
         m.hidden = false;
     };
     // ---- 📷 imagen clara en HD para el grupo de WhatsApp ----
@@ -1272,10 +1278,10 @@
             if (!window.html2canvas) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
             const LI = (window.CAB_INC || {}).lista || [], I = LI.find(x => x.id === id) || LI[0], A = acelCfg(), f1 = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('es-PE') + ' %';
             let tit, sub, head, rows, regla;
-            if (tab === 'con') {
-                const C = conCfg(); tit = '🏆 ' + esc(C.n); sub = esc(C.sub || '');
+            if (tab === 'inc' && I.tipo === 'pagos_tramo') {
+                const C = I; tit = (C.ic || '🏆') + ' ' + esc(C.n); sub = esc(C.sub || '') + ' · del ' + fdc(C.desde) + (C.hasta ? ' al ' + fdc(C.hasta) : '');
                 head = ['#', 'ASESOR', 'PAGOS', 'TRAMO', 'INCENTIVO'];
-                rows = conFilas().map((f, i) => ({ s: f.sede, c: [f.c.tot && i < 3 ? MED[i] : i + 1, esc(f.n), f.c.n, `<span class="t${f.c.i}">Tramo ${f.c.i + 1}</span>`, `<b class="${f.c.tot ? 'ok' : 'z'}">S/ ${f.c.tot}</b>`] }));
+                rows = conFilas(C).map((f, i) => ({ s: f.sede, c: [f.c.tot && i < 3 ? MED[i] : i + 1, esc(f.n), f.c.n, `<span class="t${f.c.i}">Tramo ${f.c.i + 1}</span>`, `<b class="${f.c.tot ? 'ok' : 'z'}">S/ ${f.c.tot}</b>`] }));
                 regla = C.tramos.map((t, k) => `Tramo ${k + 1}: ${k < C.tramos.length - 1 ? t[0] + ' a ' + (C.tramos[k + 1][0] - 1) : t[0] + ' o más'} pagos → ${k === 0 ? 'sin incentivo' : 'S/ ' + t[1] + ' c/u'}`).join(' · ') + ' · solo pagos de admisión sin convenio';
             } else if (tab === 'acel') {
                 tit = '🚀 Aceleradores de 5 y 10 %'; sub = 'Extra sobre la comisión del mes · ' + (A.fase || '');
@@ -1296,7 +1302,7 @@
             card.remove();
             const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
             try { if (!navigator.clipboard || !window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('📋 Imagen copiada: pégala en el grupo de WhatsApp'); }
-            catch (e) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (tab === 'acel' ? 'Aceleradores' : tab === 'con' ? 'Concurso CGO' : 'Incentivos') + ' ' + fm(hoy).replace('/', '-') + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast('⬇️ Imagen descargada: envíala al grupo de WhatsApp'); }
+            catch (e) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (tab === 'acel' ? 'Aceleradores' : I && I.tipo === 'pagos_tramo' ? I.n : 'Incentivos') + ' ' + fm(hoy).replace('/', '-') + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast('⬇️ Imagen descargada: envíala al grupo de WhatsApp'); }
         } catch (e) { toast('No se pudo crear la imagen. Revisa tu conexión e inténtalo otra vez.'); }
         finally { if (btn) { btn.disabled = false; btn.textContent = '📷'; } }
     };
@@ -1379,7 +1385,7 @@
               <div class="c8-xl"><span><i class="ga"></i>tienes</span><span><i class="pr"></i>a tu ritmo al cierre: ${fm(proy)}</span></div></div>
             <div class="c17-tiles">
               <button type="button" class="c17-t pr" onclick="cabPremios()" title="Premios, niveles y reglas"><em>${prox ? prox[1] : '🏆'}</em><small>PREMIOS</small><b>${prox ? 'a ' + fm(prox[0] - pts) + ' pts' : '¡todos!'}</b><span>ver premios y reglas ▸</span></button>
-              ${((window.CAB_INC || {}).lista || []).length || conCfg() ? `<button type="button" class="c17-t in" onclick="cabIncent()" title="Incentivos adicionales del mes"><small>💰 INCENTIVOS</small><b>S/ ${incTotal(slug) + conTotal(slug)}${acelDe(D) ? ` <u class="c24-pc" title="Acelerador sobre tu comisión">+${acelDe(D).tot} %</u>` : ''}</b><div class="c17-co" title="Preinscritos de hoy">${[0, 1, 2].map(i => `<i class="${i < preHoy ? 'on' : ''}">S/</i>`).join('')}</div><span>hoy ${preHoy} de 3 preinscritos ▸</span></button>` : ''}
+              ${((window.CAB_INC || {}).lista || []).length ? `<button type="button" class="c17-t in" onclick="cabIncent()" title="Incentivos adicionales del mes"><small>💰 INCENTIVOS</small><b>S/ ${incTotal(slug)}${acelDe(D) ? ` <u class="c24-pc" title="Acelerador sobre tu comisión">+${acelDe(D).tot} %</u>` : ''}</b><div class="c17-co" title="Preinscritos de hoy">${[0, 1, 2].map(i => `<i class="${i < preHoy ? 'on' : ''}">S/</i>`).join('')}</div><span>hoy ${preHoy} de 3 preinscritos ▸</span></button>` : ''}
               <div class="c17-t pl ${PL.e}" title="${esc(PL.t)}"><em></em><small>MI SEMANA</small><b>${PL.n}</b><span>${PL.e === 'verde' ? 'en orden' : PL.falla.length ? esc(PL.falla.join(' · ')) : 'sin datos'}</span></div></div></div>`;
         // ---- 3 frentes ----
         const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;
