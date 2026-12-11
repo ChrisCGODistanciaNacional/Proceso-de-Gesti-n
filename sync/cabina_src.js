@@ -1136,15 +1136,15 @@
             ${graf}${msg}</div>`;
         m.hidden = false;
     };
-    function c14Informe(R3) {
+    function c14Informe(R3, OPS) {
         const all = R3.flatMap(x => x[1].map(r => Object.assign({ fr: x[0] }, r))).filter(r => r.e !== 'na');
-        const ok = all.filter(r => r.e === 'ok').sort((a, b) => (b.f || 0) - (a.f || 0)).slice(0, 5), bad = all.filter(r => r.e === 'bad').sort((a, b) => (a.f || 0) - (b.f || 0)).concat(all.filter(r => r.e === 'warn').sort((a, b) => (a.f || 0) - (b.f || 0))).slice(0, 3);
+        const ok = all.filter(r => r.e === 'ok').sort((a, b) => (b.f || 0) - (a.f || 0)).slice(0, 3), bad = all.filter(r => r.e === 'bad').sort((a, b) => (a.f || 0) - (b.f || 0)).concat(all.filter(r => r.e === 'warn').sort((a, b) => (a.f || 0) - (b.f || 0))).slice(0, 3);
         const pf = R3.map(x => { const v = x[1].filter(r => r.e !== 'na'); return { n: x[0], ic: x[2], p: v.length ? v.filter(r => r.e === 'ok').length / v.length : 0 }; }).sort((a, b) => b.p - a.p);
         const it = (r, c) => `<button type="button" class="c14-it ${c}"${INFO[r.n] ? ` data-info="${esc(r.n)}"` : ''}><span>${esc(r.n)}</span><b>${esc(r.v)}</b><small>meta ${esc(r.m)}</small></button>`;
-        return `<section class="c8-box c14-inf"><div class="c8-h">💪 TUS FORTALEZAS <span>${all.filter(r => r.e === 'ok').length} de ${all.length} en verde</span></div>
+        return `<section class="c8-box c14-inf"><div class="c8-h">💪 FORTALEZAS Y OPORTUNIDADES <span>${all.filter(r => r.e === 'ok').length} de ${all.length} en verde</span></div>
             <div class="c14-fr"><div class="up"><em>${pf[0].ic}</em><small>TU FUERTE</small><b>${esc(pf[0].n)}</b></div><div class="dn"><em>${pf[pf.length - 1].ic}</em><small>TU RETO</small><b>${esc(pf[pf.length - 1].n)}</b></div></div>
-            <div class="c14-t up">💪 Lo que haces bien</div>${ok.length ? ok.map(r => it(r, 'ok')).join('') : '<p class="c8-nt">Aún sin indicadores en verde: empieza por tu tarea crítica.</p>'}
-            <p class="c8-nt">Lo que te falta corregir está en 🚨 Tareas críticas.</p></section>`;
+            <div class="c14-t up">💪 Fortalezas · lo que haces bien</div>${ok.length ? ok.map(r => it(r, 'ok')).join('') : '<p class="c8-nt">Aún sin indicadores en verde: empieza por tu tarea crítica.</p>'}
+            <div class="c14-t dn">🎯 Oportunidades · lo más importante por corregir</div>${OPS}</section>`;
     }
     // ======== v16 (11/12/2026 08:30): carrera animada del gremio (cada nave = un compañero) · incentivos adicionales · ficha de cada técnica · informe solo de fortalezas ========
     const salud = (D, J) => Math.round((Math.min(1, tanque(J, 'ges')) + Math.min(1, D.cal == null ? 0 : D.cal / 85) + Math.min(1, tanque(J, 'seg'))) / 3 * 100);
@@ -1258,7 +1258,7 @@
         const top = Math.max(PREMIOS[PREMIOS.length - 1][0] * 1.06, proy), p = x => Math.min(100, x / top * 100), prox = PREMIOS.find(q => q[0] > pts), entreg = (window.CAB_PREM[slug] || []);
         const TJ = { verde: ['🟩', 'Juego limpio', 'Tus 3 reglas están en orden.'], amarilla: ['🟨', 'Tarjeta amarilla', 'Corrige esta semana y se borra.'], roja: ['🟥', 'Tarjeta roja', 'Si la semana cierra así: 2 días sin chats BIDI.'] }[J.tarj];
         D._J8 = { pts8: pts, lv8: lv }; const PL = c17Piloto(D), preHoy = (() => { const a = ((window.CAB_PIL || {}).a || {})[slug], h = new Date(), k = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); return Math.min(3, (a && a.d[k] && a.d[k].pre) || 0); })();
-        const hero = `<section class="c8-hero c8-box">
+        const hero = `<div class="c19-niv">
             <div class="c8-me"><span class="c8-av" style="--c:${NV[2]}">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b><em>${esc(D.nombre)}${gg ? ` · ${gg.g[1]} Gremio ${gg.g[0]}` : ''}</em></div><div class="c13-stv" title="Estrellas ganadas esta semana">${st.map(s => `<span class="${s.ok ? 'ok' : ''}"><i>${s.ok ? '★' : '☆'}</i>${s.ic} ${esc(s.n)}</span>`).join('')}</div></div>
             <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES · VIAJE</small><b>${fm(pts)}</b><span>${prox ? `próximo destino ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span></div>
               <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i><em class="c8-rk8" style="left:${p(pts)}%">🚀</em>${PREMIOS.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div>
@@ -1266,7 +1266,7 @@
             <div class="c17-tiles">
               <button type="button" class="c17-t pr" onclick="cabPremios()" title="Premios, niveles y reglas"><em>${prox ? prox[1] : '🏆'}</em><small>PREMIOS</small><b>${prox ? 'a ' + fm(prox[0] - pts) + ' pts' : '¡todos!'}</b><span>ver premios y reglas ▸</span></button>
               ${((window.CAB_INC || {}).lista || []).length ? `<button type="button" class="c17-t in" onclick="cabIncent()" title="Incentivos adicionales del mes"><small>💰 INCENTIVOS</small><b>S/ ${incTotal(slug)}</b><div class="c17-co" title="Preinscritos de hoy">${[0, 1, 2].map(i => `<i class="${i < preHoy ? 'on' : ''}">S/</i>`).join('')}</div><span>hoy ${preHoy} de 3 preinscritos ▸</span></button>` : ''}
-              <div class="c17-t pl ${PL.e}" title="${esc(PL.t)}"><em></em><small>MI SEMANA</small><b>${PL.n}</b><span>${PL.e === 'verde' ? 'en orden' : PL.falla.length ? esc(PL.falla.join(' · ')) : 'sin datos'}</span></div></div></section>`;
+              <div class="c17-t pl ${PL.e}" title="${esc(PL.t)}"><em></em><small>MI SEMANA</small><b>${PL.n}</b><span>${PL.e === 'verde' ? 'en orden' : PL.falla.length ? esc(PL.falla.join(' · ')) : 'sin datos'}</span></div></div></div>`;
         // ---- 3 frentes ----
         const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;
         const pc = v => v == null ? '—' : v + '%';
@@ -1284,10 +1284,10 @@
         const fr = frente(sx('ges'), RG, 'Motores|cómo usas tu tiempo') + frente(sx('ate'), RA, 'Comunicaciones|cómo atiendes la llamada') + frente(sx('seg'), RS, 'Navegación|cómo avanzan tus clientes');
         // ---- resultados ----
         const res = [['🎓', 'Matrículas', D.mat || 0, D.meta, XPW.mat, '#a98be6'], ['📨', 'Postulantes', J.embPos, D.meta ? D.meta * 2 : null, XPW.pos, '#3ecf8e'], ['📝', 'Preinscritos', J.embPre, null, XPW.pre, '#f5c542']];
-        const resH = `<section class="c8-box c8-res"><div class="c8-h">🎓 RESULTADOS DEL MES <span>${st.dia ? '✅ al día' : 'por debajo del ritmo'}</span></div>
-            ${res.map(r => { const f = r[3] ? Math.min(1, r[2] / r[3]) : (D.nec ? Math.min(1, (D.ritmo || 0) / (D.nec * 1.3)) : 0), mk = r[3] ? av : (D.nec ? 1 / 1.3 : null);
-                return `<div class="c8-rs"${INFO[r[1].toUpperCase()] ? ` data-info="${esc(r[1].toUpperCase())}"` : ''}><span>${r[0]} ${r[1]}</span><div><i style="width:${Math.round(f * 100)}%;background:${r[5]}"></i>${mk != null ? `<u style="left:${Math.round(mk * 100)}%"></u>` : ''}</div><b>${r[2]}${r[3] ? `<small> / ${r[3]}</small>` : ''}</b><em>+${fm(r[2] * r[4])} pts</em></div>`; }).join('')}
-            <p class="c8-nt">Raya blanca = donde deberías ir hoy.${D.proy != null && D.meta ? ` A tu ritmo cierras con <b>${D.proy}</b> de ${D.meta} matrículas.` : ''}</p></section>`;
+        const PT = J.XG.RS.map(r => [r.ic, r.n, r.c + ' × ' + r.w, r.xp, { 'Matrículas': '#a98be6', 'Postulantes': '#3ecf8e', 'Preinscritos': '#f5c542' }[r.n] || '#7fe3ff']).concat([['⭐', 'Estrellas de la semana', (J.stN || 0) + ' × ' + XPW.req, (J.stN || 0) * XPW.req, '#ffc94a'], ['🛡️', 'Puntos de tu gremio', (gg ? gg.total : 0) + ' × ' + GXP, bono, '#5fe0ff']]), ptMax = Math.max(1, ...PT.map(x => x[3]));
+        const resH = `<section class="c8-box c8-res"><div class="c8-h">🏆 TUS PUNTOS DEL MES <span>de dónde salen</span></div>
+            <div class="c19-pt">${PT.map(x => `<div><span>${x[0]} ${esc(x[1])}<small>${esc(x[2])}</small></span><div><i style="--w:${Math.round(x[3] / ptMax * 100)}%;background:${x[4]}"></i></div><b>+${fm(x[3])}</b></div>`).join('')}</div>
+            <div class="c19-tot"><span>Total del mes${prox ? ` · próximo premio ${prox[1]} a ${fm(prox[0] - pts)} pts` : ''}</span><b>${fm(pts)}</b></div></section>`;
         // ---- ranking ----
         let rk = `<section class="c8-box c8-rk" id="c8Rk"><div class="c8-h">🏆 RANKING</div><p class="c3-okp">Calculando con las fichas de todo el equipo…</p></section>`;
         if (A) { const R = c8Rank(A), pos = R.findIndex(x => x.r.s === slug) + 1, dentro = pos && pos <= TOPN, grk = gg ? A.grem.indexOf(gg) + 1 : 0;
@@ -1308,7 +1308,7 @@
         if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
         const sk = getSkin(), SK = SKINS.find(x => x[0] === sk);
         const tabs = `<div class="c10-mode"><span>🚀 MISIÓN RACHA</span><small>Toca cualquier indicador para ver cómo vas y qué hacer</small></div>`;
-        return `${tabs}<div class="gq c8 sk-${sk}">${c9Strip(sk, D, F, J, st, A, gg)}${hero}${fr}${mfdEl ? mfdEl.outerHTML : ''}<div class="c14-col">${resH}${al}</div>${rk}${c14Informe([['Gestión', RG, '⚙️'], ['Atención', RA, '🎧'], ['Seguimiento', RS, '🔁']])}</div>`;
+        return `${tabs}<div class="gq c8 sk-${sk}"><section class="c9-strip c19">${hero}${c16Carrera(D, J, A, gg)}</section>${fr}${mfdEl ? mfdEl.outerHTML : ''}${resH}${rk}${c14Informe([['Gestión', RG, '⚙️'], ['Atención', RA, '🎧'], ['Seguimiento', RS, '🔁']], proximo(D, F, J, st))}</div>`;
     }
     // Liga según la propuesta elegida (v4)
     window.cabLiga = async function () {

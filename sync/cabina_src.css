@@ -758,3 +758,14 @@
 .c18-como{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.c18-como>div{border-radius:13px;padding:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:11.5px;line-height:1.4;color:#cfd6ea}.c18-como em{font-style:normal;font-size:20px}.c18-como b{display:block;font-size:13px;color:#fff;margin:2px 0}
 @media (max-width:1100px){.c8-hero{grid-template-columns:auto minmax(0,1fr)!important}.c17-tiles{justify-self:stretch}}
 @media (max-width:900px){.c8-hero{grid-template-columns:1fr!important}.c18-3,.c18-2,.c18-como{grid-template-columns:1fr}.c18-pts{grid-template-columns:repeat(3,minmax(0,1fr))}.c18-bd{margin:8px;padding:14px}}
+/* ---- v19 (11/12/2026): arriba = nivel + puntos + fichas junto a la carrera (sin racha) · abajo = puntos del mes, flota, fortalezas y oportunidades ---- */
+.sk-A .c9-strip.c19{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;align-items:stretch}
+.c19-niv{display:grid;gap:10px;align-content:space-between;padding:12px 14px!important;background:linear-gradient(135deg,rgba(255,201,74,.13),rgba(95,224,255,.07))!important;border-color:rgba(255,201,74,.38)!important}
+.c19-niv .c8-me{display:flex;align-items:center;gap:14px}.c19-niv .c13-stv{margin-left:auto;padding-left:16px}.c19-niv .c8-xp{min-width:0}.c19-niv .c8-tr{margin:20px 14px 6px 4px!important}
+.c19-niv .c17-tiles{grid-template-columns:repeat(3,minmax(0,1fr));justify-self:stretch}.c19-niv .c17-t{min-height:86px}
+.c19 .c16{align-content:space-between}.c19 .c16-ln{height:34px}
+.c19-pt{display:grid;gap:6px}.c19-pt>div{display:grid;grid-template-columns:132px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:12.5px}.c19-pt>div>span small{display:block;font-size:10.5px;color:#93a0c0}
+.c19-pt>div>div{height:12px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}.c19-pt i{display:block;height:100%;border-radius:99px;animation:c11w .9s cubic-bezier(.2,.8,.2,1) both;width:var(--w)}.c19-pt b{text-align:right;font-size:14px;color:#ffc94a}
+.c19-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.16);font-size:12.5px;color:#cfd6ea}.c19-tot b{font-size:24px;font-weight:800;color:#fff}
+.c14-inf .c4-px{display:grid;gap:5px}
+@media (max-width:1100px){.sk-A .c9-strip.c19{grid-template-columns:1fr!important}}
