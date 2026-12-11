@@ -105,6 +105,11 @@
         const G = [I('VOL', 'Llamadas por día'), I('RIT', 'Ritmo de PRE'), I('DIS', 'Time out'), I('FDC', 'Fuera de cola'), I('CHT', 'Chats que preinscribe')].filter(Boolean);
         const A = D.et.map(e => ({ n: e.n, v: e.v, m: 85, e: e.v == null ? 'na' : e.v >= 85 ? 'ok' : e.v >= 75 ? 'warn' : 'bad' }));
         const S = [I('PRG', 'Programa'), I('FRE', 'Leads recientes'), I('CIE', 'Cierre de PRE')].filter(Boolean);
+        // v8 (10/12): fecha de seguimiento (📅SEG): cuántos positivos salen con fecha futura y cuántos seguimientos se cumplen (meta 80 %)
+        const sg = ((window.CAB_SEG || {}).a || {})[D._s || slug];
+        if (sg && sg.tot) { const pf = Math.round(sg.fecha / sg.tot * 100), due = sg.cum + sg.tar + sg.ven, pc = due ? Math.round((sg.cum + sg.tar) / due * 100) : 0;
+            S.push({ k: 'AGF', n: 'Agenda con fecha', v: pf + '%', m: '50%', f: Math.min(1, pf / 50), e: pf >= 50 ? 'ok' : pf >= 25 ? 'warn' : 'bad' });
+            S.push(due >= 10 ? { k: 'SGC', n: 'Seguimiento cumplido', v: pc + '%', m: '80%', f: Math.min(1, pc / 80), e: pc >= 80 ? 'ok' : pc >= 60 ? 'warn' : 'bad' } : { k: 'SGC', n: 'Seguimiento cumplido', v: '—', m: '80%', f: 0, e: 'na' }); }
         const C = [['PRE → POS', P[0]], ['POS → ING', P[1]], ['ING → MAT', P[2]]].filter(x => x[1]).map(x => ({ n: x[0], v: x[1][0], m: x[1][1], e: pasoE(x[1][0], x[1][1]) }));
         const punt = D.punt != null ? { n: 'Puntualidad', v: D.punt + '%', e: D.punt >= 95 ? 'ok' : D.punt >= 85 ? 'warn' : 'bad' } : null;
         const ttm = D.ttm ? { n: 'Time to market', v: D.ttm[0], m: D.ttm[1], e: D.ttm[0] <= D.ttm[1] ? 'ok' : D.ttm[0] <= D.ttm[1] * 2 ? 'warn' : 'bad' } : null;
@@ -197,15 +202,21 @@
             return { n: c.n.replace(' ≥ 75', ''), ok: c.ok, hist, sem: (c.ok ? XPW.req : 0), tiene: pg + (c.ok ? XPW.req : 0), mes: pg + (c.ok ? XPW.req * (1 + semRest) : 0), yaPerdio: pl, pierde: pl + (c.ok ? 0 : XPW.req * (1 + semRest)) };
         });
         const RS = [['Matrículas', mat, pMat, XPW.mat, '🎓'], ['Postulantes', embPos, pPos, XPW.pos, '📨'], ['Preinscritos', embPre, pPre, XPW.pre, '📝']].map(r => ({ n: r[0], ic: r[4], c: r[1], pc: r[2], w: r[3], xp: r[1] * r[3], pxp: r[2] * r[3] }));
-        const ganada = RS.reduce((a, r) => a + r.xp, 0) + RQ.reduce((a, r) => a + r.tiene, 0);
-        const proy = RS.reduce((a, r) => a + r.pxp, 0) + RQ.reduce((a, r) => a + r.mes, 0);
-        const perdida = RQ.reduce((a, r) => a + r.pierde, 0);
+        // v8 (10/12): los puntos ya no restan. Suman resultados + 50 por estrella de la semana; las reglas van por tarjetas (amarilla → roja).
+        const tq = k => { const c = comp.filter(x => x.k === k), mx = c.reduce((a, x) => a + x.max, 0); return mx ? c.reduce((a, x) => a + x.pts, 0) / mx : 0; };
+        const stN = (tq('ges') >= .75 ? 1 : 0) + (cand[3].ok ? 1 : 0) + (tq('seg') >= .75 ? 1 : 0);
+        const ganada = RS.reduce((a, r) => a + r.xp, 0) + stN * XPW.req;
+        const proy = RS.reduce((a, r) => a + r.pxp, 0) + stN * XPW.req * (1 + semRest);
+        const perdida = 0;
+        const pa = SW.length ? (SW[SW.length - 1].a || {})[D._s || slug] : null;
+        const TJ = [['VOL', 'Llamadas por día'], ['DIS', 'Time out'], ['FDC', 'Fuera de cola']].map(x => ({ k: x[0], n: x[1], v: q[x[0]] ? q[x[0]].v : '—', now: !!(q[x[0]] && q[x[0]].e === 'bad'), prev: !!(pa && pa[x[0]] && pa[x[0]][0] === false) }));
+        const tarj = TJ.some(t => t.now && t.prev) ? 'roja' : TJ.some(t => t.now) ? 'amarilla' : 'verde';
         const XG = { ganada, proy, perdida, max: proy + perdida, RS, RQ, semRest };
-        const xpL = RS.map(r => [r.n + ' (' + r.c + ' × ' + r.w + ')', r.xp]).concat([['Requisitos cumplidos esta semana (' + nc + ' × ' + XPW.req + ')', nc * XPW.req]]);
+        const xpL = RS.map(r => [r.n + ' (' + r.c + ' × ' + r.w + ')', r.xp]).concat([['Estrellas de esta semana (' + stN + ' × ' + XPW.req + ')', stN * XPW.req]]);
         const xp = ganada;
         const prox = PREMIOS.find(p => p[0] > xp) || null;
         const piloto = [q.VOL && q.VOL.e === 'bad' ? 'llamadas bajo lo esperado' : '', q.DIS && q.DIS.e === 'bad' ? 'time out > 5 %' : '', q.FDC && q.FDC.e === 'bad' ? 'fuera de cola > 20 %' : ''].filter(Boolean);
-        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre, XG };
+        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre, XG, TJ, tarj, stN };
     }
     function marcador(J) {
         const n = J.niv;
@@ -291,7 +302,7 @@
     // ---------- La liga: ranking de todos con el mismo puntaje ----------
     window.cabLiga = async function () {
         const box = $('cabLiga'); if (!box) return; box.hidden = false; box.innerHTML = '<div class="cb-msg">Calculando la liga con las fichas de todos…</div>';
-        const T = await tecnicas(); await semanasJ(); const rows = [];
+        const T = await tecnicas(); await semanasJ(); await segJ(); const rows = [];
         await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ a, D, J }); } catch (e) {} }));
         rows.sort((x, y) => NIV.indexOf(x.J.niv) - NIV.indexOf(y.J.niv) || y.J.pts - x.J.pts || y.J.xp - x.J.xp); // v3: primero el nivel (puntaje + requisitos), luego puntaje y XP
@@ -322,6 +333,8 @@
         return `<div class="gm"><div class="gm-t" style="background:${bg}"></div><u style="left:${p(lim)}%"></u><i style="left:${p(v)}%"></i></div>`;
     }
     window.CAB_SEM = window.CAB_SEM || null;
+    window.CAB_SEG = window.CAB_SEG || null;
+    async function segJ() { if (window.CAB_SEG) return; try { const r = await fetch('juego/seg.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_SEG = r.ok ? await r.json() : { a: {} }; } catch (e) { window.CAB_SEG = { a: {} }; } }
     async function semanasJ() { if (window.CAB_SEM) return; try { const r = await fetch('juego/semanas.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_SEM = r.ok ? await r.json() : { sem: [] }; } catch (e) { window.CAB_SEM = { sem: [] }; } }
     function xpPanel(J) {
         const G = J.XG, top = Math.max(PREMIOS[PREMIOS.length - 1][0], G.max), p = x => Math.min(100, x / top * 100), entreg = (window.CAB_PREM[slug] || []);
@@ -544,21 +557,22 @@
     // ======== CABINA v4 (09/12/2026 23:00): 4 propuestas de juego para elegir + gremios ========
     // A ⭐ Estrellas · B ✈️ Millas · C 🏆 Liga · D 🛡️ Gremios. Arriba: barra de nivel y barra de XP/premios a todo el ancho.
     const PROPS = [['A', '⭐', 'Estrellas', '5 estrellas por semana, una por frente'], ['B', '✈️', 'Millas', 'Una sola moneda: tus millas del mes'], ['C', '🏆', 'Liga', 'Divisiones con ascenso y descenso'], ['D', '🛡️', 'Gremios', 'Estrellas + equipo: tu gremio suma contigo']];
-    const FR5 = [['mot', '🎓', 'Resultados'], ['ges', '⚙️', 'Gestión'], ['ate', '🎧', 'Atención'], ['seg', '🔁', 'Seguimiento'], ['dis', '✅', 'Disciplina']];
+    const FR5 = [['ges', '⚙️', 'Gestión'], ['ate', '🎧', 'Atención'], ['seg', '🔁', 'Seguimiento']]; // v8: 3 frentes (Resultados da puntos y el nivel Diamante; Disciplina pasó a las tarjetas)
     const NIVS = [['Aprendiz', '🌱', '#8fd18a'], ['Bronce', '🥉', '#e09a5a'], ['Plata', '🥈', '#d7dce8'], ['Oro', '🥇', '#ffd23f'], ['Diamante', '💎', '#7fd8ff']];
     const MILLAS = [0, 1000, 2500, 4000, 6000];
     const GREM = [['A', '🦅', 'Halcones', '#5aa9ff'], ['B', '🐺', 'Lobos', '#b48bff'], ['C', '🦁', 'Leones', '#ffd23f'], ['D', '🐉', 'Dragones', '#ff7a6b'], ['E', '🦈', 'Tiburones', '#3ecf8e']];
     const GXP = 20; // XP extra por cada punto que logra tu gremio en la semana (propuesta)
     function tanque(J, k) { const c = J.comp.filter(x => x.k === k), max = c.reduce((a, x) => a + x.max, 0); return max ? c.reduce((a, x) => a + x.pts, 0) / max : 0; }
     function estrellas(J) {
-        return FR5.map(f => { const v = f[0] === 'dis' ? J.nc / 4 : tanque(J, f[0]); const ok = f[0] === 'dis' ? J.nc === 4 : v >= 0.75; return { k: f[0], ic: f[1], n: f[2], v, ok }; });
+        const st = FR5.map(f => { const v = tanque(J, f[0]); const ok = f[0] === 'ate' ? !!(J.cand[3] || {}).ok : v >= 0.75; return { k: f[0], ic: f[1], n: f[2], v, ok }; });
+        st.dia = tanque(J, 'mot') >= 0.75; return st;
     }
-    function nivA(st) { const n = st.filter(s => s.ok).length; return n >= 5 ? 4 : n === 4 ? 3 : n === 3 ? 2 : n === 2 ? 1 : 0; }
+    function nivA(st) { const n = st.filter(s => s.ok).length; return n >= 3 ? (st.dia ? 4 : 3) : n; }
     function nivB(xp) { let i = 0; MILLAS.forEach((m, j) => { if (xp >= m) i = j; }); return i; }
     let ALL = null;
     async function todos() {
         if (ALL) return ALL;
-        const T = await tecnicas(); await semanasJ(); const rows = [];
+        const T = await tecnicas(); await semanasJ(); await segJ(); const rows = [];
         await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ s: a.s, sede: a.sede, D, J, st: estrellas(J) }); } catch (e) {} }));
         rows.sort((x, y) => y.J.pts - x.J.pts || y.J.xp - x.J.xp);
@@ -755,6 +769,9 @@
         'Leads recientes': { a: 'Empieza el turno por los leads de los últimos 3 días.', q: 'Qué parte de tus llamadas van a leads nuevos (frescos) y no a leads muy llamados.', ej: 'De 100 llamadas, 60 a leads de los últimos 3 días.', ideal: 'La meta de tu ficha.', b: 'Los leads frescos convierten mucho más.', m: 'Insistir en leads muy llamados gasta tiempo con poca respuesta.' },
         'Cierre de PRE': { a: 'Llama a tus preinscritos en 48 h con un gancho y fecha de evaluación.', q: 'De los preinscritos, cuántos avanzan (postulan o pagan).', ej: 'De 10 preinscritos, 5 postulan = 50 %.', ideal: 'La meta de tu ficha.', b: 'Tus preinscritos sí avanzan: menos esfuerzo por matrícula.', m: 'Preinscritos que no avanzan: revisa el cierre con fecha y el uso de ganchos.' },
         'Time to market': { a: 'Llama al lead nuevo el mismo día que llega.', q: 'Días que pasan desde que llega el lead hasta que lo preinscribes.', ej: 'Lead del lunes preinscrito el miércoles = 2 días.', ideal: 'Igual o menos que la meta de tu ficha.', b: 'Rapidez = el cliente aún está interesado.', m: 'Mientras más días, más probable que elija otra opción.' },
+        'Agenda con fecha': { a: 'Al tipificar un positivo, pon la fecha y hora en que volverás a llamar (no la de hoy).', q: 'De tus clientes con interés, cuántos salen con una fecha de seguimiento futura en el CRM.', ej: 'De 10 clientes interesados, 6 tienen fecha para mañana o después = 60 %.', ideal: '50 % o más.', b: 'Sabes a quién llamar cada día y el cliente no se enfría.', m: 'Si dejas la fecha de hoy o en blanco, el sistema no puede recordarte a quién volver a llamar.' },
+        'Seguimiento cumplido': { a: 'Empieza el turno por los seguimientos de hoy de tu base PROG.', q: 'De los seguimientos que tú mismo agendaste, cuántos llamaste el día que tocaba (o después).', ej: 'Agendaste 20 seguimientos y llamaste a 16 = 80 %.', ideal: '80 % o más.', b: 'El cliente recibe la llamada que le prometiste: sube tu conversión.', m: 'Cada seguimiento vencido es un cliente interesado que se queda esperando.' },
+        'PREINSCRITOS': { a: 'Cierra la preinscripción en la misma llamada.', q: 'Preinscritos que llevas en el mes.', ej: '18 preinscritos en 20 días = 0,9 por día.', ideal: 'El ritmo por día que te pide tu ficha.', b: 'Llenas el embudo de las próximas semanas.', m: 'Sin preinscritos hoy, faltarán postulantes y matrículas después.' },
         'MATRÍCULAS': { a: 'Esta semana: llama a tus postulantes con pago pendiente.', q: 'Matrículas del mes contra tu meta. La aguja blanca es tu proyección a fin de mes.', ej: '8 de 22 al día 10 → proyección 11.', ideal: 'Proyectar tu meta completa (100 %).', b: 'Es la venta real: lo que cuenta para tu comisión.', m: 'Si la proyección queda corta, refuerza postulantes e ingresantes esta semana.' },
         'POSTULANTES': { a: 'Programa la evaluación de tus preinscritos de la semana.', q: 'Postulantes del mes: clientes que ya rindieron o programaron su evaluación.', ej: '30 postulantes con meta 44.', ideal: 'El doble de tu meta de matrículas.', b: 'Asegura las matrículas de las próximas semanas.', m: 'Pocos postulantes hoy = pocas matrículas mañana.' }
     };
@@ -833,7 +850,7 @@
             A: ['⭐ Estrellas', ['Cada semana puedes ganar 5 estrellas: 🎓 Resultados, ⚙️ Gestión, 🎧 Atención, 🔁 Seguimiento y ✅ Disciplina.', 'Ganas la estrella del frente cuando llegas al 75 % o más; la de Disciplina, cuando cumples los 4 requisitos.', 'Nivel: 2⭐ Bronce · 3⭐ Plata · 4⭐ Oro · 5⭐ Diamante. Se reinicia cada lunes.', 'Premios: con tu XP del mes (barra de arriba). Castigo: sin estrella de Disciplina por time out, fuera de cola o llamadas en rojo = piloto encendido.']],
             B: ['✈️ Millas', ['Todo es una sola moneda: millas (XP). Matrícula 200 · postulante 60 · preinscrito 15 · requisito cumplido 50 por semana.', 'Tu nivel sale de tus millas del mes: Bronce 1 000 · Plata 2 500 · Oro 4 000 · Diamante 6 000.', 'Turbulencia: el requisito que falla esa semana no suma sus millas.', 'Los mismos premios de la barra de XP. Fácil de entender; ojo: premia más el volumen que la calidad.']],
             C: ['🏆 Liga', ['Todos compiten con el mismo puntaje (4 tanques: motores 40, gestión 20, atención 20, seguimiento 20).', 'Divisiones por puesto de la semana: Diamante top 3 · Oro 4–8 · Plata 9–13 · Bronce 14–18 · Aprendiz el resto.', 'El primero de cada división sube y el último baja la semana siguiente.', 'Motiva a los competitivos; úsala con cuidado para que no se sienta como exposición pública.']],
-            D: ['🛡️ Gremios', ['Juegas con las 5 estrellas (propuesta A) y además perteneces a un gremio de 4–5 asesores (A a E), mezclando HYO y MIR.', 'Cada estrella de un integrante suma +1 al gremio en esa cualidad; si todos la logran, +1 extra.', `Tu bono: +${GXP} XP por cada punto de tu gremio. El gremio campeón del mes gana un premio grupal.`, 'Así los fuertes en un frente ayudan a los que les falta: la cabina te dice a quién pedir apoyo y a quién ayudar.']]
+            D: ['🛡️ Gremios', ['Juegas con 3 estrellas (Gestión, Atención y Seguimiento) y además perteneces a un gremio de 4–5 asesores (A a E), mezclando HYO y MIR.', 'Cada estrella de un integrante suma +1 al gremio en esa cualidad; si todos la logran, +1 extra.', `Tu bono: +${GXP} XP por cada punto de tu gremio. El gremio campeón del mes gana un premio grupal.`, 'Así los fuertes en un frente ayudan a los que les falta: la cabina te dice a quién pedir apoyo y a quién ayudar.']]
         };
         return PROPS.filter(p => p[0] === prop).map(p => `<div class="${p[0] === prop ? 'on' : ''}"><h5>${p[0]} · ${T[p[0]][0]}</h5><ul>${T[p[0]][1].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
     }
@@ -867,6 +884,92 @@
         if (!A && (prop === 'C' || prop === 'D')) todos().then(() => { if (slug && cache[slug] && getProp() === prop) pintar(cache[slug]); });
         else if (!A) todos().then(() => { const g = document.getElementById('c4Gre'); if (g) g.innerHTML = rankGremios(ALL); });
         return html;
+    }
+    // ======== CABINA v8 (10/12/2026 noche): juego en 3 frentes · una sola vista ========
+    // Pantalla principal (nivel, 3 estrellas, puntos y tarjeta) · 3 frentes: Gestión, Atención, Seguimiento · Resultados, Ranking y Alertas.
+    // Reglas v8 (propuesta): estrella = frente al 75 % (Atención: calidad 75+) · nivel = estrellas (💎 = 3 estrellas + resultados al día)
+    // puntos = resultados + 50 por estrella + 20 por punto del gremio · tarjeta amarilla = regla en rojo · roja = la misma regla 2 semanas seguidas.
+    const TOPN = 5; // los primeros del ranking entran a la Cola TOP la semana siguiente (propuesta)
+    function c8Rank(A) {
+        return A.rows.map(r => ({ r, lv: nivA(r.st), n: r.st.filter(s => s.ok).length })).sort((x, y) => y.lv - x.lv || y.n - x.n || y.r.J.pts - x.r.J.pts || y.r.J.xp - x.r.J.xp);
+    }
+    function c8Como() {
+        return `<div class="c8-how">
+          <div><h5>1 · Gana estrellas (cada semana)</h5><p>Hay 3 frentes. Ganas la estrella de un frente cuando llega a 75 % o más.</p>
+            <div class="c3-r"><span>⚙️ <b>Gestión</b> <small>llamadas, time out, fuera de cola, ritmo, chats, puntualidad</small></span><b>★</b></div>
+            <div class="c3-r"><span>🎧 <b>Atención</b> <small>calidad de tus llamadas: 75 o más (meta 85)</small></span><b>★</b></div>
+            <div class="c3-r"><span>🔁 <b>Seguimiento</b> <small>agenda con fecha, cumple tus seguimientos, clientes que avanzan</small></span><b>★</b></div>
+            <p>Nivel: ${NIVS.map((n, i) => `${n[1]} ${i < 4 ? i + '★' : '3★ + meta al día'}`).join(' · ')}. Se reinicia cada lunes.</p></div>
+          <div><h5>2 · Suma puntos (todo el mes)</h5>
+            <div class="c3-r"><span>🎓 Matrícula</span><b>${XPW.mat}</b></div><div class="c3-r"><span>📨 Postulante</span><b>${XPW.pos}</b></div><div class="c3-r"><span>📝 Preinscrito</span><b>${XPW.pre}</b></div><div class="c3-r"><span>⭐ Estrella de la semana</span><b>${XPW.req}</b></div><div class="c3-r"><span>🛡️ Punto de tu gremio</span><b>${GXP}</b></div>
+            ${PREMIOS.map(p => `<div class="c3-r"><span>${p[1]} ${esc(p[2])}</span><b>${p[0].toLocaleString('es-PE')}</b></div>`).join('')}
+            <p>🔥 Los ${TOPN} primeros del ranking de la semana entran a la Cola TOP la semana siguiente.</p></div>
+          <div><h5>3 · Juego limpio (tarjetas)</h5><p>3 reglas: llamadas por día, time out y fuera de cola.</p>
+            <div class="c3-r"><span>🟩 <b>Verde</b> <small>las 3 reglas en orden</small></span><b>✓</b></div>
+            <div class="c3-r"><span>🟨 <b>Amarilla</b> <small>una regla en rojo al cierre de la semana: aviso y apoyo de tu gremio</small></span><b>!</b></div>
+            <div class="c3-r"><span>🟥 <b>Roja</b> <small>la misma regla en rojo 2 semanas seguidas: 2 días sin chats BIDI</small></span><b>✗</b></div>
+            <p>Una semana limpia borra la tarjeta. 🛡️ Gremio: cada estrella tuya suma +1 a tu gremio; si todos ganan la misma, +1 extra.</p>
+            <a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Abrir la cartilla para imprimir</a></div></div>`;
+    }
+    function cabina8(D, F, J, T, mio, tot) {
+        const A = ALL, st = estrellas(J), lv = nivA(st), NV = NIVS[lv], fm = x => Math.round(x).toLocaleString('es-PE');
+        const me = A ? A.rows.find(r => r.s === slug) : null, gg = me ? A.grem.find(x => x.g[0] === me.g) : null;
+        const bono = gg ? gg.total * GXP : 0, pts = J.XG.ganada + bono, proy = J.XG.proy + bono;
+        const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), av = Math.max(1, hoy.getDate()) / dm;
+        const nSt = st.filter(s => s.ok).length, cerca = st.filter(s => !s.ok).sort((a, b) => b.v - a.v)[0];
+        const sig = lv >= 4 ? 'Nivel máximo: mantén tus 3 estrellas y tu meta al día.' : nSt === 3 ? 'Para 💎 Diamante: pon tus matrículas y postulantes al día.' : `Para ${NIVS[lv + 1][1]} ${NIVS[lv + 1][0]} te falta 1 estrella. La más cerca: ${cerca.ic} ${cerca.n}.`;
+        // ---- pantalla principal ----
+        const top = Math.max(PREMIOS[PREMIOS.length - 1][0] * 1.06, proy), p = x => Math.min(100, x / top * 100), prox = PREMIOS.find(q => q[0] > pts), entreg = (window.CAB_PREM[slug] || []);
+        const TJ = { verde: ['🟩', 'Juego limpio', 'Tus 3 reglas están en orden.'], amarilla: ['🟨', 'Tarjeta amarilla', 'Corrige esta semana y se borra.'], roja: ['🟥', 'Tarjeta roja', 'Si la semana cierra así: 2 días sin chats BIDI.'] }[J.tarj];
+        const hero = `<section class="c8-hero c8-box">
+            <div class="c8-me"><span class="c8-av" style="--c:${NV[2]}">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b><em>${esc(D.nombre)}${gg ? ` · ${gg.g[1]} Gremio ${gg.g[0]}` : ''}</em></div></div>
+            <div class="c8-st">${st.map(s => `<div class="${s.ok ? 'ok' : 'no'}"><em>${s.ok ? '★' : '☆'}</em><span>${s.ic} ${esc(s.n)}</span></div>`).join('')}<p>${esc(sig)}</p></div>
+            <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES</small><b>${fm(pts)}</b><span>${prox ? `próximo premio ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span></div>
+              <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i>${PREMIOS.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div>
+              <div class="c8-xl"><span><i class="ga"></i>tienes</span><span><i class="pr"></i>a tu ritmo al cierre: ${fm(proy)}</span></div></div>
+            <div class="c8-tj ${J.tarj}"><em>${TJ[0]}</em><div><b>${TJ[1]}</b><small>${TJ[2]}</small></div></div></section>`;
+        // ---- 3 frentes ----
+        const row = x => `<button type="button" class="c8-r ${x.e}"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;
+        const pc = v => v == null ? '—' : v + '%';
+        const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
+        const RG = F.G.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e })).concat(F.punt ? [{ n: 'Puntualidad', v: F.punt.v, m: '95%', e: F.punt.e }] : []);
+        const RA = [{ n: 'Calidad promedio', v: pc(D.cal), m: '85%', e: calE }].concat(F.A.map(a => ({ n: a.n, v: pc(a.v), m: '85%', e: a.e })));
+        const RS = F.S.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e })).concat(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e }] : [], F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e })));
+        const frente = (s, rows, sub) => { const val = s.k === 'ate' ? (D.cal == null ? 0 : D.cal) : Math.round(s.v * 100), g = rows.filter(r => r.e === 'ok').length, n = rows.filter(r => r.e !== 'na').length;
+            return `<section class="c8-box c8-fr ${s.ok ? 'ok' : 'no'}"><header><em>${s.ic}</em><div><b>${esc(s.n.toUpperCase())}</b><small>${esc(sub)}</small></div><span class="c8-star">${s.ok ? '★' : '☆'}</span></header>
+              <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u></u></div><b>${val}${s.k === 'ate' ? '' : '%'}</b></div>
+              <p class="c8-tx">${s.ok ? '⭐ Estrella ganada esta semana' : `Te faltan ${Math.max(1, 75 - val)} ${s.k === 'ate' ? 'puntos de calidad' : 'puntos'} para la estrella`} · ${g} de ${n} en verde</p>
+              <div class="c8-rows">${rows.map(row).join('')}</div>${s.k === 'ate' ? `<button class="c8-btn" onclick="cabTab('tec')">🎮 Técnicas de venta <b>${mio} de ${tot}</b> ▸</button>` : ''}
+              ${s.k === 'seg' && window.CAB_SEG && window.CAB_SEG.upd ? `<p class="c8-nt">Agenda y seguimiento cumplido: últimos 30 días, corte ${esc(window.CAB_SEG.upd)}.</p>` : ''}</section>`; };
+        const sx = k => st.find(s => s.k === k);
+        const fr = frente(sx('ges'), RG, 'cómo usas tu tiempo') + frente(sx('ate'), RA, 'cómo atiendes la llamada') + frente(sx('seg'), RS, 'cómo avanzan tus clientes');
+        // ---- resultados ----
+        const res = [['🎓', 'Matrículas', D.mat || 0, D.meta, XPW.mat, '#a98be6'], ['📨', 'Postulantes', J.embPos, D.meta ? D.meta * 2 : null, XPW.pos, '#3ecf8e'], ['📝', 'Preinscritos', J.embPre, null, XPW.pre, '#f5c542']];
+        const resH = `<section class="c8-box c8-res"><div class="c8-h">🎓 RESULTADOS DEL MES <span>${st.dia ? '✅ al día' : 'por debajo del ritmo'}</span></div>
+            ${res.map(r => { const f = r[3] ? Math.min(1, r[2] / r[3]) : (D.nec ? Math.min(1, (D.ritmo || 0) / (D.nec * 1.3)) : 0), mk = r[3] ? av : (D.nec ? 1 / 1.3 : null);
+                return `<div class="c8-rs"${INFO[r[1].toUpperCase()] ? ` data-info="${esc(r[1].toUpperCase())}"` : ''}><span>${r[0]} ${r[1]}</span><div><i style="width:${Math.round(f * 100)}%;background:${r[5]}"></i>${mk != null ? `<u style="left:${Math.round(mk * 100)}%"></u>` : ''}</div><b>${r[2]}${r[3] ? `<small> / ${r[3]}</small>` : ''}</b><em>+${fm(r[2] * r[4])} pts</em></div>`; }).join('')}
+            <p class="c8-nt">La raya blanca marca dónde deberías ir hoy. ${D.proy != null && D.meta ? `A tu ritmo cierras con <b>${D.proy}</b> matrículas de ${D.meta}.` : ''}${D.ritmo != null && D.nec != null ? ` Preinscritos: ${D.ritmo} por día, necesitas ${D.nec}.` : ''}</p></section>`;
+        // ---- ranking ----
+        let rk = `<section class="c8-box c8-rk" id="c8Rk"><div class="c8-h">🏆 RANKING</div><p class="c3-okp">Calculando con las fichas de todo el equipo…</p></section>`;
+        if (A) { const R = c8Rank(A), pos = R.findIndex(x => x.r.s === slug) + 1, dentro = pos && pos <= TOPN, grk = gg ? A.grem.indexOf(gg) + 1 : 0;
+            rk = `<section class="c8-box c8-rk" id="c8Rk"><div class="c8-h">🏆 RANKING DE LA SEMANA <span>${pos ? '#' + pos + ' de ' + R.length : ''}</span></div>
+              <div class="c8-top ${dentro ? 'in' : ''}"><em>🔥</em><div><b>Cola TOP · próxima semana</b><small>${dentro ? 'Hoy estás dentro: mantén tu puesto hasta el domingo.' : pos ? `Entran los ${TOPN} primeros. Te faltan ${pos - TOPN} puesto${pos - TOPN === 1 ? '' : 's'}.` : `Entran los ${TOPN} primeros.`}</small></div></div>
+              <ol class="c8-pod">${R.slice(0, TOPN).map((x, i) => `<li class="${x.r.s === slug ? 'yo' : ''}"><em>${['🥇', '🥈', '🥉', '4', '5'][i]}</em><span>${esc(x.r.D.nombre)}</span><b>${'★'.repeat(x.n)}<s>${'★'.repeat(3 - x.n)}</s></b></li>`).join('')}</ol>
+              <div class="c8-gr">${A.grem.map((x, i) => `<div class="${gg && x === gg ? 'yo' : ''}" style="--gc:${x.g[3]}" title="${x.m.map(r => esc(r.D.nombre)).join(' · ')}"><span>${x.g[1]} ${esc(x.g[2])}</span><div><i style="width:${Math.round(x.pct * 100)}%"></i></div><b>${x.total}</b></div>`).join('')}</div>
+              <p class="c8-nt">${gg ? `Tu gremio va #${grk} de 5 y te da <b>+${fm(bono)} pts</b>.` : ''} <a href="#" onclick="cabTab('liga');return false">Ver la liga completa ▸</a></p></section>`; }
+        // ---- alertas ----
+        const tj = J.TJ.filter(t => t.now);
+        const al = `<section class="c8-box c8-al"><div class="c8-h">🚨 ALERTAS <span>${TJ[0]} ${TJ[1]}</span></div>
+            <div class="c8-rules">${J.TJ.map(t => `<div class="${t.now ? (t.prev ? 'roja' : 'amarilla') : 'verde'}"><em>${t.now ? (t.prev ? '🟥' : '🟨') : '🟩'}</em><span>${esc(t.n)}</span><b>${esc(t.v)}</b><small>${t.now ? (t.prev ? 'también falló la semana pasada' : 'en rojo esta semana') : 'en orden'}</small></div>`).join('')}</div>
+            <div class="c8-h" style="margin-top:10px">👉 TU PRÓXIMO PASO</div>${proximo(D, F, J, st)}</section>`;
+        // ---- pantalla de abajo (pestañas de la v3) ----
+        const tmp = document.createElement('div'); tmp.innerHTML = cabina3(D, F, J, T, mio, tot); const mfdEl = tmp.querySelector('.c3-mfd');
+        if (mfdEl) { const nav = mfdEl.querySelector('nav'), how = mfdEl.querySelector('[data-p="how"]'); if (how) how.innerHTML = c8Como();
+            if (nav && !nav.querySelector('[data-t="gre"]')) { const b = document.createElement('button'); b.dataset.t = 'gre'; b.setAttribute('onclick', "cabTab('gre')"); b.textContent = '🛡️ Gremios'; nav.insertBefore(b, nav.querySelector('[data-t="how"]')); const pn = document.createElement('div'); pn.className = 'c3-pane'; pn.dataset.p = 'gre'; pn.hidden = true; pn.id = 'c4Gre'; pn.innerHTML = rankGremios(A); mfdEl.appendChild(pn); }
+            let tab = 'inf'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'inf'; } catch (e) {}
+            mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(pn => { pn.hidden = pn.dataset.p !== tab; }); }
+        if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
+        return `<div class="gq c8">${hero}${fr}${resH}${rk}${al}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
     }
     // Liga según la propuesta elegida (v4)
     window.cabLiga = async function () {
@@ -963,14 +1066,14 @@
             <div class="cb-card ok"><h3>💪 Fortalezas</h3><ul class="cb-bien">${bien || '<li>Sin datos en este corte.</li>'}</ul></div>
             <div class="cb-card bad"><h3>🎯 Oportunidades · tu foco esta semana</h3>${D.plan ? `<p class="cb-plan">${esc(D.plan)}</p>` : ''}<ol class="cb-foco">${foco || '<li>Sin datos en este corte.</li>'}</ol></div>
             <div class="cb-card"><h3>📎 Información adicional</h3>${emb}${tiempo}${resumen}</div></div>`;
-        $('cabBody').innerHTML = cabina4(D, F, J, T, mio, tot); decorar($('cabBody')); // v3: un solo avión (los pilotos 2–4 y el armado anterior quedan sin usar)
+        $('cabBody').innerHTML = cabina8(D, F, J, T, mio, tot); decorar($('cabBody')); // v8 (10/12): 3 frentes en una sola vista; cabina4 queda sin usar // v3: un solo avión (los pilotos 2–4 y el armado anterior quedan sin usar)
     }
 
     async function cargar(s) {
         slug = s; try { localStorage.setItem(KEY, s); } catch (e) {}
         const body = $('cabBody'); body.innerHTML = '<div class="cb-msg">Cargando la cabina…</div>';
         try {
-            await tecnicas(); await semanasJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
+            await tecnicas(); await semanasJ(); await segJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
             pintar(cache[s]);
         } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudo leer la ficha (' + esc(e.message || e) + '). Ábrela desde la página en línea.</div>'; }
     }

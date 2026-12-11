@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de juego · Modo Gremios · CGO Distancia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+@page { size: A5 landscape; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #dfe3ec; font-family: Lexend, "Segoe UI", system-ui, sans-serif; color: #14203a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.bar { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 12px; font-size: 13px; color: #4a5672; }
+.bar button { border: 0; background: #14203a; color: #f0b93e; border-radius: 99px; padding: 9px 18px; font: 600 13px Lexend, sans-serif; cursor: pointer; }
+.card { width: 210mm; height: 148mm; margin: 0 auto 16px; background: #fff; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; box-shadow: 0 10px 30px rgba(20, 32, 58, .18); }
+.hd { background: #14203a; color: #fff; padding: 5mm 7mm 4.5mm; display: flex; align-items: center; gap: 5mm; border-bottom: 1.6mm solid #f0b93e; }
+.hd .logo { font-weight: 800; font-size: 11pt; color: #14203a; background: #f0b93e; border-radius: 2.5mm; padding: 1.6mm 2.6mm; letter-spacing: .5px; }
+.hd h1 { margin: 0; font-size: 17pt; font-weight: 800; letter-spacing: .3px; line-height: 1.05; }
+.hd h1 small { display: block; font-size: 8.4pt; font-weight: 500; color: #c9d2e6; letter-spacing: .2px; margin-top: 1mm; }
+.hd .how { margin-left: auto; display: flex; gap: 2mm; align-items: center; font-size: 8pt; color: #c9d2e6; }
+.hd .how b { display: grid; place-items: center; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: #f0b93e; color: #14203a; font-size: 9pt; }
+.hd .how span { margin-right: 2.5mm; color: #fff; font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1.08fr 1fr 1fr; gap: 4mm; padding: 4.5mm 6mm 3.5mm; min-height: 0; }
+.col { border: .35mm solid #dfe4ee; border-radius: 3.5mm; padding: 3.2mm 3.6mm; display: flex; flex-direction: column; min-height: 0; }
+.col h2 { margin: 0 0 2.2mm; white-space: nowrap; font-size: 10pt; font-weight: 800; display: flex; align-items: center; gap: 2mm; letter-spacing: .2px; }
+.col h2 i { font-style: normal; display: grid; place-items: center; width: 6.2mm; height: 6.2mm; border-radius: 50%; background: #14203a; color: #f0b93e; font-size: 9pt; flex: none; }
+.col h2 small { font-size: 7.6pt; font-weight: 500; color: #6a7590; margin-left: auto; }
+.c1 { background: #fffaf0; border-color: #f3dfae; } .c2 { background: #f4f8ff; border-color: #cfdcf3; } .c3 { background: #f6fbf7; border-color: #cfe6d6; }
+.fr { display: grid; grid-template-columns: 8mm 1fr 7mm; gap: 2.2mm; align-items: center; padding: 1.9mm 0; border-top: .25mm solid rgba(20, 32, 58, .1); }
+.fr:first-of-type { border-top: 0; }
+.fr em { font-style: normal; font-size: 15pt; text-align: center; } .fr b { display: block; font-size: 9.6pt; } .fr span { display: block; font-size: 7.5pt; color: #46516c; line-height: 1.35; }
+.fr u { text-decoration: none; font-size: 15pt; color: #f0b93e; text-align: right; }
+.lv { margin-top: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2mm; padding-top: 2.4mm; }
+.lv div { text-align: center; background: #fff; border: .25mm solid #eadcb6; border-radius: 2mm; padding: 1.2mm .5mm 1.4mm; font-size: 6.6pt; line-height: 1.25; color: #46516c; }
+.lv div em { display: block; font-style: normal; font-size: 12pt; } .lv div b { display: block; font-size: 7pt; color: #14203a; } .lv div u { text-decoration: none; color: #c98d0c; font-weight: 700; }
+.tb { display: grid; gap: 0; }
+.tb div { display: flex; justify-content: space-between; align-items: baseline; gap: 2mm; font-size: 8.6pt; padding: 1.25mm 0; border-top: .25mm solid rgba(20, 32, 58, .1); }
+.tb div:first-child { border-top: 0; } .tb b { font-size: 9.6pt; color: #1c56c4; white-space: nowrap; }
+.sub { font-size: 7.4pt; font-weight: 700; letter-spacing: 1px; color: #6a7590; margin: 2.2mm 0 1mm; }
+.pr { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2mm; }
+.pr div { text-align: center; background: #fff; border: .25mm solid #cfdcf3; border-radius: 2mm; padding: 1.1mm .4mm 1.3mm; font-size: 6.3pt; line-height: 1.2; color: #46516c; }
+.pr em { display: block; font-style: normal; font-size: 11.5pt; } .pr b { display: block; font-size: 7.2pt; color: #14203a; }
+.top { margin-top: auto; background: #14203a; color: #fff; border-radius: 2.4mm; padding: 2mm 2.8mm; font-size: 7.8pt; line-height: 1.35; } .top b { color: #f0b93e; }
+.tj { display: grid; grid-template-columns: 9mm 1fr; gap: 2.4mm; align-items: center; padding: 1.9mm 0; border-top: .25mm solid rgba(20, 32, 58, .1); }
+.tj:first-of-type { border-top: 0; }
+.tj i { width: 7mm; height: 9.4mm; border-radius: 1.3mm; justify-self: center; box-shadow: 0 .6mm 1.2mm rgba(0, 0, 0, .18); transform: rotate(-6deg); }
+.tj .g { background: #2fb380; } .tj .y { background: #f5c22b; } .tj .r { background: #e5483f; }
+.tj b { display: block; font-size: 9.4pt; } .tj span { display: block; font-size: 7.5pt; color: #46516c; line-height: 1.35; }
+.rules { font-size: 7.7pt; color: #46516c; margin: 0 0 1.4mm; line-height: 1.4; } .rules b { color: #14203a; }
+.ok { margin-top: auto; background: #e3f4ea; border: .25mm solid #b9dfc8; border-radius: 2.4mm; padding: 2mm 2.8mm; font-size: 7.8pt; line-height: 1.35; color: #1e5f43; } .ok b { color: #14203a; }
+.ft { display: grid; grid-template-columns: 1.5fr 1fr; gap: 4mm; padding: 0 6mm 4.5mm; }
+.ft > div { border-radius: 3mm; padding: 2.4mm 3.4mm; font-size: 7.8pt; line-height: 1.4; }
+.gr { background: #14203a; color: #dfe6f5; display: flex; gap: 3mm; align-items: center; } .gr em { font-style: normal; font-size: 15pt; } .gr b { color: #f0b93e; }
+.cal { background: #eef1f7; color: #46516c; } .cal b { color: #14203a; }
+.ver { position: absolute; }
+@media print { body { background: #fff; } .bar { display: none; } .card { margin: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="bar"><span>Cartilla A5 horizontal · entran 2 por hoja A4</span><button onclick="window.print()">🖨️ Imprimir</button></div>
+<main class="card">
+  <header class="hd">
+    <span class="logo">CGO</span>
+    <h1>GUÍA DE JUEGO · MODO GREMIOS<small>Gana estrellas, suma puntos y juega limpio. Tu gremio gana contigo.</small></h1>
+    <div class="how"><b>1</b><span>Estrellas</span><b>2</b><span>Puntos</span><b>3</b><span>Tarjetas</span></div>
+  </header>
+  <section class="cols">
+    <article class="col c1">
+      <h2><i>1</i>GANA ESTRELLAS<small>cada semana</small></h2>
+      <div class="fr"><em>⚙️</em><div><b>Gestión</b><span>130 llamadas o más por día · time out hasta 5 % · fuera de cola hasta 20 % · llega puntual</span></div><u>★</u></div>
+      <div class="fr"><em>🎧</em><div><b>Atención</b><span>Calidad de tus llamadas: 75 o más (la meta es 85)</span></div><u>★</u></div>
+      <div class="fr"><em>🔁</em><div><b>Seguimiento</b><span>Agenda con fecha · cumple 8 de cada 10 seguimientos · tus clientes avanzan de etapa</span></div><u>★</u></div>
+      <div class="lv">
+        <div><em>🌱</em><b>Aprendiz</b><u>0 ★</u></div>
+        <div><em>🥉</em><b>Bronce</b><u>1 ★</u></div>
+        <div><em>🥈</em><b>Plata</b><u>2 ★</u></div>
+        <div><em>🥇</em><b>Oro</b><u>3 ★</u></div>
+        <div><em>💎</em><b>Diamante</b><u>3 ★ + meta</u></div>
+      </div>
+    </article>
+    <article class="col c2">
+      <h2><i>2</i>SUMA PUNTOS<small>todo el mes</small></h2>
+      <div class="tb">
+        <div><span>🎓 Matrícula</span><b>+200</b></div>
+        <div><span>📨 Postulante</span><b>+60</b></div>
+        <div><span>📝 Preinscrito</span><b>+15</b></div>
+        <div><span>⭐ Estrella de la semana</span><b>+50</b></div>
+        <div><span>🛡️ Punto de tu gremio</span><b>+20</b></div>
+      </div>
+      <div class="sub">PREMIOS DEL MES</div>
+      <div class="pr">
+        <div><em>🎟️</em><b>1 000</b>sorteo</div>
+        <div><em>🍿</em><b>2 000</b>cine ×2</div>
+        <div><em>📅</em><b>3 000</b>eliges feriado</div>
+        <div><em>⏰</em><b>4 500</b>1 h menos</div>
+        <div><em>🏅</em><b>6 000</b>medalla + premio</div>
+      </div>
+      <div class="top">🔥 <b>Cola TOP:</b> los 5 primeros del ranking de la semana atienden la mejor base la semana siguiente.</div>
+    </article>
+    <article class="col c3">
+      <h2><i>3</i>JUEGA LIMPIO<small>tarjetas</small></h2>
+      <p class="rules"><b>3 reglas:</b> llamadas por día · time out · fuera de cola</p>
+      <div class="tj"><i class="g"></i><div><b>Verde</b><span>Tus 3 reglas en orden. Sigues sumando.</span></div></div>
+      <div class="tj"><i class="y"></i><div><b>Amarilla</b><span>Una regla en rojo al cierre de la semana. Es un aviso: tu gremio te apoya para corregir.</span></div></div>
+      <div class="tj"><i class="r"></i><div><b>Roja</b><span>La misma regla en rojo 2 semanas seguidas: 2 días sin chats BIDI la semana siguiente.</span></div></div>
+      <div class="ok">✅ <b>Una semana limpia borra tu tarjeta.</b> Siempre puedes recuperarte.</div>
+    </article>
+  </section>
+  <footer class="ft">
+    <div class="gr"><em>🛡️</em><div><b>Tu gremio:</b> cada estrella tuya suma +1 a tu gremio. Si todos ganan la misma estrella, +1 extra. El gremio campeón del mes gana un premio grupal.</div></div>
+    <div class="cal"><b>Lunes</b> empieza la semana · <b>Domingo</b> cierre: estrellas, tarjetas y Cola TOP · <b>Fin de mes</b> premios.<br><b>Míralo en:</b> Proceso de Gestión → Prueba.</div>
+  </footer>
+</main>
+</body>
+</html>
