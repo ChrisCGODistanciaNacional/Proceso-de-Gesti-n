@@ -1426,7 +1426,7 @@
             if (!idx) { const r = await fetch('fichas/index.json?v=' + Date.now(), { cache: 'no-store' }); idx = await r.json(); cache = {};
                 const grupos = {}; idx.asesores.forEach(a => { (grupos[a.sede] = grupos[a.sede] || []).push(a); });
                 sel.innerHTML = '<option value="">Elige un asesor…</option>' + Object.keys(grupos).map(g => `<optgroup label="${g === 'HYO' ? 'Huancayo' : g === 'MIR' ? 'Miraflores' : esc(g)}">${grupos[g].sort((a, b) => a.d.localeCompare(b.d)).map(a => `<option value="${esc(a.s)}">${esc(a.d)}</option>`).join('')}</optgroup>`).join('');
-                $('cabCorte').textContent = idx.corte || ''; }
+                $('cabCorte').textContent = String(idx.corte || '').replace(/^Corte\s*/i, ''); if (typeof segJ === 'function') segJ().then(() => { const u = (window.CAB_SEG || {}).upd, e = $('cabCorteS'); if (e) e.textContent = 'ventas, llamadas y calidad' + (u ? ' · seguimiento ' + u : ''); }).catch(() => { }); }
             let st = ''; try { st = localStorage.getItem(KEY) || ''; } catch (e) {}
             if (st && idx.asesores.some(a => a.s === st)) { sel.value = st; if (st !== slug || !$('cabBody').querySelector('.cb-cab')) cargar(st); }
         } catch (e) { $('cabBody').innerHTML = '<div class="cb-msg">No se pudo leer la lista de fichas.</div>'; }
