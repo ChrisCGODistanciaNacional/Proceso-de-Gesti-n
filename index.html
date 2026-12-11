@@ -1455,6 +1455,40 @@
 .c14-t{font-size:12px;font-weight:700;margin:10px 0 5px}.c14-t.up{color:#6ff0b6}.c14-t.dn{color:#ffb680}
 .c14-it{display:grid;grid-template-columns:minmax(0,1fr) auto 70px;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-left:3px solid #3ecf8e;border-radius:9px;padding:7px 10px;margin-bottom:4px;background:rgba(0,0,0,.22);color:#e9edf7;font:500 12.5px Lexend,sans-serif;cursor:pointer}.c14-it.warn{border-left-color:#f5b83d}.c14-it.bad{border-left-color:#ff6b6b}.c14-it:hover{background:rgba(255,255,255,.08)}
 .c14-it span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c14-it b{font-size:13.5px}.c14-it.ok b{color:#8ce8bf}.c14-it.bad b{color:#ff9a9a}.c14-it.warn b{color:#ffd277}.c14-it small{font-size:10.5px;color:#93a0c0;text-align:right;white-space:nowrap}
+/* ---- v16 (11/12/2026): carrera animada del gremio · incentivos · ficha de técnica ---- */
+.sk-A .c9-strip{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)!important}.sk-A .c9-strip>.c13-rr{grid-template-columns:1fr!important;justify-items:center;gap:8px}.c13-rr .c9-path{width:100%;max-width:330px}.c13-rr .c9-path i{width:30px;height:30px;font-size:14px}.sk-A .c13-rr .c9-path>div::before{top:15px}.c13-rr .c9-path p{text-align:center}
+.c16{padding:10px 12px!important;display:grid;gap:7px;min-width:0}.c16-h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.c16-h small{margin-right:auto}.c16-h span{font-size:10.5px;color:#aab5d0;white-space:nowrap}
+.c16-sky{position:relative;border-radius:14px;overflow:hidden;padding:8px 58px 8px 0;background:linear-gradient(90deg,#03060f 0,#0a1a3a 70%,#17305c 100%);border:1px solid rgba(95,224,255,.16)}
+.c16-sky .st{position:absolute;inset:0;background-repeat:repeat;animation:c16s 9s linear infinite;opacity:.8;pointer-events:none}.c16-sky .st.a{background-image:radial-gradient(1.3px 1.3px at 30px 12px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 110px 34px,#cde 50%,transparent 51%);background-size:160px 46px}.c16-sky .st.b{background-image:radial-gradient(1.6px 1.6px at 70px 26px,#9cf 50%,transparent 51%);background-size:230px 58px;animation-duration:5s;opacity:.55}
+.c16-go{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:30px;text-align:center;line-height:1;filter:drop-shadow(0 0 10px rgba(255,201,74,.55));animation:c12p 3s ease-in-out infinite}.c16-go small{display:block!important;font:700 8.5px "IBM Plex Mono",monospace!important;color:#ffc94a!important;letter-spacing:1px!important;margin-top:2px}
+.c16-ln{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:6px;height:30px}.c16-ln>span{font-size:11.5px;color:#aab5d0;padding-left:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c16-ln.yo>span{color:#fff;font-weight:700}.c16-ln.yo>span::before{content:"▸ ";color:#ffc94a}
+.c16-ln>div{position:relative;height:100%;margin-right:44px}.c16-ln>div::before{content:"";position:absolute;left:0;right:-44px;top:50%;border-top:1px dashed rgba(255,255,255,.13)}
+.c16-ln>div>u{position:absolute;left:0;top:50%;height:3px;margin-top:-1.5px;width:calc(var(--x) * 1%);border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,170,70,.75));animation:c16w 1.6s cubic-bezier(.2,.8,.2,1) both}
+.c16-sh{position:absolute;left:calc(var(--x) * 1%);top:50%;width:30px;height:30px;margin:-15px 0 0 -6px;animation:c16x 1.6s cubic-bezier(.2,.8,.2,1) both,c16bob 2.2s ease-in-out 1.6s infinite}
+.c16-sh b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;transform:rotate(45deg)}.c16-sh em{position:absolute;right:-9px;top:-7px;font-style:normal;font-size:11px}
+.c16-sh .fl{position:absolute;right:76%;top:50%;height:7px;width:22px;margin-top:-3.5px;border-radius:60% 40% 40% 60%;background:linear-gradient(270deg,#fff,#ffc94a 30%,#ff6a2a 70%,transparent);filter:blur(1.2px);transform-origin:right center;animation:c16f .15s linear infinite alternate}
+.c16-ln.s1 .c16-sh b{filter:drop-shadow(0 0 7px rgba(255,220,120,.95))}.c16-ln.s1 .c16-sh em{animation:c16t 1.1s ease-in-out infinite}.c16-ln.s1 .c16-sh .fl{width:30px}
+.c16-ln.s2 .c16-sh .fl{width:16px;opacity:.85}
+.c16-ln.s3 .c16-sh{animation:c16x 1.6s cubic-bezier(.2,.8,.2,1) both,c16wob 1.1s ease-in-out 1.6s infinite}.c16-ln.s3 .c16-sh b{filter:grayscale(.75) brightness(.8)}.c16-ln.s3 .c16-sh .fl{width:9px;opacity:.6;animation:c16f .15s linear infinite alternate,c11bl .7s steps(2) infinite}
+.c16-sh .sm{position:absolute;right:92%;top:-2px;font-style:normal;font-size:13px;opacity:.75;animation:c16sm 1.4s ease-out infinite}
+.c16-ln strong{position:absolute;left:calc(var(--x) * 1% + 30px);top:50%;transform:translateY(-50%);font-size:11.5px;color:#fff;animation:c16x 1.6s cubic-bezier(.2,.8,.2,1) both;white-space:nowrap}.c16-ln.yo .c16-sh b{font-size:25px}.c16-ln.yo strong{color:#ffc94a;font-size:13px}
+.c16-f{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12px;color:#cfd6ea}.c16-f>b{font-size:14px;color:#ffc94a}.c16-f b{color:#fff}.c16-f>b:first-child{color:#ffc94a}.c16-f span:last-child{margin-left:auto;border-radius:99px;padding:3px 11px;background:rgba(62,207,142,.14);border:1px solid rgba(62,207,142,.45)}.c16-f span.n2{background:rgba(245,184,61,.13);border-color:rgba(245,184,61,.5)}.c16-f span.n3{background:rgba(255,159,90,.13);border-color:rgba(255,159,90,.5)}
+@keyframes c16s{to{background-position:-460px 0}}@keyframes c16x{from{left:0}}@keyframes c16w{from{width:0}}@keyframes c16f{from{transform:scaleX(.75)}to{transform:scaleX(1.15)}}@keyframes c16bob{50%{transform:translateY(-2.5px)}}@keyframes c16wob{25%{transform:translateY(-2px) rotate(-7deg)}75%{transform:translateY(2px) rotate(6deg)}}@keyframes c16t{50%{transform:scale(1.5);opacity:.5}}@keyframes c16sm{from{transform:translate(0,0) scale(.6);opacity:.8}to{transform:translate(-16px,-6px) scale(1.25);opacity:0}}
+.c8-hero{grid-template-columns:auto minmax(0,1fr) auto auto!important}.c16-ib{display:grid;justify-items:center;gap:1px;border:1px solid rgba(62,207,142,.5);background:linear-gradient(135deg,rgba(62,207,142,.18),rgba(62,207,142,.05));color:#e9edf7;border-radius:14px;padding:8px 16px;font-family:Lexend,sans-serif;cursor:pointer;min-width:132px}.c16-ib:hover{background:rgba(62,207,142,.24)}.c16-ib small{font:700 9.5px "IBM Plex Mono",monospace;letter-spacing:1.2px;color:#8ce8bf}.c16-ib b{font-size:21px;font-weight:800;line-height:1.1}.c16-ib span{font-size:11px;color:#cfd6ea}
+.c16-inc{max-width:640px!important;width:min(640px,100%)!important}.c16-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.c16-tabs button{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#cfd6ea;border-radius:99px;padding:6px 13px;font:600 12px Lexend,sans-serif;cursor:pointer}.c16-tabs button.on{background:#3ecf8e;border-color:#3ecf8e;color:#06221a}
+.c16-ih{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;border-radius:13px;padding:10px 12px;background:rgba(255,255,255,.05)}.c16-ih b{display:block;font-size:15px}.c16-ih span{font-size:12px;color:#cfd6ea}.c16-ih .fe{text-align:right}.c16-ih .fe small{display:block;font:700 9.5px "IBM Plex Mono",monospace;letter-spacing:1.2px;color:#8fdcf2}.c16-ih .fe b{font-size:13.5px}.c16-ih .fe em{font-style:normal;font-size:10px;font-weight:700;border-radius:99px;padding:2px 8px;background:rgba(245,184,61,.2);color:#ffd277}
+.c16-tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.c16-tr>div{text-align:center;border-radius:12px;padding:8px 4px;background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.4)}.c16-tr>div.no{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);opacity:.75}.c16-tr b{display:block;font-size:22px;font-weight:800;line-height:1}.c16-tr small{display:block;font-size:10px;color:#aab5d0}.c16-tr strong{display:block;font-size:15px;color:#6ff0b6;margin-top:3px}.c16-tr strong i{font-style:normal;font-size:10.5px;font-weight:500;color:#aab5d0}.c16-tr .no strong{color:#aab5d0}.c16-tr span{font-size:10.5px;color:#aab5d0}
+.c16-me{display:flex;align-items:baseline;gap:10px;margin-top:8px;border-radius:12px;padding:8px 12px;background:rgba(255,201,74,.1);border:1px solid rgba(255,201,74,.45)}.c16-me small{font:700 10px "IBM Plex Mono",monospace;letter-spacing:1.2px;color:#ffc94a}.c16-me b{font-size:22px;font-weight:800}.c16-me span{font-size:12px;color:#cfd6ea}
+.c16-tw{margin-top:8px;max-height:270px;overflow:auto;border-radius:12px;border:1px solid rgba(255,255,255,.1)}.c16-tw table{width:100%;border-collapse:collapse;font-size:12px}.c16-tw th{position:sticky;top:0;background:#0f1b33;color:#8fdcf2;font:700 10px "IBM Plex Mono",monospace;letter-spacing:.6px;padding:7px 5px;text-align:center}.c16-tw td{padding:5px;text-align:center;border-top:1px solid rgba(255,255,255,.06);color:#cfd6ea}.c16-tw td:nth-child(2),.c16-tw th:nth-child(2){text-align:left}
+.c16-tw td.ok{background:rgba(62,207,142,.22);color:#6ff0b6;font-weight:800}.c16-tw td.na{color:#4a5677}.c16-tw tr.yo td{background:rgba(255,201,74,.13);color:#fff;font-weight:700}.c16-tw tr.yo td.ok{background:rgba(62,207,142,.3)}.c16-tw td i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#6b7690}.c16-tw td i.HYO{background:#f5c542}.c16-tw td i.MIR{background:#6fb0ff}.c16-tw td b{color:#fff}
+.c16-nt{margin:8px 0 0;font-size:11px;color:#93a0c0;line-height:1.4}
+.c16-row{margin-top:10px}.c16-row small{display:block;font:700 10.5px "IBM Plex Mono",monospace;letter-spacing:1.3px;color:#8fdcf2;margin-bottom:4px}.c16-row span{font-size:13px;color:#cfd6ea;line-height:1.45}.c16-row blockquote{margin:5px 0 0;padding:8px 11px;border-left:3px solid #ffc94a;border-radius:0 10px 10px 0;background:rgba(255,201,74,.08);font-size:13px;line-height:1.45;color:#fff}.c16-tec .c11-go i{display:block;font-style:normal;font-size:11.5px;color:#aab5d0;margin-top:4px;font-weight:400}
+.cb2-nd[data-tec]{cursor:pointer}.cb2-nd[data-tec]:hover{outline:2px solid rgba(95,224,255,.6);outline-offset:1px}
+.c13-pl>div.top{border-color:rgba(255,140,60,.55);background:rgba(255,140,60,.1)}.c13-pl>div.top em{filter:none;opacity:1}.c13-pl>div.top strong{font-size:12px;color:#ffb37a}
+@media (max-width:1100px){.sk-A .c9-strip{grid-template-columns:1fr!important}.c8-hero{grid-template-columns:auto minmax(0,1fr)!important}.c16-ib{grid-column:auto}}
+@media (max-width:900px){.c8-hero{grid-template-columns:1fr!important}.c16-ln{grid-template-columns:70px minmax(0,1fr)}.c16-tr{grid-template-columns:repeat(2,minmax(0,1fr))}.c16-ih{grid-template-columns:1fr}.c16-ih .fe{text-align:left}}
+@media (prefers-reduced-motion:reduce){.c16-sky .st,.c16-sh,.c16-sh *,.c16-ln strong,.c16-ln u,.c16-go{animation:none!important}}
+
 .c12-st p{display:none}.c12-st strong small{display:block;font-size:10px;font-weight:500;color:#aab5d0;letter-spacing:0;font-family:Lexend,sans-serif}.c12-ln>div{padding:5px 0}
 .sk-A .c9-strip>.c13-rr{align-items:center;justify-content:center;grid-template-columns:auto minmax(0,520px)}
 /* ---- v15 (11/12/2026): la nave como mascota: tramo del viaje (avance a la meta) + estado de la nave (indicadores) ---- */
@@ -4010,7 +4044,7 @@ window.CJ={init,ORIG};
             const n = p.tec.filter(tiene).length, cal = A[i] ? A[i].v : null;
             return `<div class="cb2-tc"><div class="cb2-tch"><em>${i + 1}</em><div><b>${esc(p.n)}</b><small>pesa ${p.peso} % · calidad ${cal == null ? '—' : cal + ' %'}</small></div><span>${n}/${p.tec.length}</span></div>
               <div class="cb2-tcb"><i style="width:${Math.round(n / p.tec.length * 100)}%"></i></div>
-              <div class="cb2-nodes">${p.tec.map(t => { const ok = tiene(t), s = sug && t.t === sug.t; return `<div class="cb2-nd ${ok ? 'on' : s ? 'next' : ''}"><span class="ic">${ok ? esc(t.e) : s ? '🎯' : '🔒'}</span><span class="tt">${esc(t.c || t.t)}</span>${s ? '<small>siguiente a desbloquear</small>' : ''}</div>`; }).join('')}</div></div>`;
+              <div class="cb2-nodes">${p.tec.map(t => { const ok = tiene(t), s = sug && t.t === sug.t; return `<div class="cb2-nd ${ok ? 'on' : s ? 'next' : ''}" data-tec="${esc(t.t)}" title="Ver de qué trata y un ejemplo"><span class="ic">${ok ? esc(t.e) : s ? '🎯' : '🔒'}</span><span class="tt">${esc(t.c || t.t)}</span>${s ? '<small>siguiente a desbloquear</small>' : ''}</div>`; }).join('')}</div></div>`;
         }).join('');
         return `<div class="cb2-tree" id="cabTree" hidden><div class="cb2-trh"><div><div class="cb-eye">MODO CARRERA · ÁRBOL DE TÉCNICAS</div><h3>Desbloquea tus técnicas, paso a paso</h3>
             <p>Cada técnica se desbloquea cuando calidad o tu supervisor confirman que la usas bien en tus llamadas. Empieza por el paso donde tu calidad está más baja${sug ? `: <b>${esc(sug.c || sug.t)}</b>` : ''}.</p></div>
@@ -4152,7 +4186,7 @@ window.CJ={init,ORIG};
     // ---------- La liga: ranking de todos con el mismo puntaje ----------
     window.cabLiga = async function () {
         const box = $('cabLiga'); if (!box) return; box.hidden = false; box.innerHTML = '<div class="cb-msg">Calculando la liga con las fichas de todos…</div>';
-        const T = await tecnicas(); await semanasJ(); await segJ(); await pilJ(); const rows = [];
+        const T = await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await incJ(); const rows = [];
         await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ a, D, J }); } catch (e) {} }));
         rows.sort((x, y) => NIV.indexOf(x.J.niv) - NIV.indexOf(y.J.niv) || y.J.pts - x.J.pts || y.J.xp - x.J.xp); // v3: primero el nivel (puntaje + requisitos), luego puntaje y XP
@@ -4422,7 +4456,7 @@ window.CJ={init,ORIG};
     let ALL = null;
     async function todos() {
         if (ALL) return ALL;
-        const T = await tecnicas(); await semanasJ(); await segJ(); await pilJ(); const rows = [];
+        const T = await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await incJ(); const rows = [];
         await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ s: a.s, sede: a.sede, D, J, st: estrellas(J) }); } catch (e) {} }));
         rows.sort((x, y) => y.J.pts - x.J.pts || y.J.xp - x.J.xp);
@@ -4780,7 +4814,7 @@ window.CJ={init,ORIG};
             return `<section class="c9-strip"><div class="c13-rr">
               <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos con los propulsores encendidos (130+ llamadas)</small></div>
               <div class="c9-path"><small>RUTA DE LA SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.hoy && d.e !== 'ok' ? '<b>🚀</b>' : d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : '🪐'}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Propulsores a tope! No cortes la racha hoy.' : 'Cada día con 130+ llamadas enciende un propulsor.'}</p></div></div>
-              ${c12Prod(D, J, A, gg)}</section>`;
+              ${c16Carrera(D, J, A, gg)}</section>`;
         }
         if (sk === 'B') {
             if (!A || !gg) return `<section class="c9-strip"><p class="c3-okp">Armando el partido con las fichas de todo el equipo…</p></section>`;
@@ -4932,11 +4966,10 @@ window.CJ={init,ORIG};
         const top = PREMIOS[PREMIOS.length - 1][0];
         m.innerHTML = `<div class="c5-card c11-card c13-pr" role="dialog" aria-label="Premios"><button class="c5-x" aria-label="Cerrar">✕</button>
             <header><span class="c11-ic">🎁</span><div><h3>Premios y niveles</h3><p>Tienes <b>${fm(pts)} puntos</b> este mes y eres <b>${NIVS[lv][1]} ${NIVS[lv][0]}</b> esta semana.</p></div></header>
-            <div class="c13-sec">🏆 PREMIOS DEL MES · por puntos</div>
-            <div class="c13-pl">${PREMIOS.map(q => { const ok = pts >= q[0]; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])}</b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small>${ok ? '✓ ganado' : 'te faltan ' + fm(q[0] - pts)}</small></strong></div>`; }).join('')}</div>
+            <div class="c13-sec">🏆 PREMIOS · cada semana y por puntos del mes</div>
+            <div class="c13-pl"><div class="top"><em>🔥</em><div><b>Entrar a la Cola TOP</b><span style="background:none;height:auto;font-size:11px;color:#aab5d0;margin-top:2px">cada semana · la mejor base para llamar</span></div><strong>Top ${TOPN}<small>del ranking</small></strong></div>${PREMIOS.map(q => { const ok = pts >= q[0]; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])}</b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small>${ok ? '✓ ganado' : 'te faltan ' + fm(q[0] - pts)}</small></strong></div>`; }).join('')}</div>
             <div class="c13-sec">⭐ NIVEL DE LA SEMANA · por estrellas</div>
             <div class="c13-nv">${NIVS.map((n, i) => `<div class="${i === lv ? 'yo' : i < lv ? 'ok' : ''}"><em>${n[1]}</em><b>${n[0]}</b><small>${i < 4 ? i + ' ★' : '3 ★ + meta'}</small></div>`).join('')}</div>
-            <div class="c13-sec">🔥 CADA SEMANA</div><p class="c13-tx">Los ${TOPN} primeros del ranking atienden la <b>Cola TOP</b> la semana siguiente.</p>
             <div class="c13-sec">➕ CÓMO SUMAS PUNTOS</div>
             <div class="c13-how"><span>🎓 Matrícula <b>+${XPW.mat}</b></span><span>📨 Postulante <b>+${XPW.pos}</b></span><span>📝 Preinscrito <b>+${XPW.pre}</b></span><span>⭐ Estrella <b>+${XPW.req}</b></span><span>🛡️ Punto de gremio <b>+${GXP}</b></span></div>
             <div class="c13-sec">📘 CÓMO SE JUEGA</div><p class="c13-tx"><b>1 · Estrellas:</b> ganas la de un frente al llegar a 75 % (Atención: calidad 75+). <b>2 · Puntos:</b> suman todo el mes y dan premios. <b>3 · Tarjetas:</b> 🟨 una regla en rojo es aviso; 🟥 la misma 2 semanas seguidas son 2 días sin chats BIDI; una semana limpia la borra.</p><a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Cartilla para imprimir</a></div>`;
@@ -4989,14 +5022,67 @@ window.CJ={init,ORIG};
     };
     function c14Informe(R3) {
         const all = R3.flatMap(x => x[1].map(r => Object.assign({ fr: x[0] }, r))).filter(r => r.e !== 'na');
-        const ok = all.filter(r => r.e === 'ok').sort((a, b) => (b.f || 0) - (a.f || 0)).slice(0, 3), bad = all.filter(r => r.e === 'bad').sort((a, b) => (a.f || 0) - (b.f || 0)).concat(all.filter(r => r.e === 'warn').sort((a, b) => (a.f || 0) - (b.f || 0))).slice(0, 3);
+        const ok = all.filter(r => r.e === 'ok').sort((a, b) => (b.f || 0) - (a.f || 0)).slice(0, 5), bad = all.filter(r => r.e === 'bad').sort((a, b) => (a.f || 0) - (b.f || 0)).concat(all.filter(r => r.e === 'warn').sort((a, b) => (a.f || 0) - (b.f || 0))).slice(0, 3);
         const pf = R3.map(x => { const v = x[1].filter(r => r.e !== 'na'); return { n: x[0], ic: x[2], p: v.length ? v.filter(r => r.e === 'ok').length / v.length : 0 }; }).sort((a, b) => b.p - a.p);
         const it = (r, c) => `<button type="button" class="c14-it ${c}"${INFO[r.n] ? ` data-info="${esc(r.n)}"` : ''}><span>${esc(r.n)}</span><b>${esc(r.v)}</b><small>meta ${esc(r.m)}</small></button>`;
-        return `<section class="c8-box c14-inf"><div class="c8-h">📋 TU INFORME <span>${all.filter(r => r.e === 'ok').length} de ${all.length} en verde</span></div>
+        return `<section class="c8-box c14-inf"><div class="c8-h">💪 TUS FORTALEZAS <span>${all.filter(r => r.e === 'ok').length} de ${all.length} en verde</span></div>
             <div class="c14-fr"><div class="up"><em>${pf[0].ic}</em><small>TU FUERTE</small><b>${esc(pf[0].n)}</b></div><div class="dn"><em>${pf[pf.length - 1].ic}</em><small>TU RETO</small><b>${esc(pf[pf.length - 1].n)}</b></div></div>
             <div class="c14-t up">💪 Lo que haces bien</div>${ok.length ? ok.map(r => it(r, 'ok')).join('') : '<p class="c8-nt">Aún sin indicadores en verde: empieza por tu tarea crítica.</p>'}
-            <div class="c14-t dn">🎯 Dónde puedes subir</div>${bad.length ? bad.map(r => it(r, r.e)).join('') : '<p class="c8-nt">Nada pendiente: todo en verde. ¡Sigue así!</p>'}</section>`;
+            <p class="c8-nt">Lo que te falta corregir está en 🚨 Tareas críticas.</p></section>`;
     }
+    // ======== v16 (11/12/2026 08:30): carrera animada del gremio (cada nave = un compañero) · incentivos adicionales · ficha de cada técnica · informe solo de fortalezas ========
+    const salud = (D, J) => Math.round((Math.min(1, tanque(J, 'ges')) + Math.min(1, D.cal == null ? 0 : D.cal / 85) + Math.min(1, tanque(J, 'seg'))) / 3 * 100);
+    const naveE = s => s >= 75 ? [1, 'impecable', '✨'] : s >= 50 ? [2, 'con rasguños', '🔧'] : [3, 'en taller', '🛠️'];
+    function c16Carrera(D, J, A, gg) {
+        const pr = j => Math.round(Math.max(0, Math.min(1, tanque(j, 'mot'))) * 100), yo = pr(J), sy = salud(D, J), NY = naveE(sy);
+        let L = [{ n: D.nombre, p: yo, s: sy, yo: true }], pie = '';
+        if (A && gg) { L = gg.m.map(r => r.s === slug ? { n: D.nombre, p: yo, s: sy, yo: true } : { n: r.D.nombre, p: pr(r.J), s: salud(r.D, r.J) }).sort((a, b) => b.p - a.p);
+            const todos = A.rows.map(r => pr(r.J)).sort((a, b) => b - a), pos = todos.indexOf(yo) + 1; pie = pos ? ` · #${pos} de ${todos.length}` : ''; }
+        const tramo = yo >= 75 ? '¡Vas al día!' : yo >= 50 ? 'Ya casi' : 'En camino';
+        return `<div class="c16"><div class="c16-h"><small>CARRERA DE TU GREMIO${gg ? ' · ' + esc(gg.g[2].toUpperCase()) : ''}</small><span>✨ impecable</span><span>🔧 rasguños</span><span>🛠️ taller</span></div>
+            <div class="c16-sky"><i class="st a"></i><i class="st b"></i><em class="c16-go" title="Meta del mes al día">🪐<small>META</small></em>
+              ${L.map(x => { const e = naveE(x.s); return `<div class="c16-ln s${e[0]}${x.yo ? ' yo' : ''}" style="--x:${Math.min(100, x.p)}" title="${esc(x.n)}: tramo ${x.p} % · nave ${e[1]} (${x.s} % de sus indicadores)"><span>${esc(x.n)}</span><div><u></u><div class="c16-sh"><i class="fl"></i>${e[0] === 3 ? '<i class="sm">💨</i>' : ''}<b>🚀</b><em>${e[2]}</em></div><strong>${x.p}%</strong></div></div>`; }).join('')}</div>
+            <div class="c16-f"><b>${tramo}</b><span>tu tramo <b>${yo}%</b> de la meta al día${pie}</span><span class="n${NY[0]}">${NY[2]} tu nave: <b>${NY[1]}</b></span></div></div>`;
+    }
+    // ---- incentivos adicionales (juego/incentivos.json) ----
+    window.CAB_INC = window.CAB_INC || null;
+    async function incJ() { if (window.CAB_INC) return; try { const r = await fetch('juego/incentivos.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_INC = r.ok ? await r.json() : { lista: [] }; } catch (e) { window.CAB_INC = { lista: [] }; } }
+    const incPago = (I, n) => { let t = 0; (I.tramos || []).forEach(x => { if (n >= x[0]) t = x[1]; }); return n * t; };
+    function incDias(I) { const out = [], iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), p = I.desde.split('-').map(Number), hoy = new Date(), fin = I.hasta && I.hasta < iso(hoy) ? I.hasta : iso(hoy);
+        for (let d = new Date(p[0], p[1] - 1, p[2]); iso(d) <= fin && out.length < 62; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) out.push(iso(d)); return out; }
+    function incCalc(I, s) { const a = ((window.CAB_PIL || {}).a || {})[s], dias = incDias(I); let tot = 0, ok = 0; const det = dias.map(k => { const x = a && a.d[k], n = x && x.pre != null ? x.pre : (x ? 0 : null), pg = n == null ? 0 : incPago(I, n); tot += pg; if (pg) ok++; return { k, n, pg }; }); return { det, tot, ok }; }
+    function incTotal(s) { return ((window.CAB_INC || {}).lista || []).reduce((a, I) => a + incCalc(I, s).tot, 0); }
+    window.cabIncent = function (id) {
+        const LI = (window.CAB_INC || {}).lista || []; if (!LI.length) return; const I = LI.find(x => x.id === id) || LI[0], P = (window.CAB_PIL || {}).a || {};
+        const fd = k => k.slice(8) + '/' + k.slice(5, 7), dias = incDias(I), ult = dias.slice(-7), mio = incCalc(I, slug), min = (I.tramos[0] || [0])[0];
+        const filas = Object.keys(P).filter(s => !idx || !idx.asesores || idx.asesores.some(a => a.s === s)).map(s => ({ s, n: P[s].n, sede: P[s].sede, c: incCalc(I, s) })).sort((a, b) => b.c.tot - a.c.tot || b.c.det.reduce((x, d) => x + (d.n || 0), 0) - a.c.det.reduce((x, d) => x + (d.n || 0), 0) || a.n.localeCompare(b.n));
+        let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
+        m.innerHTML = `<div class="c5-card c11-card c16-inc" role="dialog" aria-label="Incentivos"><button class="c5-x" aria-label="Cerrar">✕</button>
+            <header><span class="c11-ic">💰</span><div><h3>Incentivos adicionales</h3><p>Se suman a tus premios del juego. Cada pestaña es un incentivo.</p></div></header>
+            <nav class="c16-tabs">${LI.map(x => `<button type="button" class="${x.id === I.id ? 'on' : ''}" onclick="cabIncent('${esc(x.id)}')">${x.ic || '💰'} ${esc(x.n)}</button>`).join('')}</nav>
+            <div class="c16-ih"><div><b>${I.ic || ''} ${esc(I.n)}</b><span>${esc(I.txt || '')}</span></div><div class="fe"><small>VIGENCIA</small><b>${fd(I.desde)} → ${I.hasta ? fd(I.hasta) : 'nuevo aviso'}</b>${I.estado ? `<em>${esc(I.estado)}</em>` : ''}</div></div>
+            <div class="c16-tr">${I.tramos.map((t, i) => `<div><b>${t[0]}${i === I.tramos.length - 1 ? '+' : ''}</b><small>preinscritos en el día</small><strong>S/ ${t[1]}<i> c/u</i></strong><span>${i === I.tramos.length - 1 ? 'desde' : '='} S/ ${t[0] * t[1]}</span></div>`).join('')}<div class="no"><b>&lt; ${min}</b><small>ese día</small><strong>S/ 0</strong><span>no paga</span></div></div>
+            <div class="c16-me"><small>TÚ</small><b>S/ ${mio.tot}</b><span>${mio.ok} día${mio.ok === 1 ? '' : 's'} logrado${mio.ok === 1 ? '' : 's'} de ${dias.length}</span></div>
+            <div class="c16-tw"><table><thead><tr><th>#</th><th>Asesor</th>${ult.map(k => `<th>${fd(k)}</th>`).join('')}<th>Días</th><th>Total</th></tr></thead><tbody>${filas.map((f, i) => `<tr class="${f.s === slug ? 'yo' : ''}"><td>${i + 1}</td><td><i class="${esc(f.sede || '')}"></i>${esc(f.n)}</td>${f.c.det.slice(-7).map(d => `<td class="${d.pg ? 'ok' : d.n == null ? 'na' : ''}" title="${d.pg ? 'S/ ' + d.pg : ''}">${d.n == null ? '·' : d.n}</td>`).join('')}<td>${f.c.ok}</td><td><b>S/ ${f.c.tot}</b></td></tr>`).join('')}</tbody></table></div>
+            <p class="c16-nt">Cada casilla es el número de preinscritos del día; en verde, los días que pagan. El día de hoy se llena después de cada corte.${(window.CAB_PIL || {}).corte ? ' Datos: ' + esc(window.CAB_PIL.corte) + '.' : ''}</p></div>`;
+        m.hidden = false;
+    };
+    // ---- ficha de cada técnica (copiada de Propuesta de Valor) ----
+    let TECI = null;
+    window.cabTec = async function (t) {
+        if (!TECI) { try { const r = await fetch('juego/tecnicas_info.json?v=' + Date.now(), { cache: 'no-store' }); TECI = r.ok ? (await r.json()).t : {}; } catch (e) { TECI = {}; } }
+        const k = String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(), X = TECI[k]; if (!X) return;
+        let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
+        const ic = (X.t.match(/^\S+/) || ['🎮'])[0], nom = X.t.replace(/^\S+\s*/, '');
+        m.innerHTML = `<div class="c5-card c11-card c16-tec" role="dialog" aria-label="${esc(nom)}"><button class="c5-x" aria-label="Cerrar">✕</button>
+            <header><span class="c11-ic">${esc(ic)}</span><div><h3>${esc(nom)}</h3><p>${esc(X.q)}</p></div></header>
+            ${X.c ? `<div class="c16-row"><small>🕒 CUÁNDO USARLA</small><span>${esc(X.c)}</span></div>` : ''}
+            ${X.f ? `<div class="c11-go"><small>💬 LA FRASE</small><b>«${esc(X.f)}»</b>${X.tono ? `<i>${esc(X.tono)}</i>` : ''}</div>` : ''}
+            ${(X.ej || []).length ? `<div class="c16-row"><small>🗣️ EJEMPLO${X.ej.length > 1 ? 'S' : ''}</small>${X.ej.map(e => `<blockquote>${esc(e)}</blockquote>`).join('')}</div>` : ''}
+            ${X.s ? `<div class="c11-why"><em>✅</em><span><b>Sabes que funcionó si:</b> ${esc(X.s)}</span></div>` : ''}</div>`;
+        m.hidden = false;
+    };
+    document.addEventListener('click', e => { const n = e.target.closest('#cabBody [data-tec]'); if (n) cabTec(n.dataset.tec); });
     function cabina8(D, F, J, T, mio, tot) {
         const A = ALL, st = estrellas(J), lv = nivA(st), NV = NIVS[lv], fm = x => Math.round(x).toLocaleString('es-PE');
         const me = A ? A.rows.find(r => r.s === slug) : null, gg = me ? A.grem.find(x => x.g[0] === me.g) : null;
@@ -5013,6 +5099,7 @@ window.CJ={init,ORIG};
             <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES · VIAJE</small><b>${fm(pts)}</b><span>${prox ? `próximo destino ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span><button type="button" class="c8-btn" onclick="cabPremios()">🎁 Premios y reglas</button></div>
               <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i><em class="c8-rk8" style="left:${p(pts)}%">🚀</em>${PREMIOS.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div>
               <div class="c8-xl"><span><i class="ga"></i>tienes</span><span><i class="pr"></i>a tu ritmo al cierre: ${fm(proy)}</span></div></div>
+            ${((window.CAB_INC || {}).lista || []).length ? `<button type="button" class="c16-ib" onclick="cabIncent()" title="Incentivos adicionales del mes"><small>💰 INCENTIVOS</small><b>S/ ${incTotal(slug)}</b><span>ver detalle ▸</span></button>` : ''}
             <div class="c8-tj ${J.tarj}"><em>${TJ[0]}</em><div><b>${TJ[1]}</b><small>${TJ[2]}</small></div></div></section>`;
         // ---- 3 frentes ----
         const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;
@@ -5050,9 +5137,9 @@ window.CJ={init,ORIG};
             ${proximo(D, F, J, st)}</section>`;
         // ---- pantalla de abajo (pestañas de la v3) ----
         const tmp = document.createElement('div'); tmp.innerHTML = cabina3(D, F, J, T, mio, tot); const mfdEl = tmp.querySelector('.c3-mfd');
-        if (mfdEl) { const nav = mfdEl.querySelector('nav'), how = mfdEl.querySelector('[data-p="how"]'); if (how) how.innerHTML = c8Como(); ['mis', 'how', 'liga', 'inf', 'gre'].forEach(t => mfdEl.querySelectorAll('[data-t="' + t + '"],[data-p="' + t + '"]').forEach(x => x.remove())); const nb = mfdEl.querySelector('nav [data-t="bit"]'); if (nb && nav) nav.insertBefore(nb, nav.firstChild); const bitP = mfdEl.querySelector('[data-p="bit"]'); if (bitP) bitP.innerHTML = bitSemana(D);
+        if (mfdEl) { const nav = mfdEl.querySelector('nav'), how = mfdEl.querySelector('[data-p="how"]'); if (how) how.innerHTML = c8Como(); ['mis', 'how', 'liga', 'inf', 'gre', 'riv'].forEach(t => mfdEl.querySelectorAll('[data-t="' + t + '"],[data-p="' + t + '"]').forEach(x => x.remove())); const nb = mfdEl.querySelector('nav [data-t="bit"]'); if (nb && nav) nav.insertBefore(nb, nav.firstChild); const bitP = mfdEl.querySelector('[data-p="bit"]'); if (bitP) bitP.innerHTML = bitSemana(D);
             // 11/12: sin pestaña Gremios (ya está arriba)
-            let tab = 'bit'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'bit'; } catch (e) {} if (!['bit', 'riv', 'tec'].includes(tab)) tab = 'bit';
+            let tab = 'bit'; // 11/12: la Bitácora queda fija y abierta; Técnicas solo se abre al tocarla
             mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(pn => { pn.hidden = pn.dataset.p !== tab; }); }
         if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
         const sk = getSkin(), SK = SKINS.find(x => x[0] === sk);
@@ -5161,7 +5248,7 @@ window.CJ={init,ORIG};
         slug = s; try { localStorage.setItem(KEY, s); } catch (e) {}
         const body = $('cabBody'); body.innerHTML = '<div class="cb-msg">Cargando la cabina…</div>';
         try {
-            await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
+            await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await incJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
             pintar(cache[s]);
         } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudo leer la ficha (' + esc(e.message || e) + '). Ábrela desde la página en línea.</div>'; }
     }

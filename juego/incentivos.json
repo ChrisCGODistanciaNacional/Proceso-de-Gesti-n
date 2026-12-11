@@ -1,0 +1,29 @@
+{
+ "nota": "Incentivos adicionales. Christopher indica las reglas y aquí se registran; el juego calcula con piloto/datos.json (preinscritos por día).",
+ "lista": [
+  {
+   "id": "pre-dia",
+   "ic": "📝",
+   "n": "Preinscritos del día",
+   "desde": "2026-12-11",
+   "hasta": null,
+   "estado": "Por confirmar",
+   "txt": "Cada día que logras 3 o más preinscritos, se paga por cada uno.",
+   "tipo": "pre_dia",
+   "tramos": [
+    [
+     3,
+     10
+    ],
+    [
+     4,
+     15
+    ],
+    [
+     5,
+     20
+    ]
+   ]
+  }
+ ]
+}
