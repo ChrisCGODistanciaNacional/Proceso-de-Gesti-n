@@ -1523,6 +1523,8 @@
 .c19-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.16);font-size:12.5px;color:#cfd6ea}.c19-tot b{font-size:24px;font-weight:800;color:#fff}
 .c14-inf .c4-px{display:grid;gap:5px}
 /* ---- v20 (11/12/2026): más peso a las estrellas y a los días en verde · piloto acumulado resaltado ---- */
+.ficha-corte small.cab-fe{display:grid;gap:2px;margin-top:5px;min-width:215px}.cab-fe span{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:#c7cde3}.cab-fe span i{font-style:normal}.cab-fe span b{font-size:11.5px!important;font-family:inherit!important;color:#6ff0b6!important;font-weight:700}.cab-fe span.old b{color:#ffb347!important}.cab-fe em{font-style:normal;font-size:9.5px;color:#8f9ab3;margin-top:2px}
+@media (max-width:700px){#cabPage .ficha-head{flex-direction:column;align-items:stretch}.ficha-corte small.cab-fe{min-width:0}}
 .c18-pts{grid-template-columns:repeat(6,minmax(0,1fr))!important}.c18-pts b{font-size:18px!important}
 @media (min-width:901px){.c18-pts{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 .c11-ac{padding:14px!important;border-width:1.5px!important;background:linear-gradient(135deg,rgba(18,34,62,.9),rgba(8,14,30,.9))!important;box-shadow:0 10px 26px rgba(0,0,0,.35)}
@@ -1745,7 +1747,7 @@
                         <h3>🚀 Carrera a la Meta</h3>
                         <p>Gana estrellas cada semana, suma puntos todo el mes y canjea premios. Tu gremio avanza contigo.</p>
                     </div>
-                    <div class="ficha-corte"><span class="ficha-corte-k">Último corte</span><b id="cabCorte">—</b><small id="cabCorteS">ventas, llamadas y calidad</small></div>
+                    <div class="ficha-corte"><span class="ficha-corte-k">Datos al</span><b id="cabCorte">—</b><small id="cabCorteS">cargando fechas…</small></div>
                 </div>
                 <div class="cb-tools"><label>¿Quién eres? <select id="cabSel" aria-label="Elige tu nombre" onchange="cabElegir(this.value)"><option value="">Cargando…</option></select></label><small>Se recuerda el mismo nombre que en tu ficha.</small></div>
                 <div id="cabBody"><div class="cb-msg">Elige tu nombre para ver tu carrera.</div></div>
@@ -4042,7 +4044,7 @@ window.CJ={init,ORIG};
         const q = D.q, I = (k, n, extra) => q[k] ? Object.assign({ k, n: n || q[k].n, v: q[k].v, m: q[k].m, f: q[k].f, e: q[k].e }, extra || {}) : null;
         const pasoE = (v, m) => v == null ? 'na' : v >= m ? 'ok' : v >= m - 5 ? 'warn' : 'bad';
         const P = D.pasos;
-        const G = [I('VOL', 'Llamadas por día'), I('RIT', 'PRE diario'), I('DIS', 'Time out'), I('FDC', 'Fuera de cola'), I('CHT', 'Chats que preinscribe')].filter(Boolean);
+        const G = [I('VOL', 'Llamadas por día'), I('RIT', 'Preinscritos diarios'), I('DIS', 'Time out'), I('FDC', 'Fuera de cola'), I('CHT', 'Chats que preinscribe')].filter(Boolean);
         const A = D.et.map(e => ({ n: e.n, v: e.v, m: 85, e: e.v == null ? 'na' : e.v >= 85 ? 'ok' : e.v >= 75 ? 'warn' : 'bad' }));
         const S = [I('PRG', 'Programa'), I('FRE', 'Leads recientes')].filter(Boolean); // 11/12 (Christopher): se quita Cierre de PRE (repite PRE → POS)
         // v8 (10/12): fecha de seguimiento (📅SEG): cuántos positivos salen con fecha futura y cuántos seguimientos se cumplen (meta 80 %)
@@ -4896,6 +4898,26 @@ window.CJ={init,ORIG};
     }
     // ======== v11 (11/12/2026): ventana del indicador más gráfica · escena de la nave según el puntaje · aporte de cada asesor al gremio · bitácora de la semana ========
     window.CAB_PIL = window.CAB_PIL || null;
+
+    // v22 (11/12 09:40): cuadro «Datos al»: cada fuente con su fecha y hora; en ámbar la que no es de hoy.
+    async function cabFechas(idx) {
+        try { await segJ(); await pilJ(); } catch (e) { }
+        const e = $('cabCorteS'); if (!e) return;
+        const main = String((idx && idx.corte) || '').replace(/^Corte\s*/i, ''), d0 = main.slice(0, 5), hoy = new Date(), hI = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0');
+        const L = [['📊', 'Ventas y calidad', main], ['📞', 'Llamadas', String((window.CAB_PIL || {}).corte || '').split(' · ')[0]], ['🔁', 'Seguimiento', String((window.CAB_SEG || {}).upd || '')]].filter(x => x[2]);
+        e.className = 'cab-fe'; e.innerHTML = L.map(x => `<span class="${x[2].slice(0, 5) === hI ? 'ok' : 'old'}"><i>${x[0]} ${x[1]}</i><b>${esc(x[2])}</b></span>`).join('') + '<em>Cada dato vale a la hora de su línea · ámbar = no es de hoy</em>';
+    }
+
+    // v22 (11/12 09:45): nombres claros de los indicadores en toda la pantalla (las claves internas no cambian).
+    const NOMX = { 'Programa': 'Leads programados', 'Cerrar': 'Cerrar la venta' };
+    const NOMS = [['PRE → POS', 'Conversión Pre a Pos'], ['Time to market', 'Días hasta preinscribir'], ['Leads recientes', 'Llamadas a leads nuevos'], ['Chats que preinscribe', 'Conversión de chats a Pre'], ['Agenda con fecha', 'Seguimiento con fecha']];
+    function cabNombres(root) {
+        const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const L = [];
+        while ((n = w.nextNode())) L.push(n);
+        L.forEach(t => { let v = t.nodeValue; if (!v || v.length > 400) return; const k = v.trim(); if (NOMX[k]) v = v.replace(k, NOMX[k]); NOMS.forEach(x => { if (v.indexOf(x[0]) >= 0) v = v.split(x[0]).join(x[1]); }); if (v !== t.nodeValue) t.nodeValue = v; });
+    }
+    (function () { let busy = false; const run = () => { if (busy) return; busy = true; try { const b = document.getElementById('cabBody'), m = document.getElementById('c5Modal'); if (b) cabNombres(b); if (m) cabNombres(m); } catch (e) { } busy = false; };
+        new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true }); })();
     window.CAB_EST = window.CAB_EST || null;
     async function estJ() { if (window.CAB_EST) return; try { const r = await fetch('juego/estrellas.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_EST = r.ok ? await r.json() : { dias: {} }; } catch (e) { window.CAB_EST = { dias: {} }; } }
     async function pilJ() { if (window.CAB_PIL) return; try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_PIL = r.ok ? await r.json() : { a: {}, reglas: {} }; } catch (e) { window.CAB_PIL = { a: {}, reglas: {} }; } }
@@ -4990,7 +5012,7 @@ window.CJ={init,ORIG};
             <p class="c8-nt">Datos del simulador de llamadas${P.corte ? ' · ' + esc(P.corte) : ''}. El día de hoy aparece después del siguiente corte.</p></div>`;
     }
     // ======== v12 (11/12/2026 07:20): estado de producción (bien · más o menos · mal) con la carrera del gremio, en lugar de la escena de la nave ========
-    INFO['PRE diario'] = INFO['Ritmo de PRE']; QK['PRE diario'] = 'RIT'; ICN['PRE diario'] = '📝';
+    INFO['Preinscritos diarios'] = INFO['Ritmo de PRE']; QK['Preinscritos diarios'] = 'RIT'; ICN['Preinscritos diarios'] = '📝';
     function c12Prod(D, J, A, gg) {
         const pr = j => Math.round(Math.max(0, Math.min(1, tanque(j, 'mot'))) * 100), yo = pr(J);
         const est = p => p >= 75 ? 'ok' : p >= 50 ? 'warn' : 'bad', E = { ok: ['🟢', '¡VAS AL DÍA!', ''], warn: ['🟡', 'YA CASI', ''], bad: ['🚀', 'EN CAMINO', ''] }[est(yo)];
@@ -5044,7 +5066,7 @@ window.CJ={init,ORIG};
     // ======== v14 (11/12/2026 08:00): ventana simple para TODOS los indicadores (título, gráfica comparativa o historial, 1 recomendación), informe de fortalezas, menos texto ========
     INFO['PRE → POS'] = { a: 'Llama a tus preinscritos en 48 horas, con un gancho y una fecha de evaluación.', q: 'De tus preinscritos, cuántos llegan a postular.', ideal: 'La meta de tu ficha.', b: 'Tus preinscritos avanzan: cada matrícula te cuesta menos llamadas.', m: 'tus preinscritos se enfrían y el trabajo de esas llamadas se pierde.' };
     ICN['PRE → POS'] = '➡️';
-    const SIASI = { 'Llamadas por día': 'llegan menos clientes a tu embudo y bajan tus matrículas del mes.', 'PRE diario': 'en 2 o 3 semanas te faltarán postulantes y matrículas.', 'Time out': 'pierdes llamadas que ya te tocaban y entra la tarjeta.', 'Fuera de cola': 'tus leads se enfrían o se los lleva otro, y entra la tarjeta.', 'Chats que preinscribe': 'tus chats se quedan en conversación y no suman al embudo.', 'Puntualidad': 'pierdes los primeros leads del turno, que son los más frescos.', 'Programa': 'tus clientes interesados se quedan sin próxima llamada.', 'Leads recientes': 'los leads nuevos se enfrían antes de que los llames.', 'Agenda con fecha': 'no sabrás a quién volver a llamar cada día.', 'Time to market': 'el cliente elige otra opción antes de preinscribirse contigo.' };
+    const SIASI = { 'Llamadas por día': 'llegan menos clientes a tu embudo y bajan tus matrículas del mes.', 'Preinscritos diarios': 'en 2 o 3 semanas te faltarán postulantes y matrículas.', 'Time out': 'pierdes llamadas que ya te tocaban y entra la tarjeta.', 'Fuera de cola': 'tus leads se enfrían o se los lleva otro, y entra la tarjeta.', 'Chats que preinscribe': 'tus chats se quedan en conversación y no suman al embudo.', 'Puntualidad': 'pierdes los primeros leads del turno, que son los más frescos.', 'Programa': 'tus clientes interesados se quedan sin próxima llamada.', 'Leads recientes': 'los leads nuevos se enfrían antes de que los llames.', 'Agenda con fecha': 'no sabrás a quién volver a llamar cada día.', 'Time to market': 'el cliente elige otra opción antes de preinscribirse contigo.' };
     function indVal(D, k) {
         const F = frentes(D), x = F.G.concat(F.S).find(i => i.n === k); if (x) return num(x.v);
         const c = F.C.find(i => i.n === k); if (c) return num(c.v);
@@ -5374,7 +5396,7 @@ window.CJ={init,ORIG};
             if (!idx) { const r = await fetch('fichas/index.json?v=' + Date.now(), { cache: 'no-store' }); idx = await r.json(); cache = {};
                 const grupos = {}; idx.asesores.forEach(a => { (grupos[a.sede] = grupos[a.sede] || []).push(a); });
                 sel.innerHTML = '<option value="">Elige un asesor…</option>' + Object.keys(grupos).map(g => `<optgroup label="${g === 'HYO' ? 'Huancayo' : g === 'MIR' ? 'Miraflores' : esc(g)}">${grupos[g].sort((a, b) => a.d.localeCompare(b.d)).map(a => `<option value="${esc(a.s)}">${esc(a.d)}</option>`).join('')}</optgroup>`).join('');
-                $('cabCorte').textContent = String(idx.corte || '').replace(/^Corte\s*/i, ''); if (typeof segJ === 'function') segJ().then(() => { const u = (window.CAB_SEG || {}).upd, e = $('cabCorteS'); if (e) e.textContent = 'ventas, llamadas y calidad' + (u ? ' · seguimiento ' + u : ''); }).catch(() => { }); }
+                $('cabCorte').textContent = String(idx.corte || '').replace(/^Corte\s*/i, ''); cabFechas(idx); }
             let st = ''; try { st = localStorage.getItem(KEY) || ''; } catch (e) {}
             if (st && idx.asesores.some(a => a.s === st)) { sel.value = st; if (st !== slug || !$('cabBody').querySelector('.cb-cab')) cargar(st); }
         } catch (e) { $('cabBody').innerHTML = '<div class="cb-msg">No se pudo leer la lista de fichas.</div>'; }
