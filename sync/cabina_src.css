@@ -769,3 +769,12 @@
 .c19-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.16);font-size:12.5px;color:#cfd6ea}.c19-tot b{font-size:24px;font-weight:800;color:#fff}
 .c14-inf .c4-px{display:grid;gap:5px}
 @media (max-width:1100px){.sk-A .c9-strip.c19{grid-template-columns:1fr!important}}
+/* ---- v20 (11/12/2026): más peso a las estrellas y a los días en verde · piloto acumulado resaltado ---- */
+.c18-pts{grid-template-columns:repeat(6,minmax(0,1fr))!important}.c18-pts b{font-size:18px!important}
+.c11-ac{padding:14px!important;border-width:1.5px!important;background:linear-gradient(135deg,rgba(18,34,62,.9),rgba(8,14,30,.9))!important;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.c11-ac.verde{background:linear-gradient(135deg,rgba(62,207,142,.26),rgba(18,34,62,.9) 46%,rgba(8,14,30,.9))!important;border-color:rgba(62,207,142,.75)!important;box-shadow:0 0 26px rgba(62,207,142,.18),inset 0 0 30px rgba(62,207,142,.06)}
+.c11-ac.rojo{background:linear-gradient(135deg,rgba(255,107,107,.26),rgba(18,34,62,.9) 46%,rgba(8,14,30,.9))!important;border-color:rgba(255,107,107,.8)!important;box-shadow:0 0 26px rgba(255,107,107,.18),inset 0 0 30px rgba(255,107,107,.06)}
+.c11-ac.naranja{background:linear-gradient(135deg,rgba(255,159,90,.26),rgba(18,34,62,.9) 46%,rgba(8,14,30,.9))!important;border-color:rgba(255,159,90,.8)!important;box-shadow:0 0 26px rgba(255,159,90,.18)}
+.c11-ac.naranja .lz{background:#ff9f5a;box-shadow:0 0 12px #ff9f5a}.c11-ac.naranja .c11-pil b{color:#ffb680}
+.c11-pil .lz{width:44px!important;height:44px!important}.c11-pil b{font-size:24px!important;letter-spacing:.5px}.c11-ac>div:not(.c11-pil){background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)}.c11-ac>div>b{font-size:24px!important}
+@media (max-width:900px){.c18-pts{grid-template-columns:repeat(3,minmax(0,1fr))!important}}

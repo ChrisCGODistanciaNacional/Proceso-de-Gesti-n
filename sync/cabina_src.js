@@ -173,8 +173,8 @@
     // Candados (disciplina): llamadas · time out · fuera de cola · calidad ≥ 75. Niveles: Aprendiz <40 · Bronce 40+ · Plata 50+ (2) · Oro 60+ (3) · Diamante 70+ (4)
     // XP de temporada (propuesta): se acumula y desbloquea premios.
     const NIV = [['Diamante', 70, 4, '💎', '#7fd8ff'], ['Oro', 60, 3, '🥇', '#ffd23f'], ['Plata', 50, 2, '🥈', '#d7dce8'], ['Bronce', 40, 0, '🥉', '#e09a5a'], ['Aprendiz', 0, 0, '🌱', '#8fd18a']];
-    const PREMIOS = [[1000, '🎟️', 'Entrada al sorteo del mes'], [2000, '🍿', 'Entradas al cine (2)'], [3000, '📅', 'Eliges tu turno de feriado'], [4500, '⏰', '1 h menos en turno de fin de semana'], [6000, '🏅', 'Medalla en LinkedIn + premio del mes']];
-    const XPW = { mat: 200, pos: 60, pre: 15, req: 50 }; // XP v2 (09/12 01:20): resultados + 50 por requisito cumplido cada semana
+    const PREMIOS = [[1000, '🎬', 'Entrada al cine'], [2000, '🎟️', 'Entrada doble al cine'], [3000, '🍿', 'Entrada doble al cine + canchita'], [4500, '🎁', 'Premio sorpresa'], [6000, '🏅', 'Medalla en LinkedIn + premio del mes']]; // 11/12 (Christopher)
+    const XPW = { mat: 200, pos: 60, pre: 15, req: 100, dia: 20 }; // 11/12: estrella 100 (antes 50) + 20 por cada día en verde del mes (constancia) // XP v2 (09/12 01:20): resultados + 50 por requisito cumplido cada semana
     function juego(D, F, mio) {
         const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), dia = Math.max(1, hoy.getDate()), avance = dia / dm;
         const cl = x => Math.max(0, Math.min(1, x || 0));
@@ -205,8 +205,10 @@
         // v8 (10/12): los puntos ya no restan. Suman resultados + 50 por estrella de la semana; las reglas van por tarjetas (amarilla → roja).
         const tq = k => { const c = comp.filter(x => x.k === k), mx = c.reduce((a, x) => a + x.max, 0); return mx ? c.reduce((a, x) => a + x.pts, 0) / mx : 0; };
         const stN = (tq('ges') >= .75 ? 1 : 0) + (cand[3].ok ? 1 : 0) + (tq('seg') >= .75 ? 1 : 0);
-        const ganada = RS.reduce((a, r) => a + r.xp, 0) + stN * XPW.req;
-        const proy = RS.reduce((a, r) => a + r.pxp, 0) + stN * XPW.req * (1 + semRest);
+        const diasV = (() => { const P = window.CAB_PIL || {}, R = Object.assign({ ll: 130, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug]; if (!a) return 0; const ym = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0'); let n = 0;
+            Object.keys(a.d).forEach(k => { if (k.slice(0, 7) !== ym) return; const x = a.d[k]; if (!(x.ll >= 10)) return; const p = k.split('-').map(Number), w = (new Date(p[0], p[1] - 1, p[2]).getDay() + 6) % 7, toP = x.to == null ? null : 100 * x.to / x.ll; if (!(x.ll < (w < 5 ? R.ll : R.llf) || (x.fc != null && x.fc > R.fc) || (toP != null && toP > R.to))) n++; }); return n; })();
+        const ganada = RS.reduce((a, r) => a + r.xp, 0) + stN * XPW.req + diasV * XPW.dia;
+        const proy = RS.reduce((a, r) => a + r.pxp, 0) + stN * XPW.req * (1 + semRest) + Math.round(diasV / Math.max(.05, avance)) * XPW.dia;
         const perdida = 0;
         const pa = SW.length ? (SW[SW.length - 1].a || {})[D._s || slug] : null;
         const TJ = [['VOL', 'Llamadas por día'], ['DIS', 'Time out'], ['FDC', 'Fuera de cola']].map(x => ({ k: x[0], n: x[1], v: q[x[0]] ? q[x[0]].v : '—', now: !!(q[x[0]] && q[x[0]].e === 'bad'), prev: !!(pa && pa[x[0]] && pa[x[0]][0] === false) }));
@@ -216,7 +218,7 @@
         const xp = ganada;
         const prox = PREMIOS.find(p => p[0] > xp) || null;
         const piloto = [q.VOL && q.VOL.e === 'bad' ? 'llamadas bajo lo esperado' : '', q.DIS && q.DIS.e === 'bad' ? 'time out > 5 %' : '', q.FDC && q.FDC.e === 'bad' ? 'fuera de cola > 20 %' : ''].filter(Boolean);
-        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre, XG, TJ, tarj, stN };
+        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre, XG, TJ, tarj, stN, diasV };
     }
     function marcador(J) {
         const n = J.niv;
@@ -1036,7 +1038,7 @@
         const kp = (ic, n, v, m, malo) => `<div class="${!nD ? 'na' : malo ? 'bad' : 'ok'}"><em>${ic}</em><b>${nD ? v : '—'}</b><span>${n}</span><small>${m}</small></div>`;
         return `<div class="c11-bit"><div class="c11-bh"><b>📖 Bitácora de la semana</b><span>Cada día: 📞 llamadas (meta ${R.ll}, fin de semana ${R.llf}) · 🚶 fuera de cola (hasta ${R.fc} %) · ⏳ time out (hasta ${R.to} %). La raya blanca es el límite.</span></div>
             <div class="c11-ds">${dias.join('')}</div>
-            <div class="c11-ac ${!nD ? 'na' : rojo ? 'rojo' : 'verde'}"><div class="c11-pil"><span class="lz"></span><div><small>ACUMULADO DE LA SEMANA · ${nD} día${nD === 1 ? '' : 's'}</small><b>${!nD ? 'SIN DATOS AÚN' : rojo ? (((new Date().getDay() + 6) % 7) >= 4 ? 'PILOTO ROJO' : 'PILOTO NARANJA') : 'PILOTO VERDE'}</b><p>${!nD ? 'Se llena con el primer corte del día.' : rojo ? 'Falla: ' + [F.ll && 'llamadas', F.fc && 'fuera de cola', F.to && 'time out'].filter(Boolean).join(' y ') + '. Aún puedes compensar antes del domingo.' : 'Tus 3 reglas van en orden. Mantén el ritmo hasta el domingo.'}</p></div></div>
+            <div class="c11-ac ${!nD ? 'na' : rojo ? (((new Date().getDay() + 6) % 7) >= 4 ? 'rojo' : 'naranja') : 'verde'}"><div class="c11-pil"><span class="lz"></span><div><small>ACUMULADO DE LA SEMANA · ${nD} día${nD === 1 ? '' : 's'}</small><b>${!nD ? 'SIN DATOS AÚN' : rojo ? (((new Date().getDay() + 6) % 7) >= 4 ? 'PILOTO ROJO' : 'PILOTO NARANJA') : 'PILOTO VERDE'}</b><p>${!nD ? 'Se llena con el primer corte del día.' : rojo ? 'Falla: ' + [F.ll && 'llamadas', F.fc && 'fuera de cola', F.to && 'time out'].filter(Boolean).join(' y ') + '. Aún puedes compensar antes del domingo.' : 'Tus 3 reglas van en orden. Mantén el ritmo hasta el domingo.'}</p></div></div>
               ${kp('📞', 'llamadas por día', Math.round(aLl), 'meta ' + R.ll, F.ll)}${kp('🚶', 'fuera de cola', r1(aFc) + '%', 'hasta ' + R.fc + ' %', F.fc)}${kp('⏳', 'time out', r1(aTo) + '%', 'hasta ' + R.to + ' %', F.to)}${kp('🟢', 'días en verde', (nD - mal) + ' de ' + nD, 'esta semana', mal > 0)}</div>
             <p class="c8-nt">Datos del simulador de llamadas${P.corte ? ' · ' + esc(P.corte) : ''}. El día de hoy aparece después del siguiente corte.</p></div>`;
     }
@@ -1083,11 +1085,11 @@
         m.innerHTML = `<div class="c5-card c11-card c13-pr" role="dialog" aria-label="Premios"><button class="c5-x" aria-label="Cerrar">✕</button>
             <header><span class="c11-ic">🎁</span><div><h3>Premios y puntos</h3><p>Tienes <b>${fm(pts)} puntos</b> este mes.</p></div></header>
             <div class="c13-sec">➕ ASÍ SUMAS PUNTOS</div>
-            <div class="c18-pts"><div><em>🎓</em><b>+${XPW.mat}</b><span>matrícula</span></div><div><em>📨</em><b>+${XPW.pos}</b><span>postulante</span></div><div><em>📝</em><b>+${XPW.pre}</b><span>preinscrito</span></div><div><em>⭐</em><b>+${XPW.req}</b><span>estrella de la semana</span></div><div><em>🛡️</em><b>+${GXP}</b><span>punto de tu gremio</span></div></div>
+            <div class="c18-pts"><div><em>🎓</em><b>+${XPW.mat}</b><span>matrícula</span></div><div><em>📨</em><b>+${XPW.pos}</b><span>postulante</span></div><div><em>📝</em><b>+${XPW.pre}</b><span>preinscrito</span></div><div><em>⭐</em><b>+${XPW.req}</b><span>estrella de la semana</span></div><div><em>🟢</em><b>+${XPW.dia}</b><span>día en verde</span></div><div><em>🛡️</em><b>+${GXP}</b><span>punto de tu gremio</span></div></div>
             <div class="c13-sec">🏆 PREMIOS · cada semana y por puntos del mes</div>
-            <div class="c13-pl"><div class="top"><em>🔥</em><div><b>Entrar a la Cola TOP</b><span style="background:none;height:auto;font-size:11px;color:#aab5d0;margin-top:2px">cada semana · la mejor base para llamar</span></div><strong>Top ${TOPN}<small>del ranking</small></strong></div>${PREMIOS.map(q => { const ok = pts >= q[0]; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])}</b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small>${ok ? '✓ ganado' : 'te faltan ' + fm(q[0] - pts)}</small></strong></div>`; }).join('')}</div>
+            <div class="c13-pl">${PREMIOS.map(q => { const ok = pts >= q[0]; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])}</b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small>${ok ? '✓ ganado' : 'te faltan ' + fm(q[0] - pts)}</small></strong></div>`; }).join('')}<div class="top"><em>🔥</em><div><b>Entrar a la Cola TOP</b><span style="background:none;height:auto;font-size:11px;color:#aab5d0;margin-top:2px">cada semana · la mejor base para llamar</span></div><strong>Top ${TOPN}<small>del ranking</small></strong></div></div>
             <div class="c13-sec">📘 EL JUEGO EN 3 IDEAS</div>
-            <div class="c18-como"><div><em>🏆</em><b>Puntos = premios</b>Todo lo que logras en el mes suma puntos. Con puntos ganas los premios.</div><div><em>⭐</em><b>Estrellas = cómo trabajas</b>Hay 3: Gestión, Atención y Seguimiento. Cada una que ganas en la semana te da +${XPW.req} puntos.</div><div><em>🚦</em><b>Piloto = tu semana</b>Llamadas, fuera de cola y time out. Verde: en orden. Naranja: corrige. Rojo: se cierra la semana.</div></div>
+            <div class="c18-como"><div><em>🏆</em><b>Puntos = premios</b>Todo lo que logras en el mes suma puntos. Con puntos ganas los premios.</div><div><em>⭐</em><b>Estrellas = cómo trabajas</b>Hay 3: Gestión, Atención y Seguimiento. Cada una que ganas en la semana te da +${XPW.req} puntos.</div><div><em>🚦</em><b>Piloto = tu constancia</b>Llamadas, fuera de cola y time out. Cada día que cumples las 3 queda en verde y te da +${XPW.dia} puntos.</div></div>
             <a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Cartilla para imprimir</a></div>`;
         m.hidden = false;
     };
@@ -1284,7 +1286,7 @@
         const fr = frente(sx('ges'), RG, 'Motores|cómo usas tu tiempo') + frente(sx('ate'), RA, 'Comunicaciones|cómo atiendes la llamada') + frente(sx('seg'), RS, 'Navegación|cómo avanzan tus clientes');
         // ---- resultados ----
         const res = [['🎓', 'Matrículas', D.mat || 0, D.meta, XPW.mat, '#a98be6'], ['📨', 'Postulantes', J.embPos, D.meta ? D.meta * 2 : null, XPW.pos, '#3ecf8e'], ['📝', 'Preinscritos', J.embPre, null, XPW.pre, '#f5c542']];
-        const PT = J.XG.RS.map(r => [r.ic, r.n, r.c + ' × ' + r.w, r.xp, { 'Matrículas': '#a98be6', 'Postulantes': '#3ecf8e', 'Preinscritos': '#f5c542' }[r.n] || '#7fe3ff']).concat([['⭐', 'Estrellas de la semana', (J.stN || 0) + ' × ' + XPW.req, (J.stN || 0) * XPW.req, '#ffc94a'], ['🛡️', 'Puntos de tu gremio', (gg ? gg.total : 0) + ' × ' + GXP, bono, '#5fe0ff']]), ptMax = Math.max(1, ...PT.map(x => x[3]));
+        const PT = J.XG.RS.map(r => [r.ic, r.n, r.c + ' × ' + r.w, r.xp, { 'Matrículas': '#a98be6', 'Postulantes': '#3ecf8e', 'Preinscritos': '#f5c542' }[r.n] || '#7fe3ff']).concat([['⭐', 'Estrellas de la semana', (J.stN || 0) + ' × ' + XPW.req, (J.stN || 0) * XPW.req, '#ffc94a'], ['🟢', 'Días en verde', (J.diasV || 0) + ' × ' + XPW.dia, (J.diasV || 0) * XPW.dia, '#6ff0b6'], ['🛡️', 'Puntos de tu gremio', (gg ? gg.total : 0) + ' × ' + GXP, bono, '#5fe0ff']]), ptMax = Math.max(1, ...PT.map(x => x[3]));
         const resH = `<section class="c8-box c8-res"><div class="c8-h">🏆 TUS PUNTOS DEL MES <span>de dónde salen</span></div>
             <div class="c19-pt">${PT.map(x => `<div><span>${x[0]} ${esc(x[1])}<small>${esc(x[2])}</small></span><div><i style="--w:${Math.round(x[3] / ptMax * 100)}%;background:${x[4]}"></i></div><b>+${fm(x[3])}</b></div>`).join('')}</div>
             <div class="c19-tot"><span>Total del mes${prox ? ` · próximo premio ${prox[1]} a ${fm(prox[0] - pts)} pts` : ''}</span><b>${fm(pts)}</b></div></section>`;
