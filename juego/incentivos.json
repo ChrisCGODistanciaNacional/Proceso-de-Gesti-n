@@ -2,30 +2,6 @@
  "nota": "Incentivos adicionales y concursos. Cada uno con id, tipo (pre_dia | pagos_tramo), desde, hasta y sus tramos; la ficha los muestra en un selector. pagos_tramo suma juego/pagos.json (pagos de admisión por día) dentro de sus fechas.",
  "lista": [
   {
-   "id": "pre-dia",
-   "ic": "📝",
-   "n": "Preinscritos del día",
-   "desde": "2026-12-11",
-   "hasta": null,
-   "estado": "Por confirmar",
-   "txt": "Cada día que logras 3 o más preinscritos, se paga por cada uno.",
-   "tipo": "pre_dia",
-   "tramos": [
-    [
-     3,
-     10
-    ],
-    [
-     4,
-     15
-    ],
-    [
-     5,
-     20
-    ]
-   ]
-  },
-  {
    "id": "cgo-1113",
    "tipo": "pagos_tramo",
    "ic": "🏆",
