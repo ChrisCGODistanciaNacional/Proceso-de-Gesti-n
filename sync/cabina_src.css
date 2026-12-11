@@ -820,3 +820,12 @@
 .c25-img td i{font-style:normal;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;margin-left:4px}.c25-img td i.HYO{background:#f6d36b;color:#14203a}.c25-img td i.MIR{background:#2f6fd6;color:#fff}.c25-img .ok{color:#14864f;font-weight:700}.c25-img b.ok{background:#dff5e9;border-radius:6px;padding:2px 8px}.c25-img .z{color:#9aa3b5}
 .c25-img footer{margin-top:14px;border-radius:12px;background:#fff6dc;padding:10px 14px;font-size:13.5px;color:#14203a}
 @media (max-width:560px){.c25-hero{grid-template-columns:1fr}.c25-rk.ac>div{grid-template-columns:24px minmax(0,1fr) 62px 62px 46px;gap:5px;padding:6px 8px}.c25-rk.ac small{font-size:10.5px}.c25-tabs button{font-size:11.5px;padding:8px 6px}}
+
+.c25-tabs button{font-size:12px;padding:8px 6px}.c26-big{display:block;font-size:30px!important;font-weight:800;color:#3ecf8e;margin:2px 0}
+.c26-bar{position:relative;height:26px;margin:4px 6px 2px;border-radius:99px;background:rgba(255,255,255,.06)}.c26-bar u{position:absolute;top:0;height:100%;text-decoration:none;display:grid;place-items:center}.c26-bar u i{font-style:normal;font-size:10.5px;font-weight:700}.c26-bar u.z0{background:rgba(255,255,255,.08);border-radius:99px 0 0 99px;color:#8f9ab3}.c26-bar u.z1{background:rgba(62,207,142,.32);color:#bff5dc}.c26-bar u.z2{background:#3ecf8e;color:#06221a;border-radius:0 99px 99px 0}
+.c26-bar>b{position:absolute;top:-6px;width:4px;height:38px;margin-left:-2px;border-radius:3px;background:#ffc94a;box-shadow:0 0 0 2px #14203a}.c26-bar>b em{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;color:#ffc94a;background:#14203a;border-radius:99px;padding:0 6px}
+.c26-tk{position:relative;height:16px;margin:0 6px 10px}.c26-tk span{position:absolute;transform:translateX(-50%);font-size:10px;color:#8f9ab3}.c26-tk span:first-child{transform:none}
+.c26-rule{grid-template-columns:repeat(3,1fr)!important}.c26-rule div.on{outline:2px solid #ffc94a}.c26-rule b{font-size:14px!important}
+.c25-rk.c26-rk>div{grid-template-columns:28px minmax(0,1fr) 62px 30px 62px}
+.c25-img td .t0{color:#9aa3b5}.c25-img td .t1{color:#14864f;font-weight:700}.c25-img td .t2{background:#dff5e9;color:#14864f;font-weight:800;border-radius:6px;padding:2px 8px}
+@media (max-width:560px){.c25-rk.c26-rk>div{grid-template-columns:24px minmax(0,1fr) 54px 26px 54px;gap:5px;padding:6px 8px}}

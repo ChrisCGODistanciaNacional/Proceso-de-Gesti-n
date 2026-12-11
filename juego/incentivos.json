@@ -64,5 +64,24 @@
    ]
   },
   "nota": "Calidad = tu nota promedio del mes. Conversión = matrículas de este mes ÷ preinscritos de este mes. Bajo 70 % de calidad o 30 % de conversión no hay premio ni penalización. El pago final lo define la liquidación de comisiones."
+ },
+ "concurso": {
+  "n": "Concurso CGO · Distancia",
+  "sub": "¡Genera preinscritos, logra pagos y gana! Más pagos, mayores incentivos.",
+  "tramos": [
+   [
+    0,
+    0
+   ],
+   [
+    6,
+    15
+   ],
+   [
+    14,
+    25
+   ]
+  ],
+  "txt": "Cuenta cada preinscrito tuyo que pagó admisión este mes (sin convenio). Tramos de Arequipa · Huancayo · Cusco · Distancia · IN."
  }
 }
