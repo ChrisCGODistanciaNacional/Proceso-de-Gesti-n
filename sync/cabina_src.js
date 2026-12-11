@@ -915,7 +915,7 @@
     // A 🔥 Racha (hábito diario: racha, camino de la semana, misiones de hoy) · B ⚽ Liga (marcador en vivo: partido de gremios, tabla, tarjeta del árbitro)
     // C 🗡️ Aventura (héroe con vidas, jefe del mes = meta de matrículas, tu equipo). Se recuerda en localStorage cgo_cab_skin.
     const SKINS = [['A', '🔥', 'Racha', 'Hábito diario: tu racha, el camino de la semana y 3 misiones de hoy'], ['B', '⚽', 'Liga', 'Marcador en vivo: partido de gremios, tu puesto y la tarjeta del árbitro'], ['C', '🗡️', 'Aventura', 'Eres el héroe: vidas, jefe del mes y tu equipo']];
-    function getSkin() { let s = 'A'; try { s = localStorage.getItem('cgo_cab_skin') || 'A'; } catch (e) {} return SKINS.some(x => x[0] === s) ? s : 'A'; }
+    function getSkin() { return 'A'; } // v10 (10/12 22:45): Christopher eligió A · Racha, ambientada como nave espacial. B y C quedan en el código sin usar.
     window.cabSkin = s => { try { localStorage.setItem('cgo_cab_skin', s); } catch (e) {} if (slug && cache[slug]) pintar(cache[slug]); };
     function c9Dias(D) {
         const A = D.act, hoy = new Date(), out = { sem: [], racha: 0, hoy: { n: 0, p: 0 } }; if (!A || !A.d) return out;
@@ -933,9 +933,9 @@
             const fdc = D.q.FDC ? num(D.q.FDC.v) : null;
             const M = [['📞', '130 llamadas hoy', Math.min(1, W.hoy.n / 130), W.hoy.n + ' / 130'], ['✅', '3 clientes con interés hoy', Math.min(1, W.hoy.p / 3), W.hoy.p + ' / 3'], ['🚶', 'Fuera de cola hasta 20 %', fdc == null ? 0 : fdc <= 20 ? 1 : Math.max(0, 1 - (fdc - 20) / 30), fdc == null ? '—' : fdc + '%']];
             return `<section class="c9-strip">
-              <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos con 130+ llamadas</small></div>
-              <div class="c9-path"><small>TU SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : ''}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Vas en racha! No la cortes hoy.' : 'Cada día con 130+ llamadas enciende una llama.'}</p></div>
-              <div class="c9-mis"><small>MISIONES DE HOY</small>${M.map(x => `<div class="${x[2] >= 1 ? 'ok' : ''}"><em>${x[0]}</em><span>${x[1]}</span><div><i style="width:${Math.round(x[2] * 100)}%"></i></div><b>${x[2] >= 1 ? '✓' : x[3]}</b></div>`).join('')}</div></section>`;
+              <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos con los propulsores encendidos (130+ llamadas)</small></div>
+              <div class="c9-path"><small>RUTA DE LA SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.hoy && d.e !== 'ok' ? '<b>🚀</b>' : d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : '🪐'}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Propulsores a tope! No cortes la racha hoy.' : 'Cada día con 130+ llamadas enciende un propulsor.'}</p></div>
+              <div class="c9-mis"><small>MISIONES DE HOY · CENTRO DE MANDO</small>${M.map(x => `<div class="${x[2] >= 1 ? 'ok' : ''}"><em>${x[0]}</em><span>${x[1]}</span><div><i style="width:${Math.round(x[2] * 100)}%"></i></div><b>${x[2] >= 1 ? '✓' : x[3]}</b></div>`).join('')}</div></section>`;
         }
         if (sk === 'B') {
             if (!A || !gg) return `<section class="c9-strip"><p class="c3-okp">Armando el partido con las fichas de todo el equipo…</p></section>`;
@@ -965,8 +965,8 @@
         const hero = `<section class="c8-hero c8-box">
             <div class="c8-me"><span class="c8-av" style="--c:${NV[2]}">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b><em>${esc(D.nombre)}${gg ? ` · ${gg.g[1]} Gremio ${gg.g[0]}` : ''}</em></div></div>
             <div class="c8-st">${st.map(s => `<div class="${s.ok ? 'ok' : 'no'}"><em>${s.ok ? '★' : '☆'}</em><span>${s.ic} ${esc(s.n)}</span></div>`).join('')}<p>${esc(sig)}</p></div>
-            <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES</small><b>${fm(pts)}</b><span>${prox ? `próximo premio ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span></div>
-              <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i>${PREMIOS.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div>
+            <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES · VIAJE</small><b>${fm(pts)}</b><span>${prox ? `próximo destino ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span></div>
+              <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i><em class="c8-rk8" style="left:${p(pts)}%">🚀</em>${PREMIOS.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div>
               <div class="c8-xl"><span><i class="ga"></i>tienes</span><span><i class="pr"></i>a tu ritmo al cierre: ${fm(proy)}</span></div></div>
             <div class="c8-tj ${J.tarj}"><em>${TJ[0]}</em><div><b>${TJ[1]}</b><small>${TJ[2]}</small></div></div></section>`;
         // ---- 3 frentes ----
@@ -977,13 +977,13 @@
         const RA = [{ n: 'Calidad promedio', v: pc(D.cal), m: '85%', e: calE }].concat(F.A.map(a => ({ n: a.n, v: pc(a.v), m: '85%', e: a.e })));
         const RS = F.S.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e })).concat(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e }] : [], F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e })));
         const frente = (s, rows, sub) => { const val = s.k === 'ate' ? (D.cal == null ? 0 : D.cal) : Math.round(s.v * 100), g = rows.filter(r => r.e === 'ok').length, n = rows.filter(r => r.e !== 'na').length;
-            return `<section class="c8-box c8-fr ${s.ok ? 'ok' : 'no'}"><header><em>${s.ic}</em><div><b>${esc(s.n.toUpperCase())}</b><small>${esc(sub)}</small></div><span class="c8-star">${s.ok ? '★' : '☆'}</span></header>
+            return `<section class="c8-box c8-fr ${s.ok ? 'ok' : 'no'}"><header><em>${s.ic}</em><div><b>${esc(s.n.toUpperCase())}</b><small><b>${esc(sub.split('|')[0])}</b> · ${esc(sub.split('|')[1])}</small></div><span class="c8-star">${s.ok ? '★' : '☆'}</span></header>
               <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u></u></div><b>${val}${s.k === 'ate' ? '' : '%'}</b></div>
               <p class="c8-tx">${s.ok ? '⭐ Estrella ganada esta semana' : `Te faltan ${Math.max(1, 75 - val)} ${s.k === 'ate' ? 'puntos de calidad' : 'puntos'} para la estrella`} · ${g} de ${n} en verde</p>
               <div class="c8-rows">${rows.map(row).join('')}</div>${s.k === 'ate' ? `<button class="c8-btn" onclick="cabTab('tec')">🎮 Técnicas de venta <b>${mio} de ${tot}</b> ▸</button>` : ''}
               ${s.k === 'seg' && window.CAB_SEG && window.CAB_SEG.upd ? `<p class="c8-nt">Agenda y seguimiento cumplido: últimos 30 días, corte ${esc(window.CAB_SEG.upd)}.</p>` : ''}</section>`; };
         const sx = k => st.find(s => s.k === k);
-        const fr = frente(sx('ges'), RG, 'cómo usas tu tiempo') + frente(sx('ate'), RA, 'cómo atiendes la llamada') + frente(sx('seg'), RS, 'cómo avanzan tus clientes');
+        const fr = frente(sx('ges'), RG, 'Motores|cómo usas tu tiempo') + frente(sx('ate'), RA, 'Comunicaciones|cómo atiendes la llamada') + frente(sx('seg'), RS, 'Navegación|cómo avanzan tus clientes');
         // ---- resultados ----
         const res = [['🎓', 'Matrículas', D.mat || 0, D.meta, XPW.mat, '#a98be6'], ['📨', 'Postulantes', J.embPos, D.meta ? D.meta * 2 : null, XPW.pos, '#3ecf8e'], ['📝', 'Preinscritos', J.embPre, null, XPW.pre, '#f5c542']];
         const resH = `<section class="c8-box c8-res"><div class="c8-h">🎓 RESULTADOS DEL MES <span>${st.dia ? '✅ al día' : 'por debajo del ritmo'}</span></div>
@@ -993,14 +993,14 @@
         // ---- ranking ----
         let rk = `<section class="c8-box c8-rk" id="c8Rk"><div class="c8-h">🏆 RANKING</div><p class="c3-okp">Calculando con las fichas de todo el equipo…</p></section>`;
         if (A) { const R = c8Rank(A), pos = R.findIndex(x => x.r.s === slug) + 1, dentro = pos && pos <= TOPN, grk = gg ? A.grem.indexOf(gg) + 1 : 0;
-            rk = `<section class="c8-box c8-rk" id="c8Rk"><div class="c8-h">🏆 RANKING DE LA SEMANA <span>${pos ? '#' + pos + ' de ' + R.length : ''}</span></div>
+            rk = `<section class="c8-box c8-rk" id="c8Rk"><div class="c8-h">🛰️ FLOTA · RANKING DE LA SEMANA <span>${pos ? '#' + pos + ' de ' + R.length : ''}</span></div>
               <div class="c8-top ${dentro ? 'in' : ''}"><em>🔥</em><div><b>Cola TOP · próxima semana</b><small>${dentro ? 'Hoy estás dentro: mantén tu puesto hasta el domingo.' : pos ? `Entran los ${TOPN} primeros. Te faltan ${pos - TOPN} puesto${pos - TOPN === 1 ? '' : 's'}.` : `Entran los ${TOPN} primeros.`}</small></div></div>
               <ol class="c8-pod">${R.slice(0, TOPN).map((x, i) => `<li class="${x.r.s === slug ? 'yo' : ''}"><em>${['🥇', '🥈', '🥉', '4', '5'][i]}</em><span>${esc(x.r.D.nombre)}</span><b>${'★'.repeat(x.n)}<s>${'★'.repeat(3 - x.n)}</s></b></li>`).join('')}</ol>
               <div class="c8-gr">${A.grem.map((x, i) => `<div class="${gg && x === gg ? 'yo' : ''}" style="--gc:${x.g[3]}" title="${x.m.map(r => esc(r.D.nombre)).join(' · ')}"><span>${x.g[1]} ${esc(x.g[2])}</span><div><i style="width:${Math.round(x.pct * 100)}%"></i></div><b>${x.total}</b></div>`).join('')}</div>
               <p class="c8-nt">${gg ? `Tu gremio va #${grk} de 5 y te da <b>+${fm(bono)} pts</b>.` : ''} <a href="#" onclick="cabTab('liga');return false">Ver la liga completa ▸</a></p></section>`; }
         // ---- alertas ----
         const tj = J.TJ.filter(t => t.now);
-        const al = `<section class="c8-box c8-al"><div class="c8-h">🚨 ALERTAS <span>${TJ[0]} ${TJ[1]}</span></div>
+        const al = `<section class="c8-box c8-al"><div class="c8-h">🚨 ALERTAS DE CABINA <span>${TJ[0]} ${TJ[1]}</span></div>
             <div class="c8-rules">${J.TJ.map(t => `<div class="${t.now ? (t.prev ? 'roja' : 'amarilla') : 'verde'}"><em>${t.now ? (t.prev ? '🟥' : '🟨') : '🟩'}</em><span>${esc(t.n)}</span><b>${esc(t.v)}</b><small>${t.now ? (t.prev ? 'también falló la semana pasada' : 'en rojo esta semana') : 'en orden'}</small></div>`).join('')}</div>
             <div class="c8-h" style="margin-top:10px">👉 TU PRÓXIMO PASO</div>${proximo(D, F, J, st)}</section>`;
         // ---- pantalla de abajo (pestañas de la v3) ----
@@ -1011,7 +1011,7 @@
             mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(pn => { pn.hidden = pn.dataset.p !== tab; }); }
         if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
         const sk = getSkin(), SK = SKINS.find(x => x[0] === sk);
-        const tabs = `<div class="c9-tabs">${SKINS.map(x => `<button type="button" class="${x[0] === sk ? 'on' : ''}" onclick="cabSkin('${x[0]}')" title="${esc(x[3])}">${x[1]} Propuesta ${x[0]} · ${x[2]}</button>`).join('')}<small>${esc(SK[3])}. Mismas reglas y mismos datos en las tres.</small></div>`;
+        const tabs = `<div class="c10-mode"><span>🚀 MISIÓN RACHA</span><small>Tu nave avanza con cada día cumplido · toca cualquier indicador para ver qué es y qué hacer</small></div>`;
         return `${tabs}<div class="gq c8 sk-${sk}">${c9Strip(sk, D, F, J, st, A, gg)}${hero}${fr}${resH}${rk}${al}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
     }
     // Liga según la propuesta elegida (v4)

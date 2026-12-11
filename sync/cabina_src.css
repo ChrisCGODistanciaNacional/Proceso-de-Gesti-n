@@ -549,3 +549,32 @@
 .sk-A .c8-tk i,.sk-B .c8-tk i,.sk-C .c8-tk i{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 70%,#000),var(--acc))}.c8-fr.ok .c8-tk i{background:linear-gradient(90deg,#f0b93e,#ffd978)}
 @media (max-width:1100px){.c9-strip{grid-template-columns:1fr 1fr}.c9-strip>div:first-child{grid-column:1/-1}}
 @media (max-width:900px){.c9-strip{grid-template-columns:1fr}.c9-path i{width:32px;height:32px}.c9-sb>div>b{font-size:28px;padding:6px 10px}}
+/* ---- v10 (10/12/2026 22:50): se eligió la propuesta A · Racha, ambientada como nave espacial ---- */
+.c10-mode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 10px;font-family:Lexend,sans-serif}.c10-mode span{background:#0b1020;color:#7fe3ff;border:1px solid #244a66;border-radius:99px;padding:7px 15px;font:700 12.5px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:1.5px}.c10-mode small{font-size:12px;color:#5a6684}
+.gq.c8.sk-A{--acc:#5fe0ff;--gold:#ffc94a;position:relative;overflow:hidden;border-radius:26px;box-shadow:0 22px 50px rgba(4,8,24,.5),inset 0 0 0 1px #1d3350;
+  background:
+   radial-gradient(1.3px 1.3px at 6% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 18% 64%,#cfe6ff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 31% 28%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 44% 82%,#bcd 50%,transparent 51%),
+   radial-gradient(1.4px 1.4px at 57% 9%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 69% 47%,#cfe6ff 50%,transparent 51%),radial-gradient(1.7px 1.7px at 83% 21%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 93% 73%,#bcd 50%,transparent 51%),
+   radial-gradient(1.2px 1.2px at 12% 91%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 76% 93%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 38% 55%,#9fc 50%,transparent 51%),
+   radial-gradient(700px 380px at 88% -6%,rgba(120,70,220,.38) 0,transparent 62%),radial-gradient(760px 420px at 4% 0,rgba(20,150,200,.28) 0,transparent 60%),radial-gradient(900px 500px at 50% 110%,rgba(255,120,60,.12) 0,transparent 60%),
+   linear-gradient(180deg,#070b1c,#04060f)}
+.sk-A .c8-box,.sk-A .c9-strip>div{background:linear-gradient(180deg,rgba(18,34,62,.72),rgba(8,14,30,.72));border:1px solid rgba(95,224,255,.26);box-shadow:inset 0 0 22px rgba(95,224,255,.05);backdrop-filter:blur(3px);position:relative}
+.sk-A .c8-box::before,.sk-A .c9-strip>div::before{content:"";position:absolute;left:10px;top:-1px;width:34px;height:2px;background:var(--acc);box-shadow:0 0 8px var(--acc);border-radius:2px}
+.sk-A .c8-h,.sk-A .c9-strip small,.sk-A .c8-me small,.sk-A .c8-xh small{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;color:#8fdcf2;letter-spacing:1.6px}.sk-A .c8-h span{font-family:Lexend,sans-serif}
+.sk-A .c8-hero{background:linear-gradient(135deg,rgba(255,201,74,.13),rgba(95,224,255,.08));border-color:rgba(255,201,74,.38)}
+.sk-A .c8-av{background:radial-gradient(circle at 35% 30%,#2a3f6a,#0a1022)}
+.sk-A .c8-tr{background:rgba(0,0,0,.5);border:1px solid rgba(95,224,255,.2);margin-right:20px}.sk-A .c8-tr .ga{background:linear-gradient(90deg,#ff7a3d,#ffc94a);box-shadow:0 0 12px rgba(255,160,60,.7)}
+.c8-rk8{position:absolute;top:-9px;transform:translateX(-35%) rotate(45deg);font-style:normal;font-size:22px;z-index:2;filter:drop-shadow(0 0 6px rgba(255,170,70,.8))}
+.sk-A .c9-rc b{color:#ffc94a;text-shadow:0 0 16px rgba(255,170,60,.6)}.sk-A .c9-rc.on em{filter:drop-shadow(0 0 10px rgba(255,140,40,.8));animation:c10f 1.4s ease-in-out infinite}
+.sk-A .c9-path>div::before{height:0;border-top:2px dashed rgba(95,224,255,.4);background:none;top:18px}
+.sk-A .c9-path i{background:radial-gradient(circle at 35% 30%,#22355c,#0b1226);border-color:#2f4a78}.sk-A .c9-path .ok i{background:radial-gradient(circle at 35% 30%,#5a3a10,#2a1804);border-color:#ffb347}
+.sk-A .c9-path .hoy i{border-color:var(--acc);box-shadow:0 0 0 3px rgba(95,224,255,.25),0 0 16px rgba(95,224,255,.5)}.sk-A .c9-path .hoy i b{display:inline-block;animation:c10b 2.2s ease-in-out infinite}
+.sk-A .c9-mis i{background:linear-gradient(90deg,#2aa7d6,#5fe0ff);box-shadow:0 0 8px rgba(95,224,255,.6)}.sk-A .c9-mis .ok b{color:#5ff0b0}
+.sk-A .c8-fr header>em{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:radial-gradient(circle at 35% 30%,#22355c,#0b1226);border:1px solid rgba(95,224,255,.35)}
+.sk-A .c8-fr header small b{color:#8fdcf2;font-weight:600}
+.c8-fr header small b{display:inline;font-size:inherit;letter-spacing:0}.sk-A .c9-strip .c9-rc small{font-family:Lexend,sans-serif;letter-spacing:.2px;color:#cfd6ea;max-width:150px}
+.sk-A .c8-r{background:rgba(3,8,20,.55);border:1px solid rgba(95,224,255,.08)}.sk-A .c8-r[data-info]:hover{border-color:rgba(95,224,255,.45);background:rgba(95,224,255,.08)}
+.sk-A .c8-tk>div{background:rgba(0,0,0,.5)}.sk-A .c8-fr.ok{border-color:rgba(255,201,74,.5);box-shadow:inset 0 0 26px rgba(255,201,74,.07)}
+.sk-A .c3-mfd{background:rgba(6,10,24,.8);border-color:rgba(95,224,255,.22)}
+@keyframes c10f{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes c10b{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.sk-A .c9-rc.on em,.sk-A .c9-path .hoy i b{animation:none}}
