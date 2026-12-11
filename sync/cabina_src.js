@@ -1210,32 +1210,72 @@
     function acelCfg() { return (window.CAB_INC || {}).aceleradores || null; }
     function acelTramo(v, T) { if (v == null || isNaN(v)) return { pc: 0, i: -1, sig: null }; let i = -1; T.forEach((t, k) => { if (v >= t[0]) i = k; }); const sig = T[i + 1] || null; return { pc: i >= 0 ? T[i][1] : 0, i, sig }; }
     function acelDe(D) { const A = acelCfg(); if (!A || !D) return null; const pre = (D.emb.find(e => /PREINS/i.test(e.n)) || {}).v || 0, cal = D.cal, cv = pre > 0 ? Math.round((D.mat || 0) / pre * 1000) / 10 : null /* 11/12 14:02 (Christopher): conversión = Pre a Mat de este mes */, a = acelTramo(cal, A.calidad.tramos), b = acelTramo(cv, A.conversion.tramos); return { cal, cv, a, b, tot: a.pc + b.pc }; }
-    function acelVista(I0) {
-        const A = acelCfg(), D = cache[slug], X = acelDe(D) || { a: { pc: 0, i: -1 }, b: { pc: 0, i: -1 }, tot: 0 }, f1 = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('es-PE') + ' %';
-        const esc2 = (T, v, x) => `<div class="c24-ld">${T.map((t, k) => `<div class="${x.i === k ? 'on' : x.i > k ? 'ps' : ''}"><b>${t[1] > 0 ? '+' + t[1] + ' %' : t[1] + ' %'}</b><span>${k === T.length - 1 ? t[0] + ' % o más' : t[0] + ' % a ' + (Math.round((T[k + 1][0] - .01) * 100) / 100) + ' %'}</span></div>`).join('')}</div>`;
-        const falta = (v, x) => v == null ? 'Aún sin dato este mes.' : x.sig ? (x.sig[1] > 0 ? `Te faltan <b>${(Math.round((x.sig[0] - v) * 10) / 10).toLocaleString('es-PE')} puntos</b> para ${x.sig[1] > x.pc && x.pc > 0 ? 'subir a' : 'ganar'} <b>+${x.sig[1]} %</b>.` : `Te faltan ${(Math.round((x.sig[0] - v) * 10) / 10).toLocaleString('es-PE')} puntos para entrar al primer tramo.`) : '¡Estás en el tramo más alto!';
-        const card = (ic, n, d, v, x, T, det) => `<div class="c24-c"><div class="c24-h"><span>${ic}</span><div><b>${n}</b><small>${esc(d)}</small></div><strong class="${x.pc > 0 ? 'ok' : ''}">+${x.pc} %</strong></div><div class="c24-v"><small>TU VALOR</small><b>${f1(v)}</b>${det ? `<span>${det}</span>` : ''}</div>${esc2(T, v, x)}<p>${falta(v, x)}</p></div>`;
-        const filas = (ALL ? ALL.rows : []).map(r => ({ r, x: acelDe(r.D) })).filter(z => z.x).sort((p, q) => q.x.tot - p.x.tot || (q.x.cal || 0) - (p.x.cal || 0));
-        return `<div class="c16-ih"><div><b>🚀 Aceleradores de 5 y 10 %</b><span>Un extra sobre tu comisión del mes por calidad y por conversión. Se suman.</span></div><div class="fe"><small>VIGENCIA</small><b>${esc(A.fase || '')}</b>${A.estado ? `<em>${esc(A.estado)}</em>` : ''}</div></div>
-            <div class="c24-g">${card('🎧', 'Calidad', A.calidad.txt, X.cal, X.a, A.calidad.tramos)}${card('🎯', 'Conversión', A.conversion.txt, X.cv, X.b, A.conversion.tramos, D ? (D.mat || 0) + ' matrículas de ' + ((D.emb.find(e => /PREINS/i.test(e.n)) || {}).v || 0) + ' preinscritos' : '')}</div>
-            <div class="c16-me"><small>TÚ</small><b>+${X.tot} %</b><span>adicional sobre tu comisión del mes · calidad +${X.a.pc} % y conversión +${X.b.pc} %</span></div>
-            <div class="c16-tw"><table><thead><tr><th>#</th><th>Asesor</th><th>Calidad</th><th>Conversión</th><th>Acelerador</th></tr></thead><tbody>${filas.map((z, i) => `<tr class="${z.r.s === slug ? 'yo' : ''}"><td>${i + 1}</td><td><i class="${esc(z.r.sede || '')}"></i>${esc(z.r.D.nombre)}</td><td class="${z.x.a.pc ? 'ok' : ''}" title="+${z.x.a.pc} %">${f1(z.x.cal)}</td><td class="${z.x.b.pc ? 'ok' : ''}" title="+${z.x.b.pc} %">${f1(z.x.cv)}</td><td><b>+${z.x.tot} %</b></td></tr>`).join('')}</tbody></table></div>
-            <p class="c16-nt">${esc(A.nota || '')}</p>`;
+    // v25 (11/12 14:11, Christopher): ventana de incentivos más simple + botón 📷 que copia la tabla como imagen clara (HD) para WhatsApp.
+    function incHoy(s) { const a = ((window.CAB_PIL || {}).a || {})[s], h = new Date(), k = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); return a && a.d[k] && a.d[k].pre != null ? a.d[k].pre : 0; }
+    function incSig(I, h) { const T = I.tramos, min = T[0][0], top = T[T.length - 1]; if (h < min) { const f = min - h; return `Te ${f === 1 ? 'falta' : 'faltan'} <b>${f}</b> para cobrar <b>S/ ${incPago(I, min)}</b>`; } if (h >= top[0]) return `<b>S/ ${top[1]}</b> por cada uno 🔥 · cada uno más suma S/ ${top[1]}`; return `Llevas <b>S/ ${incPago(I, h)}</b> · 1 más = <b>S/ ${incPago(I, h + 1)}</b>`; }
+    function incFilas(I) { const P = (window.CAB_PIL || {}).a || {}; return Object.keys(P).filter(s => !idx || !idx.asesores || idx.asesores.some(a => a.s === s)).map(s => { const c = incCalc(I, s); return { s, n: P[s].n, sede: P[s].sede, tot: c.tot, ok: c.ok, hoy: incHoy(s), pre: c.det.reduce((x, d) => x + (d.n || 0), 0) }; }).sort((a, b) => b.tot - a.tot || b.hoy - a.hoy || b.pre - a.pre || a.n.localeCompare(b.n)); }
+    function acelFilas() { return (ALL ? ALL.rows : []).map(r => ({ s: r.s, n: r.D.nombre, sede: r.sede, x: acelDe(r.D), mat: r.D.mat || 0, pre: (r.D.emb.find(e => /PREINS/i.test(e.n)) || {}).v || 0 })).filter(z => z.x).sort((p, q) => q.x.tot - p.x.tot || (q.x.cv || 0) - (p.x.cv || 0) || (q.x.cal || 0) - (p.x.cal || 0)); }
+    const sedeTag = s => `<i class="c25-sd ${esc(s || '')}">${esc(s || '')}</i>`, MED = ['🥇', '🥈', '🥉'];
+    function incBody(I) {
+        const yo = incCalc(I, slug), h = incHoy(slug), F = incFilas(I), min = I.tramos[0][0], fd = k => k.slice(8) + '/' + k.slice(5, 7);
+        return `<div class="c25-hero"><div><small>TÚ LLEVAS</small><b>S/ ${yo.tot}</b><span>${yo.ok} día${yo.ok === 1 ? '' : 's'} que ${yo.ok === 1 ? 'pagó' : 'pagaron'}</span></div>
+            <div class="c25-hoy"><small>HOY</small><div class="c25-co">${[0, 1, 2, 3, 4].map(i => `<i class="${i < h ? 'on' : ''}">${i + 1}</i>`).join('')}</div><span>${incSig(I, h)}</span></div></div>
+          <div class="c25-rule">${I.tramos.map((t, i) => `<div><b>${t[0]}${i === I.tramos.length - 1 ? '+' : ''}</b><span>en el día</span><em>S/ ${t[1]} c/u</em></div>`).join('')}<div class="no"><b>&lt; ${min}</b><span>en el día</span><em>no paga</em></div></div>
+          <div class="c25-rk">${F.map((f, i) => `<div class="${f.s === slug ? 'yo' : ''} ${f.tot ? '' : 'cero'}"><em>${f.tot && i < 3 ? MED[i] : i + 1}</em><span>${esc(f.n)} ${sedeTag(f.sede)}</span><small>hoy ${f.hoy}</small><b>S/ ${f.tot}</b></div>`).join('')}</div>
+          <p class="c25-ft">📅 Desde ${fd(I.desde)}${I.estado ? ' · ' + esc(I.estado) : ''}${(window.CAB_PIL || {}).corte ? ' · datos ' + esc(String(window.CAB_PIL.corte).split(' · ')[0]) : ''}</p>`;
+    }
+    function acelBar(v, T) { const lo = T[0][0] - 15, hi = T[T.length - 1][0] + 15, p = x => Math.max(0, Math.min(100, (x - lo) / (hi - lo) * 100)); return `<div class="c25-bar">${T.map((t, k) => `<u style="left:${p(t[0])}%;width:${(k < T.length - 1 ? p(T[k + 1][0]) : 100) - p(t[0])}%" class="z${k}"><i>${t[1] ? '+' + t[1] + ' %' : '0 %'}</i></u>`).join('')}${v != null ? `<b style="left:${p(v)}%"></b>` : ''}</div>`; }
+    function acelBody() {
+        const A = acelCfg(), D = cache[slug], X = acelDe(D) || { a: { pc: 0, i: -1 }, b: { pc: 0, i: -1 }, tot: 0 }, f1 = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('es-PE') + ' %', F = acelFilas();
+        const msg = (v, x) => v == null ? 'Aún sin dato este mes' : x.sig ? (x.sig[1] > 0 ? `<b>${(Math.round((x.sig[0] - v) * 10) / 10).toLocaleString('es-PE')} pts</b> más = <b>+${x.sig[1]} %</b>` : `${(Math.round((x.sig[0] - v) * 10) / 10).toLocaleString('es-PE')} pts para entrar`) : '¡Tramo más alto! 🔥';
+        const row = (ic, n, v, x, T, det) => `<div class="c25-ac"><div class="t"><span>${ic}</span><div><b>${n}</b>${det ? `<small>${det}</small>` : ''}</div><strong>${f1(v)}</strong><em class="${x.pc ? 'ok' : ''}">+${x.pc} %</em></div>${acelBar(v, T)}<p>${msg(v, x)}</p></div>`;
+        const pre = D ? (D.emb.find(e => /PREINS/i.test(e.n)) || {}).v || 0 : 0;
+        return `<div class="c25-hero ac"><div><small>TU EXTRA SOBRE LA COMISIÓN</small><b>+${X.tot} %</b><span>calidad +${X.a.pc} % · conversión +${X.b.pc} %</span></div></div>
+          ${row('🎧', 'Calidad', X.cal, X.a, A.calidad.tramos, 'promedio del mes')}${row('🎯', 'Conversión', X.cv, X.b, A.conversion.tramos, D ? (D.mat || 0) + ' mat. de ' + pre + ' pre del mes' : '')}
+          <div class="c25-rk ac">${F.map((z, i) => `<div class="${z.s === slug ? 'yo' : ''} ${z.x.tot ? '' : 'cero'}"><em>${z.x.tot && i < 3 ? MED[i] : i + 1}</em><span>${esc(z.n)} ${sedeTag(z.sede)}</span><small class="${z.x.a.pc ? 'ok' : ''}">🎧 ${f1(z.x.cal)}</small><small class="${z.x.b.pc ? 'ok' : ''}">🎯 ${f1(z.x.cv)}</small><b>+${z.x.tot} %</b></div>`).join('')}</div>
+          <p class="c25-ft">${esc(A.fase || '')} · bajo ${A.calidad.tramos[0][0]} % de calidad o ${A.conversion.tramos[0][0]} % de conversión no suma ni resta</p>`;
     }
     window.cabIncent = function (id) {
-        const LI = (window.CAB_INC || {}).lista || []; if (!LI.length) return; const I = LI.find(x => x.id === id) || LI[0], P = (window.CAB_PIL || {}).a || {};
-        const fd = k => k.slice(8) + '/' + k.slice(5, 7), dias = incDias(I), ult = dias.slice(-7), mio = incCalc(I, slug), min = (I.tramos[0] || [0])[0];
-        const filas = Object.keys(P).filter(s => !idx || !idx.asesores || idx.asesores.some(a => a.s === s)).map(s => ({ s, n: P[s].n, sede: P[s].sede, c: incCalc(I, s) })).sort((a, b) => b.c.tot - a.c.tot || b.c.det.reduce((x, d) => x + (d.n || 0), 0) - a.c.det.reduce((x, d) => x + (d.n || 0), 0) || a.n.localeCompare(b.n));
+        const LI = (window.CAB_INC || {}).lista || []; if (!LI.length && !acelCfg()) return;
+        const tab = (id === 'acel' && acelCfg()) || !LI.length ? 'acel' : 'inc', I = LI.find(x => x.id === id) || LI[0];
         let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
-        m.innerHTML = `<div class="c5-card c11-card c16-inc" role="dialog" aria-label="Incentivos"><button class="c5-x" aria-label="Cerrar">✕</button>
-            <header><span class="c11-ic">💰</span><div><h3>Incentivos y aceleradores</h3><p>Se suman a tus premios del juego. Elige una pestaña.</p></div></header>
-            <nav class="c16-tabs">${LI.map(x => `<button type="button" class="${id !== 'acel' && x.id === I.id ? 'on' : ''}" onclick="cabIncent('${esc(x.id)}')">💰 Incentivos adicionales${LI.length > 1 ? ' · ' + esc(x.n) : ''}</button>`).join('')}${acelCfg() ? `<button type="button" class="${id === 'acel' ? 'on' : ''}" onclick="cabIncent('acel')">🚀 Aceleradores de 5 y 10 %</button>` : ''}</nav>${id === 'acel' && acelCfg() ? acelVista() + '<!--' : ''}
-            <div class="c16-ih"><div><b>${I.ic || ''} ${esc(I.n)}</b><span>${esc(I.txt || '')}</span></div><div class="fe"><small>VIGENCIA</small><b>${fd(I.desde)} → ${I.hasta ? fd(I.hasta) : 'nuevo aviso'}</b>${I.estado ? `<em>${esc(I.estado)}</em>` : ''}</div></div>
-            <div class="c16-tr">${I.tramos.map((t, i) => `<div><b>${t[0]}${i === I.tramos.length - 1 ? '+' : ''}</b><small>preinscritos en el día</small><strong>S/ ${t[1]}<i> c/u</i></strong><span>${i === I.tramos.length - 1 ? 'desde' : '='} S/ ${t[0] * t[1]}</span></div>`).join('')}<div class="no"><b>&lt; ${min}</b><small>ese día</small><strong>S/ 0</strong><span>no paga</span></div></div>
-            <div class="c16-me"><small>TÚ</small><b>S/ ${mio.tot}</b><span>${mio.ok} día${mio.ok === 1 ? '' : 's'} logrado${mio.ok === 1 ? '' : 's'} de ${dias.length}</span></div>
-            <div class="c16-tw"><table><thead><tr><th>#</th><th>Asesor</th>${ult.map(k => `<th>${fd(k)}</th>`).join('')}<th>Días</th><th>Total</th></tr></thead><tbody>${filas.map((f, i) => `<tr class="${f.s === slug ? 'yo' : ''}"><td>${i + 1}</td><td><i class="${esc(f.sede || '')}"></i>${esc(f.n)}</td>${f.c.det.slice(-7).map(d => `<td class="${d.pg ? 'ok' : d.n == null ? 'na' : ''}" title="${d.pg ? 'S/ ' + d.pg : ''}">${d.n == null ? '·' : d.n}</td>`).join('')}<td>${f.c.ok}</td><td><b>S/ ${f.c.tot}</b></td></tr>`).join('')}</tbody></table></div>
-            <p class="c16-nt">Cada casilla es el número de preinscritos del día; en verde, los días que pagan. El día de hoy se llena después de cada corte.${(window.CAB_PIL || {}).corte ? ' Datos: ' + esc(window.CAB_PIL.corte) + '.' : ''}</p>${id === 'acel' && acelCfg() ? '-->' : ''}</div>`;
+        m.innerHTML = `<div class="c5-card c11-card c16-inc c25" role="dialog" aria-label="Incentivos"><button class="c5-x" aria-label="Cerrar">✕</button>
+            <header class="c25-top"><span class="c11-ic">💰</span><h3>Incentivos</h3><button type="button" class="c25-cam" onclick="cabIncShot('${tab}','${esc(I ? I.id : '')}')" title="Copiar la tabla como imagen para WhatsApp">📷</button></header>
+            <nav class="c25-tabs">${LI.map(x => `<button type="button" class="${tab === 'inc' && x.id === I.id ? 'on' : ''}" onclick="cabIncent('${esc(x.id)}')">${x.ic || '💰'} ${LI.length > 1 ? esc(x.n) : 'Incentivos adicionales'}</button>`).join('')}${acelCfg() ? `<button type="button" class="${tab === 'acel' ? 'on' : ''}" onclick="cabIncent('acel')">🚀 Aceleradores 5 y 10 %</button>` : ''}</nav>
+            ${tab === 'acel' ? acelBody() : `<p class="c25-sub">${esc(I.txt || '')}</p>` + incBody(I)}</div>`;
         m.hidden = false;
+    };
+    // ---- 📷 imagen clara en HD para el grupo de WhatsApp ----
+    window.cabIncShot = async function (tab, id) {
+        const btn = document.querySelector('.c25-cam'), fm = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'), hoy = new Date();
+        const toast = t => { let el = document.getElementById('c25Toast'); if (!el) { el = document.createElement('div'); el.id = 'c25Toast'; el.className = 'c25-toast'; document.body.appendChild(el); } el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 3200); };
+        try {
+            if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
+            if (!window.html2canvas) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+            const LI = (window.CAB_INC || {}).lista || [], I = LI.find(x => x.id === id) || LI[0], A = acelCfg(), f1 = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('es-PE') + ' %';
+            let tit, sub, head, rows, regla;
+            if (tab === 'acel') {
+                tit = '🚀 Aceleradores de 5 y 10 %'; sub = 'Extra sobre la comisión del mes · ' + (A.fase || '');
+                head = ['#', 'ASESOR', 'CALIDAD', 'CONVERSIÓN', 'EXTRA'];
+                rows = acelFilas().map((z, i) => ({ s: z.sede, c: [z.x.tot && i < 3 ? MED[i] : i + 1, esc(z.n), `<span class="${z.x.a.pc ? 'ok' : ''}">${f1(z.x.cal)}</span>`, `<span class="${z.x.b.pc ? 'ok' : ''}">${f1(z.x.cv)}</span>`, `<b class="${z.x.tot ? 'ok' : 'z'}">+${z.x.tot} %</b>`] }));
+                regla = `🎧 Calidad: ${A.calidad.tramos.slice(1).map(t => t[0] + ' % → +' + t[1] + ' %').join(' · ')} &nbsp;&nbsp; 🎯 Conversión Pre a Mat del mes: ${A.conversion.tramos.slice(1).map(t => t[0] + ' % → +' + t[1] + ' %').join(' · ')}`;
+            } else {
+                tit = `${I.ic || '💰'} ${esc(I.n)}`; sub = esc(I.txt || '');
+                head = ['#', 'ASESOR', 'HOY', 'DÍAS QUE PAGAN', 'TOTAL'];
+                rows = incFilas(I).map((f, i) => ({ s: f.sede, c: [f.tot && i < 3 ? MED[i] : i + 1, esc(f.n), f.hoy, f.ok, `<b class="${f.tot ? 'ok' : 'z'}">S/ ${f.tot}</b>`] }));
+                regla = I.tramos.map((t, i) => `${t[0]}${i === I.tramos.length - 1 ? '+' : ''} en el día → S/ ${t[1]} c/u`).join(' · ') + ` · menos de ${I.tramos[0][0]}: no paga`;
+            }
+            const half = Math.ceil(rows.length / 2), tb = R => `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${R.map(r => `<tr>${r.c.map((c, j) => `<td>${j === 1 ? `${c} <i class="${esc(r.s || '')}">${esc(r.s || '')}</i>` : c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+            const card = document.createElement('div'); card.className = 'c25-img';
+            card.innerHTML = `<header><div><h4>${tit}</h4><p>${sub}</p></div><span>CGO Distancia · ${fm(hoy)} ${String(hoy.getHours()).padStart(2, '0')}:${String(hoy.getMinutes()).padStart(2, '0')}</span></header><div class="cols">${tb(rows.slice(0, half))}${tb(rows.slice(half))}</div><footer>${regla}</footer>`;
+            document.body.appendChild(card);
+            const cv = await window.html2canvas(card, { backgroundColor: '#ffffff', scale: 3, useCORS: true, logging: false });
+            card.remove();
+            const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+            try { if (!navigator.clipboard || !window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('📋 Imagen copiada: pégala en el grupo de WhatsApp'); }
+            catch (e) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (tab === 'acel' ? 'Aceleradores' : 'Incentivos') + ' ' + fm(hoy).replace('/', '-') + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast('⬇️ Imagen descargada: envíala al grupo de WhatsApp'); }
+        } catch (e) { toast('No se pudo crear la imagen. Revisa tu conexión e inténtalo otra vez.'); }
+        finally { if (btn) { btn.disabled = false; btn.textContent = '📷'; } }
     };
     // ---- ficha de cada técnica (copiada de Propuesta de Valor) ----
     let TECI = null;
