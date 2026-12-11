@@ -1,6 +1,6 @@
 {
  "mes": "2026-12",
- "nota": "11/12 (Christopher): gremios por sede. HYO = A, C y E (13 asesores: 5 + 4 + 4) · MIR = B y D (8 asesores: 4 + 4). Repartidos en zigzag por puntaje del corte 10/12 para que queden parejos. Se pueden cambiar integrantes aquí.",
+ "nota": "11/12 09:50 (Christopher): gremios por sede y por referentes. Cada gremio tiene un referente (ref) y compañeros de nivel parecido que se complementan: lo que uno hace bien lo aprende el otro. HYO = A (Rocío), C (Jean), E (Diana) · MIR = B (Angelo), D (Orlando). Se pueden cambiar integrantes aquí.",
  "sede": {
   "A": "HYO",
   "C": "HYO",
@@ -11,34 +11,41 @@
  "gremios": {
   "A": [
    "judith-rocio-vila-ingaroca",
-   "patricia-roxana-mercado-zacarias",
    "isai-yulino-mercado-bravo",
-   "milagros-torres-santos",
+   "ana-maria-padilla-parra",
    "jimena-del-rosario-vera-osores"
+  ],
+  "C": [
+   "jean-carlos-espinoza",
+   "patricia-roxana-mercado-zacarias",
+   "lisette-valeriana-blanco-chuco",
+   "jorge-luis-valencia-cardenas"
+  ],
+  "E": [
+   "diana-carol-taipe-rojas",
+   "edward-nelson-gonzales-villaneda",
+   "nicol-alisson-romero-espinoza",
+   "cecilia-esther-aliaga-lapa",
+   "milagros-torres-santos"
   ],
   "B": [
    "angelo-franco-sarmiento",
-   "jostyn-flores-solano",
-   "betsabeth-alexandra-rojas-palacios",
+   "maria-alejandra-pino-contreras",
+   "melissa-leslie-fernandez-avalos",
    "edgard-chavez-vizcarra"
   ],
-  "C": [
-   "edward-nelson-gonzales-villaneda",
-   "ana-maria-padilla-parra",
-   "nicol-alisson-romero-espinoza",
-   "jorge-luis-valencia-cardenas"
-  ],
   "D": [
-   "maria-alejandra-pino-contreras",
    "orlando-jesus-pintado-sandoval",
+   "jostyn-flores-solano",
    "ruth-alexandra-mauricio-verde",
-   "melissa-leslie-fernandez-avalos"
-  ],
-  "E": [
-   "jean-carlos-espinoza",
-   "diana-carol-taipe-rojas",
-   "cecilia-esther-aliaga-lapa",
-   "lisette-valeriana-blanco-chuco"
+   "betsabeth-alexandra-rojas-palacios"
   ]
+ },
+ "ref": {
+  "A": "judith-rocio-vila-ingaroca",
+  "C": "jean-carlos-espinoza",
+  "E": "diana-carol-taipe-rojas",
+  "B": "angelo-franco-sarmiento",
+  "D": "orlando-jesus-pintado-sandoval"
  }
 }

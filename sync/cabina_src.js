@@ -173,7 +173,10 @@
     // Candados (disciplina): llamadas · time out · fuera de cola · calidad ≥ 75. Niveles: Aprendiz <40 · Bronce 40+ · Plata 50+ (2) · Oro 60+ (3) · Diamante 70+ (4)
     // XP de temporada (propuesta): se acumula y desbloquea premios.
     const NIV = [['Diamante', 70, 4, '💎', '#7fd8ff'], ['Oro', 60, 3, '🥇', '#ffd23f'], ['Plata', 50, 2, '🥈', '#d7dce8'], ['Bronce', 40, 0, '🥉', '#e09a5a'], ['Aprendiz', 0, 0, '🌱', '#8fd18a']];
-    const PREMIOS = [[1000, '🎬', 'Entrada al cine'], [2000, '🎟️', 'Entrada doble al cine'], [3000, '🍿', 'Entrada doble al cine + canchita'], [4500, '🎁', 'Premio sorpresa'], [6000, '🏅', 'Medalla en LinkedIn + premio del mes']]; // 11/12 (Christopher)
+    // v23 (11/12 09:50, Christopher): los premios se calculan según la meta del mes. «Puntos de meta» = meta de matrículas × 500 (lo que suma un mes en meta); cada premio pide un % de eso.
+    const PREM0 = [[.4, '🎬', 'Entrada al cine'], [.5, '🎟️', 'Entrada doble al cine'], [.6, '🍿', 'Entrada doble al cine + canchita'], [.8, '🎁', 'Premio sorpresa'], [1, '🏅', 'Medalla en LinkedIn + premio del mes']], PXM = 500, META0 = 22;
+    const premiosDe = meta => { const t = (meta || META0) * PXM; return PREM0.map(q => [Math.round(q[0] * t / 50) * 50, q[1], q[2], q[0]]); };
+    const PREMIOS = premiosDe(META0); // 11/12 (Christopher)
     const XPW = { mat: 200, pos: 60, pre: 15, req: 100, dia: 20, estd: 10, cierre: 300 }; // v21 (11/12 09:10): estrella encendida +10 por día · estrella que llega encendida al cierre del domingo +300 // // 11/12: estrella 100 (antes 50) + 20 por cada día en verde del mes (constancia) // XP v2 (09/12 01:20): resultados + 50 por requisito cumplido cada semana
     function juego(D, F, mio) {
         const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), dia = Math.max(1, hoy.getDate()), avance = dia / dm;
@@ -221,7 +224,7 @@
         const XG = { ganada, proy, perdida, max: proy + perdida, RS, RQ, semRest };
         const xpL = RS.map(r => [r.n + ' (' + r.c + ' × ' + r.w + ')', r.xp]).concat([['Estrellas encendidas por día (' + EV.d + ' × ' + XPW.estd + ')', EV.d * XPW.estd], ['Estrellas al cierre de semana (' + EV.cz + ' × ' + XPW.cierre + ')', EV.cz * XPW.cierre]]);
         const xp = ganada;
-        const prox = PREMIOS.find(p => p[0] > xp) || null;
+        const prox = premiosDe(D.meta).find(p => p[0] > xp) || null;
         const piloto = [q.VOL && q.VOL.e === 'bad' ? 'llamadas bajo lo esperado' : '', q.DIS && q.DIS.e === 'bad' ? 'time out > 5 %' : '', q.FDC && q.FDC.e === 'bad' ? 'fuera de cola > 20 %' : ''].filter(Boolean);
         return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre, XG, TJ, tarj, stN, stV, diasV, estD: EV.d, estC: EV.cz };
     }
@@ -594,7 +597,7 @@
             const total = FR5.reduce((a, f) => a + pts[f[0]].n + (pts[f[0]].full ? 1 : 0), 0), max = FR5.length * (m.length + 1);
             return { g, m, pts, total, max, pct: max ? total / max : 0 };
         }).sort((a, b) => b.pct - a.pct);
-        ALL = { rows, grem, fijo };
+        ALL = { rows, grem, fijo, ref: (G && G.ref) || {} };
         return ALL;
     }
     window.cabGremiosPropuestos = async () => { const A = await todos(); const o = {}; A.grem.forEach(x => { o[x.g[0]] = x.m.map(r => r.s); }); return o; };
@@ -963,7 +966,7 @@
         const e = $('cabCorteS'); if (!e) return;
         const main = String((idx && idx.corte) || '').replace(/^Corte\s*/i, ''), d0 = main.slice(0, 5), hoy = new Date(), hI = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0');
         const L = [['📊', 'Ventas y calidad', main], ['📞', 'Llamadas', String((window.CAB_PIL || {}).corte || '').split(' · ')[0]], ['🔁', 'Seguimiento', String((window.CAB_SEG || {}).upd || '')]].filter(x => x[2]);
-        e.className = 'cab-fe'; e.innerHTML = L.map(x => `<span class="${x[2].slice(0, 5) === hI ? 'ok' : 'old'}"><i>${x[0]} ${x[1]}</i><b>${esc(x[2])}</b></span>`).join('') + '<em>Cada dato vale a la hora de su línea · ámbar = no es de hoy</em>';
+        e.className = 'cab-fe'; e.title = 'Cada dato vale a la hora que marca. Verde = de hoy · ámbar = no es de hoy'; e.innerHTML = L.map(x => `<span class="${x[2].slice(0, 5) === hI ? 'ok' : 'old'}"><i>${x[0]} ${x[1]}</i><b>${esc(x[2])}</b></span>`).join('');
     }
 
     // v22 (11/12 09:45): nombres claros de los indicadores en toda la pantalla (las claves internas no cambian).
@@ -1092,7 +1095,7 @@
     }
     // ======== v13 (11/12/2026 07:40): evolución en línea, estrellas en vertical, ventana de premios, producción sin «mal», gremios por sede, encabezado equilibrado ========
     window.cabStars = () => ALL ? ALL.rows.map(r => ({ s: r.s, v: r.J.stV })) : null;
-    window.cabRows = () => ALL ? ALL.rows.map(r => ({ s: r.s, sede: r.sede, n: r.D.nombre, p: Math.round(r.J.pts), g: r.g })) : null;
+    window.cabRows = () => ALL ? ALL.rows.map(r => ({ s: r.s, sede: r.sede, n: r.D.nombre, p: Math.round(r.J.pts), g: r.g, xp: Math.round(r.J.xp), meta: r.D.meta || null, mat: r.D.mat || 0, pos: r.J.embPos, pre: r.J.embPre, fr: r.st.map(x => Math.round(x.v * 100)), cal: r.D.cal })) : null;
     function c13Linea(H, pick) {
         const P = H.map(h => ({ v: pick(h), f: h.f })).filter(x => x.v != null); if (!P.length) return '';
         const W = 320, Hh = 146, x0 = 26, x1 = W - 16, y0 = 20, y1 = Hh - 44, lo = Math.min(50, ...P.map(p => p.v)) - 4, hi = 100;
@@ -1109,13 +1112,14 @@
     window.cabPremios = function () {
         const D = cache[slug]; if (!D) return; const J = D._J8 || {}, pts = J.pts8 || 0, lv = J.lv8 || 0, fm = x => Math.round(x).toLocaleString('es-PE');
         let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
-        const top = PREMIOS[PREMIOS.length - 1][0];
+        const PR = premiosDe(D.meta), top = PR[PR.length - 1][0], mt = D.meta || META0;
         m.innerHTML = `<div class="c5-card c11-card c13-pr" role="dialog" aria-label="Premios"><button class="c5-x" aria-label="Cerrar">✕</button>
             <header><span class="c11-ic">🎁</span><div><h3>Premios y puntos</h3><p>Tienes <b>${fm(pts)} puntos</b> este mes.</p></div></header>
             <div class="c13-sec">➕ ASÍ SUMAS PUNTOS</div>
             <div class="c18-pts"><div><em>🎓</em><b>+${XPW.mat}</b><span>matrícula</span></div><div><em>📨</em><b>+${XPW.pos}</b><span>postulante</span></div><div><em>📝</em><b>+${XPW.pre}</b><span>preinscrito</span></div><div><em>🏁</em><b>+${XPW.cierre}</b><span>estrella al cierre de la semana</span></div><div><em>⭐</em><b>+${XPW.estd}</b><span>estrella encendida, cada día</span></div><div><em>🟢</em><b>+${XPW.dia}</b><span>día en verde</span></div><div><em>🛡️</em><b>+${GXP}</b><span>punto de tu gremio</span></div></div>
-            <div class="c13-sec">🏆 PREMIOS · cada semana y por puntos del mes</div>
-            <div class="c13-pl">${PREMIOS.map(q => { const ok = pts >= q[0]; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])}</b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small>${ok ? '✓ ganado' : 'te faltan ' + fm(q[0] - pts)}</small></strong></div>`; }).join('')}<div class="top"><em>🔥</em><div><b>Entrar a la Cola TOP</b><span style="background:none;height:auto;font-size:11px;color:#aab5d0;margin-top:2px">cada semana · la mejor base para llamar</span></div><strong>Top ${TOPN}<small>del ranking</small></strong></div></div>
+            <div class="c13-sec">🏆 PREMIOS · según tu meta del mes</div>
+            <p class="c23-mt">Tu meta: <b>${mt} matrículas</b> = <b>${fm(top)} puntos</b> (500 por cada matrícula de meta). Cada premio pide una parte de esos puntos.</p>
+            <div class="c13-pl">${PR.map(q => { const ok = pts >= q[0]; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])} <small class="c23-pc">${Math.round(q[3] * 100)} %</small></b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small>${ok ? '✓ ganado' : 'te faltan ' + fm(q[0] - pts)}</small></strong></div>`; }).join('')}<div class="top"><em>🔥</em><div><b>Entrar a la Cola TOP</b><span style="background:none;height:auto;font-size:11px;color:#aab5d0;margin-top:2px">cada semana · la mejor base para llamar</span></div><strong>Top ${TOPN}<small>del ranking</small></strong></div></div>
             <div class="c13-sec">📘 EL JUEGO EN 3 IDEAS</div>
             <div class="c18-como"><div><em>🏆</em><b>Puntos = premios</b>Todo lo que logras en el mes suma puntos. Con puntos ganas los premios.</div><div><em>⭐</em><b>Estrellas = cómo trabajas</b>Hay 3: Gestión, Atención y Seguimiento. Cada día encendida te da +${XPW.estd}; si llega encendida al cierre del domingo, +${XPW.cierre}.</div><div><em>🚦</em><b>Piloto = tu constancia</b>Llamadas, fuera de cola y time out. Cada día que cumples las 3 queda en verde y te da +${XPW.dia} puntos.</div></div>
             <a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Cartilla para imprimir</a></div>`;
@@ -1249,7 +1253,7 @@
         m.innerHTML = `<div class="c5-card c11-card c17-gr" role="dialog" aria-label="Gremio ${esc(x.g[2])}"><button class="c5-x" aria-label="Cerrar">✕</button>
             <header><span class="c11-ic">${x.g[1]}</span><div><h3>Gremio ${esc(x.g[2])}</h3><p>Puesto #${pos} de ${ALL.grem.length} · <b>${x.total} de ${x.max} puntos</b> esta semana${x.m[0] && x.m.every(r => r.sede === x.m[0].sede) ? ' · ' + esc(x.m[0].sede) : ''}</p></div></header>
             <div class="c13-sec">🏅 QUIÉN APORTA MÁS · 1 estrella = 1 punto</div>
-            <div class="c17-ml">${M.map((z, k) => `<div class="${z.r.s === slug ? 'yo' : ''}"><em>${z.n ? ['🥇', '🥈', '🥉'][k] || k + 1 : '·'}</em><span>${esc(z.r.D.nombre)}</span><div>${FR5.map(f => { const s = z.r.st.find(q => q.k === f[0]); return `<i class="${s.ok ? 'on' : ''}" title="${esc(f[2])}">${f[1]}</i>`; }).join('')}</div><b>+${z.n}</b></div>`).join('')}
+            <div class="c17-ml">${M.map((z, k) => `<div class="${z.r.s === slug ? 'yo' : ''}"><em>${z.n ? ['🥇', '🥈', '🥉'][k] || k + 1 : '·'}</em><span>${esc(z.r.D.nombre)}${(ALL.ref || {})[g] === z.r.s ? ' <small class="c23-ref">⭐ referente</small>' : ''}</span><div>${FR5.map(f => { const s = z.r.st.find(q => q.k === f[0]); return `<i class="${s.ok ? 'on' : ''}" title="${esc(f[2])}">${f[1]}</i>`; }).join('')}</div><b>+${z.n}</b></div>`).join('')}
               ${bon ? `<div class="bo"><em>➕</em><span>Bono: todos ganaron la misma estrella</span><div></div><b>+${bon}</b></div>` : ''}</div>
             <div class="c11-why"><em>💡</em><span>${bon ? 'Ya tienen bono de equipo.' : 'Si todos ganan la misma estrella, el gremio suma <b>+1 extra</b>.'} Cada punto del gremio da <b>+${GXP} pts</b> a cada integrante.</span></div></div>`;
         m.hidden = false;
@@ -1285,13 +1289,13 @@
         const nSt = st.filter(s => s.ok).length, cerca = st.filter(s => !s.ok).sort((a, b) => b.v - a.v)[0];
         const sig = lv >= 4 ? 'Nivel máximo: mantén tus 3 estrellas y tu meta al día.' : nSt === 3 ? 'Para 💎 Diamante: pon tus matrículas y postulantes al día.' : `Para ${NIVS[lv + 1][1]} ${NIVS[lv + 1][0]} te falta 1 estrella. La más cerca: ${cerca.ic} ${cerca.n}.`;
         // ---- pantalla principal ----
-        const top = Math.max(PREMIOS[PREMIOS.length - 1][0] * 1.06, proy), p = x => Math.min(100, x / top * 100), prox = PREMIOS.find(q => q[0] > pts), entreg = (window.CAB_PREM[slug] || []);
+        const PR8 = premiosDe(D.meta), top = Math.max(PR8[PR8.length - 1][0] * 1.06, proy), p = x => Math.min(100, x / top * 100), prox = PR8.find(q => q[0] > pts), entreg = (window.CAB_PREM[slug] || []);
         const TJ = { verde: ['🟩', 'Juego limpio', 'Tus 3 reglas están en orden.'], amarilla: ['🟨', 'Tarjeta amarilla', 'Corrige esta semana y se borra.'], roja: ['🟥', 'Tarjeta roja', 'Si la semana cierra así: 2 días sin chats BIDI.'] }[J.tarj];
         D._J8 = { pts8: pts, lv8: lv }; const PL = c17Piloto(D), preHoy = (() => { const a = ((window.CAB_PIL || {}).a || {})[slug], h = new Date(), k = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); return Math.min(3, (a && a.d[k] && a.d[k].pre) || 0); })();
         const hero = `<div class="c19-niv">
             <div class="c8-me"><span class="c8-av" style="--c:${NV[2]}">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b><em>${esc(D.nombre)}${gg ? ` · ${gg.g[1]} Gremio ${gg.g[0]}` : ''}</em></div><div class="c13-stv" title="Estrellas ganadas esta semana">${st.map(s => `<span class="${s.ok ? 'ok' : ''}"><i>${s.ok ? '★' : '☆'}</i>${s.ic} ${esc(s.n)}</span>`).join('')}</div></div>
             <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES · VIAJE</small><b>${fm(pts)}</b><span>${prox ? `próximo destino ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span></div>
-              <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i><em class="c8-rk8" style="left:${p(pts)}%">🚀</em>${PREMIOS.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div>
+              <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i><em class="c8-rk8" style="left:${p(pts)}%">🚀</em>${PR8.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div>
               <div class="c8-xl"><span><i class="ga"></i>tienes</span><span><i class="pr"></i>a tu ritmo al cierre: ${fm(proy)}</span></div></div>
             <div class="c17-tiles">
               <button type="button" class="c17-t pr" onclick="cabPremios()" title="Premios, niveles y reglas"><em>${prox ? prox[1] : '🏆'}</em><small>PREMIOS</small><b>${prox ? 'a ' + fm(prox[0] - pts) + ' pts' : '¡todos!'}</b><span>ver premios y reglas ▸</span></button>
