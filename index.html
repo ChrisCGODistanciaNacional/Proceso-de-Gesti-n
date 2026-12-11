@@ -5248,7 +5248,7 @@ window.CJ={init,ORIG};
             mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(pn => { pn.hidden = pn.dataset.p !== tab; }); }
         if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
         const sk = getSkin(), SK = SKINS.find(x => x[0] === sk);
-        const tabs = `<div class="c10-mode"><span>🚀 MISIÓN RACHA</span><small>Toca cualquier indicador para ver cómo vas y qué hacer</small></div>`;
+        const tabs = `<div class="c10-mode"><span>🚀 CARRERA A LA META</span><small>Toca cualquier indicador para ver cómo vas y qué hacer</small></div>`;
         return `${tabs}<div class="gq c8 sk-${sk}"><section class="c9-strip c19">${hero}${c16Carrera(D, J, A, gg)}</section>${fr}${mfdEl ? mfdEl.outerHTML : ''}${resH}${rk}${c14Informe([['Gestión', RG, '⚙️'], ['Atención', RA, '🎧'], ['Seguimiento', RS, '🔁']], proximo(D, F, J, st))}</div>`;
     }
     // Liga según la propuesta elegida (v4)
