@@ -1529,6 +1529,12 @@
 .ficha-corte.cab-fx small.cab-fe{display:flex;flex-wrap:wrap;gap:6px;margin:0;min-width:0}.cab-fx .cab-fe span{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;border-radius:99px;padding:3px 9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
 #cabPage .ficha-head{align-items:center;padding-top:12px;padding-bottom:12px}#cabPage .ficha-head p{margin-bottom:0}
 .c23-mt{font-size:12.5px;color:#c7cde3;margin:0 0 8px;line-height:1.4}.c23-mt b{color:#ffc94a}.c23-pc{display:inline-block;white-space:nowrap;font-size:10.5px;font-weight:700;color:#14203a;background:#ffc94a;border-radius:99px;padding:1px 7px;margin-left:4px}.c23-ref{font-size:10px;font-weight:700;color:#ffc94a;border:1px solid rgba(255,201,74,.5);border-radius:99px;padding:1px 6px;margin-left:4px;white-space:nowrap}
+.c24-pc{text-decoration:none;font-size:12px;font-weight:800;color:#06221a;background:#3ecf8e;border-radius:99px;padding:1px 7px;margin-left:4px;vertical-align:middle;white-space:nowrap}
+.c24-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.c24-c{border-radius:14px;padding:11px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.c24-h{display:flex;align-items:center;gap:9px}.c24-h>span{font-size:24px}.c24-h b{display:block;font-size:14px}.c24-h small{display:block;font-size:10.5px;color:#aab5d0;line-height:1.3}.c24-h strong{margin-left:auto;font-size:20px;font-weight:800;color:#8f9ab3;white-space:nowrap}.c24-h strong.ok{color:#3ecf8e}
+.c24-v{display:flex;align-items:baseline;gap:8px;margin:8px 0 6px}.c24-v small{font:700 9.5px "IBM Plex Mono",monospace;letter-spacing:1.2px;color:#ffc94a}.c24-v b{font-size:24px;font-weight:800}
+.c24-ld{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.c24-ld div{border-radius:9px;padding:5px 4px;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.c24-ld b{display:block;font-size:13px;color:#cfd6ea}.c24-ld span{display:block;font-size:9px;color:#8f9ab3;line-height:1.25}.c24-ld div.on{background:rgba(62,207,142,.18);border-color:#3ecf8e}.c24-ld div.on b{color:#3ecf8e}.c24-ld div.ps{opacity:.55}
+.c24-c p{margin:7px 0 0;font-size:11.5px;color:#cfd6ea;line-height:1.35}.c24-c p b{color:#ffc94a}
+@media (max-width:560px){.c24-g{grid-template-columns:1fr}}
 .c18-pts{grid-template-columns:repeat(6,minmax(0,1fr))!important}.c18-pts b{font-size:18px!important}
 @media (min-width:901px){.c18-pts{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 .c11-ac{padding:14px!important;border-width:1.5px!important;background:linear-gradient(135deg,rgba(18,34,62,.9),rgba(8,14,30,.9))!important;box-shadow:0 10px 26px rgba(0,0,0,.35)}
@@ -1676,8 +1682,8 @@
                 </div>
             </div>
             <nav class="tabs" role="tablist" aria-label="Secciones">
-                <button class="tab" role="tab" data-view="ficha" aria-selected="true" onclick="showView('ficha')"><span class="tab-full">Ficha</span><span class="tab-mid">Ficha</span><span class="tab-short">Ficha</span></button>
-                <button class="tab" role="tab" data-view="cabina" aria-selected="false" onclick="showView('cabina')"><span class="tab-full">🛩️ Prueba</span><span class="tab-mid">Prueba</span><span class="tab-short">Prueba</span></button>
+                <button class="tab" role="tab" data-view="ficha" aria-selected="false" onclick="showView('ficha')" hidden style="display:none"><span class="tab-full">Ficha</span><span class="tab-mid">Ficha</span><span class="tab-short">Ficha</span></button>
+                <button class="tab" role="tab" data-view="cabina" aria-selected="false" onclick="showView('cabina')"><span class="tab-full">🚀 Ficha</span><span class="tab-mid">🚀 Ficha</span><span class="tab-short">🚀 Ficha</span></button>
                 <button class="tab" role="tab" data-view="piloto" aria-selected="false" onclick="showView('piloto')"><span class="tab-full">🚦 Simulador</span><span class="tab-mid">Simulador</span><span class="tab-short">Simul.</span></button>
                 <button class="tab" role="tab" data-view="sim" aria-selected="false" hidden style="display:none" onclick="showView('sim')"><span class="tab-full">📞 Llamadas</span><span class="tab-mid">Llamadas</span><span class="tab-short">Llam.</span></button>
                 <button class="tab" role="tab" data-view="chats" aria-selected="false" hidden style="display:none" onclick="showView('chats')"><span class="tab-full">💬 Chats</span><span class="tab-mid">Chats</span><span class="tab-short">Chats</span></button>
@@ -2585,7 +2591,7 @@ window.CJ={init,ORIG};
         // Orden de las pestañas. "ficha" vive fuera del lienzo editable (no se guarda ni se exporta).
         const VIEWS = ['ficha', 'cabina', 'piloto', 'sim', 'chats', 'proy', 'valores', 'mapa', 'lineamientos'];
         // El archivo descargado (abierto desde el disco) no tiene fichas: arranca en el mapa.
-        const VIEW_INICIAL = /^https?:$/.test(location.protocol) ? 'ficha' : 'mapa';
+        const VIEW_INICIAL = /^https?:$/.test(location.protocol) ? 'cabina' : 'mapa'; // 11/12 (Christopher): la pestaña Ficha antigua queda oculta; se entra directo a «🚀 Ficha» (antes Prueba)
 
         // Copia del contenido tal como viene embebido en ESTE archivo, capturada antes
         // de aplicar cualquier respaldo guardado en el navegador ("Restablecer base").
@@ -4035,7 +4041,7 @@ window.CJ={init,ORIG};
         D.sigue = cb ? Array.from(cb.querySelectorAll('.v3ul li')).map(txt) : [];
         // rivales (09/12): «Frente al equipo» + podio de conversión de la ficha
         D.fq = []; d.querySelectorAll('.fq').forEach(q => D.fq.push({ i: txt(q.querySelector('.fqi')), n: txt(q.querySelector('.fqn b')), d: txt(q.querySelector('.fqn small')), v: txt(q.querySelector('.fqv')), e: /\bok\b/.test(q.className) ? 'ok' : /warn/.test(q.className) ? 'warn' : 'bad', p: txt(q.querySelector('.fqp')), r: txt(q.querySelector('.fqr')), f: txt(q.querySelector('.fqf')), w: num((q.querySelector('.fqfill') || {}).style ? q.querySelector('.fqfill').style.width : null), t: Array.from(q.querySelectorAll('.fqt i')).map(i => ({ l: num(i.style.left), t: i.getAttribute('title') })) }));
-        D.podio = Array.from(d.querySelectorAll('.cvtop')).map(x => txt(x)); D.cvgap = txt(d.querySelector('.cvgap')); D.cvYo = txt(d.querySelector('.cvleg span'));
+        D.podio = Array.from(d.querySelectorAll('.cvtop')).map(x => txt(x)); D.cvgap = txt(d.querySelector('.cvgap')); D.cvYo = txt(d.querySelector('.cvleg span')); { const cm = d.querySelector('.cvme b'); D.cvPM = cm ? num(txt(cm)) : null; if (D.cvPM != null && isNaN(D.cvPM)) D.cvPM = null; }
         D.act = null; try { const fa = d.querySelector('.fx-act'); if (fa) D.act = JSON.parse(fa.getAttribute('data-act')); } catch (e) {}
         D.foco = []; const cf = Array.from(d.querySelectorAll('.v3c')).find(c => /foco esta semana/.test(txt(c.querySelector('h4'))));
         if (cf) cf.querySelectorAll('.v3f').forEach(f => { const pasos = Array.from(f.querySelectorAll('li, p')).map(txt).filter(Boolean); D.foco.push({ t: txt(f.querySelector('.v3fh b')), dato: txt(f.querySelector('.v3fh em')), meta: (txt(f).match(/Meta de la semana:\s*(.+)$/) || [])[1] || '', pasos: pasos.slice(0, 3), guion: txt(f.querySelector('q, blockquote, .v3fq')) }); });
@@ -5151,19 +5157,36 @@ window.CJ={init,ORIG};
         for (let d = new Date(p[0], p[1] - 1, p[2]); iso(d) <= fin && out.length < 62; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) out.push(iso(d)); return out; }
     function incCalc(I, s) { const a = ((window.CAB_PIL || {}).a || {})[s], dias = incDias(I); let tot = 0, ok = 0; const det = dias.map(k => { const x = a && a.d[k], n = x && x.pre != null ? x.pre : (x ? 0 : null), pg = n == null ? 0 : incPago(I, n); tot += pg; if (pg) ok++; return { k, n, pg }; }); return { det, tot, ok }; }
     function incTotal(s) { return ((window.CAB_INC || {}).lista || []).reduce((a, I) => a + incCalc(I, s).tot, 0); }
+
+    // v24 (11/12 13:25, Christopher): aceleradores de 5 y 10 % sobre la comisión (calidad + conversión). Tramos en juego/incentivos.json → aceleradores.
+    function acelCfg() { return (window.CAB_INC || {}).aceleradores || null; }
+    function acelTramo(v, T) { if (v == null || isNaN(v)) return { pc: 0, i: -1, sig: null }; let i = -1; T.forEach((t, k) => { if (v >= t[0]) i = k; }); const sig = T[i + 1] || null; return { pc: i >= 0 ? T[i][1] : 0, i, sig }; }
+    function acelDe(D) { const A = acelCfg(); if (!A || !D) return null; const cal = D.cal, cv = D.cvPM, a = acelTramo(cal, A.calidad.tramos), b = acelTramo(cv, A.conversion.tramos); return { cal, cv, a, b, tot: a.pc + b.pc }; }
+    function acelVista(I0) {
+        const A = acelCfg(), D = cache[slug], X = acelDe(D) || { a: { pc: 0, i: -1 }, b: { pc: 0, i: -1 }, tot: 0 }, f1 = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('es-PE') + ' %';
+        const esc2 = (T, v, x) => `<div class="c24-ld">${T.map((t, k) => `<div class="${x.i === k ? 'on' : x.i > k ? 'ps' : ''}"><b>${t[1] > 0 ? '+' + t[1] + ' %' : t[1] + ' %'}</b><span>${k === T.length - 1 ? t[0] + ' % o más' : t[0] + ' % a ' + (Math.round((T[k + 1][0] - .01) * 100) / 100) + ' %'}</span></div>`).join('')}</div>`;
+        const falta = (v, x) => v == null ? 'Aún sin dato este mes.' : x.sig ? (x.sig[1] > 0 ? `Te faltan <b>${(Math.round((x.sig[0] - v) * 10) / 10).toLocaleString('es-PE')} puntos</b> para ${x.sig[1] > x.pc && x.pc > 0 ? 'subir a' : 'ganar'} <b>+${x.sig[1]} %</b>.` : `Te faltan ${(Math.round((x.sig[0] - v) * 10) / 10).toLocaleString('es-PE')} puntos para entrar al primer tramo.`) : '¡Estás en el tramo más alto!';
+        const card = (ic, n, d, v, x, T) => `<div class="c24-c"><div class="c24-h"><span>${ic}</span><div><b>${n}</b><small>${esc(d)}</small></div><strong class="${x.pc > 0 ? 'ok' : ''}">+${x.pc} %</strong></div><div class="c24-v"><small>TU VALOR</small><b>${f1(v)}</b></div>${esc2(T, v, x)}<p>${falta(v, x)}</p></div>`;
+        const filas = (ALL ? ALL.rows : []).map(r => ({ r, x: acelDe(r.D) })).filter(z => z.x).sort((p, q) => q.x.tot - p.x.tot || (q.x.cal || 0) - (p.x.cal || 0));
+        return `<div class="c16-ih"><div><b>🚀 Aceleradores de 5 y 10 %</b><span>Un extra sobre tu comisión del mes por calidad y por conversión. Se suman.</span></div><div class="fe"><small>VIGENCIA</small><b>${esc(A.fase || '')}</b>${A.estado ? `<em>${esc(A.estado)}</em>` : ''}</div></div>
+            <div class="c24-g">${card('🎧', 'Calidad', A.calidad.txt, X.cal, X.a, A.calidad.tramos)}${card('🎯', 'Conversión', A.conversion.txt, X.cv, X.b, A.conversion.tramos)}</div>
+            <div class="c16-me"><small>TÚ</small><b>+${X.tot} %</b><span>adicional sobre tu comisión del mes · calidad +${X.a.pc} % y conversión +${X.b.pc} %</span></div>
+            <div class="c16-tw"><table><thead><tr><th>#</th><th>Asesor</th><th>Calidad</th><th>Conversión</th><th>Acelerador</th></tr></thead><tbody>${filas.map((z, i) => `<tr class="${z.r.s === slug ? 'yo' : ''}"><td>${i + 1}</td><td><i class="${esc(z.r.sede || '')}"></i>${esc(z.r.D.nombre)}</td><td class="${z.x.a.pc ? 'ok' : ''}" title="+${z.x.a.pc} %">${f1(z.x.cal)}</td><td class="${z.x.b.pc ? 'ok' : ''}" title="+${z.x.b.pc} %">${f1(z.x.cv)}</td><td><b>+${z.x.tot} %</b></td></tr>`).join('')}</tbody></table></div>
+            <p class="c16-nt">${esc(A.nota || '')}</p>`;
+    }
     window.cabIncent = function (id) {
         const LI = (window.CAB_INC || {}).lista || []; if (!LI.length) return; const I = LI.find(x => x.id === id) || LI[0], P = (window.CAB_PIL || {}).a || {};
         const fd = k => k.slice(8) + '/' + k.slice(5, 7), dias = incDias(I), ult = dias.slice(-7), mio = incCalc(I, slug), min = (I.tramos[0] || [0])[0];
         const filas = Object.keys(P).filter(s => !idx || !idx.asesores || idx.asesores.some(a => a.s === s)).map(s => ({ s, n: P[s].n, sede: P[s].sede, c: incCalc(I, s) })).sort((a, b) => b.c.tot - a.c.tot || b.c.det.reduce((x, d) => x + (d.n || 0), 0) - a.c.det.reduce((x, d) => x + (d.n || 0), 0) || a.n.localeCompare(b.n));
         let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
         m.innerHTML = `<div class="c5-card c11-card c16-inc" role="dialog" aria-label="Incentivos"><button class="c5-x" aria-label="Cerrar">✕</button>
-            <header><span class="c11-ic">💰</span><div><h3>Incentivos adicionales</h3><p>Se suman a tus premios del juego. Cada pestaña es un incentivo.</p></div></header>
-            <nav class="c16-tabs">${LI.map(x => `<button type="button" class="${x.id === I.id ? 'on' : ''}" onclick="cabIncent('${esc(x.id)}')">${x.ic || '💰'} ${esc(x.n)}</button>`).join('')}</nav>
+            <header><span class="c11-ic">💰</span><div><h3>Incentivos y aceleradores</h3><p>Se suman a tus premios del juego. Elige una pestaña.</p></div></header>
+            <nav class="c16-tabs">${LI.map(x => `<button type="button" class="${id !== 'acel' && x.id === I.id ? 'on' : ''}" onclick="cabIncent('${esc(x.id)}')">💰 Incentivos adicionales${LI.length > 1 ? ' · ' + esc(x.n) : ''}</button>`).join('')}${acelCfg() ? `<button type="button" class="${id === 'acel' ? 'on' : ''}" onclick="cabIncent('acel')">🚀 Aceleradores de 5 y 10 %</button>` : ''}</nav>${id === 'acel' && acelCfg() ? acelVista() + '<!--' : ''}
             <div class="c16-ih"><div><b>${I.ic || ''} ${esc(I.n)}</b><span>${esc(I.txt || '')}</span></div><div class="fe"><small>VIGENCIA</small><b>${fd(I.desde)} → ${I.hasta ? fd(I.hasta) : 'nuevo aviso'}</b>${I.estado ? `<em>${esc(I.estado)}</em>` : ''}</div></div>
             <div class="c16-tr">${I.tramos.map((t, i) => `<div><b>${t[0]}${i === I.tramos.length - 1 ? '+' : ''}</b><small>preinscritos en el día</small><strong>S/ ${t[1]}<i> c/u</i></strong><span>${i === I.tramos.length - 1 ? 'desde' : '='} S/ ${t[0] * t[1]}</span></div>`).join('')}<div class="no"><b>&lt; ${min}</b><small>ese día</small><strong>S/ 0</strong><span>no paga</span></div></div>
             <div class="c16-me"><small>TÚ</small><b>S/ ${mio.tot}</b><span>${mio.ok} día${mio.ok === 1 ? '' : 's'} logrado${mio.ok === 1 ? '' : 's'} de ${dias.length}</span></div>
             <div class="c16-tw"><table><thead><tr><th>#</th><th>Asesor</th>${ult.map(k => `<th>${fd(k)}</th>`).join('')}<th>Días</th><th>Total</th></tr></thead><tbody>${filas.map((f, i) => `<tr class="${f.s === slug ? 'yo' : ''}"><td>${i + 1}</td><td><i class="${esc(f.sede || '')}"></i>${esc(f.n)}</td>${f.c.det.slice(-7).map(d => `<td class="${d.pg ? 'ok' : d.n == null ? 'na' : ''}" title="${d.pg ? 'S/ ' + d.pg : ''}">${d.n == null ? '·' : d.n}</td>`).join('')}<td>${f.c.ok}</td><td><b>S/ ${f.c.tot}</b></td></tr>`).join('')}</tbody></table></div>
-            <p class="c16-nt">Cada casilla es el número de preinscritos del día; en verde, los días que pagan. El día de hoy se llena después de cada corte.${(window.CAB_PIL || {}).corte ? ' Datos: ' + esc(window.CAB_PIL.corte) + '.' : ''}</p></div>`;
+            <p class="c16-nt">Cada casilla es el número de preinscritos del día; en verde, los días que pagan. El día de hoy se llena después de cada corte.${(window.CAB_PIL || {}).corte ? ' Datos: ' + esc(window.CAB_PIL.corte) + '.' : ''}</p>${id === 'acel' && acelCfg() ? '-->' : ''}</div>`;
         m.hidden = false;
     };
     // ---- ficha de cada técnica (copiada de Propuesta de Valor) ----
@@ -5245,7 +5268,7 @@ window.CJ={init,ORIG};
               <div class="c8-xl"><span><i class="ga"></i>tienes</span><span><i class="pr"></i>a tu ritmo al cierre: ${fm(proy)}</span></div></div>
             <div class="c17-tiles">
               <button type="button" class="c17-t pr" onclick="cabPremios()" title="Premios, niveles y reglas"><em>${prox ? prox[1] : '🏆'}</em><small>PREMIOS</small><b>${prox ? 'a ' + fm(prox[0] - pts) + ' pts' : '¡todos!'}</b><span>ver premios y reglas ▸</span></button>
-              ${((window.CAB_INC || {}).lista || []).length ? `<button type="button" class="c17-t in" onclick="cabIncent()" title="Incentivos adicionales del mes"><small>💰 INCENTIVOS</small><b>S/ ${incTotal(slug)}</b><div class="c17-co" title="Preinscritos de hoy">${[0, 1, 2].map(i => `<i class="${i < preHoy ? 'on' : ''}">S/</i>`).join('')}</div><span>hoy ${preHoy} de 3 preinscritos ▸</span></button>` : ''}
+              ${((window.CAB_INC || {}).lista || []).length ? `<button type="button" class="c17-t in" onclick="cabIncent()" title="Incentivos adicionales del mes"><small>💰 INCENTIVOS</small><b>S/ ${incTotal(slug)}${acelDe(D) ? ` <u class="c24-pc" title="Acelerador sobre tu comisión">+${acelDe(D).tot} %</u>` : ''}</b><div class="c17-co" title="Preinscritos de hoy">${[0, 1, 2].map(i => `<i class="${i < preHoy ? 'on' : ''}">S/</i>`).join('')}</div><span>hoy ${preHoy} de 3 preinscritos ▸</span></button>` : ''}
               <div class="c17-t pl ${PL.e}" title="${esc(PL.t)}"><em></em><small>MI SEMANA</small><b>${PL.n}</b><span>${PL.e === 'verde' ? 'en orden' : PL.falla.length ? esc(PL.falla.join(' · ')) : 'sin datos'}</span></div></div></div>`;
         // ---- 3 frentes ----
         const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;

@@ -25,5 +25,44 @@
     ]
    ]
   }
- ]
+ ],
+ "aceleradores": {
+  "fase": "Fase 1 · diciembre",
+  "estado": "Referencial",
+  "calidad": {
+   "txt": "Promedio de tus 4 evaluaciones del mes.",
+   "tramos": [
+    [
+     70,
+     0
+    ],
+    [
+     84.5,
+     5
+    ],
+    [
+     90,
+     10
+    ]
+   ]
+  },
+  "conversion": {
+   "txt": "Tu conversión del mes, con tramos fijos.",
+   "tramos": [
+    [
+     30,
+     0
+    ],
+    [
+     45,
+     5
+    ],
+    [
+     55,
+     10
+    ]
+   ]
+  },
+  "nota": "Tramos según la lámina «Asesor CGO / FRONT: calidad + conversión». Bajo 70 % de calidad o 30 % de conversión la lámina no indica ajuste. Calidad = tu nota promedio de la ficha; conversión = tu Pre a Matrícula de la ficha (hoy es de la campaña). El pago final lo define la liquidación de comisiones."
+ }
 }
