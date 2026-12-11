@@ -12,25 +12,25 @@
 html, body { margin: 0; background: #dfe3ec; font-family: Lexend, "Segoe UI", system-ui, sans-serif; color: #14203a; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .bar { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 12px; font-size: 13px; color: #4a5672; }
 .bar button { border: 0; background: #14203a; color: #f0b93e; border-radius: 99px; padding: 9px 18px; font: 600 13px Lexend, sans-serif; cursor: pointer; }
-.card { width: 210mm; height: 148mm; margin: 0 auto 16px; background: #fff; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; box-shadow: 0 10px 30px rgba(20, 32, 58, .18); }
+.card { width: 210mm; height: 148mm; margin: 0 auto 16px; background: #fff; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; overflow: hidden; box-shadow: 0 10px 30px rgba(20, 32, 58, .18); }
 .hd { background: #14203a; color: #fff; padding: 4.2mm 7mm 3.8mm; display: flex; align-items: center; gap: 4.5mm; border-bottom: 1.5mm solid #f0b93e; }
 .hd .logo { font-size: 20pt; line-height: 1; }
-.hd h1 { margin: 0; font-size: 16pt; font-weight: 800; letter-spacing: .3px; line-height: 1.05; }
+.hd h1 { margin: 0; font-size: 14.5pt; font-weight: 800; letter-spacing: .3px; line-height: 1.05; }
 .hd h1 small { display: block; font-size: 8.2pt; font-weight: 500; color: #c9d2e6; margin-top: 1mm; }
 .hd .go { margin-left: auto; text-align: right; font-size: 7.6pt; color: #c9d2e6; line-height: 1.4; }
 .hd .go b { display: block; color: #f0b93e; font-size: 9pt; }
-.grid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3mm; padding: 3mm 5.5mm 2.6mm; min-height: 0; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 3mm; padding: 3mm 5.5mm 2.6mm; min-height: 0; }
 .bx { border: .35mm solid #dfe4ee; border-radius: 3.2mm; padding: 2.2mm 3.2mm; display: flex; flex-direction: column; min-height: 0; }
 .bx h2 { margin: 0 0 1mm; font-size: 9.6pt; font-weight: 800; display: flex; align-items: center; gap: 1.8mm; white-space: nowrap; }
 .bx h2 i { font-style: normal; display: grid; place-items: center; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: #14203a; color: #f0b93e; font-size: 8pt; flex: none; }
-.bx h2 small { margin-left: auto; font-size: 7pt; font-weight: 500; color: #6a7590; }
+.bx h2 small { margin-left: auto; font-size: 6.6pt; overflow: hidden; text-overflow: clip; font-weight: 500; color: #6a7590; }
 .a { background: #fffaf0; border-color: #f3dfae; } .b { background: #f4f8ff; border-color: #cfdcf3; } .c { background: #faf5ff; border-color: #e0d2f3; }
 .d { background: #f6fbf7; border-color: #cfe6d6; } .e { background: #f4f8ff; border-color: #cfdcf3; } .f { background: #fffaf0; border-color: #f3dfae; }
-.r { display: grid; grid-template-columns: 6.5mm 1fr auto; gap: 1.8mm; align-items: center; padding: .75mm 0; border-top: .25mm solid rgba(20, 32, 58, .09); font-size: 7.7pt; line-height: 1.2; }
+.r { display: grid; grid-template-columns: 6.5mm minmax(0, 1fr) auto; gap: 1.8mm; align-items: center; padding: .75mm 0; border-top: .25mm solid rgba(20, 32, 58, .09); font-size: 7.7pt; line-height: 1.2; }
 .r:first-of-type { border-top: 0; }
 .r em { font-style: normal; font-size: 11pt; text-align: center; }
 .r span b { font-weight: 700; } .r span small { display: block; font-size: 6.6pt; color: #4f5a75; }
-.r > b { font-size: 9.4pt; font-weight: 800; color: #14203a; white-space: nowrap; }
+.r > b { font-size: 9pt; font-weight: 800; color: #14203a; white-space: nowrap; }
 .r > b.g { color: #a86a00; }
 .lv { margin-top: auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1mm; padding-top: 1.6mm; }
 .lv div { text-align: center; background: #fff; border: .25mm solid #eadcb6; border-radius: 1.8mm; padding: .9mm .3mm; font-size: 6.3pt; font-weight: 600; line-height: 1.25; }
@@ -64,8 +64,8 @@ html, body { margin: 0; background: #dfe3ec; font-family: Lexend, "Segoe UI", sy
     <article class="bx a">
       <h2><i>1</i>GANA 3 ESTRELLAS<small>cada semana</small></h2>
       <div class="r"><em>⚙️</em><span><b>Gestión</b><small>llamadas, tiempo en cola y puntualidad</small></span><b class="g">★</b></div>
-      <div class="r"><em>🎧</em><span><b>Atención</b><small>nota de calidad de tus llamadas: 75 o más</small></span><b class="g">★</b></div>
-      <div class="r"><em>🔁</em><span><b>Seguimiento</b><small>agenda con fecha y clientes que avanzan</small></span><b class="g">★</b></div>
+      <div class="r"><em>🎧</em><span><b>Atención</b><small>calidad de tus llamadas: 75 o más</small></span><b class="g">★</b></div>
+      <div class="r"><em>🔁</em><span><b>Seguimiento</b><small>agenda con fecha y avance de clientes</small></span><b class="g">★</b></div>
       <div class="lv">
         <div><em>🌱</em>Aprendiz<u>0 ★</u></div><div><em>🥉</em>Bronce<u>1 ★</u></div><div><em>🥈</em>Plata<u>2 ★</u></div><div><em>🥇</em>Oro<u>3 ★</u></div><div><em>💎</em>Diamante<u>3 ★ y meta</u></div>
       </div>
@@ -89,15 +89,15 @@ html, body { margin: 0; background: #dfe3ec; font-family: Lexend, "Segoe UI", sy
       <div class="tip t-y">🔥 <b>Cola TOP:</b> los <b>5 primeros</b> de la semana entran a la mejor base.</div>
     </article>
     <article class="bx d">
-      <h2><i>4</i>CUIDA TU SEMANA<small>piloto · lunes a domingo</small></h2>
+      <h2><i>4</i>CUIDA TU SEMANA<small>lun a dom</small></h2>
       <div class="r"><em>📞</em><span><b>Llamadas por día</b><small>sábado y domingo: 120</small></span><b>130 o más</b></div>
       <div class="r"><em>🚶</em><span><b>Fuera de cola</b></span><b>hasta 20 %</b></div>
       <div class="r"><em>⏳</em><span><b>Time out</b></span><b>hasta 5 %</b></div>
-      <div class="sem"><div class="sv"><b>VERDE</b>vas en orden</div><div class="sn"><b>NARANJA</b>lun–jue: corrige</div><div class="sr"><b>ROJO</b>vie–dom: urgente</div></div>
-      <div class="tip t-r" style="margin-top:1.4mm">⚠️ Si cierras el <b>domingo en rojo</b>: <b>2 días sin chats</b> la semana siguiente. Un mal día se puede compensar.</div>
+      <div class="sem"><div class="sv"><b>VERDE</b>en orden</div><div class="sn"><b>NARANJA</b>lun a jue</div><div class="sr"><b>ROJO</b>vie a dom</div></div>
+      <div class="tip t-r" style="margin-top:1.4mm">⚠️ Si cierras el <b>domingo en rojo</b>: <b>2 días sin chats</b> la semana siguiente.</div>
     </article>
     <article class="bx e">
-      <h2><i>5</i>JUEGA EN GREMIO<small>5 equipos por sede</small></h2>
+      <h2><i>5</i>JUEGA EN GREMIO<small>por sede</small></h2>
       <div class="r"><em>⭐</em><span><b>Cada estrella tuya</b><small>suma al marcador de tu gremio</small></span><b>+1</b></div>
       <div class="r"><em>🤝</em><span><b>Todos ganan la misma estrella</b><small>bono de equipo</small></span><b>+1</b></div>
       <div class="r"><em>🛡️</em><span><b>Cada punto del gremio</b><small>para cada integrante</small></span><b>+20 pts</b></div>
@@ -112,7 +112,7 @@ html, body { margin: 0; background: #dfe3ec; font-family: Lexend, "Segoe UI", sy
       <div class="tip t-y">Con menos de 3 ese día no paga. Míralo en el botón <b>Incentivos</b>.</div>
     </article>
   </section>
-  <footer class="ft"><span><b>Cada semana</b> empiezas de cero en estrellas</span><span><b>Los puntos</b> se acumulan todo el mes</span><span>CGO Distancia · v20 · dic 2026</span></footer>
+  <footer class="ft"><span><b>Cada semana</b> empiezas de cero en estrellas</span><span><b>Los puntos</b> se acumulan todo el mes</span><span><b>Un mal día</b> se compensa en la semana</span><span>CGO Distancia · v20 · dic 2026</span></footer>
 </main>
 </body>
 </html>
