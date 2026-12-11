@@ -911,6 +911,47 @@
             <p>Una semana limpia borra la tarjeta. 🛡️ Gremio: cada estrella tuya suma +1 a tu gremio; si todos ganan la misma, +1 extra.</p>
             <a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Abrir la cartilla para imprimir</a></div></div>`;
     }
+    // ======== v9 (10/12/2026 22:00): 3 propuestas de ambiente de juego, mismas reglas y mismos datos ========
+    // A 🔥 Racha (hábito diario: racha, camino de la semana, misiones de hoy) · B ⚽ Liga (marcador en vivo: partido de gremios, tabla, tarjeta del árbitro)
+    // C 🗡️ Aventura (héroe con vidas, jefe del mes = meta de matrículas, tu equipo). Se recuerda en localStorage cgo_cab_skin.
+    const SKINS = [['A', '🔥', 'Racha', 'Hábito diario: tu racha, el camino de la semana y 3 misiones de hoy'], ['B', '⚽', 'Liga', 'Marcador en vivo: partido de gremios, tu puesto y la tarjeta del árbitro'], ['C', '🗡️', 'Aventura', 'Eres el héroe: vidas, jefe del mes y tu equipo']];
+    function getSkin() { let s = 'A'; try { s = localStorage.getItem('cgo_cab_skin') || 'A'; } catch (e) {} return SKINS.some(x => x[0] === s) ? s : 'A'; }
+    window.cabSkin = s => { try { localStorage.setItem('cgo_cab_skin', s); } catch (e) {} if (slug && cache[slug]) pintar(cache[slug]); };
+    function c9Dias(D) {
+        const A = D.act, hoy = new Date(), out = { sem: [], racha: 0, hoy: { n: 0, p: 0 } }; if (!A || !A.d) return out;
+        const [y, m] = (A.mes || '').split('-').map(Number), mismo = hoy.getFullYear() === y && hoy.getMonth() + 1 === m, hd = mismo ? hoy.getDate() : 0;
+        const dia = d => { const x = A.d[String(d).padStart(2, '0')] || {}, l = x.l || {}, c = x.k || {}; return { n: l.n || 0, p: (l.p || 0) + (c.p || 0), on: !!(l.n || c.n) }; };
+        const lun = new Date(hoy); lun.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
+        for (let i = 0; i < 7; i++) { const f = new Date(lun); f.setDate(lun.getDate() + i); const enMes = f.getFullYear() === y && f.getMonth() + 1 === m, d = f.getDate(), x = enMes ? dia(d) : { n: 0, p: 0, on: false }, fut = f > hoy && f.toDateString() !== hoy.toDateString(), esHoy = f.toDateString() === hoy.toDateString();
+            out.sem.push({ l: ['L', 'M', 'M', 'J', 'V', 'S', 'D'][i], n: x.n, p: x.p, e: fut ? 'fut' : !x.on ? (esHoy ? 'hoy' : 'off') : x.n >= 130 ? 'ok' : x.n >= 100 ? 'mid' : 'low', hoy: esHoy }); }
+        if (hd) { out.hoy = dia(hd); let d = hd; if (out.hoy.n < 130) d--; for (; d >= 1; d--) { const x = dia(d); if (!x.on) continue; if (x.n >= 130) out.racha++; else break; } }
+        return out;
+    }
+    function c9Strip(sk, D, F, J, st, A, gg) {
+        const fm = x => Math.round(x).toLocaleString('es-PE'), W = c9Dias(D);
+        if (sk === 'A') {
+            const fdc = D.q.FDC ? num(D.q.FDC.v) : null;
+            const M = [['📞', '130 llamadas hoy', Math.min(1, W.hoy.n / 130), W.hoy.n + ' / 130'], ['✅', '3 clientes con interés hoy', Math.min(1, W.hoy.p / 3), W.hoy.p + ' / 3'], ['🚶', 'Fuera de cola hasta 20 %', fdc == null ? 0 : fdc <= 20 ? 1 : Math.max(0, 1 - (fdc - 20) / 30), fdc == null ? '—' : fdc + '%']];
+            return `<section class="c9-strip">
+              <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos con 130+ llamadas</small></div>
+              <div class="c9-path"><small>TU SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : ''}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Vas en racha! No la cortes hoy.' : 'Cada día con 130+ llamadas enciende una llama.'}</p></div>
+              <div class="c9-mis"><small>MISIONES DE HOY</small>${M.map(x => `<div class="${x[2] >= 1 ? 'ok' : ''}"><em>${x[0]}</em><span>${x[1]}</span><div><i style="width:${Math.round(x[2] * 100)}%"></i></div><b>${x[2] >= 1 ? '✓' : x[3]}</b></div>`).join('')}</div></section>`;
+        }
+        if (sk === 'B') {
+            if (!A || !gg) return `<section class="c9-strip"><p class="c3-okp">Armando el partido con las fichas de todo el equipo…</p></section>`;
+            const i = A.grem.indexOf(gg), rv = A.grem[i === 0 ? 1 : i - 1], R = c8Rank(A), pos = R.findIndex(x => x.r.s === slug) + 1, mvp = R[0];
+            const lado = (g, yo) => `<div class="c9-tm ${yo ? 'yo' : ''}" style="--gc:${g.g[3]}"><em>${g.g[1]}</em><span>${esc(g.g[2])}</span><small>${yo ? 'tu gremio' : i === 0 ? 'te persigue' : 'tu rival a alcanzar'}</small></div>`;
+            return `<section class="c9-strip">
+              <div class="c9-sb"><small>PARTIDO DE LA SEMANA</small><div>${lado(gg, true)}<b>${gg.total}<i>–</i>${rv.total}</b>${lado(rv, false)}</div><p>${gg.total > rv.total ? 'Van ganando. Cada estrella tuya es un gol.' : gg.total === rv.total ? 'Empate. Tu próxima estrella desempata.' : `Faltan ${rv.total - gg.total} gol${rv.total - gg.total === 1 ? '' : 'es'} para empatar. Cada estrella tuya es un gol.`}</p></div>
+              <div class="c9-pos"><small>TU PUESTO EN LA TABLA</small><b>#${pos || '—'}<i> de ${R.length}</i></b><div>${R.slice(0, 8).map((x, k) => `<span class="${x.r.s === slug ? 'yo' : ''} ${k < TOPN ? 'top' : ''}" title="${esc(x.r.D.nombre)}">${k + 1}</span>`).join('')}</div><p>${pos && pos <= TOPN ? '🔥 Zona Cola TOP: defiende tu puesto.' : `🔥 Los ${TOPN} primeros juegan la Cola TOP.`}</p></div>
+              <div class="c9-ref ${J.tarj}"><small>ÁRBITRO</small><div><i></i><span>${J.tarj === 'verde' ? 'Juego limpio' : J.tarj === 'amarilla' ? 'Amarilla: corrige esta semana' : 'Roja: 2 días sin chats BIDI si cierras así'}</span></div><p>⭐ Figura de la semana: <b>${esc(mvp.r.D.nombre)}</b></p></div></section>`;
+        }
+        const vidas = 3 - J.TJ.filter(t => t.now).length, mat = D.mat || 0, meta = D.meta || 0, hp = Math.max(0, meta - mat);
+        return `<section class="c9-strip">
+          <div class="c9-hp"><small>TUS VIDAS</small><b>${'❤️'.repeat(Math.max(0, vidas))}${'🖤'.repeat(3 - Math.max(0, vidas))}</b><p>${vidas === 3 ? 'Intacto: las 3 reglas en orden.' : 'Pierdes una vida por cada regla en rojo: ' + J.TJ.filter(t => t.now).map(t => t.n.toLowerCase()).join(' y ') + '.'}</p></div>
+          <div class="c9-boss"><small>JEFE DEL MES · META DE MATRÍCULAS</small><div><em>🐉</em><div><span><i style="width:${meta ? Math.round(hp / meta * 100) : 100}%"></i></span><b>${hp} <small>de ${meta} de vida</small></b></div></div><p>${hp ? `Cada matrícula le quita 1 de vida. Llevas ${mat} golpe${mat === 1 ? '' : 's'}.` : '🏆 ¡Jefe derrotado! Meta cumplida.'}</p></div>
+          <div class="c9-pty"><small>TU EQUIPO${gg ? ' · ' + gg.g[1] + ' ' + esc(gg.g[2].toUpperCase()) : ''}</small>${gg ? `<div>${gg.m.map(r => `<span class="${r.s === slug ? 'yo' : ''}"><u>${esc(r.D.nombre)}</u><i>${r.st.map(s => s.ok ? '★' : '<s>★</s>').join('')}</i></span>`).join('')}</div><p>Cada estrella del equipo suma +${GXP} pts para todos.</p>` : '<p class="c3-okp">Reuniendo a tu equipo…</p>'}</div></section>`;
+    }
     function cabina8(D, F, J, T, mio, tot) {
         const A = ALL, st = estrellas(J), lv = nivA(st), NV = NIVS[lv], fm = x => Math.round(x).toLocaleString('es-PE');
         const me = A ? A.rows.find(r => r.s === slug) : null, gg = me ? A.grem.find(x => x.g[0] === me.g) : null;
@@ -969,7 +1010,9 @@
             let tab = 'inf'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'inf'; } catch (e) {}
             mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(pn => { pn.hidden = pn.dataset.p !== tab; }); }
         if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
-        return `<div class="gq c8">${hero}${fr}${resH}${rk}${al}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
+        const sk = getSkin(), SK = SKINS.find(x => x[0] === sk);
+        const tabs = `<div class="c9-tabs">${SKINS.map(x => `<button type="button" class="${x[0] === sk ? 'on' : ''}" onclick="cabSkin('${x[0]}')" title="${esc(x[3])}">${x[1]} Propuesta ${x[0]} · ${x[2]}</button>`).join('')}<small>${esc(SK[3])}. Mismas reglas y mismos datos en las tres.</small></div>`;
+        return `${tabs}<div class="gq c8 sk-${sk}">${c9Strip(sk, D, F, J, st, A, gg)}${hero}${fr}${resH}${rk}${al}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
     }
     // Liga según la propuesta elegida (v4)
     window.cabLiga = async function () {

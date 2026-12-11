@@ -1323,6 +1323,30 @@
 .c8-rs b{font-size:15px;text-align:right}.c8-rs b small{font-size:11px;color:#93a0c0;font-weight:500}.c8-rs em{font-style:normal;font-size:11.5px;color:var(--gold);text-align:right;white-space:nowrap}
 .c8-top{display:flex;gap:10px;align-items:center;border-radius:12px;padding:8px 11px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.1)}.c8-top.in{border-color:rgba(255,140,60,.6);background:rgba(255,140,60,.12)}.c8-top em{font-style:normal;font-size:22px}.c8-top b{display:block;font-size:12.5px}.c8-top small{font-size:11.5px;color:#cfd6ea}
 .c8-pod{list-style:none;margin:8px 0;padding:0;display:grid;gap:3px}.c8-pod li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px;padding:4px 8px;border-radius:8px}.c8-pod li.yo{background:rgba(240,185,62,.16);font-weight:700}.c8-pod em{font-style:normal;text-align:center;color:#93a0c0}.c8-pod b{color:var(--gold);letter-spacing:1px}.c8-pod b s{color:#3d4763;text-decoration:none}
+/* ---- v9 (10/12/2026): 3 ambientes de juego (Racha · Liga · Aventura) sobre la cabina v8 ---- */
+.c9-tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-family:Lexend,sans-serif}.c9-tabs button{border:1px solid #2a3350;background:#10162b;color:#cfd6ea;border-radius:99px;padding:8px 16px;font:600 13px Lexend,sans-serif;cursor:pointer}.c9-tabs button.on{background:#f0b93e;border-color:#f0b93e;color:#141a2e}.c9-tabs small{font-size:12px;color:#5a6684}
+.gq.c8.sk-A{--acc:#58cc7a;background:radial-gradient(900px 320px at 12% -10%,#17402b 0,transparent 60%),linear-gradient(180deg,#111a30,#0a0f1d)}
+.gq.c8.sk-B{--acc:#7fd8ff;background:radial-gradient(900px 320px at 50% -20%,#0f4a3a 0,transparent 62%),linear-gradient(180deg,#0c1a26,#081019)}
+.gq.c8.sk-C{--acc:#b48bff;background:radial-gradient(900px 320px at 85% -10%,#3a2360 0,transparent 60%),linear-gradient(180deg,#151230,#0b0a1c)}
+.c9-strip{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1.2fr);gap:10px;align-items:stretch;font-family:Lexend,sans-serif;color:#e9edf7}
+.c9-strip>div{background:rgba(0,0,0,.26);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:16px;padding:10px 14px;min-width:0}
+.c9-strip small{display:block;font-size:10px;letter-spacing:1.4px;font-weight:700;color:#93a0c0}.c9-strip p{margin:6px 0 0;font-size:12px;color:#cfd6ea;line-height:1.4}.c9-strip p b{color:#fff}
+.c9-rc{display:grid;grid-template-columns:auto auto;align-items:center;gap:0 8px;min-width:170px}.c9-rc em{font-style:normal;font-size:40px;filter:grayscale(1);opacity:.5;grid-row:1/3}.c9-rc.on em{filter:none;opacity:1}.c9-rc b{font-size:38px;line-height:1;font-weight:800;color:#ffb347}.c9-rc small{max-width:120px;letter-spacing:.2px;font-weight:500;font-size:11px;line-height:1.3}
+.c9-path>div{display:flex;justify-content:space-between;gap:4px;margin-top:6px;position:relative}.c9-path>div::before{content:"";position:absolute;left:18px;right:18px;top:17px;height:4px;border-radius:9px;background:rgba(255,255,255,.1)}
+.c9-path span{position:relative;display:grid;justify-items:center;gap:3px}.c9-path i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#1a2340;border:2px solid #2c3759;color:#93a0c0}.c9-path u{text-decoration:none;font-size:11px;color:#93a0c0;font-weight:600}
+.c9-path .ok i{background:#3a2a08;border-color:#ffb347;box-shadow:0 0 12px rgba(255,179,71,.5)}.c9-path .mid i{border-color:#f5b83d;color:#f5b83d}.c9-path .low i{border-color:#ff6b6b;color:#ff6b6b}.c9-path .hoy i{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}.c9-path .hoy u{color:#fff}.c9-path .fut i{border-style:dashed}
+.c9-mis>div{display:grid;grid-template-columns:22px minmax(0,1fr) 70px 54px;gap:8px;align-items:center;font-size:12.5px;padding:4px 0}.c9-mis em{font-style:normal}.c9-mis>div>div{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.c9-mis i{display:block;height:100%;background:var(--acc);border-radius:9px}.c9-mis b{text-align:right;font-size:12px}.c9-mis .ok b{color:var(--acc);font-size:15px}.c9-mis .ok span{color:#93a0c0;text-decoration:line-through}
+.c9-sb>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:4px}.c9-sb>div>b{font:800 34px/1 "IBM Plex Mono",ui-monospace,monospace;background:#05080f;border:1px solid #233;border-radius:10px;padding:8px 14px;color:#ffe27a;letter-spacing:2px;white-space:nowrap}.c9-sb>div>b i{font-style:normal;color:#5a6684;margin:0 4px}
+.c9-tm{display:grid;justify-items:center;text-align:center;gap:1px}.c9-tm em{font-style:normal;font-size:28px}.c9-tm span{font-size:13px;font-weight:700}.c9-tm small{letter-spacing:.2px;font-weight:500}.c9-tm.yo span{color:var(--gc)}
+.c9-pos{min-width:210px}.c9-pos>b{display:block;font-size:30px;line-height:1.1;font-weight:800}.c9-pos>b i{font-style:normal;font-size:13px;color:#93a0c0;font-weight:500}.c9-pos>div{display:flex;gap:4px;margin-top:4px}.c9-pos span{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;background:rgba(255,255,255,.07);color:#93a0c0}.c9-pos span.top{background:rgba(255,140,60,.18);color:#ffb37a}.c9-pos span.yo{background:#f0b93e;color:#141a2e;box-shadow:0 0 10px rgba(240,185,62,.6)}
+.c9-ref>div{display:flex;align-items:center;gap:12px;margin-top:6px}.c9-ref i{width:30px;height:42px;border-radius:5px;background:#2fb380;transform:rotate(-8deg);box-shadow:0 4px 10px rgba(0,0,0,.4);flex:none}.c9-ref.amarilla i{background:#f5c22b}.c9-ref.roja i{background:#e5483f}.c9-ref span{font-size:13.5px;font-weight:700}
+.c9-hp{min-width:190px}.c9-hp b{display:block;font-size:26px;letter-spacing:3px;margin-top:2px}
+.c9-boss>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-top:4px}.c9-boss em{font-style:normal;font-size:38px}.c9-boss span{display:block;height:14px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;border:1px solid rgba(255,107,107,.4)}.c9-boss span i{display:block;height:100%;background:linear-gradient(90deg,#ff5d6c,#ff9a6b);border-radius:9px}.c9-boss b{display:block;font-size:17px;margin-top:3px}.c9-boss b small{display:inline;letter-spacing:.2px;font-weight:500;font-size:11.5px}
+.c9-pty>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.c9-pty span{display:flex;gap:6px;align-items:center;border-radius:99px;padding:4px 10px;background:rgba(255,255,255,.07);font-size:12px}.c9-pty span.yo{background:color-mix(in srgb,var(--acc) 28%,transparent);font-weight:700}.c9-pty u{text-decoration:none}.c9-pty i{font-style:normal;color:#f0b93e;letter-spacing:1px}.c9-pty i s{color:#3d4763;text-decoration:none}
+.sk-A .c8-tk i,.sk-B .c8-tk i,.sk-C .c8-tk i{background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 70%,#000),var(--acc))}.c8-fr.ok .c8-tk i{background:linear-gradient(90deg,#f0b93e,#ffd978)}
+@media (max-width:1100px){.c9-strip{grid-template-columns:1fr 1fr}.c9-strip>div:first-child{grid-column:1/-1}}
+@media (max-width:900px){.c9-strip{grid-template-columns:1fr}.c9-path i{width:32px;height:32px}.c9-sb>div>b{font-size:28px;padding:6px 10px}}
+
 .c8-gr{display:grid;gap:4px}.c8-gr>div{display:grid;grid-template-columns:104px minmax(0,1fr) 22px;gap:8px;align-items:center;font-size:11.5px;color:#cfd6ea}.c8-gr>div>div{height:7px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden}.c8-gr i{display:block;height:100%;background:var(--gc)}.c8-gr b{text-align:right}.c8-gr .yo{color:#fff;font-weight:700}
 .c8-rules{display:grid;gap:4px}.c8-rules>div{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 9px;border-radius:9px;background:rgba(0,0,0,.2);font-size:12.5px}.c8-rules em{font-style:normal;grid-row:1/3}.c8-rules b{font-size:13.5px}.c8-rules small{grid-column:2/4;font-size:11px;color:#93a0c0}.c8-rules .amarilla small{color:#f5c869}.c8-rules .roja small{color:#ff9a9a}
 .c8 .c4-px{display:grid;gap:5px}
@@ -4587,6 +4611,47 @@ window.CJ={init,ORIG};
             <p>Una semana limpia borra la tarjeta. 🛡️ Gremio: cada estrella tuya suma +1 a tu gremio; si todos ganan la misma, +1 extra.</p>
             <a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Abrir la cartilla para imprimir</a></div></div>`;
     }
+    // ======== v9 (10/12/2026 22:00): 3 propuestas de ambiente de juego, mismas reglas y mismos datos ========
+    // A 🔥 Racha (hábito diario: racha, camino de la semana, misiones de hoy) · B ⚽ Liga (marcador en vivo: partido de gremios, tabla, tarjeta del árbitro)
+    // C 🗡️ Aventura (héroe con vidas, jefe del mes = meta de matrículas, tu equipo). Se recuerda en localStorage cgo_cab_skin.
+    const SKINS = [['A', '🔥', 'Racha', 'Hábito diario: tu racha, el camino de la semana y 3 misiones de hoy'], ['B', '⚽', 'Liga', 'Marcador en vivo: partido de gremios, tu puesto y la tarjeta del árbitro'], ['C', '🗡️', 'Aventura', 'Eres el héroe: vidas, jefe del mes y tu equipo']];
+    function getSkin() { let s = 'A'; try { s = localStorage.getItem('cgo_cab_skin') || 'A'; } catch (e) {} return SKINS.some(x => x[0] === s) ? s : 'A'; }
+    window.cabSkin = s => { try { localStorage.setItem('cgo_cab_skin', s); } catch (e) {} if (slug && cache[slug]) pintar(cache[slug]); };
+    function c9Dias(D) {
+        const A = D.act, hoy = new Date(), out = { sem: [], racha: 0, hoy: { n: 0, p: 0 } }; if (!A || !A.d) return out;
+        const [y, m] = (A.mes || '').split('-').map(Number), mismo = hoy.getFullYear() === y && hoy.getMonth() + 1 === m, hd = mismo ? hoy.getDate() : 0;
+        const dia = d => { const x = A.d[String(d).padStart(2, '0')] || {}, l = x.l || {}, c = x.k || {}; return { n: l.n || 0, p: (l.p || 0) + (c.p || 0), on: !!(l.n || c.n) }; };
+        const lun = new Date(hoy); lun.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
+        for (let i = 0; i < 7; i++) { const f = new Date(lun); f.setDate(lun.getDate() + i); const enMes = f.getFullYear() === y && f.getMonth() + 1 === m, d = f.getDate(), x = enMes ? dia(d) : { n: 0, p: 0, on: false }, fut = f > hoy && f.toDateString() !== hoy.toDateString(), esHoy = f.toDateString() === hoy.toDateString();
+            out.sem.push({ l: ['L', 'M', 'M', 'J', 'V', 'S', 'D'][i], n: x.n, p: x.p, e: fut ? 'fut' : !x.on ? (esHoy ? 'hoy' : 'off') : x.n >= 130 ? 'ok' : x.n >= 100 ? 'mid' : 'low', hoy: esHoy }); }
+        if (hd) { out.hoy = dia(hd); let d = hd; if (out.hoy.n < 130) d--; for (; d >= 1; d--) { const x = dia(d); if (!x.on) continue; if (x.n >= 130) out.racha++; else break; } }
+        return out;
+    }
+    function c9Strip(sk, D, F, J, st, A, gg) {
+        const fm = x => Math.round(x).toLocaleString('es-PE'), W = c9Dias(D);
+        if (sk === 'A') {
+            const fdc = D.q.FDC ? num(D.q.FDC.v) : null;
+            const M = [['📞', '130 llamadas hoy', Math.min(1, W.hoy.n / 130), W.hoy.n + ' / 130'], ['✅', '3 clientes con interés hoy', Math.min(1, W.hoy.p / 3), W.hoy.p + ' / 3'], ['🚶', 'Fuera de cola hasta 20 %', fdc == null ? 0 : fdc <= 20 ? 1 : Math.max(0, 1 - (fdc - 20) / 30), fdc == null ? '—' : fdc + '%']];
+            return `<section class="c9-strip">
+              <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos con 130+ llamadas</small></div>
+              <div class="c9-path"><small>TU SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : ''}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Vas en racha! No la cortes hoy.' : 'Cada día con 130+ llamadas enciende una llama.'}</p></div>
+              <div class="c9-mis"><small>MISIONES DE HOY</small>${M.map(x => `<div class="${x[2] >= 1 ? 'ok' : ''}"><em>${x[0]}</em><span>${x[1]}</span><div><i style="width:${Math.round(x[2] * 100)}%"></i></div><b>${x[2] >= 1 ? '✓' : x[3]}</b></div>`).join('')}</div></section>`;
+        }
+        if (sk === 'B') {
+            if (!A || !gg) return `<section class="c9-strip"><p class="c3-okp">Armando el partido con las fichas de todo el equipo…</p></section>`;
+            const i = A.grem.indexOf(gg), rv = A.grem[i === 0 ? 1 : i - 1], R = c8Rank(A), pos = R.findIndex(x => x.r.s === slug) + 1, mvp = R[0];
+            const lado = (g, yo) => `<div class="c9-tm ${yo ? 'yo' : ''}" style="--gc:${g.g[3]}"><em>${g.g[1]}</em><span>${esc(g.g[2])}</span><small>${yo ? 'tu gremio' : i === 0 ? 'te persigue' : 'tu rival a alcanzar'}</small></div>`;
+            return `<section class="c9-strip">
+              <div class="c9-sb"><small>PARTIDO DE LA SEMANA</small><div>${lado(gg, true)}<b>${gg.total}<i>–</i>${rv.total}</b>${lado(rv, false)}</div><p>${gg.total > rv.total ? 'Van ganando. Cada estrella tuya es un gol.' : gg.total === rv.total ? 'Empate. Tu próxima estrella desempata.' : `Faltan ${rv.total - gg.total} gol${rv.total - gg.total === 1 ? '' : 'es'} para empatar. Cada estrella tuya es un gol.`}</p></div>
+              <div class="c9-pos"><small>TU PUESTO EN LA TABLA</small><b>#${pos || '—'}<i> de ${R.length}</i></b><div>${R.slice(0, 8).map((x, k) => `<span class="${x.r.s === slug ? 'yo' : ''} ${k < TOPN ? 'top' : ''}" title="${esc(x.r.D.nombre)}">${k + 1}</span>`).join('')}</div><p>${pos && pos <= TOPN ? '🔥 Zona Cola TOP: defiende tu puesto.' : `🔥 Los ${TOPN} primeros juegan la Cola TOP.`}</p></div>
+              <div class="c9-ref ${J.tarj}"><small>ÁRBITRO</small><div><i></i><span>${J.tarj === 'verde' ? 'Juego limpio' : J.tarj === 'amarilla' ? 'Amarilla: corrige esta semana' : 'Roja: 2 días sin chats BIDI si cierras así'}</span></div><p>⭐ Figura de la semana: <b>${esc(mvp.r.D.nombre)}</b></p></div></section>`;
+        }
+        const vidas = 3 - J.TJ.filter(t => t.now).length, mat = D.mat || 0, meta = D.meta || 0, hp = Math.max(0, meta - mat);
+        return `<section class="c9-strip">
+          <div class="c9-hp"><small>TUS VIDAS</small><b>${'❤️'.repeat(Math.max(0, vidas))}${'🖤'.repeat(3 - Math.max(0, vidas))}</b><p>${vidas === 3 ? 'Intacto: las 3 reglas en orden.' : 'Pierdes una vida por cada regla en rojo: ' + J.TJ.filter(t => t.now).map(t => t.n.toLowerCase()).join(' y ') + '.'}</p></div>
+          <div class="c9-boss"><small>JEFE DEL MES · META DE MATRÍCULAS</small><div><em>🐉</em><div><span><i style="width:${meta ? Math.round(hp / meta * 100) : 100}%"></i></span><b>${hp} <small>de ${meta} de vida</small></b></div></div><p>${hp ? `Cada matrícula le quita 1 de vida. Llevas ${mat} golpe${mat === 1 ? '' : 's'}.` : '🏆 ¡Jefe derrotado! Meta cumplida.'}</p></div>
+          <div class="c9-pty"><small>TU EQUIPO${gg ? ' · ' + gg.g[1] + ' ' + esc(gg.g[2].toUpperCase()) : ''}</small>${gg ? `<div>${gg.m.map(r => `<span class="${r.s === slug ? 'yo' : ''}"><u>${esc(r.D.nombre)}</u><i>${r.st.map(s => s.ok ? '★' : '<s>★</s>').join('')}</i></span>`).join('')}</div><p>Cada estrella del equipo suma +${GXP} pts para todos.</p>` : '<p class="c3-okp">Reuniendo a tu equipo…</p>'}</div></section>`;
+    }
     function cabina8(D, F, J, T, mio, tot) {
         const A = ALL, st = estrellas(J), lv = nivA(st), NV = NIVS[lv], fm = x => Math.round(x).toLocaleString('es-PE');
         const me = A ? A.rows.find(r => r.s === slug) : null, gg = me ? A.grem.find(x => x.g[0] === me.g) : null;
@@ -4645,7 +4710,9 @@ window.CJ={init,ORIG};
             let tab = 'inf'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'inf'; } catch (e) {}
             mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(pn => { pn.hidden = pn.dataset.p !== tab; }); }
         if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
-        return `<div class="gq c8">${hero}${fr}${resH}${rk}${al}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
+        const sk = getSkin(), SK = SKINS.find(x => x[0] === sk);
+        const tabs = `<div class="c9-tabs">${SKINS.map(x => `<button type="button" class="${x[0] === sk ? 'on' : ''}" onclick="cabSkin('${x[0]}')" title="${esc(x[3])}">${x[1]} Propuesta ${x[0]} · ${x[2]}</button>`).join('')}<small>${esc(SK[3])}. Mismas reglas y mismos datos en las tres.</small></div>`;
+        return `${tabs}<div class="gq c8 sk-${sk}">${c9Strip(sk, D, F, J, st, A, gg)}${hero}${fr}${resH}${rk}${al}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
     }
     // Liga según la propuesta elegida (v4)
     window.cabLiga = async function () {
