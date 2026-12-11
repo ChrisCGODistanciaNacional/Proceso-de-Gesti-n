@@ -10,7 +10,7 @@
    "desde": "2026-12-11",
    "hasta": "2026-12-13",
    "estado": "",
-   "txt": "Cada preinscrito tuyo que paga su admisión (sin convenio) en estas fechas suma un pago.",
+   "txt": "Cada preinscrito tuyo que paga su admisión (Dto. S/100, sin convenio) en estas fechas suma un pago.",
    "tramos": [
     [
      0,
@@ -25,7 +25,7 @@
      25
     ]
    ],
-   "regla": "Tramos de Distancia · más pagos, mayores incentivos"
+   "regla": "Fuente: Drive DIV-POS · Fecha de POS con Dto. S/100"
   }
  ],
  "aceleradores": {
