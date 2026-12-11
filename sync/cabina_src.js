@@ -871,7 +871,7 @@
         if (mfdEl) {
             const nav = mfdEl.querySelector('nav'), how = mfdEl.querySelector('[data-p="how"]');
             if (how) how.innerHTML = `<div class="c4-how">${comoProp(prop)}</div>`;
-            if (nav && !nav.querySelector('[data-t="gre"]')) { const b = document.createElement('button'); b.dataset.t = 'gre'; b.setAttribute('onclick', "cabTab('gre')"); b.textContent = '🛡️ Gremios'; nav.insertBefore(b, nav.querySelector('[data-t="how"]')); const p = document.createElement('div'); p.className = 'c3-pane'; p.dataset.p = 'gre'; p.hidden = true; p.id = 'c4Gre'; p.innerHTML = rankGremios(A); mfdEl.appendChild(p); }
+            // 11/12: Gremios, Cómo se juega, Liga, Informe y Misión salen de las pestañas (gremios y ranking ya están arriba; las reglas van en «Premios y reglas»)
             let tab = 'inf'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'inf'; } catch (e) {}
             mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(p => { p.hidden = p.dataset.p !== tab; });
         }
@@ -929,7 +929,7 @@
             const M = [['📞', '', Math.min(1, W.hoy.n / 130), W.hoy.n + ' de 130 llamadas'], ['✅', '', Math.min(1, W.hoy.p / 3), W.hoy.p + ' de 3 con interés'], ['🚶', '', fdc == null ? 0 : fdc <= 20 ? 1 : 0, (fdc == null ? '—' : fdc + '%') + ' fuera de cola']];
             return `<section class="c9-strip"><div class="c13-rr">
               <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos con los propulsores encendidos (130+ llamadas)</small></div>
-              <div class="c9-path"><small>RUTA DE LA SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.hoy && d.e !== 'ok' ? '<b>🚀</b>' : d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : '🪐'}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Propulsores a tope! No cortes la racha hoy.' : 'Cada día con 130+ llamadas enciende un propulsor.'}</p></div><div class="c13-hoy"><small>HOY</small>${M.map(x => `<span class="${x[2] >= 1 ? 'ok' : ''}">${x[0]} <b>${x[3]}</b></span>`).join('')}</div></div>
+              <div class="c9-path"><small>RUTA DE LA SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.hoy && d.e !== 'ok' ? '<b>🚀</b>' : d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : '🪐'}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Propulsores a tope! No cortes la racha hoy.' : 'Cada día con 130+ llamadas enciende un propulsor.'}</p></div></div>
               ${c12Prod(D, J, A, gg)}</section>`;
         }
         if (sk === 'B') {
@@ -1044,16 +1044,22 @@
     INFO['PRE diario'] = INFO['Ritmo de PRE']; QK['PRE diario'] = 'RIT'; ICN['PRE diario'] = '📝';
     function c12Prod(D, J, A, gg) {
         const pr = j => Math.round(Math.max(0, Math.min(1, tanque(j, 'mot'))) * 100), yo = pr(J);
-        const est = p => p >= 75 ? 'ok' : p >= 50 ? 'warn' : 'bad', E = { ok: ['🟢', 'AL DÍA', 'Vas al día con tu producción.'], warn: ['🟡', 'CERCA', 'Un empujón y te pones al día.'], bad: ['🟠', 'POR ALCANZAR', 'Aún hay camino: empieza por tu tarea crítica.'] }[est(yo)];
+        const est = p => p >= 75 ? 'ok' : p >= 50 ? 'warn' : 'bad', E = { ok: ['🟢', '¡VAS AL DÍA!', ''], warn: ['🟡', 'YA CASI', ''], bad: ['🚀', 'EN CAMINO', ''] }[est(yo)];
+        const sal = Math.round((Math.min(1, tanque(J, 'ges')) + Math.min(1, D.cal == null ? 0 : D.cal / 85) + Math.min(1, tanque(J, 'seg'))) / 3 * 100), seg5 = Math.max(1, Math.round(sal / 20));
+        const NV = sal >= 75 ? [1, 'Nave impecable', sal, '✨'] : sal >= 50 ? [2, 'Nave con rasguños', sal, '🔧'] : [3, 'Nave en taller', sal, '🛠️'];
         const fila = (n, p, cls) => `<div class="${cls} ${est(p)}"><span>${esc(n)}</span><div><i style="--w:${p}%"></i><em style="--w:${p}%">🚀</em></div><b>${p}%</b></div>`;
         let filas = fila(D.nombre, yo, 'yo'), pie = '';
         if (A) { const todos = A.rows.map(r => ({ r, p: pr(r.J) })).sort((a, b) => b.p - a.p), pos = todos.findIndex(x => x.r.s === slug) + 1, prom = Math.round(todos.reduce((a, x) => a + x.p, 0) / Math.max(1, todos.length));
             const mates = gg ? gg.m.map(r => ({ r, p: pr(r.J) })).sort((a, b) => b.p - a.p) : [];
-            filas = (mates.length ? mates.map(x => fila(x.r.D.nombre, x.r.s === slug ? yo : x.p, x.r.s === slug ? 'yo' : '')).join('') : filas) + fila('Todo el equipo', prom, 'eq');
+            filas = (mates.length ? mates.map(x => fila(x.r.D.nombre, x.r.s === slug ? yo : x.p, x.r.s === slug ? 'yo' : '')).join('') : filas);
             pie = `${pos ? `Vas #${pos} de ${todos.length} en producción.` : ''} ${gg ? `Tu gremio ${gg.g[1]}: ${mates.filter(x => x.p >= 75).length} de ${mates.length} van al día.` : ''}`; }
-        return `<div class="c12 ${est(yo)}"><div class="c12-st"><small>TU PRODUCCIÓN HOY</small><em>${E[0]}</em><b>${E[1]}</b><strong>${yo}%</strong><p>${E[2]}</p></div>
-            <div class="c12-ln"><small>${gg ? 'CARRERA DE TU GREMIO' : 'TU AVANCE'} <u>por alcanzar</u><u>cerca</u><u>al día</u></small>${filas}
-              <p>100 % = lo que deberías llevar hoy en matrículas y postulantes. ${pie}</p></div></div>`;
+        return `<div class="c12 ${est(yo)}"><div class="c12-st c15" title="Tramo = lo que llevas en matrículas y postulantes frente a lo que deberías llevar hoy. Estado de la nave = cómo van tus indicadores de Gestión, Atención y Seguimiento."><small>TU NAVE</small>
+              <div class="c15-top"><div class="c15-ship s${NV[0]}"><b>🚀</b>${NV[3] ? `<i>${NV[3]}</i>` : ''}</div><div class="c15-tx"><b>${E[1]}</b><span>${NV[1]}</span></div></div>
+              <div class="c15-sh s${NV[0]}"><span>ESTADO</span><div>${[0, 1, 2, 3, 4].map(i => `<i class="${i < seg5 ? 'on' : ''}"></i>`).join('')}</div></div>
+              <div class="c15-map"><em>🌍</em><div><i style="--w:${Math.min(100, yo)}%"></i><u style="--w:${Math.min(100, yo)}%">🚀</u></div><em>🪐</em></div>
+              <div class="c15-ft"><span>tramo <b>${yo}%</b></span><span>meta del mes</span></div></div>
+            <div class="c12-ln"><small>${gg ? 'CARRERA DE TU GREMIO' : 'TU AVANCE'} <u>en camino</u><u>ya casi</u><u>al día</u></small>${filas}
+              ${pie ? `<p>${pie}</p>` : ''}</div></div>`;
     }
     // ======== v13 (11/12/2026 07:40): evolución en línea, estrellas en vertical, ventana de premios, producción sin «mal», gremios por sede, encabezado equilibrado ========
     window.cabRows = () => ALL ? ALL.rows.map(r => ({ s: r.s, sede: r.sede, n: r.D.nombre, p: Math.round(r.J.pts), g: r.g })) : null;
@@ -1082,9 +1088,65 @@
             <div class="c13-nv">${NIVS.map((n, i) => `<div class="${i === lv ? 'yo' : i < lv ? 'ok' : ''}"><em>${n[1]}</em><b>${n[0]}</b><small>${i < 4 ? i + ' ★' : '3 ★ + meta'}</small></div>`).join('')}</div>
             <div class="c13-sec">🔥 CADA SEMANA</div><p class="c13-tx">Los ${TOPN} primeros del ranking atienden la <b>Cola TOP</b> la semana siguiente.</p>
             <div class="c13-sec">➕ CÓMO SUMAS PUNTOS</div>
-            <div class="c13-how"><span>🎓 Matrícula <b>+${XPW.mat}</b></span><span>📨 Postulante <b>+${XPW.pos}</b></span><span>📝 Preinscrito <b>+${XPW.pre}</b></span><span>⭐ Estrella <b>+${XPW.req}</b></span><span>🛡️ Punto de gremio <b>+${GXP}</b></span></div></div>`;
+            <div class="c13-how"><span>🎓 Matrícula <b>+${XPW.mat}</b></span><span>📨 Postulante <b>+${XPW.pos}</b></span><span>📝 Preinscrito <b>+${XPW.pre}</b></span><span>⭐ Estrella <b>+${XPW.req}</b></span><span>🛡️ Punto de gremio <b>+${GXP}</b></span></div>
+            <div class="c13-sec">📘 CÓMO SE JUEGA</div><p class="c13-tx"><b>1 · Estrellas:</b> ganas la de un frente al llegar a 75 % (Atención: calidad 75+). <b>2 · Puntos:</b> suman todo el mes y dan premios. <b>3 · Tarjetas:</b> 🟨 una regla en rojo es aviso; 🟥 la misma 2 semanas seguidas son 2 días sin chats BIDI; una semana limpia la borra.</p><a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Cartilla para imprimir</a></div>`;
         m.hidden = false;
     };
+    // ======== v14 (11/12/2026 08:00): ventana simple para TODOS los indicadores (título, gráfica comparativa o historial, 1 recomendación), informe de fortalezas, menos texto ========
+    INFO['PRE → POS'] = { a: 'Llama a tus preinscritos en 48 horas, con un gancho y una fecha de evaluación.', q: 'De tus preinscritos, cuántos llegan a postular.', ideal: 'La meta de tu ficha.', b: 'Tus preinscritos avanzan: cada matrícula te cuesta menos llamadas.', m: 'tus preinscritos se enfrían y el trabajo de esas llamadas se pierde.' };
+    ICN['PRE → POS'] = '➡️';
+    const SIASI = { 'Llamadas por día': 'llegan menos clientes a tu embudo y bajan tus matrículas del mes.', 'PRE diario': 'en 2 o 3 semanas te faltarán postulantes y matrículas.', 'Time out': 'pierdes llamadas que ya te tocaban y entra la tarjeta.', 'Fuera de cola': 'tus leads se enfrían o se los lleva otro, y entra la tarjeta.', 'Chats que preinscribe': 'tus chats se quedan en conversación y no suman al embudo.', 'Puntualidad': 'pierdes los primeros leads del turno, que son los más frescos.', 'Programa': 'tus clientes interesados se quedan sin próxima llamada.', 'Leads recientes': 'los leads nuevos se enfrían antes de que los llames.', 'Agenda con fecha': 'no sabrás a quién volver a llamar cada día.', 'Time to market': 'el cliente elige otra opción antes de preinscribirse contigo.' };
+    function indVal(D, k) {
+        const F = frentes(D), x = F.G.concat(F.S).find(i => i.n === k); if (x) return num(x.v);
+        const c = F.C.find(i => i.n === k); if (c) return num(c.v);
+        const a = F.A.find(i => i.n === k); if (a) return a.v;
+        if (k === 'Puntualidad') return F.punt ? num(F.punt.v) : null; if (k === 'Time to market') return F.ttm ? num(F.ttm.v) : null; if (k === 'Calidad promedio') return D.cal;
+        if (k === 'MATRÍCULAS') return D.mat || 0; const e = n => (D.emb.find(z => n.test(z.n)) || {}).v || 0; if (k === 'POSTULANTES') return e(/POSTUL/i); if (k === 'PREINSCRITOS') return e(/PREINS/i);
+        return null;
+    }
+    function c14Comp(k, vn, mn, low, e, uni) {
+        const r1 = x => (Math.round(x * 10) / 10).toLocaleString('es-PE') + uni, L = [['TÚ', vn, 'yo ' + e]];
+        let pie = '';
+        if (ALL) { const V = ALL.rows.map(r => ({ n: r.D.nombre, v: r.s === slug ? vn : indVal(r.D, k) })).filter(x => x.v != null && !isNaN(x.v));
+            if (V.length > 2) { const ord = V.slice().sort((a, b) => low ? a.v - b.v : b.v - a.v), prom = V.reduce((a, x) => a + x.v, 0) / V.length, pos = ord.findIndex(x => x.v === vn) + 1;
+                L.push(['EQUIPO', prom, 'eq'], ['MEJOR · ' + ord[0].n, ord[0].v, 'top']); pie = pos ? `Puesto <b>#${pos}</b> de ${V.length} en este indicador.` : ''; } }
+        const top = Math.max(mn || 0, ...L.map(x => x[1])) * 1.12 || 1, pm = mn ? mn / top * 100 : null;
+        return `<div class="c14-cmp ${low ? 'low' : ''}"><small>CÓMO VAS FRENTE AL EQUIPO${low ? ' · menos es mejor' : ''}</small>${L.map(x => `<div class="${x[2]}"><span>${esc(x[0])}</span><div><i style="--w:${Math.max(2, x[1] / top * 100)}%"></i>${pm != null ? `<u style="left:${pm}%"></u>` : ''}</div><b>${r1(x[1])}</b></div>`).join('')}${pm != null ? `<p><u></u> meta ${low ? 'hasta ' : ''}${r1(mn)}${pie ? ' · ' + pie : ''}</p>` : pie ? `<p>${pie}</p>` : ''}</div>`;
+    }
+    window.cabInfo = function (k, el) {
+        let I = INFO[k]; if (!I) return; if (I.alias) { k = I.alias; I = INFO[k]; }
+        const D = cache[slug] || {}, lns = el ? (el.innerText || '').split('\n').map(x => x.trim()).filter(Boolean) : [];
+        const val = (lns.find(x => /\d/.test(x) && !/meta|pts/i.test(x) && x.length < 14) || '').replace(/\s+/g, ' ');
+        const metaEl = (lns.find(x => /meta|\/\s*\d/i.test(x) && /\d/.test(x)) || '');
+        let vn = num(val), mn = num(metaEl.replace(/^[^\d≤]*/, '')); const uni = /%/.test(val) ? '%' : / d$/.test(val) ? ' d' : '';
+        if (/^(MATRÍCULAS|POSTULANTES|PREINSCRITOS)$/.test(k)) { vn = indVal(D, k); mn = k === 'MATRÍCULAS' ? D.meta : k === 'POSTULANTES' && D.meta ? D.meta * 2 : null; }
+        const low = /≤/.test(metaEl) || ['Time out', 'Fuera de cola', 'Time to market'].includes(k);
+        const stEl = el ? (['bad', 'warn', 'ok'].find(c => el.classList.contains(c)) || ['bad', 'warn', 'ok'].find(c => el.querySelector('.' + c))) : '';
+        const e = stEl || (vn != null && mn ? ((low ? vn <= mn : vn >= mn) ? 'ok' : 'warn') : '');
+        const ei = ETQ.findIndex(x => x[1] === k), corto = t => String(t || '').split(/(?<=\.)\s/)[0];
+        let graf = '';
+        if (ei >= 0 || k === 'Calidad promedio') { const H = historialCal(D).slice(-6); if (H.length > 1) graf = c13Linea(H, h => ei >= 0 ? h.e[ei] : h.sc); }
+        if (!graf && vn != null) graf = c14Comp(k, vn, mn, low, e, uni);
+        const CAB = { ok: ['💪', 'Es tu fortaleza'], warn: ['🟡', 'Estás cerca'], bad: ['🚨', 'Hoy te frena'], '': ['🧭', 'Así vas'] }[e];
+        const si = SIASI[k] || String(I.m || '').replace(/^[A-ZÁÉÍÓÚ]/, c => c.toLowerCase());
+        const msg = e === 'ok' ? `<div class="c11-go ok"><small>✅ SIGUE ASÍ</small><b>${esc(corto(I.b))}</b></div>` : `<div class="c11-go"><small>⚡ PARA MEJORARLO</small><b>${esc(I.a || corto(I.ideal))}</b></div>${e === 'bad' && si ? `<div class="c14-al"><em>⚠️</em><span><b>Si sigues a este ritmo:</b> ${esc(si)}</span></div>` : ''}`;
+        let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
+        m.innerHTML = `<div class="c5-card c11-card ${e}" role="dialog" aria-label="${esc(k)}"><button class="c5-x" aria-label="Cerrar">✕</button>
+            <header><span class="c11-ic">${ICN[k] || (ei >= 0 ? '🎧' : '📊')}</span><div><h3>${esc(/^[A-ZÁÉÍÓÚÑ]{4,}$/.test(k) ? k[0] + k.slice(1).toLowerCase() : k)}</h3><p>${esc(corto(I.q))}</p></div></header>
+            <div class="c11-st"><em>${CAB[0]}</em><div><b>${CAB[1]}</b></div>${val || vn != null ? `<strong>${esc(val || String(vn))}</strong>` : ''}</div>
+            ${graf}${msg}</div>`;
+        m.hidden = false;
+    };
+    function c14Informe(R3) {
+        const all = R3.flatMap(x => x[1].map(r => Object.assign({ fr: x[0] }, r))).filter(r => r.e !== 'na');
+        const ok = all.filter(r => r.e === 'ok').sort((a, b) => (b.f || 0) - (a.f || 0)).slice(0, 3), bad = all.filter(r => r.e === 'bad').sort((a, b) => (a.f || 0) - (b.f || 0)).concat(all.filter(r => r.e === 'warn').sort((a, b) => (a.f || 0) - (b.f || 0))).slice(0, 3);
+        const pf = R3.map(x => { const v = x[1].filter(r => r.e !== 'na'); return { n: x[0], ic: x[2], p: v.length ? v.filter(r => r.e === 'ok').length / v.length : 0 }; }).sort((a, b) => b.p - a.p);
+        const it = (r, c) => `<button type="button" class="c14-it ${c}"${INFO[r.n] ? ` data-info="${esc(r.n)}"` : ''}><span>${esc(r.n)}</span><b>${esc(r.v)}</b><small>meta ${esc(r.m)}</small></button>`;
+        return `<section class="c8-box c14-inf"><div class="c8-h">📋 TU INFORME <span>${all.filter(r => r.e === 'ok').length} de ${all.length} en verde</span></div>
+            <div class="c14-fr"><div class="up"><em>${pf[0].ic}</em><small>TU FUERTE</small><b>${esc(pf[0].n)}</b></div><div class="dn"><em>${pf[pf.length - 1].ic}</em><small>TU RETO</small><b>${esc(pf[pf.length - 1].n)}</b></div></div>
+            <div class="c14-t up">💪 Lo que haces bien</div>${ok.length ? ok.map(r => it(r, 'ok')).join('') : '<p class="c8-nt">Aún sin indicadores en verde: empieza por tu tarea crítica.</p>'}
+            <div class="c14-t dn">🎯 Dónde puedes subir</div>${bad.length ? bad.map(r => it(r, r.e)).join('') : '<p class="c8-nt">Nada pendiente: todo en verde. ¡Sigue así!</p>'}</section>`;
+    }
     function cabina8(D, F, J, T, mio, tot) {
         const A = ALL, st = estrellas(J), lv = nivA(st), NV = NIVS[lv], fm = x => Math.round(x).toLocaleString('es-PE');
         const me = A ? A.rows.find(r => r.s === slug) : null, gg = me ? A.grem.find(x => x.g[0] === me.g) : null;
@@ -1098,10 +1160,10 @@
         D._J8 = { pts8: pts, lv8: lv };
         const hero = `<section class="c8-hero c8-box">
             <div class="c8-me"><span class="c8-av" style="--c:${NV[2]}">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b><em>${esc(D.nombre)}${gg ? ` · ${gg.g[1]} Gremio ${gg.g[0]}` : ''}</em></div><div class="c13-stv" title="Estrellas ganadas esta semana">${st.map(s => `<span class="${s.ok ? 'ok' : ''}"><i>${s.ok ? '★' : '☆'}</i>${s.ic} ${esc(s.n)}</span>`).join('')}</div></div>
-            <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES · VIAJE</small><b>${fm(pts)}</b><span>${prox ? `próximo destino ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span><button type="button" class="c8-btn" onclick="cabPremios()">🎁 Ver premios</button></div>
+            <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES · VIAJE</small><b>${fm(pts)}</b><span>${prox ? `próximo destino ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span><button type="button" class="c8-btn" onclick="cabPremios()">🎁 Premios y reglas</button></div>
               <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i><em class="c8-rk8" style="left:${p(pts)}%">🚀</em>${PREMIOS.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div>
               <div class="c8-xl"><span><i class="ga"></i>tienes</span><span><i class="pr"></i>a tu ritmo al cierre: ${fm(proy)}</span></div></div>
-            <div class="c8-tj ${J.tarj}"><em>${TJ[0]}</em><div><b>${TJ[1]}</b><small>${TJ[2]}</small></div></div><p class="c13-sig">${esc(sig)}</p></section>`;
+            <div class="c8-tj ${J.tarj}"><em>${TJ[0]}</em><div><b>${TJ[1]}</b><small>${TJ[2]}</small></div></div></section>`;
         // ---- 3 frentes ----
         const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;
         const pc = v => v == null ? '—' : v + '%';
@@ -1112,9 +1174,9 @@
         const ORD = { bad: 0, warn: 1, ok: 2, na: 3 }; const frente = (s, rows, sub) => { rows = rows.slice().sort((a, b) => (ORD[a.e] == null ? 3 : ORD[a.e]) - (ORD[b.e] == null ? 3 : ORD[b.e])); const cnt = k => rows.filter(r => r.e === k).length; const val = s.k === 'ate' ? (D.cal == null ? 0 : D.cal) : Math.round(s.v * 100), g = rows.filter(r => r.e === 'ok').length, n = rows.filter(r => r.e !== 'na').length;
             return `<section class="c8-box c8-fr ${s.ok ? 'ok' : 'no'}"><header><em>${s.ic}</em><div><b>${esc(s.n.toUpperCase())}</b><small><b>${esc(sub.split('|')[0])}</b> · ${esc(sub.split('|')[1])}</small></div><span class="c13-ch">${cnt('bad') ? `<i class="b">${cnt('bad')} en rojo</i>` : ''}${cnt('warn') ? `<i class="w">${cnt('warn')} cerca</i>` : ''}${!cnt('bad') && !cnt('warn') ? '<i class="o">todo en verde</i>' : ''}</span><span class="c8-star">${s.ok ? '★' : '☆'}</span></header>
               <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u></u></div><b>${val}${s.k === 'ate' ? '' : '%'}</b></div>
-              <p class="c8-tx">${s.ok ? '⭐ Estrella ganada esta semana' : `Te faltan ${Math.max(1, 75 - val)} ${s.k === 'ate' ? 'puntos de calidad' : 'puntos'} para la estrella`} · ${g} de ${n} en verde</p>
+              <p class="c8-tx">${s.ok ? '⭐ Estrella ganada' : `Te faltan ${Math.max(1, 75 - val)} pts para la ★`}</p>
               <div class="c8-rows">${rows.map(row).join('')}</div>${s.k === 'ate' ? `<button class="c8-btn" onclick="cabTab('tec')">🎮 Técnicas de venta <b>${mio} de ${tot}</b> ▸</button>` : ''}
-              ${s.k === 'seg' && window.CAB_SEG && window.CAB_SEG.upd ? `<p class="c8-nt">Agenda con fecha: últimos 30 días, corte ${esc(window.CAB_SEG.upd)}.</p>` : ''}</section>`; };
+</section>`; };
         const sx = k => st.find(s => s.k === k);
         const fr = frente(sx('ges'), RG, 'Motores|cómo usas tu tiempo') + frente(sx('ate'), RA, 'Comunicaciones|cómo atiendes la llamada') + frente(sx('seg'), RS, 'Navegación|cómo avanzan tus clientes');
         // ---- resultados ----
@@ -1122,7 +1184,7 @@
         const resH = `<section class="c8-box c8-res"><div class="c8-h">🎓 RESULTADOS DEL MES <span>${st.dia ? '✅ al día' : 'por debajo del ritmo'}</span></div>
             ${res.map(r => { const f = r[3] ? Math.min(1, r[2] / r[3]) : (D.nec ? Math.min(1, (D.ritmo || 0) / (D.nec * 1.3)) : 0), mk = r[3] ? av : (D.nec ? 1 / 1.3 : null);
                 return `<div class="c8-rs"${INFO[r[1].toUpperCase()] ? ` data-info="${esc(r[1].toUpperCase())}"` : ''}><span>${r[0]} ${r[1]}</span><div><i style="width:${Math.round(f * 100)}%;background:${r[5]}"></i>${mk != null ? `<u style="left:${Math.round(mk * 100)}%"></u>` : ''}</div><b>${r[2]}${r[3] ? `<small> / ${r[3]}</small>` : ''}</b><em>+${fm(r[2] * r[4])} pts</em></div>`; }).join('')}
-            <p class="c8-nt">La raya blanca marca dónde deberías ir hoy. ${D.proy != null && D.meta ? `A tu ritmo cierras con <b>${D.proy}</b> matrículas de ${D.meta}.` : ''}${D.ritmo != null && D.nec != null ? ` Preinscritos: ${D.ritmo} por día, necesitas ${D.nec}.` : ''}</p></section>`;
+            <p class="c8-nt">Raya blanca = donde deberías ir hoy.${D.proy != null && D.meta ? ` A tu ritmo cierras con <b>${D.proy}</b> de ${D.meta} matrículas.` : ''}</p></section>`;
         // ---- ranking ----
         let rk = `<section class="c8-box c8-rk" id="c8Rk"><div class="c8-h">🏆 RANKING</div><p class="c3-okp">Calculando con las fichas de todo el equipo…</p></section>`;
         if (A) { const R = c8Rank(A), pos = R.findIndex(x => x.r.s === slug) + 1, dentro = pos && pos <= TOPN, grk = gg ? A.grem.indexOf(gg) + 1 : 0;
@@ -1131,21 +1193,21 @@
               <ol class="c8-pod">${R.slice(0, TOPN).map((x, i) => `<li class="${x.r.s === slug ? 'yo' : ''}"><em>${['🥇', '🥈', '🥉', '4', '5'][i]}</em><span>${esc(x.r.D.nombre)}</span><b>${'★'.repeat(x.n)}<s>${'★'.repeat(3 - x.n)}</s></b></li>`).join('')}</ol>
               ${gg ? `<div class="c11-mio"><header><b>${gg.g[1]} Tu gremio · ${esc(gg.g[2])}</b><span>${gg.total} de ${gg.max} puntos</span></header>${gremCeldas(gg, true)}</div>` : ''}
               <div class="c11-otr">${A.grem.filter(x => x !== gg).map(x => `<div title="${x.m.map(r => esc(r.D.nombre)).join(' · ')}"><span>${x.g[1]} ${esc(x.g[2])}</span>${gremCeldas(x, false)}<b>${x.total}</b></div>`).join('')}</div>
-              <p class="c8-nt">${gg ? `Tu gremio va #${grk} de 5 y te da <b>+${fm(bono)} pts</b>.` : ''} <a href="#" onclick="cabTab('liga');return false">Ver la liga completa ▸</a></p></section>`; }
+</section>`; }
         // ---- alertas ----
         const tj = J.TJ.filter(t => t.now);
         const al = `<section class="c8-box c8-al"><div class="c8-h">🚨 TAREAS CRÍTICAS <span>${TJ[0]} ${TJ[1]}</span></div>
-            <p class="c8-tx" style="margin:0 0 8px">Lo que sí o sí debes corregir, de lo más crítico a lo menos.</p>${proximo(D, F, J, st)}</section>`;
+            ${proximo(D, F, J, st)}</section>`;
         // ---- pantalla de abajo (pestañas de la v3) ----
         const tmp = document.createElement('div'); tmp.innerHTML = cabina3(D, F, J, T, mio, tot); const mfdEl = tmp.querySelector('.c3-mfd');
-        if (mfdEl) { const nav = mfdEl.querySelector('nav'), how = mfdEl.querySelector('[data-p="how"]'); if (how) how.innerHTML = c8Como(); mfdEl.querySelectorAll('[data-t="mis"],[data-p="mis"]').forEach(x => x.remove()); const bitP = mfdEl.querySelector('[data-p="bit"]'); if (bitP) bitP.innerHTML = bitSemana(D);
-            if (nav && !nav.querySelector('[data-t="gre"]')) { const b = document.createElement('button'); b.dataset.t = 'gre'; b.setAttribute('onclick', "cabTab('gre')"); b.textContent = '🛡️ Gremios'; nav.insertBefore(b, nav.querySelector('[data-t="how"]')); const pn = document.createElement('div'); pn.className = 'c3-pane'; pn.dataset.p = 'gre'; pn.hidden = true; pn.id = 'c4Gre'; pn.innerHTML = rankGremios(A); mfdEl.appendChild(pn); }
-            let tab = 'inf'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'inf'; } catch (e) {} if (tab === 'mis') tab = 'inf';
+        if (mfdEl) { const nav = mfdEl.querySelector('nav'), how = mfdEl.querySelector('[data-p="how"]'); if (how) how.innerHTML = c8Como(); ['mis', 'how', 'liga', 'inf', 'gre'].forEach(t => mfdEl.querySelectorAll('[data-t="' + t + '"],[data-p="' + t + '"]').forEach(x => x.remove())); const nb = mfdEl.querySelector('nav [data-t="bit"]'); if (nb && nav) nav.insertBefore(nb, nav.firstChild); const bitP = mfdEl.querySelector('[data-p="bit"]'); if (bitP) bitP.innerHTML = bitSemana(D);
+            // 11/12: sin pestaña Gremios (ya está arriba)
+            let tab = 'bit'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'bit'; } catch (e) {} if (!['bit', 'riv', 'tec'].includes(tab)) tab = 'bit';
             mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(pn => { pn.hidden = pn.dataset.p !== tab; }); }
         if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
         const sk = getSkin(), SK = SKINS.find(x => x[0] === sk);
-        const tabs = `<div class="c10-mode"><span>🚀 MISIÓN RACHA</span><small>Tu nave avanza con cada día cumplido · toca cualquier indicador para ver qué es y qué hacer</small></div>`;
-        return `${tabs}<div class="gq c8 sk-${sk}">${c9Strip(sk, D, F, J, st, A, gg)}${hero}${fr}${resH}${rk}${al}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
+        const tabs = `<div class="c10-mode"><span>🚀 MISIÓN RACHA</span><small>Toca cualquier indicador para ver cómo vas y qué hacer</small></div>`;
+        return `${tabs}<div class="gq c8 sk-${sk}">${c9Strip(sk, D, F, J, st, A, gg)}${hero}${fr}<div class="c14-col">${resH}${al}</div>${rk}${c14Informe([['Gestión', RG, '⚙️'], ['Atención', RA, '🎧'], ['Seguimiento', RS, '🔁']])}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
     }
     // Liga según la propuesta elegida (v4)
     window.cabLiga = async function () {
