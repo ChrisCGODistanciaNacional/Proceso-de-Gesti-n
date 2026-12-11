@@ -923,13 +923,13 @@
         return out;
     }
     function c9Strip(sk, D, F, J, st, A, gg) {
-        const fm = x => Math.round(x).toLocaleString('es-PE'), W = c9Dias(D);
+        const fm = x => Math.round(x).toLocaleString('es-PE'), W = Object.assign({ hoy: { n: 0, p: 0 } }, c18Dias(D));
         if (sk === 'A') {
             const fdc = D.q.FDC ? num(D.q.FDC.v) : null;
             const M = [['📞', '', Math.min(1, W.hoy.n / 130), W.hoy.n + ' de 130 llamadas'], ['✅', '', Math.min(1, W.hoy.p / 3), W.hoy.p + ' de 3 con interés'], ['🚶', '', fdc == null ? 0 : fdc <= 20 ? 1 : 0, (fdc == null ? '—' : fdc + '%') + ' fuera de cola']];
             return `<section class="c9-strip"><div class="c13-rr">
-              <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos con los propulsores encendidos (130+ llamadas)</small></div>
-              <div class="c9-path"><small>RUTA DE LA SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.hoy && d.e !== 'ok' ? '<b>🚀</b>' : d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : '🪐'}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Propulsores a tope! No cortes la racha hoy.' : 'Cada día con 130+ llamadas enciende un propulsor.'}</p></div></div>
+              <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos en verde: llamadas, fuera de cola y time out en regla</small></div>
+              <div class="c9-path"><small>RUTA DE LA SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.e === 'ok' ? 'Día en verde' : d.e === 'low' ? 'Día en rojo: falló alguna de las 3 reglas' : ''}"><i>${d.hoy && d.e !== 'ok' ? '<b>🚀</b>' : d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : '🪐'}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Propulsores a tope! No cortes la racha hoy.' : 'Cada día en verde enciende un propulsor.'}</p></div></div>
               ${c16Carrera(D, J, A, gg)}</section>`;
         }
         if (sk === 'B') {
@@ -1081,14 +1081,14 @@
         let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
         const top = PREMIOS[PREMIOS.length - 1][0];
         m.innerHTML = `<div class="c5-card c11-card c13-pr" role="dialog" aria-label="Premios"><button class="c5-x" aria-label="Cerrar">✕</button>
-            <header><span class="c11-ic">🎁</span><div><h3>Premios y niveles</h3><p>Tienes <b>${fm(pts)} puntos</b> este mes y eres <b>${NIVS[lv][1]} ${NIVS[lv][0]}</b> esta semana.</p></div></header>
+            <header><span class="c11-ic">🎁</span><div><h3>Premios y puntos</h3><p>Tienes <b>${fm(pts)} puntos</b> este mes.</p></div></header>
+            <div class="c13-sec">➕ ASÍ SUMAS PUNTOS</div>
+            <div class="c18-pts"><div><em>🎓</em><b>+${XPW.mat}</b><span>matrícula</span></div><div><em>📨</em><b>+${XPW.pos}</b><span>postulante</span></div><div><em>📝</em><b>+${XPW.pre}</b><span>preinscrito</span></div><div><em>⭐</em><b>+${XPW.req}</b><span>estrella de la semana</span></div><div><em>🛡️</em><b>+${GXP}</b><span>punto de tu gremio</span></div></div>
             <div class="c13-sec">🏆 PREMIOS · cada semana y por puntos del mes</div>
             <div class="c13-pl"><div class="top"><em>🔥</em><div><b>Entrar a la Cola TOP</b><span style="background:none;height:auto;font-size:11px;color:#aab5d0;margin-top:2px">cada semana · la mejor base para llamar</span></div><strong>Top ${TOPN}<small>del ranking</small></strong></div>${PREMIOS.map(q => { const ok = pts >= q[0]; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])}</b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small>${ok ? '✓ ganado' : 'te faltan ' + fm(q[0] - pts)}</small></strong></div>`; }).join('')}</div>
-            <div class="c13-sec">⭐ NIVEL DE LA SEMANA · por estrellas</div>
-            <div class="c13-nv">${NIVS.map((n, i) => `<div class="${i === lv ? 'yo' : i < lv ? 'ok' : ''}"><em>${n[1]}</em><b>${n[0]}</b><small>${i < 4 ? i + ' ★' : '3 ★ + meta'}</small></div>`).join('')}</div>
-            <div class="c13-sec">➕ CÓMO SUMAS PUNTOS</div>
-            <div class="c13-how"><span>🎓 Matrícula <b>+${XPW.mat}</b></span><span>📨 Postulante <b>+${XPW.pos}</b></span><span>📝 Preinscrito <b>+${XPW.pre}</b></span><span>⭐ Estrella <b>+${XPW.req}</b></span><span>🛡️ Punto de gremio <b>+${GXP}</b></span></div>
-            <div class="c13-sec">📘 CÓMO SE JUEGA</div><p class="c13-tx"><b>1 · Estrellas:</b> ganas la de un frente al llegar a 75 % (Atención: calidad 75+). <b>2 · Puntos:</b> suman todo el mes y dan premios. <b>3 · Tarjetas:</b> 🟨 una regla en rojo es aviso; 🟥 la misma 2 semanas seguidas son 2 días sin chats BIDI; una semana limpia la borra.</p><a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Cartilla para imprimir</a></div>`;
+            <div class="c13-sec">📘 EL JUEGO EN 3 IDEAS</div>
+            <div class="c18-como"><div><em>🏆</em><b>Puntos = premios</b>Todo lo que logras en el mes suma puntos. Con puntos ganas los premios.</div><div><em>⭐</em><b>Estrellas = cómo trabajas</b>Hay 3: Gestión, Atención y Seguimiento. Cada una que ganas en la semana te da +${XPW.req} puntos.</div><div><em>🚦</em><b>Piloto = tu semana</b>Llamadas, fuera de cola y time out. Verde: en orden. Naranja: corrige. Rojo: se cierra la semana.</div></div>
+            <a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Cartilla para imprimir</a></div>`;
         m.hidden = false;
     };
     // ======== v14 (11/12/2026 08:00): ventana simple para TODOS los indicadores (título, gráfica comparativa o historial, 1 recomendación), informe de fortalezas, menos texto ========
@@ -1224,6 +1224,29 @@
             <div class="c11-why"><em>💡</em><span>${bon ? 'Ya tienen bono de equipo.' : 'Si todos ganan la misma estrella, el gremio suma <b>+1 extra</b>.'} Cada punto del gremio da <b>+${GXP} pts</b> a cada integrante.</span></div></div>`;
         m.hidden = false;
     };
+    // ======== v18 (11/12/2026 08:40): racha = días seguidos en verde (misma regla de la Bitácora) · ficha de técnica como en Propuesta de Valor · premios más claros ========
+    function c18Dias(D) {
+        const P = window.CAB_PIL || {}, R = Object.assign({ ll: 130, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug], hoy = new Date(), out = { sem: [], racha: 0 };
+        const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), dia = n => new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + n);
+        const ev = d => { const x = a && a.d[iso(d)]; if (!x || !(x.ll >= 10)) return null; const w = (d.getDay() + 6) % 7, toP = x.to == null ? null : 100 * x.to / x.ll; return !(x.ll < (w < 5 ? R.ll : R.llf) || (x.fc != null && x.fc > R.fc) || (toP != null && toP > R.to)); };
+        const dow = (hoy.getDay() + 6) % 7;
+        for (let i = 0; i < 7; i++) { const d = dia(i - dow), e = ev(d); out.sem.push({ l: ['L', 'M', 'M', 'J', 'V', 'S', 'D'][i], e: i > dow ? 'fut' : e == null ? (i === dow ? 'hoy' : 'off') : e ? 'ok' : 'low', hoy: i === dow }); }
+        for (let n = 0; n > -45; n--) { const e = ev(dia(n)); if (e == null) continue; if (e) out.racha++; else break; }
+        return out;
+    }
+    window.cabTec = async function (t) {
+        if (!TECI) { try { const r = await fetch('juego/tecnicas_info.json?v=' + Date.now(), { cache: 'no-store' }); TECI = r.ok ? (await r.json()).t : {}; } catch (e) { TECI = {}; } }
+        const k = String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(), X = TECI[k]; if (!X) return;
+        let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
+        const ic = (X.t.match(/^\S+/) || ['🎮'])[0], nom = X.t.replace(/^\S+\s*/, ''), yo = (cache[slug] || {}).nombre || 'Asesor', hl = s => esc(s).replace(/\*([^*]+)\*/g, '<mark>$1</mark>');
+        m.innerHTML = `<div class="c18-tec" role="dialog" aria-label="${esc(nom)}"><div class="c18-top"><b>🎬 Cómo se usa</b><button class="c5-x" aria-label="Cerrar">✕</button></div>
+          <div class="c18-bd">${X.p ? `<span class="c18-paso">${esc(X.p)}</span>` : ''}<h3>${esc(ic)} ${esc(nom)}</h3><p class="c18-q">${esc(X.q)}</p>
+            ${X.c ? `<div class="c18-cu"><em>⏱️</em><div><small>CUÁNDO USARLA</small>${esc(X.c)}</div></div>` : ''}
+            <div class="c18-3">${X.f ? `<div class="fr"><em>💬</em><small>LA FRASE</small><b>«${esc(X.f)}»</b></div>` : ''}${X.tono ? `<div><em>🎙️</em><small>EL TONO</small><span>${esc(X.tono)}</span></div>` : ''}${X.forma ? `<div><em>🧩</em><small>LA FORMA</small><span>${esc(X.forma)}</span></div>` : ''}</div>
+            ${(X.dlg || []).length ? `<div class="c18-sec">📞 ASÍ SUENA EN LA LLAMADA</div><div class="c18-chat">${X.dlg.map(d => `<div class="${d[0] === 'a' ? 'a' : 'c'}"><small>${d[0] === 'a' ? esc(yo) : 'Cliente'}</small>${hl(d[1])}</div>`).join('')}</div><p class="c18-nt"><mark>Resaltado</mark> = donde está el truco</p>` : (X.ej || []).length ? `<div class="c18-sec">🗣️ EJEMPLOS</div><div class="c18-chat">${X.ej.map(e => `<div class="a"><small>${esc(yo)}</small>${esc(e)}</div>`).join('')}</div>` : ''}
+            <div class="c18-2">${X.s ? `<div class="ok"><b>✅ Funcionó si…</b><span>${esc(X.s)}</span></div>` : ''}${(X.err || []).length ? `<div class="no"><b>🚫 Evita</b>${X.err.map(e => `<span>• ${esc(e)}</span>`).join('')}</div>` : ''}</div></div></div>`;
+        m.hidden = false;
+    };
     function cabina8(D, F, J, T, mio, tot) {
         const A = ALL, st = estrellas(J), lv = nivA(st), NV = NIVS[lv], fm = x => Math.round(x).toLocaleString('es-PE');
         const me = A ? A.rows.find(r => r.s === slug) : null, gg = me ? A.grem.find(x => x.g[0] === me.g) : null;
@@ -1285,7 +1308,7 @@
         if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
         const sk = getSkin(), SK = SKINS.find(x => x[0] === sk);
         const tabs = `<div class="c10-mode"><span>🚀 MISIÓN RACHA</span><small>Toca cualquier indicador para ver cómo vas y qué hacer</small></div>`;
-        return `${tabs}<div class="gq c8 sk-${sk}">${c9Strip(sk, D, F, J, st, A, gg)}${hero}${fr}<div class="c14-col">${resH}${al}</div>${rk}${c14Informe([['Gestión', RG, '⚙️'], ['Atención', RA, '🎧'], ['Seguimiento', RS, '🔁']])}${mfdEl ? mfdEl.outerHTML : ''}</div>`;
+        return `${tabs}<div class="gq c8 sk-${sk}">${c9Strip(sk, D, F, J, st, A, gg)}${hero}${fr}${mfdEl ? mfdEl.outerHTML : ''}<div class="c14-col">${resH}${al}</div>${rk}${c14Informe([['Gestión', RG, '⚙️'], ['Atención', RA, '🎧'], ['Seguimiento', RS, '🔁']])}</div>`;
     }
     // Liga según la propuesta elegida (v4)
     window.cabLiga = async function () {
