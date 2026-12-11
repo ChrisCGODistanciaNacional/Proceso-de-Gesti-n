@@ -926,10 +926,10 @@
         const fm = x => Math.round(x).toLocaleString('es-PE'), W = c9Dias(D);
         if (sk === 'A') {
             const fdc = D.q.FDC ? num(D.q.FDC.v) : null;
-            const M = [['📞', '130 llamadas hoy', Math.min(1, W.hoy.n / 130), W.hoy.n + ' / 130'], ['✅', '3 clientes con interés hoy', Math.min(1, W.hoy.p / 3), W.hoy.p + ' / 3'], ['🚶', 'Fuera de cola hasta 20 %', fdc == null ? 0 : fdc <= 20 ? 1 : Math.max(0, 1 - (fdc - 20) / 30), fdc == null ? '—' : fdc + '%']];
-            return `<section class="c9-strip">
+            const M = [['📞', '', Math.min(1, W.hoy.n / 130), W.hoy.n + ' de 130 llamadas'], ['✅', '', Math.min(1, W.hoy.p / 3), W.hoy.p + ' de 3 con interés'], ['🚶', '', fdc == null ? 0 : fdc <= 20 ? 1 : 0, (fdc == null ? '—' : fdc + '%') + ' fuera de cola']];
+            return `<section class="c9-strip"><div class="c13-rr">
               <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos con los propulsores encendidos (130+ llamadas)</small></div>
-              <div class="c9-path"><small>RUTA DE LA SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.hoy && d.e !== 'ok' ? '<b>🚀</b>' : d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : '🪐'}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Propulsores a tope! No cortes la racha hoy.' : 'Cada día con 130+ llamadas enciende un propulsor.'}</p></div>
+              <div class="c9-path"><small>RUTA DE LA SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.hoy && d.e !== 'ok' ? '<b>🚀</b>' : d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : '🪐'}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Propulsores a tope! No cortes la racha hoy.' : 'Cada día con 130+ llamadas enciende un propulsor.'}</p></div><div class="c13-hoy"><small>HOY</small>${M.map(x => `<span class="${x[2] >= 1 ? 'ok' : ''}">${x[0]} <b>${x[3]}</b></span>`).join('')}</div></div>
               ${c12Prod(D, J, A, gg)}</section>`;
         }
         if (sk === 'B') {
@@ -976,7 +976,7 @@
         }
         let hist = '';
         const ei = ETQ.findIndex(x => x[1] === k);
-        if (ei >= 0 || k === 'Calidad promedio') { const H = historialCal(D).slice(-5); if (H.length) hist = `<div class="c5-mh2">Tus últimas evaluaciones</div><div class="c5-hist">${H.map(h => { const v = ei >= 0 ? h.e[ei] : h.sc; return `<div class="${v == null ? 'na' : v >= 85 ? 'ok' : v >= 75 ? 'warn' : 'bad'}"><i style="height:${Math.max(4, v || 0)}%"></i><b>${v == null ? '—' : v}</b><small>${esc(h.f)}</small></div>`; }).join('')}</div>`; }
+        if (ei >= 0 || k === 'Calidad promedio') { const H = historialCal(D).slice(-6); if (H.length) hist = c13Linea(H, h => ei >= 0 ? h.e[ei] : h.sc); }
         const corto = t => String(t || '').split(/(?<=\.)\s/)[0];
         const CAB = { ok: ['💪', 'Es tu fortaleza', 'Sigue así'], warn: ['🟡', 'Estás cerca', 'Un empujón y lo logras'], bad: ['🚨', 'Hoy te está frenando', 'Se arregla con una jugada'], '': ['🧭', 'Así vas', ''] }[e];
         const amigo = e !== 'ok' ? fuerte(k) : '';
@@ -1012,7 +1012,7 @@
     function rankGremios(A) {
         if (!A) return '<p class="c3-okp">Calculando gremios…</p>';
         const me = A.rows.find(r => r.s === slug);
-        return `<div class="c11-grs">${A.grem.map((x, i) => `<div class="${me && x.g[0] === me.g ? 'yo' : ''}" style="--gc:${x.g[3]}"><header><em>${['🥇', '🥈', '🥉', '4', '5'][i]}</em><b>${x.g[1]} ${esc(x.g[2])}</b><span>${x.total}<small> de ${x.max} puntos</small></span></header>${gremCeldas(x, true)}</div>`).join('')}</div>
+        return `<div class="c11-grs">${A.grem.map((x, i) => `<div class="${me && x.g[0] === me.g ? 'yo' : ''}" style="--gc:${x.g[3]}"><header><em>${['🥇', '🥈', '🥉', '4', '5'][i]}</em><b>${x.g[1]} ${esc(x.g[2])}</b>${x.m[0] && x.m.every(r => r.sede === x.m[0].sede) ? `<u class="${esc(x.m[0].sede)}">${esc(x.m[0].sede)}</u>` : ''}<span>${x.total}<small> de ${x.max} puntos</small></span></header>${gremCeldas(x, true)}</div>`).join('')}</div>
           <p class="c3-sub">Cada celda es 1 punto del gremio y lleva el color de quien lo aportó. «+» es el bono cuando todos ganan la misma estrella. ${A.fijo ? 'Gremios fijos del mes.' : 'Gremios propuestos: repartidos para que queden parejos (HYO y MIR mezclados).'}</p>`;
     }
     // Bitácora de la semana: cada día como en el simulador (llamadas, fuera de cola, time out, piloto) + acumulado
@@ -1044,17 +1044,47 @@
     INFO['PRE diario'] = INFO['Ritmo de PRE']; QK['PRE diario'] = 'RIT'; ICN['PRE diario'] = '📝';
     function c12Prod(D, J, A, gg) {
         const pr = j => Math.round(Math.max(0, Math.min(1, tanque(j, 'mot'))) * 100), yo = pr(J);
-        const est = p => p >= 75 ? 'ok' : p >= 50 ? 'warn' : 'bad', E = { ok: ['🟢', 'BIEN', 'Vas al día con tu producción.'], warn: ['🟡', 'MÁS O MENOS', 'Estás cerca: un empujón y te pones al día.'], bad: ['🔴', 'MAL', 'Estás lejos de lo que deberías llevar hoy.'] }[est(yo)];
+        const est = p => p >= 75 ? 'ok' : p >= 50 ? 'warn' : 'bad', E = { ok: ['🟢', 'AL DÍA', 'Vas al día con tu producción.'], warn: ['🟡', 'CERCA', 'Un empujón y te pones al día.'], bad: ['🟠', 'POR ALCANZAR', 'Aún hay camino: empieza por tu tarea crítica.'] }[est(yo)];
         const fila = (n, p, cls) => `<div class="${cls} ${est(p)}"><span>${esc(n)}</span><div><i style="--w:${p}%"></i><em style="--w:${p}%">🚀</em></div><b>${p}%</b></div>`;
         let filas = fila(D.nombre, yo, 'yo'), pie = '';
         if (A) { const todos = A.rows.map(r => ({ r, p: pr(r.J) })).sort((a, b) => b.p - a.p), pos = todos.findIndex(x => x.r.s === slug) + 1, prom = Math.round(todos.reduce((a, x) => a + x.p, 0) / Math.max(1, todos.length));
             const mates = gg ? gg.m.map(r => ({ r, p: pr(r.J) })).sort((a, b) => b.p - a.p) : [];
             filas = (mates.length ? mates.map(x => fila(x.r.D.nombre, x.r.s === slug ? yo : x.p, x.r.s === slug ? 'yo' : '')).join('') : filas) + fila('Todo el equipo', prom, 'eq');
-            pie = `${pos ? `Vas #${pos} de ${todos.length} en producción.` : ''} ${gg ? `Tu gremio ${gg.g[1]}: ${mates.filter(x => x.p >= 75).length} de ${mates.length} van bien.` : ''}`; }
+            pie = `${pos ? `Vas #${pos} de ${todos.length} en producción.` : ''} ${gg ? `Tu gremio ${gg.g[1]}: ${mates.filter(x => x.p >= 75).length} de ${mates.length} van al día.` : ''}`; }
         return `<div class="c12 ${est(yo)}"><div class="c12-st"><small>TU PRODUCCIÓN HOY</small><em>${E[0]}</em><b>${E[1]}</b><strong>${yo}%</strong><p>${E[2]}</p></div>
-            <div class="c12-ln"><small>${gg ? 'CARRERA DE TU GREMIO' : 'TU AVANCE'} <u>mal</u><u>más o menos</u><u>bien</u></small>${filas}
+            <div class="c12-ln"><small>${gg ? 'CARRERA DE TU GREMIO' : 'TU AVANCE'} <u>por alcanzar</u><u>cerca</u><u>al día</u></small>${filas}
               <p>100 % = lo que deberías llevar hoy en matrículas y postulantes. ${pie}</p></div></div>`;
     }
+    // ======== v13 (11/12/2026 07:40): evolución en línea, estrellas en vertical, ventana de premios, producción sin «mal», gremios por sede, encabezado equilibrado ========
+    window.cabRows = () => ALL ? ALL.rows.map(r => ({ s: r.s, sede: r.sede, n: r.D.nombre, p: Math.round(r.J.pts), g: r.g })) : null;
+    function c13Linea(H, pick) {
+        const P = H.map(h => ({ v: pick(h), f: h.f })).filter(x => x.v != null); if (!P.length) return '';
+        const W = 320, Hh = 146, x0 = 26, x1 = W - 16, y0 = 20, y1 = Hh - 44, lo = Math.min(50, ...P.map(p => p.v)) - 4, hi = 100;
+        const X = i => P.length === 1 ? (x0 + x1) / 2 : x0 + (x1 - x0) * i / (P.length - 1), Y = v => y1 - (y1 - y0) * (v - lo) / (hi - lo);
+        const fch = f => { const d = f instanceof Date ? f : new Date(f); return isNaN(d) ? String(f || '').slice(0, 5) : String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0'); };
+        const col = v => v >= 85 ? '#3ecf8e' : v >= 75 ? '#f5b83d' : '#ff6b6b', pts = P.map((p, i) => X(i).toFixed(1) + ',' + Y(p.v).toFixed(1)).join(' ');
+        const dif = P.length > 1 ? P[P.length - 1].v - P[0].v : 0;
+        return `<div class="c13-ev"><div class="c13-eh"><small>TU EVOLUCIÓN · últimas ${P.length} evaluaciones</small>${P.length > 1 ? `<b class="${dif > 0 ? 'up' : dif < 0 ? 'dn' : ''}">${dif > 0 ? '▲ +' + dif : dif < 0 ? '▼ ' + dif : '= igual'} pts</b>` : ''}</div>
+          <svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Evolución de tus evaluaciones"><rect x="${x0 - 8}" y="${Y(100).toFixed(1)}" width="${x1 - x0 + 16}" height="${(Y(85) - Y(100)).toFixed(1)}" fill="rgba(62,207,142,.12)" rx="4"/>
+            <line x1="${x0 - 8}" x2="${x1 + 8}" y1="${Y(85).toFixed(1)}" y2="${Y(85).toFixed(1)}" stroke="#ffc94a" stroke-width="1.4" stroke-dasharray="4 4"/><text x="${x0 - 8}" y="${Hh - 22}" text-anchor="start" class="mt">- - META 85</text>
+            ${P.length > 1 ? `<polyline points="${pts}" fill="none" stroke="#7fe3ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="ln" pathLength="1"/>` : ''}
+            ${P.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === P.length - 1 ? 6 : 4.5}" fill="${col(p.v)}" stroke="#0b1226" stroke-width="2"/><text x="${X(i).toFixed(1)}" y="${(Y(p.v) - 10).toFixed(1)}" text-anchor="middle" class="vl">${p.v}</text><text x="${X(i).toFixed(1)}" y="${Hh - 6}" text-anchor="middle" class="fc">${fch(p.f)}</text>`).join('')}</svg></div>`;
+    }
+    window.cabPremios = function () {
+        const D = cache[slug]; if (!D) return; const J = D._J8 || {}, pts = J.pts8 || 0, lv = J.lv8 || 0, fm = x => Math.round(x).toLocaleString('es-PE');
+        let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
+        const top = PREMIOS[PREMIOS.length - 1][0];
+        m.innerHTML = `<div class="c5-card c11-card c13-pr" role="dialog" aria-label="Premios"><button class="c5-x" aria-label="Cerrar">✕</button>
+            <header><span class="c11-ic">🎁</span><div><h3>Premios y niveles</h3><p>Tienes <b>${fm(pts)} puntos</b> este mes y eres <b>${NIVS[lv][1]} ${NIVS[lv][0]}</b> esta semana.</p></div></header>
+            <div class="c13-sec">🏆 PREMIOS DEL MES · por puntos</div>
+            <div class="c13-pl">${PREMIOS.map(q => { const ok = pts >= q[0]; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])}</b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small>${ok ? '✓ ganado' : 'te faltan ' + fm(q[0] - pts)}</small></strong></div>`; }).join('')}</div>
+            <div class="c13-sec">⭐ NIVEL DE LA SEMANA · por estrellas</div>
+            <div class="c13-nv">${NIVS.map((n, i) => `<div class="${i === lv ? 'yo' : i < lv ? 'ok' : ''}"><em>${n[1]}</em><b>${n[0]}</b><small>${i < 4 ? i + ' ★' : '3 ★ + meta'}</small></div>`).join('')}</div>
+            <div class="c13-sec">🔥 CADA SEMANA</div><p class="c13-tx">Los ${TOPN} primeros del ranking atienden la <b>Cola TOP</b> la semana siguiente.</p>
+            <div class="c13-sec">➕ CÓMO SUMAS PUNTOS</div>
+            <div class="c13-how"><span>🎓 Matrícula <b>+${XPW.mat}</b></span><span>📨 Postulante <b>+${XPW.pos}</b></span><span>📝 Preinscrito <b>+${XPW.pre}</b></span><span>⭐ Estrella <b>+${XPW.req}</b></span><span>🛡️ Punto de gremio <b>+${GXP}</b></span></div></div>`;
+        m.hidden = false;
+    };
     function cabina8(D, F, J, T, mio, tot) {
         const A = ALL, st = estrellas(J), lv = nivA(st), NV = NIVS[lv], fm = x => Math.round(x).toLocaleString('es-PE');
         const me = A ? A.rows.find(r => r.s === slug) : null, gg = me ? A.grem.find(x => x.g[0] === me.g) : null;
@@ -1065,22 +1095,22 @@
         // ---- pantalla principal ----
         const top = Math.max(PREMIOS[PREMIOS.length - 1][0] * 1.06, proy), p = x => Math.min(100, x / top * 100), prox = PREMIOS.find(q => q[0] > pts), entreg = (window.CAB_PREM[slug] || []);
         const TJ = { verde: ['🟩', 'Juego limpio', 'Tus 3 reglas están en orden.'], amarilla: ['🟨', 'Tarjeta amarilla', 'Corrige esta semana y se borra.'], roja: ['🟥', 'Tarjeta roja', 'Si la semana cierra así: 2 días sin chats BIDI.'] }[J.tarj];
+        D._J8 = { pts8: pts, lv8: lv };
         const hero = `<section class="c8-hero c8-box">
-            <div class="c8-me"><span class="c8-av" style="--c:${NV[2]}">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b><em>${esc(D.nombre)}${gg ? ` · ${gg.g[1]} Gremio ${gg.g[0]}` : ''}</em></div></div>
-            <div class="c8-st">${st.map(s => `<div class="${s.ok ? 'ok' : 'no'}"><em>${s.ok ? '★' : '☆'}</em><span>${s.ic} ${esc(s.n)}</span></div>`).join('')}<p>${esc(sig)}</p></div>
-            <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES · VIAJE</small><b>${fm(pts)}</b><span>${prox ? `próximo destino ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span></div>
+            <div class="c8-me"><span class="c8-av" style="--c:${NV[2]}">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b><em>${esc(D.nombre)}${gg ? ` · ${gg.g[1]} Gremio ${gg.g[0]}` : ''}</em></div><div class="c13-stv" title="Estrellas ganadas esta semana">${st.map(s => `<span class="${s.ok ? 'ok' : ''}"><i>${s.ok ? '★' : '☆'}</i>${s.ic} ${esc(s.n)}</span>`).join('')}</div></div>
+            <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES · VIAJE</small><b>${fm(pts)}</b><span>${prox ? `próximo destino ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span><button type="button" class="c8-btn" onclick="cabPremios()">🎁 Ver premios</button></div>
               <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i><em class="c8-rk8" style="left:${p(pts)}%">🚀</em>${PREMIOS.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div>
               <div class="c8-xl"><span><i class="ga"></i>tienes</span><span><i class="pr"></i>a tu ritmo al cierre: ${fm(proy)}</span></div></div>
-            <div class="c8-tj ${J.tarj}"><em>${TJ[0]}</em><div><b>${TJ[1]}</b><small>${TJ[2]}</small></div></div></section>`;
+            <div class="c8-tj ${J.tarj}"><em>${TJ[0]}</em><div><b>${TJ[1]}</b><small>${TJ[2]}</small></div></div><p class="c13-sig">${esc(sig)}</p></section>`;
         // ---- 3 frentes ----
-        const row = x => `<button type="button" class="c8-r ${x.e}"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;
+        const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;
         const pc = v => v == null ? '—' : v + '%';
         const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
-        const RG = F.G.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e })).concat(F.punt ? [{ n: 'Puntualidad', v: F.punt.v, m: '95%', e: F.punt.e }] : []);
-        const RA = F.A.map(a => ({ n: a.n, v: pc(a.v), m: '85%', e: a.e })); // 11/12: sin «Calidad promedio» (ya está en la barra del frente)
-        const RS = F.S.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e })).concat(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e }] : [], F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e })));
-        const frente = (s, rows, sub) => { const val = s.k === 'ate' ? (D.cal == null ? 0 : D.cal) : Math.round(s.v * 100), g = rows.filter(r => r.e === 'ok').length, n = rows.filter(r => r.e !== 'na').length;
-            return `<section class="c8-box c8-fr ${s.ok ? 'ok' : 'no'}"><header><em>${s.ic}</em><div><b>${esc(s.n.toUpperCase())}</b><small><b>${esc(sub.split('|')[0])}</b> · ${esc(sub.split('|')[1])}</small></div><span class="c8-star">${s.ok ? '★' : '☆'}</span></header>
+        const RG = F.G.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e, f: x.f })).concat(F.punt ? [{ n: 'Puntualidad', v: F.punt.v, m: '95%', e: F.punt.e, f: (num(F.punt.v) || 0) / 95 }] : []);
+        const RA = F.A.map(a => ({ n: a.n, v: pc(a.v), m: '85%', e: a.e, f: (a.v || 0) / 85 })); // 11/12: sin «Calidad promedio» (ya está en la barra del frente)
+        const RS = F.S.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e, f: x.f })).concat(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e, f: F.ttm.v ? F.ttm.m / F.ttm.v : 1 }] : [], F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e, f: c.m ? c.v / c.m : 0 })));
+        const ORD = { bad: 0, warn: 1, ok: 2, na: 3 }; const frente = (s, rows, sub) => { rows = rows.slice().sort((a, b) => (ORD[a.e] == null ? 3 : ORD[a.e]) - (ORD[b.e] == null ? 3 : ORD[b.e])); const cnt = k => rows.filter(r => r.e === k).length; const val = s.k === 'ate' ? (D.cal == null ? 0 : D.cal) : Math.round(s.v * 100), g = rows.filter(r => r.e === 'ok').length, n = rows.filter(r => r.e !== 'na').length;
+            return `<section class="c8-box c8-fr ${s.ok ? 'ok' : 'no'}"><header><em>${s.ic}</em><div><b>${esc(s.n.toUpperCase())}</b><small><b>${esc(sub.split('|')[0])}</b> · ${esc(sub.split('|')[1])}</small></div><span class="c13-ch">${cnt('bad') ? `<i class="b">${cnt('bad')} en rojo</i>` : ''}${cnt('warn') ? `<i class="w">${cnt('warn')} cerca</i>` : ''}${!cnt('bad') && !cnt('warn') ? '<i class="o">todo en verde</i>' : ''}</span><span class="c8-star">${s.ok ? '★' : '☆'}</span></header>
               <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u></u></div><b>${val}${s.k === 'ate' ? '' : '%'}</b></div>
               <p class="c8-tx">${s.ok ? '⭐ Estrella ganada esta semana' : `Te faltan ${Math.max(1, 75 - val)} ${s.k === 'ate' ? 'puntos de calidad' : 'puntos'} para la estrella`} · ${g} de ${n} en verde</p>
               <div class="c8-rows">${rows.map(row).join('')}</div>${s.k === 'ate' ? `<button class="c8-btn" onclick="cabTab('tec')">🎮 Técnicas de venta <b>${mio} de ${tot}</b> ▸</button>` : ''}
@@ -1108,9 +1138,9 @@
             <p class="c8-tx" style="margin:0 0 8px">Lo que sí o sí debes corregir, de lo más crítico a lo menos.</p>${proximo(D, F, J, st)}</section>`;
         // ---- pantalla de abajo (pestañas de la v3) ----
         const tmp = document.createElement('div'); tmp.innerHTML = cabina3(D, F, J, T, mio, tot); const mfdEl = tmp.querySelector('.c3-mfd');
-        if (mfdEl) { const nav = mfdEl.querySelector('nav'), how = mfdEl.querySelector('[data-p="how"]'); if (how) how.innerHTML = c8Como(); const bitP = mfdEl.querySelector('[data-p="bit"]'); if (bitP) bitP.innerHTML = bitSemana(D);
+        if (mfdEl) { const nav = mfdEl.querySelector('nav'), how = mfdEl.querySelector('[data-p="how"]'); if (how) how.innerHTML = c8Como(); mfdEl.querySelectorAll('[data-t="mis"],[data-p="mis"]').forEach(x => x.remove()); const bitP = mfdEl.querySelector('[data-p="bit"]'); if (bitP) bitP.innerHTML = bitSemana(D);
             if (nav && !nav.querySelector('[data-t="gre"]')) { const b = document.createElement('button'); b.dataset.t = 'gre'; b.setAttribute('onclick', "cabTab('gre')"); b.textContent = '🛡️ Gremios'; nav.insertBefore(b, nav.querySelector('[data-t="how"]')); const pn = document.createElement('div'); pn.className = 'c3-pane'; pn.dataset.p = 'gre'; pn.hidden = true; pn.id = 'c4Gre'; pn.innerHTML = rankGremios(A); mfdEl.appendChild(pn); }
-            let tab = 'inf'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'inf'; } catch (e) {}
+            let tab = 'inf'; try { tab = sessionStorage.getItem('cgo_cab_tab') || 'inf'; } catch (e) {} if (tab === 'mis') tab = 'inf';
             mfdEl.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === tab)); mfdEl.querySelectorAll('.c3-pane').forEach(pn => { pn.hidden = pn.dataset.p !== tab; }); }
         if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
         const sk = getSkin(), SK = SKINS.find(x => x[0] === sk);

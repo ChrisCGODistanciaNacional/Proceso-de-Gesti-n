@@ -1,37 +1,44 @@
 {
  "mes": "2026-12",
- "nota": "Propuesta 09/12: zigzag por puntaje del corte 09/12 19:39. Christopher puede cambiar integrantes aquí.",
+ "nota": "11/12 (Christopher): gremios por sede. HYO = A, C y E (13 asesores: 5 + 4 + 4) · MIR = B y D (8 asesores: 4 + 4). Repartidos en zigzag por puntaje del corte 10/12 para que queden parejos. Se pueden cambiar integrantes aquí.",
+ "sede": {
+  "A": "HYO",
+  "C": "HYO",
+  "E": "HYO",
+  "B": "MIR",
+  "D": "MIR"
+ },
  "gremios": {
   "A": [
    "judith-rocio-vila-ingaroca",
-   "lisette-valeriana-blanco-chuco",
-   "jostyn-flores-solano",
-   "jimena-del-rosario-vera-osores",
-   "edgard-chavez-vizcarra"
+   "patricia-roxana-mercado-zacarias",
+   "isai-yulino-mercado-bravo",
+   "milagros-torres-santos",
+   "jimena-del-rosario-vera-osores"
   ],
   "B": [
-   "edward-nelson-gonzales-villaneda",
-   "nicol-alisson-romero-espinoza",
-   "maria-alejandra-pino-contreras",
-   "milagros-torres-santos"
+   "angelo-franco-sarmiento",
+   "jostyn-flores-solano",
+   "betsabeth-alexandra-rojas-palacios",
+   "edgard-chavez-vizcarra"
   ],
   "C": [
-   "jean-carlos-espinoza",
+   "edward-nelson-gonzales-villaneda",
    "ana-maria-padilla-parra",
-   "orlando-jesus-pintado-sandoval",
+   "nicol-alisson-romero-espinoza",
    "jorge-luis-valencia-cardenas"
   ],
   "D": [
-   "angelo-franco-sarmiento",
-   "patricia-roxana-mercado-zacarias",
-   "isai-yulino-mercado-bravo",
-   "ruth-alexandra-mauricio-verde"
+   "maria-alejandra-pino-contreras",
+   "orlando-jesus-pintado-sandoval",
+   "ruth-alexandra-mauricio-verde",
+   "melissa-leslie-fernandez-avalos"
   ],
   "E": [
+   "jean-carlos-espinoza",
    "diana-carol-taipe-rojas",
-   "betsabeth-alexandra-rojas-palacios",
    "cecilia-esther-aliaga-lapa",
-   "melissa-leslie-fernandez-avalos"
+   "lisette-valeriana-blanco-chuco"
   ]
  }
 }
