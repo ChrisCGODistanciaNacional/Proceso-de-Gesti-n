@@ -630,3 +630,19 @@
 @media (max-width:1100px){.c11-ds{grid-template-columns:repeat(4,minmax(0,1fr))}.c11-ac{grid-template-columns:repeat(4,minmax(0,1fr))}.c11-pil{grid-column:1/-1}}
 @media (max-width:640px){.c11-ds{grid-template-columns:repeat(2,minmax(0,1fr))}.c11-ac{grid-template-columns:repeat(2,minmax(0,1fr))}.c11-sc{grid-template-columns:110px minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.c11-sky span,.c11-rk,.c11-rk u,.c11-card,.c11-gt i,.c11-gt em,.c11-d.rojo .lz,.c11-sc.t-roja .c11-sky{animation:none!important}}
+/* ---- v12 (11/12/2026): estado de producción y carrera del gremio ---- */
+.c12{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.c12-st{text-align:center;min-width:128px;border-radius:14px;padding:8px 10px;background:rgba(62,207,142,.13);border:1px solid rgba(62,207,142,.5)}.c12.warn .c12-st{background:rgba(245,184,61,.13);border-color:rgba(245,184,61,.55)}.c12.bad .c12-st{background:rgba(255,107,107,.13);border-color:rgba(255,107,107,.55)}
+.c12-st em{display:block;font-style:normal;font-size:30px;line-height:1.1;margin-top:2px;animation:c12p 1.8s ease-in-out infinite}.c12-st b{display:block;font-size:17px;font-weight:800;letter-spacing:.5px;color:#6ff0b6}.c12.warn .c12-st b{color:#ffd277}.c12.bad .c12-st b{color:#ff9a9a}
+.c12-st strong{display:block;font-size:26px;line-height:1.05;font-weight:800;color:#fff}.c12-st p{margin:3px 0 0!important;font-size:11px!important;max-width:150px}
+.c12-ln>small{display:flex!important;gap:4px;align-items:center}.c12-ln>small u{text-decoration:none;font:600 9.5px Lexend,sans-serif;letter-spacing:.2px;border-radius:99px;padding:1px 7px;color:#0b1226;background:#ff8a8a}.c12-ln>small u:first-of-type{margin-left:auto}.c12-ln>small u:nth-of-type(2){background:#f5c869}.c12-ln>small u:nth-of-type(3){background:#6fe0a8}
+.c12-ln>div{display:grid;grid-template-columns:104px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:12px;padding:3px 0;color:#cfd6ea}.c12-ln>div>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c12-ln>div>div{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,rgba(255,107,107,.28) 0 50%,rgba(245,184,61,.28) 50% 75%,rgba(62,207,142,.3) 75% 100%)}
+.c12-ln>div>div i{position:absolute;left:0;top:2px;bottom:2px;width:var(--w);border-radius:99px;background:#6fe0a8;animation:c11w 1.1s cubic-bezier(.2,.8,.2,1) both}.c12-ln>div.warn>div i{background:#f5c869}.c12-ln>div.bad>div i{background:#ff8a8a}
+.c12-ln>div>div em{position:absolute;left:var(--w);top:50%;transform:translate(-55%,-50%) rotate(45deg);font-style:normal;font-size:15px;animation:c11l 1.1s cubic-bezier(.2,.8,.2,1) both}
+.c12-ln>div>b{text-align:right;font-size:12.5px;color:#fff}.c12-ln>div.yo{color:#fff;font-weight:700}.c12-ln>div.yo>div{box-shadow:0 0 0 2px rgba(255,201,74,.6)}.c12-ln>div.yo>span::before{content:"▸ ";color:#ffc94a}
+.c12-ln>div.eq{margin-top:3px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.15);color:#93a0c0}.c12-ln>div.eq>div em{display:none}
+.c12-ln>small u{white-space:nowrap}.c12-ln>small{white-space:nowrap}
+@keyframes c12p{50%{transform:scale(1.12)}}
+@media (max-width:640px){.c12{grid-template-columns:1fr}.c12-st{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:center;text-align:left}.c12-st small,.c12-st p{grid-column:1/-1;max-width:none}}
+@media (prefers-reduced-motion:reduce){.c12-st em,.c12-ln i,.c12-ln em{animation:none!important}}

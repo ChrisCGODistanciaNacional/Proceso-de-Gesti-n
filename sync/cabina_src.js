@@ -102,15 +102,15 @@
         const q = D.q, I = (k, n, extra) => q[k] ? Object.assign({ k, n: n || q[k].n, v: q[k].v, m: q[k].m, f: q[k].f, e: q[k].e }, extra || {}) : null;
         const pasoE = (v, m) => v == null ? 'na' : v >= m ? 'ok' : v >= m - 5 ? 'warn' : 'bad';
         const P = D.pasos;
-        const G = [I('VOL', 'Llamadas por día'), I('RIT', 'Ritmo de PRE'), I('DIS', 'Time out'), I('FDC', 'Fuera de cola'), I('CHT', 'Chats que preinscribe')].filter(Boolean);
+        const G = [I('VOL', 'Llamadas por día'), I('RIT', 'PRE diario'), I('DIS', 'Time out'), I('FDC', 'Fuera de cola'), I('CHT', 'Chats que preinscribe')].filter(Boolean);
         const A = D.et.map(e => ({ n: e.n, v: e.v, m: 85, e: e.v == null ? 'na' : e.v >= 85 ? 'ok' : e.v >= 75 ? 'warn' : 'bad' }));
-        const S = [I('PRG', 'Programa'), I('FRE', 'Leads recientes'), I('CIE', 'Cierre de PRE')].filter(Boolean);
+        const S = [I('PRG', 'Programa'), I('FRE', 'Leads recientes')].filter(Boolean); // 11/12 (Christopher): se quita Cierre de PRE (repite PRE → POS)
         // v8 (10/12): fecha de seguimiento (📅SEG): cuántos positivos salen con fecha futura y cuántos seguimientos se cumplen (meta 80 %)
         const sg = ((window.CAB_SEG || {}).a || {})[D._s || slug];
         if (sg && sg.tot) { const pf = Math.round(sg.fecha / sg.tot * 100), due = sg.cum + sg.tar + sg.ven, pc = due ? Math.round((sg.cum + sg.tar) / due * 100) : 0;
             S.push({ k: 'AGF', n: 'Agenda con fecha', v: pf + '%', m: '50%', f: Math.min(1, pf / 50), e: pf >= 50 ? 'ok' : pf >= 25 ? 'warn' : 'bad' });
-            S.push(due >= 10 ? { k: 'SGC', n: 'Seguimiento cumplido', v: pc + '%', m: '80%', f: Math.min(1, pc / 80), e: pc >= 80 ? 'ok' : pc >= 60 ? 'warn' : 'bad' } : { k: 'SGC', n: 'Seguimiento cumplido', v: '—', m: '80%', f: 0, e: 'na' }); }
-        const C = [['PRE → POS', P[0]], ['POS → ING', P[1]], ['ING → MAT', P[2]]].filter(x => x[1]).map(x => ({ n: x[0], v: x[1][0], m: x[1][1], e: pasoE(x[1][0], x[1][1]) }));
+            /* 11/12 (Christopher): «Seguimiento cumplido» se quita por ahora (el dato sigue en juego/seg.json) */ }
+        const C = [['PRE → POS', P[0]]].filter(x => x[1]).map(x => ({ n: x[0], v: x[1][0], m: x[1][1], e: pasoE(x[1][0], x[1][1]) }));
         const punt = D.punt != null ? { n: 'Puntualidad', v: D.punt + '%', e: D.punt >= 95 ? 'ok' : D.punt >= 85 ? 'warn' : 'bad' } : null;
         const ttm = D.ttm ? { n: 'Time to market', v: D.ttm[0], m: D.ttm[1], e: D.ttm[0] <= D.ttm[1] ? 'ok' : D.ttm[0] <= D.ttm[1] * 2 ? 'warn' : 'bad' } : null;
         return { G, A, S, C, punt, ttm };
@@ -632,7 +632,7 @@
         if (D.nec != null && D.ritmo != null && D.ritmo < D.nec) L.push({ s: 'warn', ic: '📝', n: 'Preinscritos', v: D.ritmo + ' / día', a: 'sube a ' + D.nec + ' por día' });
         const peor = F.A.filter(a => a.v != null).sort((a, b) => a.v - b.v)[0]; if (peor && peor.v < 85) L.push({ s: peor.v < 75 ? 'bad' : 'warn', ic: '🎧', n: peor.n, v: peor.v + '%', a: 'practica esta etapa' });
         L.sort((a, b) => (a.s === 'bad' ? 0 : 1) - (b.s === 'bad' ? 0 : 1));
-        return L.length ? `<div class="c4-px">${L.slice(0, 3).map(x => `<div class="${x.s}"><em>${x.ic}</em><div><b>${esc(x.n)} <span>${esc(x.v)}</span></b><small>➜ ${esc(x.a)}</small></div></div>`).join('')}</div>` : '<p class="c3-okp">✅ Todo en regla. ¡Sigue así!</p>';
+        return L.length ? `<div class="c4-px">${L.slice(0, 4).map(x => `<div class="${x.s}"><em>${x.ic}</em><div><b>${esc(x.n)} <span>${esc(x.v)}</span></b><small>➜ ${esc(x.a)}</small></div></div>`).join('')}</div>` : '<p class="c3-okp">✅ Todo en regla. ¡Sigue así!</p>';
     }
     function atencionBarras(F, D) {
         const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
@@ -930,7 +930,7 @@
             return `<section class="c9-strip">
               <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos con los propulsores encendidos (130+ llamadas)</small></div>
               <div class="c9-path"><small>RUTA DE LA SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.n ? d.n + ' llamadas · ' + d.p + ' positivos' : ''}"><i>${d.hoy && d.e !== 'ok' ? '<b>🚀</b>' : d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : '🪐'}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Propulsores a tope! No cortes la racha hoy.' : 'Cada día con 130+ llamadas enciende un propulsor.'}</p></div>
-              ${c11Escena(D, J, W)}</section>`;
+              ${c12Prod(D, J, A, gg)}</section>`;
         }
         if (sk === 'B') {
             if (!A || !gg) return `<section class="c9-strip"><p class="c3-okp">Armando el partido con las fichas de todo el equipo…</p></section>`;
@@ -1040,6 +1040,21 @@
               ${kp('📞', 'llamadas por día', Math.round(aLl), 'meta ' + R.ll, F.ll)}${kp('🚶', 'fuera de cola', r1(aFc) + '%', 'hasta ' + R.fc + ' %', F.fc)}${kp('⏳', 'time out', r1(aTo) + '%', 'hasta ' + R.to + ' %', F.to)}${kp('🟢', 'días en verde', (nD - mal) + ' de ' + nD, 'esta semana', mal > 0)}</div>
             <p class="c8-nt">Datos del simulador de llamadas${P.corte ? ' · ' + esc(P.corte) : ''}. El día de hoy aparece después del siguiente corte.</p></div>`;
     }
+    // ======== v12 (11/12/2026 07:20): estado de producción (bien · más o menos · mal) con la carrera del gremio, en lugar de la escena de la nave ========
+    INFO['PRE diario'] = INFO['Ritmo de PRE']; QK['PRE diario'] = 'RIT'; ICN['PRE diario'] = '📝';
+    function c12Prod(D, J, A, gg) {
+        const pr = j => Math.round(Math.max(0, Math.min(1, tanque(j, 'mot'))) * 100), yo = pr(J);
+        const est = p => p >= 75 ? 'ok' : p >= 50 ? 'warn' : 'bad', E = { ok: ['🟢', 'BIEN', 'Vas al día con tu producción.'], warn: ['🟡', 'MÁS O MENOS', 'Estás cerca: un empujón y te pones al día.'], bad: ['🔴', 'MAL', 'Estás lejos de lo que deberías llevar hoy.'] }[est(yo)];
+        const fila = (n, p, cls) => `<div class="${cls} ${est(p)}"><span>${esc(n)}</span><div><i style="--w:${p}%"></i><em style="--w:${p}%">🚀</em></div><b>${p}%</b></div>`;
+        let filas = fila(D.nombre, yo, 'yo'), pie = '';
+        if (A) { const todos = A.rows.map(r => ({ r, p: pr(r.J) })).sort((a, b) => b.p - a.p), pos = todos.findIndex(x => x.r.s === slug) + 1, prom = Math.round(todos.reduce((a, x) => a + x.p, 0) / Math.max(1, todos.length));
+            const mates = gg ? gg.m.map(r => ({ r, p: pr(r.J) })).sort((a, b) => b.p - a.p) : [];
+            filas = (mates.length ? mates.map(x => fila(x.r.D.nombre, x.r.s === slug ? yo : x.p, x.r.s === slug ? 'yo' : '')).join('') : filas) + fila('Todo el equipo', prom, 'eq');
+            pie = `${pos ? `Vas #${pos} de ${todos.length} en producción.` : ''} ${gg ? `Tu gremio ${gg.g[1]}: ${mates.filter(x => x.p >= 75).length} de ${mates.length} van bien.` : ''}`; }
+        return `<div class="c12 ${est(yo)}"><div class="c12-st"><small>TU PRODUCCIÓN HOY</small><em>${E[0]}</em><b>${E[1]}</b><strong>${yo}%</strong><p>${E[2]}</p></div>
+            <div class="c12-ln"><small>${gg ? 'CARRERA DE TU GREMIO' : 'TU AVANCE'} <u>mal</u><u>más o menos</u><u>bien</u></small>${filas}
+              <p>100 % = lo que deberías llevar hoy en matrículas y postulantes. ${pie}</p></div></div>`;
+    }
     function cabina8(D, F, J, T, mio, tot) {
         const A = ALL, st = estrellas(J), lv = nivA(st), NV = NIVS[lv], fm = x => Math.round(x).toLocaleString('es-PE');
         const me = A ? A.rows.find(r => r.s === slug) : null, gg = me ? A.grem.find(x => x.g[0] === me.g) : null;
@@ -1062,14 +1077,14 @@
         const pc = v => v == null ? '—' : v + '%';
         const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
         const RG = F.G.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e })).concat(F.punt ? [{ n: 'Puntualidad', v: F.punt.v, m: '95%', e: F.punt.e }] : []);
-        const RA = [{ n: 'Calidad promedio', v: pc(D.cal), m: '85%', e: calE }].concat(F.A.map(a => ({ n: a.n, v: pc(a.v), m: '85%', e: a.e })));
+        const RA = F.A.map(a => ({ n: a.n, v: pc(a.v), m: '85%', e: a.e })); // 11/12: sin «Calidad promedio» (ya está en la barra del frente)
         const RS = F.S.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e })).concat(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e }] : [], F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e })));
         const frente = (s, rows, sub) => { const val = s.k === 'ate' ? (D.cal == null ? 0 : D.cal) : Math.round(s.v * 100), g = rows.filter(r => r.e === 'ok').length, n = rows.filter(r => r.e !== 'na').length;
             return `<section class="c8-box c8-fr ${s.ok ? 'ok' : 'no'}"><header><em>${s.ic}</em><div><b>${esc(s.n.toUpperCase())}</b><small><b>${esc(sub.split('|')[0])}</b> · ${esc(sub.split('|')[1])}</small></div><span class="c8-star">${s.ok ? '★' : '☆'}</span></header>
               <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u></u></div><b>${val}${s.k === 'ate' ? '' : '%'}</b></div>
               <p class="c8-tx">${s.ok ? '⭐ Estrella ganada esta semana' : `Te faltan ${Math.max(1, 75 - val)} ${s.k === 'ate' ? 'puntos de calidad' : 'puntos'} para la estrella`} · ${g} de ${n} en verde</p>
               <div class="c8-rows">${rows.map(row).join('')}</div>${s.k === 'ate' ? `<button class="c8-btn" onclick="cabTab('tec')">🎮 Técnicas de venta <b>${mio} de ${tot}</b> ▸</button>` : ''}
-              ${s.k === 'seg' && window.CAB_SEG && window.CAB_SEG.upd ? `<p class="c8-nt">Agenda y seguimiento cumplido: últimos 30 días, corte ${esc(window.CAB_SEG.upd)}.</p>` : ''}</section>`; };
+              ${s.k === 'seg' && window.CAB_SEG && window.CAB_SEG.upd ? `<p class="c8-nt">Agenda con fecha: últimos 30 días, corte ${esc(window.CAB_SEG.upd)}.</p>` : ''}</section>`; };
         const sx = k => st.find(s => s.k === k);
         const fr = frente(sx('ges'), RG, 'Motores|cómo usas tu tiempo') + frente(sx('ate'), RA, 'Comunicaciones|cómo atiendes la llamada') + frente(sx('seg'), RS, 'Navegación|cómo avanzan tus clientes');
         // ---- resultados ----
@@ -1089,9 +1104,8 @@
               <p class="c8-nt">${gg ? `Tu gremio va #${grk} de 5 y te da <b>+${fm(bono)} pts</b>.` : ''} <a href="#" onclick="cabTab('liga');return false">Ver la liga completa ▸</a></p></section>`; }
         // ---- alertas ----
         const tj = J.TJ.filter(t => t.now);
-        const al = `<section class="c8-box c8-al"><div class="c8-h">🚨 ALERTAS DE CABINA <span>${TJ[0]} ${TJ[1]}</span></div>
-            <div class="c8-rules">${J.TJ.map(t => `<div class="${t.now ? (t.prev ? 'roja' : 'amarilla') : 'verde'}"><em>${t.now ? (t.prev ? '🟥' : '🟨') : '🟩'}</em><span>${esc(t.n)}</span><b>${esc(t.v)}</b><small>${t.now ? (t.prev ? 'también falló la semana pasada' : 'en rojo esta semana') : 'en orden'}</small></div>`).join('')}</div>
-            <div class="c8-h" style="margin-top:10px">👉 TU PRÓXIMO PASO</div>${proximo(D, F, J, st)}</section>`;
+        const al = `<section class="c8-box c8-al"><div class="c8-h">🚨 TAREAS CRÍTICAS <span>${TJ[0]} ${TJ[1]}</span></div>
+            <p class="c8-tx" style="margin:0 0 8px">Lo que sí o sí debes corregir, de lo más crítico a lo menos.</p>${proximo(D, F, J, st)}</section>`;
         // ---- pantalla de abajo (pestañas de la v3) ----
         const tmp = document.createElement('div'); tmp.innerHTML = cabina3(D, F, J, T, mio, tot); const mfdEl = tmp.querySelector('.c3-mfd');
         if (mfdEl) { const nav = mfdEl.querySelector('nav'), how = mfdEl.querySelector('[data-p="how"]'); if (how) how.innerHTML = c8Como(); const bitP = mfdEl.querySelector('[data-p="bit"]'); if (bitP) bitP.innerHTML = bitSemana(D);
