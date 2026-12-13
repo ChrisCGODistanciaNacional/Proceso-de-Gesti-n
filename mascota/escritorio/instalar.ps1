@@ -1,6 +1,6 @@
 ﻿# Instalador de Conti (mascota de escritorio CGO Distancia)
 # Sin permisos de administrador: copia Conti en tu usuario, lo deja arrancando solo al prender la PC y lo abre.
-param([string]$Asesor = '', [string]$Codigo = '')
+param([string]$Asesor = '', [string]$Codigo = '', [switch]$Elegir)
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/escritorio/'
@@ -19,6 +19,7 @@ try {
   $q = [char]34
   $vbs = 'CreateObject(' + $q + 'WScript.Shell' + $q + ').Run ' + $q + 'conhost.exe --headless powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + $q + $q + (Join-Path $APP 'Conti.ps1') + $q + $q + $q + ', 0, False'
   Set-Content -Path (Join-Path $APP 'Conti.vbs') -Value $vbs -Encoding ASCII
+  if ($Elegir -and -not $Asesor) { Remove-Item (Join-Path $CFG 'config.json') -ErrorAction SilentlyContinue }   # instalador general: que elija su nombre al abrir
   if ($Asesor) {
     $c = [ordered]@{ slug = $Asesor; k = $Codigo; x = -1; y = -1; silencio = '' }
     $c | ConvertTo-Json | Set-Content (Join-Path $CFG 'config.json') -Encoding UTF8
