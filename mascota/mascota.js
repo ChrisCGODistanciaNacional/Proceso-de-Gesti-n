@@ -46,7 +46,7 @@
     img.onclick = function () { raiz.classList.remove('min'); if (globo.style.display === 'block' && cola.length > 1) { siguiente(); return; } globo.style.display = globo.style.display === 'block' ? 'none' : 'block'; };
     ESTADOS.forEach(function (s) { var p = new Image(); p.src = BASE + s + '.webp'; }); // precarga
     saludo();
-    setTimeout(function () { if (!modoPrueba()) arrancarAvisos(); }, 2500);
+    setTimeout(function () { if (clave()) { try { localStorage.removeItem('cgo_conti'); } catch (e) {} arrancarAvisos(); } else if (!modoPrueba()) arrancarAvisos(); }, 1500);
   }
 
   function decir(texto, estado) {
@@ -90,7 +90,8 @@
       try { if (r.persona) localStorage.setItem('cgo_nombre', r.persona.corto); } catch (e) {}
       cola = r.mensajes; iCola = 0; siguiente(); notificar(r);
     };
-    s.src = API + '?k=' + encodeURIComponent(k) + '&cb=' + cb; s.onerror = function () { delete window[cb]; };
+    s.onerror = function () { delete window[cb]; if (!modoPrueba()) decir('No pude leer tus avisos: entra con tu cuenta @continental en este navegador.', 'really'); };
+    s.src = API + '?k=' + encodeURIComponent(k) + '&cb=' + cb;
     document.head.appendChild(s);
   }
   function siguiente() {
