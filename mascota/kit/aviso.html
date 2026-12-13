@@ -34,7 +34,18 @@
   .alerta{background:#fff;border:3px solid var(--mal)}
   .alerta .tag{background:#FEE2E2;color:var(--mal)}
   .alerta h2{color:var(--mal)}.alerta .dato b{color:var(--mal)}
+  /* 5 · Aviso (ámbar, más suave que alerta) */
+  .aviso{background:#FFFBEB;border:3px solid #F59E0B}
+  .aviso .tag{background:#FEF3C7;color:#B45309}
+  .aviso h2{color:#B45309}.aviso .dato b{color:#B45309}
+  /* 6 · Noche (cierre del día) */
+  .noche{background:linear-gradient(160deg,#1E1B4B 0,#312E81 100%);color:#E0E7FF}
+  .noche .tag{background:rgba(199,210,254,.15);color:#C7D2FE}
+  .noche h2{color:#fff}.noche p,.noche .dato span,.noche .pie{color:#A5B4FC}.noche .dato b{color:#FDE68A}
+  .nave.rojo .dato b{color:#F87171}.nave.rojo .tag{color:#FCA5A5;border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.12)}
+  h1.t{font:800 22px Inter;color:#374151;margin:24px 28px 0}
 </style>
+<script src="../casos.js"></script>
 </head>
 <body>
 <div class="lienzo" id="L"></div>
@@ -42,21 +53,34 @@
 const B='../busto/';
 const q=new URLSearchParams(location.search);
 const DECO={
+  aviso:`<svg class="deco" viewBox="0 0 540 300"><circle cx="480" cy="60" r="110" fill="#FEF3C7"/><path d="M455 40 l25 -25 l25 25 M480 15 v70" stroke="#F59E0B" stroke-width="8" fill="none" stroke-linecap="round" opacity=".35"/></svg>`,
+  noche:`<svg class="deco" viewBox="0 0 540 300">${Array.from({length:30},(_,i)=>`<circle cx="${(i*151)%540}" cy="${(i*59)%220}" r="${i%6?1:2}" fill="#fff" opacity="${.3+.5*((i*3)%10)/10}"/>`).join('')}<circle cx="470" cy="62" r="34" fill="#FDE68A"/><circle cx="484" cy="52" r="30" fill="#312E81"/></svg>`,
   clasico:`<svg class="deco" viewBox="0 0 540 300"><circle cx="470" cy="70" r="120" fill="#F3E8FF"/><circle cx="470" cy="70" r="80" fill="#EDE9FE"/><rect x="30" y="20" width="44" height="5" rx="2.5" fill="#5B2A86"/></svg>`,
   nave:`<svg class="deco" viewBox="0 0 540 300">${Array.from({length:38},(_,i)=>`<circle cx="${(i*137)%540}" cy="${(i*71)%300}" r="${i%5?1:1.8}" fill="#fff" opacity="${.25+.5*((i*7)%10)/10}"/>`).join('')}<path d="M300 300 Q420 150 540 210 L540 300Z" fill="#7C3AED" opacity=".25"/><circle cx="455" cy="70" r="46" fill="none" stroke="#7DD3FC" stroke-width="1.5" opacity=".5"/><circle cx="455" cy="70" r="70" fill="none" stroke="#7DD3FC" stroke-width="1" opacity=".25"/></svg>`,
   fiesta:`<svg class="deco" viewBox="0 0 540 300">${Array.from({length:26},(_,i)=>{const x=330+(i*137)%200,y=8+(i*89)%150,c=['#F59E0B','#5B2A86','#16A34A','#2563EB','#EC4899'][i%5];return i%2?`<rect x="${x}" y="${y}" width="10" height="5" rx="1" fill="${c}" transform="rotate(${i*33} ${x} ${y})"/>`:`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`}).join('')}<g transform="translate(470 54) scale(.62)" opacity=".95"><circle r="38" fill="#F59E0B"/><circle r="30" fill="#FBBF24"/><path d="M-12 30 L-20 70 L0 58 L20 70 L12 30Z" fill="#5B2A86"/><text y="9" text-anchor="middle" font-family="Inter" font-weight="800" font-size="24" fill="#92400E">1°</text></g></svg>`,
   alerta:`<svg class="deco" viewBox="0 0 540 300"><path d="M0 0 H540 V14 H0Z" fill="#DC2626"/>${Array.from({length:14},(_,i)=>`<path d="M${i*40} 14 l20 0 l-20 0" stroke="#fff"/>`).join('')}<g transform="translate(470 78)" opacity=".12"><path d="M0 -60 L56 40 H-56Z" fill="#DC2626"/></g></svg>`
 };
 const EJ=[
-  {estilo:'clasico', tag:'Bases actualizadas', h:'¡Tus bases ya están!', p:'Empieza por New Lead: son los más calientes.', dato:'18', unidad:'New Lead nuevos', pose:'bases'},
-  {estilo:'nave', tag:'Estado de tu nave', h:'Nave impecable ✨', p:'Llamadas, time out y fuera de cola en verde esta semana.', dato:'171', unidad:'llamadas por día', pose:'listo'},
-  {estilo:'fiesta', tag:'TOP del día', h:'¡Lideras el día!', p:'Mayor logro del equipo. Sigue así hasta el cierre.', dato:'140%', unidad:'de logro', pose:'celebra'},
-  {estilo:'alerta', tag:'Atiende primero', h:'Clientes esperando', p:'Respóndeles ya: el primer minuto decide.', dato:'3', unidad:'chats sin responder', pose:'alerta'}
+  {caso:'bases', h:'¡Tus bases ya están!', p:'Empieza por New Lead: son los más calientes.', dato:'18', u:'New Lead nuevos'},
+  {caso:'chats', h:'Clientes esperando', p:'Respóndeles ya: el primer minuto decide.', dato:'3', u:'chats sin responder'},
+  {caso:'to', h:'Contesta antes del timbre 3', p:'Cada time out es un cliente que se enfría.', dato:'9%', u:'de time out hoy'},
+  {caso:'fdc', h:'Vuelve a la cola', p:'Fuera de cola no entran llamadas nuevas.', dato:'24%', u:'fuera de cola'},
+  {caso:'ritmo', h:'Sube el ritmo', p:'Te faltan llamadas para la meta del turno.', dato:'62', u:'de 150 llamadas'},
+  {caso:'seguimiento', h:'Seguimientos de hoy', p:'Llama primero a los vencidos, luego por hora.', dato:'6', u:'para hoy · 5 vencidos'},
+  {caso:'primerpre', h:'¡Primer PRE del día!', p:'Ya abriste el marcador. Ahora el segundo.', dato:'1', u:'preinscrito hoy'},
+  {caso:'topdia', h:'¡Lideras el día!', p:'Mayor logro del equipo. Sigue así hasta el cierre.', dato:'140%', u:'de logro'},
+  {caso:'topsemana', h:'Mayor aporte de la semana', p:'Tus PRE empujan a todo el equipo.', dato:'11', u:'PRE esta semana'},
+  {caso:'racha', h:'3 días seguidos en verde', p:'Esa racha construye la matrícula.', dato:'165', u:'llamadas ayer'},
+  {caso:'mes', h:'Tu mes va así', p:'A tu ritmo cierras con esta proyección.', dato:'4', u:'matrículas proyectadas'},
+  {caso:'cero', h:'Arranca la semana', p:'Aún no hay PRE: hoy es el día del primero.', dato:'0', u:'PRE esta semana'},
+  {caso:'nave', h:'Nave impecable ✨', p:'Llamadas, time out y fuera de cola en verde.', dato:'171', u:'llamadas por día'},
+  {caso:'naveroja', h:'Nave con rasguños', p:'Ajusta time out y fuera de cola esta semana.', dato:'2', u:'indicadores en rojo'},
+  {caso:'noche', h:'¡Buen cierre!', p:'Gracias por tu trabajo. Mañana seguimos.', dato:'3', u:'PRE hoy'}
 ];
-function card(c){return `<div class="card ${c.estilo}">${DECO[c.estilo]}<div class="txt"><span class="tag">${c.tag}</span><h2>${c.h}</h2><p>${c.p}</p>${c.dato?`<div class="dato"><b>${c.dato}</b><span>${c.unidad||''}</span></div>`:''}</div><img class="tigre" src="${B}${c.pose}.webp" alt=""><div class="pie">Conti · CGO Distancia${c.nombre?' · '+c.nombre:''}</div></div>`}
-const uno=q.get('estilo');
+function card(c){const K=window.CONTI_CASOS||{},k=K[c.caso]||{};c.estilo=c.estilo||k.estilo||'clasico';c.tag=c.tag||((k.icono?k.icono+' ':'')+(k.tag||''));c.pose=c.pose||k.pose||'feliz';c.unidad=c.unidad||c.u;return `<div class="card ${c.estilo}${c.caso==='naveroja'?' rojo':''}">${DECO[c.estilo]}<div class="txt"><span class="tag">${c.tag}</span><h2>${c.h}</h2><p>${c.p}</p>${c.dato?`<div class="dato"><b>${c.dato}</b><span>${c.unidad||''}</span></div>`:''}</div><img class="tigre" src="${B}${c.pose}.webp" alt=""><div class="pie">Conti · CGO Distancia${c.nombre?' · '+c.nombre:''}</div></div>`}
+const uno=q.get('estilo')||q.get('caso');
 document.getElementById('L').innerHTML = uno
-  ? card({estilo:uno, tag:q.get('tag')||'', h:q.get('h')||'', p:q.get('p')||'', dato:q.get('dato')||'', unidad:q.get('u')||'', pose:q.get('pose')||'feliz', nombre:q.get('n')||''})
+  ? card({caso:q.get('caso')||'', estilo:q.get('caso')?'':uno, tag:q.get('tag')||'', h:q.get('h')||'', p:q.get('p')||'', dato:q.get('dato')||'', unidad:q.get('u')||'', pose:q.get('pose')||'feliz', nombre:q.get('n')||''})
   : EJ.map(card).join('');
 </script>
 </body>
