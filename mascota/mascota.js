@@ -6,6 +6,7 @@
   if (window.CGOMascota) return;
   var BASE = (document.currentScript && document.currentScript.src.replace(/mascota\.js.*$/, '')) ||
              'https://chriscgodistancianacional.github.io/proceso-de-gesti-n/mascota/';
+  var Q0 = location.search;   // se lee al cargar: algunas páginas borran la dirección después
   var ESTADOS = ['feliz','listo','celebra','bases','esfuerzo','triste','cola','noche','urgente','alerta','ayuda','really','golpe'];
   var ANIM = { celebra:'salta', listo:'salta', esfuerzo:'vibra', alerta:'mueve', urgente:'mueve', golpe:'vibra', triste:'baja' };
 
@@ -53,7 +54,7 @@
   function saludo() {
     var h = new Date().getHours(), n = '';
     try { n = localStorage.getItem('cgo_nombre') || ''; } catch (e) {}
-    var q = new URLSearchParams(location.search).get('a'); if (q) { n = q; try { localStorage.setItem('cgo_nombre', q); } catch (e) {} }
+    var q = new URLSearchParams(Q0).get('a'); if (q) { n = q; try { localStorage.setItem('cgo_nombre', q); } catch (e) {} }
     var hola = n ? ', **' + n + '**' : '';
     if (h < 12) decir('¡Buenos días' + hola + '! Hoy vamos con todo 💪', 'feliz');
     else if (h < 19) decir('¡Vamos' + hola + '! Revisa tus seguimientos de hoy.', 'listo');
@@ -66,7 +67,7 @@
   var ESTADO_POR_TIPO = { logro: 'celebra', alerta: 'alerta', tarea: 'ayuda', info: 'listo' };
   var cola = [], iCola = 0;
   function clave() {
-    var q = new URLSearchParams(location.search).get('k'), k = '';
+    var q = new URLSearchParams(Q0).get('k'), k = '';
     try { if (q) localStorage.setItem('cgo_k', q); k = localStorage.getItem('cgo_k') || ''; } catch (e) { k = q || ''; }
     return k;
   }
@@ -141,7 +142,7 @@
     else if (Notification.permission !== 'denied') Notification.requestPermission().then(function (p) { if (p === 'granted') go(); });
   }
   function modoPrueba() {
-    var slug = new URLSearchParams(location.search).get('conti');
+    var slug = new URLSearchParams(Q0).get('conti');
     try { if (slug) localStorage.setItem('cgo_conti', slug); else slug = localStorage.getItem('cgo_conti'); } catch (e) {}
     if (!slug) return false;
     avisosPublicos(slug).then(function (r) {
