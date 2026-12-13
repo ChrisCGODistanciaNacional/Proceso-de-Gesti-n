@@ -2193,8 +2193,6 @@ details.scc.alta{box-shadow:inset 0 0 0 1px rgba(214,69,69,.35)}
 @media(max-width:760px){.scrks{grid-template-columns:1fr 1fr}.scrroles,.scgr2,.scagw,.scsgk{grid-template-columns:1fr}.scrwk{grid-template-columns:1fr 1fr}.scrreg{columns:1}
   .sckb{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.sccol{flex:0 0 82%;scroll-snap-align:start}.scsel{min-width:44%}}
 
-
-
 /* ===== Ajustes para la ficha sola (fuera del tablero) ===== */
 html,body{min-height:0}
 body.ficha-solo{padding:0;margin:0;display:block}
@@ -2231,4 +2229,32 @@ body.ficha-solo .fx-fuente{display:block;margin-top:4px;font-size:.7rem;color:va
   body.ficha-solo .v2gl>div{white-space:normal;overflow:visible;text-overflow:clip;display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;padding:2px 0}
   body.ficha-solo .v2gl{font-size:.74rem;line-height:1.35}
   body.ficha-solo .v2gl small{font-size:.74rem}
+}
+/* Responsive v2 (12/12/2026): nada se corta en celular/tablet */
+body.ficha-solo .c3cal{grid-template-columns:repeat(7,minmax(0,1fr))}
+body.ficha-solo .c3d,body.ficha-solo .c3free,body.ficha-solo .v3tv,body.ficha-solo .v3cw,body.ficha-solo .v3c{min-width:0}
+body.ficha-solo .v3sem{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+body.ficha-solo .v3cw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.ficha-solo .c3meta2{flex-wrap:wrap;justify-content:center;row-gap:3px}
+body.ficha-solo img,body.ficha-solo svg,body.ficha-solo canvas{max-width:100%}
+@media (max-width:900px){body.ficha-solo .v3sem{grid-template-columns:minmax(0,1fr);gap:16px}}
+@media (max-width:520px){
+  body.ficha-solo .v3g.g12>.v3c>.c3cal{gap:3px}
+  body.ficha-solo .v3g.g12>.v3c>.c3cal .c3d{padding:3px 2px;border-radius:6px}
+  body.ficha-solo .v3g.g12>.v3c>.c3cal .c3d b{font-size:.6rem;padding:1px 2px}
+  body.ficha-solo .v3g.g12>.v3c>.c3cal .c3d small{font-size:.56rem}
+  body.ficha-solo .c3meta2>span{width:100%;text-align:center;margin:0}
+  body.ficha-solo .c3meta2>div{padding:2px 6px}
+  body.ficha-solo .v3tvg{grid-template-columns:72px minmax(0,1fr) 24px}
+  body.ficha-solo .v3tvh{flex-wrap:wrap;gap:2px 8px}
+  body.ficha-solo .v3tab{font-size:.78rem}
+  body.ficha-solo .v3tab th{font-size:.6rem;letter-spacing:.02em}
+  body.ficha-solo .v3tvg{font-size:.7rem}
+}
+@media (max-width:560px){
+  body.ficha-solo .v3fh{flex-wrap:wrap;row-gap:4px}
+  body.ficha-solo .v3fh b{flex:1 1 calc(100% - 34px);min-width:0}
+  body.ficha-solo .v3fh em{flex:1 1 100%;text-align:left;padding-left:34px}
+  body.ficha-solo .v3c.v3wide:has(>svg[viewBox="0 0 720 334"]){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  body.ficha-solo .v3c.v3wide>svg[viewBox="0 0 720 334"]{min-width:540px;height:auto}
 }
