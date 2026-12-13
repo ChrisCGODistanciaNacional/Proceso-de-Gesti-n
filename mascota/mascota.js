@@ -16,6 +16,8 @@
     '#cgo-pet .globo{max-width:240px;background:#fff;border:2px solid #5b2a86;border-radius:14px 14px 4px 14px;padding:9px 12px;font-size:13px;color:#1f2937;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none}' +
     '#cgo-pet .globo b{color:#5b2a86}#cgo-pet .x{float:right;margin-left:8px;cursor:pointer;color:#9ca3af}' +
     '#cgo-pet.min .img{width:56px;height:56px}' +
+    '#cgo-pet .ctl{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}#cgo-pet .ctl button{border:0;border-radius:8px;padding:5px 9px;font:600 12px Inter,Arial,sans-serif;cursor:pointer;background:#5b2a86;color:#fff}' +
+    '#cgo-pet .ctl button.sec{background:#ede9fe;color:#5b2a86}#cgo-pet .cnt{font-size:11px;color:#6b7280;margin-left:auto;align-self:center}' +
     '@keyframes cgoResp{50%{transform:scale(1.04)}}@keyframes cgoSalta{30%{transform:translateY(-18px)}60%{transform:translateY(0)}}' +
     '@keyframes cgoMueve{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}@keyframes cgoVibra{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}' +
     '@keyframes cgoBaja{50%{transform:translateY(6px) scale(.97)}}' +
@@ -28,7 +30,15 @@
     var st = el('style'); st.textContent = css; document.head.appendChild(st);
     raiz = el('div'); raiz.id = 'cgo-pet';
     globo = el('div', 'globo'); var x = el('span', 'x'); x.textContent = '✕'; txt = el('span');
-    globo.appendChild(x); globo.appendChild(txt);
+    var ctl = el('div', 'ctl'), bSig = el('button'), bNot = el('button', 'sec'), cnt = el('span', 'cnt');
+    bSig.textContent = 'Siguiente ›'; bNot.textContent = '🔔 Activar avisos';
+    ctl.appendChild(bNot); ctl.appendChild(bSig); ctl.appendChild(cnt);
+    globo.appendChild(x); globo.appendChild(txt); globo.appendChild(ctl);
+    window.__cgoCtl = { sig: bSig, not: bNot, cnt: cnt };
+    bSig.onclick = function (e) { e.stopPropagation(); siguiente(); };
+    bNot.onclick = function (e) { e.stopPropagation(); activarNotif(); };
+    txt.onclick = function () { if (cola.length > 1) siguiente(); };
+    pintarCtl();
     img = el('div', 'img'); img.title = 'Conti · tu asistente CGO';
     img.innerHTML = '<img alt="Tigre Conti" src="' + BASE + 'feliz.webp">';
     raiz.appendChild(globo); raiz.appendChild(img); document.body.appendChild(raiz);
@@ -63,7 +73,7 @@
 
   /* ---- Fase 2: avisos reales del asesor (misma fuente que Sheets y el celular) ----
      El asesor entra una vez con su enlace ?k=<su código> y queda guardado en este navegador. */
-  var API = window.CGO_MASCOTA_API || 'PENDIENTE_API';
+  var API = window.CGO_MASCOTA_API || 'https://script.google.com/a/macros/continental.edu.pe/s/AKfycbxtxA4CJV67zr4lAfzIgkUwjj3Q10fXsdYYqbA82sHKyiPhmIS_V7FYETmld24-rXKekg/exec';
   var ESTADO_POR_TIPO = { logro: 'celebra', alerta: 'alerta', tarea: 'ayuda', info: 'listo' };
   var cola = [], iCola = 0;
   function clave() {
@@ -78,7 +88,7 @@
       delete window[cb]; s.remove();
       if (!r || r.error || !r.mensajes) return;
       try { if (r.persona) localStorage.setItem('cgo_nombre', r.persona.corto); } catch (e) {}
-      cola = r.mensajes; iCola = 0; siguiente();
+      cola = r.mensajes; iCola = 0; siguiente(); notificar(r);
     };
     s.src = API + '?k=' + encodeURIComponent(k) + '&cb=' + cb; s.onerror = function () { delete window[cb]; };
     document.head.appendChild(s);
@@ -86,10 +96,11 @@
   function siguiente() {
     if (!cola.length) return;
     var m = cola[iCola % cola.length]; iCola++;
-    decir(m.texto + (cola.length > 1 ? '  (' + ((iCola - 1) % cola.length + 1) + '/' + cola.length + ' · toca para ver otro)' : ''), m.estado || ESTADO_POR_TIPO[m.tipo] || 'feliz');
+    decir(m.texto, m.estado || ESTADO_POR_TIPO[m.tipo] || 'feliz');
+    pintarCtl((iCola - 1) % cola.length + 1);
   }
   function arrancarAvisos() {
-    pedir(); setInterval(pedir, 15 * 60 * 1000);           // cada 15 min
+    pedir(); setInterval(pedir, 10 * 60 * 1000);           // cada 10 min
   }
 
   /* ---- Modo prueba con datos publicados: ?conti=<slug de la ficha> (ej. jean-carlos-espinoza) ---- */
@@ -132,19 +143,46 @@
       return { persona: { corto: nombre }, mensajes: m };
     });
   }
-  function notificar(r) {
+  function pintarCtl(n) {
+    var c = window.__cgoCtl; if (!c) return;
+    c.sig.style.display = cola.length > 1 ? '' : 'none';
+    c.cnt.textContent = cola.length > 1 ? (n || 1) + ' de ' + cola.length : '';
+    var ok = ('Notification' in window) && Notification.permission === 'granted';
+    c.not.style.display = (!('Notification' in window) || ok) ? 'none' : '';
+    if ('Notification' in window && Notification.permission === 'denied') { c.not.textContent = '🔕 Avisos bloqueados (candado de la barra)'; c.not.disabled = true; }
+  }
+  var ultimoR = null;
+  function activarNotif() {
+    if (!('Notification' in window)) return;
+    Notification.requestPermission().then(function (p) {
+      pintarCtl();
+      if (p === 'granted') {
+        try { new Notification('🐯 Conti', { body: '¡Listo! Te avisaré aquí aunque estés en otra pestaña.', icon: BASE + 'app/icono-192.png' }); } catch (e) {}
+        if (ultimoR) setTimeout(function () { notificar(ultimoR, true); }, 1500);
+      }
+    });
+  }
+  function notificar(r, forzar) {
     if (!('Notification' in window) || !r.mensajes.length) return;
     var top = r.mensajes.filter(function (x) { return x.tipo === 'alerta'; })[0] || r.mensajes[0];
-    var go = function () {
-      try { new Notification('🐯 Conti · ' + r.persona.corto, { body: top.texto, icon: BASE + 'app/icono-192.png' }); } catch (e) {}
-    };
-    if (Notification.permission === 'granted') go();
-    else if (Notification.permission !== 'denied') Notification.requestPermission().then(function (p) { if (p === 'granted') go(); });
+    ultimoR = r;
+    if (Notification.permission !== 'granted') return;
+    var vistos = {}; try { vistos = JSON.parse(localStorage.getItem('cgo_vistos') || '{}'); } catch (e) {}
+    var hoy = new Date().toISOString().slice(0, 10), nuevos = r.mensajes.filter(function (m) { return forzar || !vistos[hoy + m.texto]; });
+    nuevos.slice(0, 2).forEach(function (m, i) {
+      setTimeout(function () {
+        try { var n = new Notification('🐯 Conti · ' + r.persona.corto, { body: m.texto, icon: BASE + 'app/icono-192.png', tag: 'conti-' + i }); n.onclick = function () { window.focus(); n.close(); }; } catch (e) {}
+      }, i * 1200);
+      vistos[hoy + m.texto] = 1;
+    });
+    try { localStorage.setItem('cgo_vistos', JSON.stringify(vistos)); } catch (e) {}
   }
   function modoPrueba() {
     var slug = new URLSearchParams(Q0).get('conti');
     try { if (slug) localStorage.setItem('cgo_conti', slug); else slug = localStorage.getItem('cgo_conti'); } catch (e) {}
     if (!slug) return false;
+    var cargar = function () { avisosPublicos(slug).then(function (r) { cola = r.mensajes; pintarCtl(); notificar(r); }).catch(function () {}); };
+    setInterval(cargar, 10 * 60 * 1000);
     avisosPublicos(slug).then(function (r) {
       try { localStorage.setItem('cgo_nombre', r.persona.corto); } catch (e) {}
       cola = r.mensajes; iCola = 0; siguiente(); notificar(r);
