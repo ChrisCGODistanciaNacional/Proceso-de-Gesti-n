@@ -1,67 +1,81 @@
 ﻿# ===================================================================
-#  Conti · mascota de escritorio de CGO Distancia (prueba)
-#  No instala nada: usa PowerShell y WPF que ya vienen con Windows.
-#  - El tigre flota sobre el escritorio (abajo a la derecha) y se puede arrastrar.
-#  - Lee los datos publicados de la ficha cada 10 min y avisa con notificación de Windows.
-#  - Clic en el globo: siguiente aviso. Clic derecho en el ícono de la bandeja: menú.
+#  Conti v2 · mascota de escritorio de CGO Distancia
+#  No instala nada: PowerShell + WPF (vienen con Windows).
+#  - Tigre pequeño abajo a la derecha, respira y se mueve suave.
+#  - El globo sale solo cuando hay algo nuevo (o al tocar el tigre) y se esconde a los 12 s.
+#  - Contador rojo = avisos sin leer. Clic en el tigre = ver avisos. Clic en el globo = siguiente.
+#  - Arrástralo a donde quieras: recuerda el lugar.
+#  - Errores en %APPDATA%\ContiCGO\log.txt (mándamelo si algo falla).
 # ===================================================================
 param([string]$Asesor = '')
-$ErrorActionPreference = 'SilentlyContinue'
+$ErrorActionPreference = 'Continue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$GH   = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
-$IMG  = $GH + 'mascota/png/'
-$DIR  = Join-Path $env:APPDATA 'ContiCGO'
+$GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
+$IMG = $GH + 'mascota/png/'
+$DIR = Join-Path $env:APPDATA 'ContiCGO'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
-$CFG  = Join-Path $DIR 'config.json'
+$CFG = Join-Path $DIR 'config.json'
+$LOG = Join-Path $DIR 'log.txt'
+function Log($t) { try { Add-Content -Path $LOG -Value ((Get-Date).ToString('dd/MM HH:mm:ss') + '  ' + $t) -Encoding UTF8 } catch {} }
+trap { Log ('ERROR: ' + $_.Exception.Message + ' @ ' + $_.InvocationInfo.ScriptLineNumber); continue }
 
 function Get-Json($ruta) {
-  try { return Invoke-RestMethod -Uri ($GH + $ruta + '?t=' + [DateTimeOffset]::Now.ToUnixTimeSeconds()) -TimeoutSec 20 } catch { return $null }
+  try { return Invoke-RestMethod -Uri ($GH + $ruta + '?t=' + [DateTimeOffset]::Now.ToUnixTimeSeconds()) -TimeoutSec 20 }
+  catch { Log ('sin datos ' + $ruta + ': ' + $_.Exception.Message); return $null }
 }
+function Save-Cfg { $script:cfg | ConvertTo-Json | Set-Content $CFG -Encoding UTF8 }
 
-# ---------- 1) Quién soy (se pregunta una sola vez) ----------
+# ---------- 1) Quién soy (una sola vez) ----------
 $cfg = $null
-if (Test-Path $CFG) { $cfg = Get-Content $CFG -Raw | ConvertFrom-Json }
-if ($Asesor) { $cfg = [pscustomobject]@{ slug = $Asesor; k = '' } }
+if (Test-Path $CFG) { try { $cfg = Get-Content $CFG -Raw | ConvertFrom-Json } catch { $cfg = $null } }
+if ($Asesor) { $cfg = [pscustomobject]@{ slug = $Asesor; k = ''; x = -1; y = -1; silencio = '' } }
 if (-not $cfg -or -not $cfg.slug) {
   $idx = Get-Json 'fichas/index.json'
   if (-not $idx) { [System.Windows.MessageBox]::Show('No hay internet para leer la lista de asesores.', 'Conti') | Out-Null; exit }
   $f = New-Object System.Windows.Forms.Form
-  $f.Text = 'Conti · ¿quién eres?'; $f.Width = 360; $f.Height = 210; $f.StartPosition = 'CenterScreen'; $f.TopMost = $true
-  $l = New-Object System.Windows.Forms.Label; $l.Text = 'Elige tu nombre:'; $l.Left = 16; $l.Top = 16; $l.Width = 300; $f.Controls.Add($l)
-  $c = New-Object System.Windows.Forms.ComboBox; $c.Left = 16; $c.Top = 40; $c.Width = 310; $c.DropDownStyle = 'DropDownList'
+  $f.Text = 'Conti · ¿quién eres?'; $f.Width = 360; $f.Height = 215; $f.StartPosition = 'CenterScreen'; $f.TopMost = $true; $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false
+  $l = New-Object System.Windows.Forms.Label; $l.Text = 'Elige tu nombre:'; $l.Left = 16; $l.Top = 14; $l.Width = 300; $f.Controls.Add($l)
+  $c = New-Object System.Windows.Forms.ComboBox; $c.Left = 16; $c.Top = 38; $c.Width = 310; $c.DropDownStyle = 'DropDownList'
   $idx.asesores | Sort-Object d | ForEach-Object { [void]$c.Items.Add($_.d + '  ·  ' + $_.s) }
   $f.Controls.Add($c)
-  $l2 = New-Object System.Windows.Forms.Label; $l2.Text = 'Tu código de avisos (opcional, de QUIÉN ES QUIÉN):'; $l2.Left = 16; $l2.Top = 74; $l2.Width = 320; $f.Controls.Add($l2)
-  $t = New-Object System.Windows.Forms.TextBox; $t.Left = 16; $t.Top = 96; $t.Width = 310; $f.Controls.Add($t)
-  $b = New-Object System.Windows.Forms.Button; $b.Text = 'Listo'; $b.Left = 236; $b.Top = 128; $b.DialogResult = 'OK'; $f.AcceptButton = $b; $f.Controls.Add($b)
+  $l2 = New-Object System.Windows.Forms.Label; $l2.Text = 'Tu código de avisos (opcional, de QUIÉN ES QUIÉN):'; $l2.Left = 16; $l2.Top = 72; $l2.Width = 320; $f.Controls.Add($l2)
+  $t = New-Object System.Windows.Forms.TextBox; $t.Left = 16; $t.Top = 94; $t.Width = 310; $f.Controls.Add($t)
+  $b = New-Object System.Windows.Forms.Button; $b.Text = 'Listo'; $b.Left = 236; $b.Top = 130; $b.DialogResult = 'OK'; $f.AcceptButton = $b; $f.Controls.Add($b)
   if ($f.ShowDialog() -ne 'OK' -or -not $c.SelectedItem) { exit }
-  $cfg = [pscustomobject]@{ slug = ($c.SelectedItem -split '  ·  ')[1]; k = $t.Text.Trim() }
-  $cfg | ConvertTo-Json | Set-Content $CFG -Encoding UTF8
+  $cfg = [pscustomobject]@{ slug = ($c.SelectedItem -split '  ·  ')[1]; k = $t.Text.Trim(); x = -1; y = -1; silencio = '' }
+  Save-Cfg
 }
+foreach ($p in 'x','y','silencio','k') { if (-not ($cfg.PSObject.Properties.Name -contains $p)) { $cfg | Add-Member -NotePropertyName $p -NotePropertyValue $(if ($p -in 'x','y') { -1 } else { '' }) } }
+Log ('inicio · ' + $cfg.slug)
 
-# ---------- 2) Mensajes desde la ficha publicada ----------
+# ---------- 2) Avisos desde la ficha publicada ----------
 function Get-Avisos {
   $sim = Get-Json 'sim/datos.json'; $sem = Get-Json 'juego/semanas.json'; $idx = Get-Json 'fichas/index.json'
   $m = New-Object System.Collections.ArrayList
-  if (-not $sim) { [void]$m.Add(@{ t = 'No pude leer tus datos (¿sin internet?). Reintento en 10 min.'; e = 'really' }); return ,$m }
+  if (-not $sim) { return ,$m }
   $yo = $idx.asesores | Where-Object { $_.s -eq $cfg.slug } | Select-Object -First 1
   $nombre = if ($yo) { $yo.d } else { $cfg.slug }
-  $a = $sim.a.($cfg.slug); $meta = if ($sem.reglas.ll) { [int]$sem.reglas.ll } else { 130 }
-  $ll = @{}; if ($a.ll) { $a.ll.PSObject.Properties | ForEach-Object { $ll[$_.Name] = [int]$_.Value } }
-  $pre = 0; if ($a.pre) { $a.pre.PSObject.Properties | ForEach-Object { $pre += [int]$_.Value } }
-  $dias = @($ll.Keys | Sort-Object); $ult = if ($dias.Count) { $dias[-1] } else { $null }
+  $a = $sim.a.($cfg.slug); $meta = 130; if ($sem -and $sem.reglas -and $sem.reglas.ll) { $meta = [int]$sem.reglas.ll }
+  $ll = @{}; if ($a -and $a.ll) { $a.ll.PSObject.Properties | ForEach-Object { $ll[$_.Name] = [int]$_.Value } }
+  $pre = 0; if ($a -and $a.pre) { $a.pre.PSObject.Properties | ForEach-Object { $pre += [int]$_.Value } }
+  $dias = @($ll.Keys | Sort-Object); $ult = $null; if ($dias.Count) { $ult = $dias[-1] }
   $racha = 0; for ($i = $dias.Count - 1; $i -ge 0 -and $ll[$dias[$i]] -ge $meta; $i--) { $racha++ }
   $verdes = @($dias | Where-Object { $ll[$_] -ge $meta }).Count; $debe = $dias.Count * 2
+  $h = (Get-Date).ToString('HH:mm')
+  foreach ($cc in '08:18','09:18','11:18','12:18','15:10','17:10','19:10') {
+    $fin = ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(20).ToString('HH:mm')
+    if ($h -ge $cc -and $h -lt $fin) { [void]$m.Add(@{ t = '¡Bases actualizadas! Revisa tu New Lead y tu SOS 🔥'; e = 'bases' }) }
+  }
   if ($racha -ge 3) { [void]$m.Add(@{ t = "¡$racha días seguidos con $meta+ llamadas, $nombre! Esa racha construye la matrícula 🔥"; e = 'celebra' }) }
   if ($ult) {
     if ($ll[$ult] -lt $meta) { [void]$m.Add(@{ t = "El día $ult cerraste con $($ll[$ult]) llamadas: faltaron $($meta - $ll[$ult]) para la meta."; e = 'alerta' }) }
     else { [void]$m.Add(@{ t = "El día $ult hiciste $($ll[$ult]) llamadas ✅"; e = 'listo' }) }
   }
-  if ($pre -ge $debe) { [void]$m.Add(@{ t = "Llevas $pre preinscritos en el mes: vas al día con tu ritmo 💪"; e = 'celebra' }) }
+  if ($pre -ge $debe) { [void]$m.Add(@{ t = "Llevas $pre preinscritos en el mes: vas al día 💪"; e = 'celebra' }) }
   else { [void]$m.Add(@{ t = "Llevas $pre preinscritos; a tu ritmo deberías llevar $debe. Te faltan $($debe - $pre)."; e = 'esfuerzo' }) }
-  $w = $sem.sem | Where-Object { $_.a.($cfg.slug) } | Select-Object -Last 1
+  $w = $null; if ($sem) { $w = $sem.sem | Where-Object { $_.a.($cfg.slug) } | Select-Object -Last 1 }
   if ($w) {
     $q = $w.a.($cfg.slug); $malos = @()
     if ($q.VOL -and -not $q.VOL[0]) { $malos += "llamadas ($($q.VOL[1])/día)" }
@@ -71,91 +85,158 @@ function Get-Avisos {
     else { [void]$m.Add(@{ t = 'Nave impecable esta semana ✨'; e = 'celebra' }) }
   }
   [void]$m.Add(@{ t = "Este mes: $verdes de $($dias.Count) días con $meta+ llamadas."; e = 'ayuda' })
-  # recordatorio de corte (10 min después de cada corte de bases)
-  $h = (Get-Date).ToString('HH:mm')
-  foreach ($c in '08:18','09:18','11:18','12:18','15:10','17:10','19:10') { if ($h -ge $c -and $h -lt ([datetime]$c).AddMinutes(15).ToString('HH:mm')) { [void]$m.Insert(0, @{ t = '¡Bases actualizadas! Revisa tu New Lead y SOS 🔥'; e = 'bases' }) } }
   return ,$m
 }
 
-# ---------- 3) Ventana del tigre ----------
+# ---------- 3) Ventana ----------
 [xml]$xaml = @"
 <Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' WindowStyle='None' AllowsTransparency='True'
         Background='Transparent' Topmost='True' ShowInTaskbar='False' SizeToContent='WidthAndHeight' ResizeMode='NoResize'>
-  <StackPanel Orientation='Horizontal' VerticalAlignment='Bottom'>
-    <Border Name='Globo' Background='White' BorderBrush='#5B2A86' BorderThickness='2' CornerRadius='14,14,4,14' Padding='10,8'
-            MaxWidth='250' VerticalAlignment='Bottom' Margin='0,0,6,30' Cursor='Hand'>
-      <StackPanel>
-        <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='13' Foreground='#1F2937'/>
-        <TextBlock Name='Cnt' FontFamily='Segoe UI' FontSize='11' Foreground='#6B7280' Margin='0,6,0,0'/>
-      </StackPanel>
-    </Border>
-    <Image Name='Tigre' Width='110' Height='110' Cursor='SizeAll'/>
-  </StackPanel>
+  <Grid>
+    <StackPanel Orientation='Horizontal' VerticalAlignment='Bottom'>
+      <Border Name='Globo' Visibility='Collapsed' Background='White' BorderBrush='#5B2A86' BorderThickness='2' CornerRadius='14,14,4,14'
+              Padding='10,8,10,8' Width='230' VerticalAlignment='Bottom' Margin='0,0,4,26' Cursor='Hand' Opacity='0'>
+        <Border.Effect><DropShadowEffect BlurRadius='10' ShadowDepth='2' Opacity='0.25'/></Border.Effect>
+        <StackPanel>
+          <DockPanel>
+            <TextBlock Name='Cerrar' DockPanel.Dock='Right' Text='✕' Foreground='#9CA3AF' FontSize='12' Margin='6,0,0,0' Cursor='Hand'/>
+            <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='12.5' Foreground='#1F2937'/>
+          </DockPanel>
+          <TextBlock Name='Cnt' FontFamily='Segoe UI' FontSize='10.5' Foreground='#6B7280' Margin='0,6,0,0'/>
+        </StackPanel>
+      </Border>
+      <Grid Width='88' Height='88'>
+        <Image Name='Tigre' Width='84' Height='84' Cursor='Hand' RenderTransformOrigin='0.5,1' Opacity='0.9'/>
+        <Border Name='Badge' Visibility='Collapsed' Background='#DC2626' CornerRadius='9' MinWidth='18' Height='18'
+                HorizontalAlignment='Right' VerticalAlignment='Top' Padding='5,0'>
+          <TextBlock Name='BadgeTxt' Foreground='White' FontSize='11' FontWeight='Bold' HorizontalAlignment='Center' VerticalAlignment='Center'/>
+        </Border>
+      </Grid>
+    </StackPanel>
+  </Grid>
 </Window>
 "@
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $globo = $win.FindName('Globo'); $texto = $win.FindName('Texto'); $cnt = $win.FindName('Cnt'); $tigre = $win.FindName('Tigre')
+$cerrar = $win.FindName('Cerrar'); $badge = $win.FindName('Badge'); $badgeTxt = $win.FindName('BadgeTxt')
 
-$cache = @{}
+# Transformaciones: respirar (escala) + girar + saltar
+$tg = New-Object System.Windows.Media.TransformGroup
+$esc = New-Object System.Windows.Media.ScaleTransform(1, 1); $rot = New-Object System.Windows.Media.RotateTransform(0); $mov = New-Object System.Windows.Media.TranslateTransform(0, 0)
+$tg.Children.Add($esc); $tg.Children.Add($rot); $tg.Children.Add($mov); $tigre.RenderTransform = $tg
+function Anim($desde, $hasta, $ms, $rep, $auto) {
+  $a = New-Object System.Windows.Media.Animation.DoubleAnimation([double]$desde, [double]$hasta, [System.Windows.Duration][TimeSpan]::FromMilliseconds($ms))
+  $a.AutoReverse = $auto
+  if ($rep -eq 0) { $a.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever } else { $a.RepeatBehavior = New-Object System.Windows.Media.Animation.RepeatBehavior([double]$rep) }
+  $a.EasingFunction = New-Object System.Windows.Media.Animation.SineEase
+  return $a
+}
+$esc.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, (Anim 1 1.03 1600 0 $true))   # respira siempre
+
+$imgs = @{}
 function Set-Estado($e) {
-  if (-not $cache[$e]) {
-    $bi = New-Object System.Windows.Media.Imaging.BitmapImage
-    $bi.BeginInit(); $bi.UriSource = [Uri]($IMG + $e + '.png'); $bi.CacheOption = 'OnLoad'; $bi.EndInit()
-    $cache[$e] = $bi
+  if (-not $imgs[$e]) {
+    try {
+      $bi = New-Object System.Windows.Media.Imaging.BitmapImage
+      $bi.BeginInit(); $bi.UriSource = [Uri]($IMG + $e + '.png'); $bi.CacheOption = 'OnLoad'; $bi.EndInit()
+      $imgs[$e] = $bi
+    } catch { Log ('imagen ' + $e + ': ' + $_.Exception.Message); return }
   }
-  $tigre.Source = $cache[$e]
-  # pequeño salto
-  $tt = New-Object System.Windows.Media.TranslateTransform; $tigre.RenderTransform = $tt
-  $an = New-Object System.Windows.Media.Animation.DoubleAnimation(0, -14, [TimeSpan]::FromMilliseconds(220)); $an.AutoReverse = $true; $an.RepeatBehavior = New-Object System.Windows.Media.Animation.RepeatBehavior(2)
-  $tt.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, $an)
+  $tigre.Source = $imgs[$e]
+  if ($e -in 'celebra','listo','bases') { $mov.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, (Anim 0 -16 200 2 $true)) }
+  elseif ($e -in 'alerta','urgente','golpe') { $rot.BeginAnimation([System.Windows.Media.RotateTransform]::AngleProperty, (Anim -6 6 120 3 $true)) }
+  elseif ($e -eq 'esfuerzo') { $mov.BeginAnimation([System.Windows.Media.TranslateTransform]::XProperty, (Anim -3 3 80 4 $true)) }
 }
 
-$script:avisos = New-Object System.Collections.ArrayList; $script:i = 0; $script:vistos = @{}
+# Mantener fija la esquina inferior derecha aunque el globo cambie el tamaño
+function Anclar {
+  $win.UpdateLayout()
+  if ($cfg.x -ge 0 -and $cfg.y -ge 0) { $der = [double]$cfg.x; $abj = [double]$cfg.y }
+  else { $wa = [System.Windows.SystemParameters]::WorkArea; $der = $wa.Right - 12; $abj = $wa.Bottom - 6 }
+  $win.Left = $der - $win.ActualWidth; $win.Top = $abj - $win.ActualHeight
+}
+
+# Globo: aparece con fundido y se esconde solo a los 12 s
+$script:avisos = New-Object System.Collections.ArrayList; $script:i = 0
+$ocultar = New-Object System.Windows.Threading.DispatcherTimer; $ocultar.Interval = [TimeSpan]::FromSeconds(12)
+function Esconder-Globo {
+  $ocultar.Stop()
+  $globo.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $null)
+  $globo.Opacity = 0; $globo.Visibility = 'Collapsed'; Anclar; Set-Estado 'feliz'
+}
+$ocultar.add_Tick({ Esconder-Globo })
 function Mostrar {
   if ($script:avisos.Count -eq 0) { return }
-  $a = $script:avisos[$script:i % $script:avisos.Count]
-  $texto.Text = $a.t; $cnt.Text = if ($script:avisos.Count -gt 1) { "$(($script:i % $script:avisos.Count) + 1) de $($script:avisos.Count) · clic para el siguiente" } else { '' }
-  $globo.Visibility = 'Visible'; Set-Estado $a.e
+  $n = $script:avisos.Count; $a = $script:avisos[$script:i % $n]
+  $texto.Text = $a.t
+  $cnt.Text = $(if ($n -gt 1) { "$(($script:i % $n) + 1) de $n · clic = siguiente" } else { '' })
+  $globo.Visibility = 'Visible'; Anclar
+  $globo.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 250 1 $false))
+  Set-Estado $a.e
+  $badge.Visibility = 'Collapsed'
+  $ocultar.Stop(); $ocultar.Start()
 }
 
-# ---------- 4) Bandeja y notificaciones de Windows ----------
+# ---------- 4) Bandeja de Windows ----------
 $ni = New-Object System.Windows.Forms.NotifyIcon
-try { $ico = (New-Object System.Net.WebClient).DownloadData($GH + 'mascota/app/icono-192.png'); $bmp = [System.Drawing.Bitmap]::FromStream((New-Object IO.MemoryStream(,$ico))); $ni.Icon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon()) } catch { $ni.Icon = [System.Drawing.SystemIcons]::Information }
+try {
+  $ico = (New-Object System.Net.WebClient).DownloadData($GH + 'mascota/app/icono-192.png')
+  $bmp = New-Object System.Drawing.Bitmap((New-Object System.IO.MemoryStream(,$ico)))
+  $ni.Icon = [System.Drawing.Icon]::FromHandle((New-Object System.Drawing.Bitmap($bmp, 32, 32)).GetHicon())
+} catch { $ni.Icon = [System.Drawing.SystemIcons]::Information }
 $ni.Text = 'Conti · CGO'; $ni.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
-[void]$menu.Items.Add('Abrir mis avisos completos', $null, { $u = $GH + '?k=' + $cfg.k; if (-not $cfg.k) { $u = $GH + 'fichas/' + $cfg.slug + '.html' }; Start-Process $u })
-[void]$menu.Items.Add('Mostrar / ocultar el tigre', $null, { if ($win.Visibility -eq 'Visible') { $win.Hide() } else { $win.Show() } })
-[void]$menu.Items.Add('Actualizar ahora', $null, { Actualizar })
+[void]$menu.Items.Add('Ver mis avisos', $null, { $win.Show(); Mostrar })
+[void]$menu.Items.Add('Abrir mis avisos completos (navegador)', $null, { if ($cfg.k) { Start-Process ($GH + '?k=' + $cfg.k) } else { Start-Process ($GH + 'fichas/' + $cfg.slug + '.html') } })
+[void]$menu.Items.Add('Silenciar 1 hora', $null, { $cfg.silencio = (Get-Date).AddHours(1).ToString('o'); Save-Cfg; Esconder-Globo })
+[void]$menu.Items.Add('Mostrar / ocultar el tigre', $null, { if ($win.IsVisible) { $win.Hide() } else { $win.Show(); Anclar } })
+[void]$menu.Items.Add('Volver a la esquina', $null, { $cfg.x = -1; $cfg.y = -1; Save-Cfg; Anclar })
+[void]$menu.Items.Add('Actualizar ahora', $null, { Actualizar $true })
 [void]$menu.Items.Add('Cambiar de asesor', $null, { Remove-Item $CFG; $ni.Visible = $false; Start-Process powershell.exe -ArgumentList ('-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $PSCommandPath + '"'); $win.Close() })
 [void]$menu.Items.Add('Salir', $null, { $ni.Visible = $false; $win.Close() })
 $ni.ContextMenuStrip = $menu
 $ni.add_DoubleClick({ $win.Show(); Mostrar })
 
-function Actualizar {
+$script:vistos = @{}
+function Silenciado { if (-not $cfg.silencio) { return $false }; try { return (Get-Date) -lt [datetime]::Parse($cfg.silencio) } catch { return $false } }
+function Actualizar($forzar) {
   $nuevos = Get-Avisos
+  if ($nuevos.Count -eq 0) { Log 'sin avisos (¿sin internet?)'; return }
   $hoy = (Get-Date).ToString('yyyy-MM-dd')
-  $script:avisos = $nuevos; $script:i = 0; Mostrar
-  $pend = @($nuevos | Where-Object { -not $script:vistos[$hoy + $_.t] }) | Select-Object -First 1
-  foreach ($p in $pend) {
-    $ni.ShowBalloonTip(8000, '🐯 Conti', $p.t, [System.Windows.Forms.ToolTipIcon]::None)
-    $script:vistos[$hoy + $p.t] = 1
-  }
+  $pend = @($nuevos | Where-Object { -not $script:vistos[$hoy + $_.t] })
+  $script:avisos = $nuevos; $script:i = 0
+  foreach ($p in $pend) { $script:vistos[$hoy + $p.t] = 1 }
+  if ($pend.Count -gt 0 -and -not (Silenciado)) {
+    $badgeTxt.Text = [string]$pend.Count; $badge.Visibility = 'Visible'
+    $ni.ShowBalloonTip(7000, 'Conti · CGO', $pend[0].t, [System.Windows.Forms.ToolTipIcon]::Info)
+    for ($j = 0; $j -lt $nuevos.Count; $j++) { if ($nuevos[$j].t -eq $pend[0].t) { $script:i = $j; break } }
+    Mostrar
+  } elseif ($forzar) { Mostrar }
+  Log ('avisos: ' + $nuevos.Count + ' · nuevos: ' + $pend.Count)
 }
 
 # ---------- 5) Interacción ----------
-$globo.add_MouseLeftButtonUp({ $script:i++; Mostrar })
-$tigre.add_MouseLeftButtonDown({ $win.DragMove() })
-$tigre.add_MouseRightButtonUp({ $globo.Visibility = if ($globo.Visibility -eq 'Visible') { 'Collapsed' } else { 'Visible' } })
-
-$win.add_Loaded({
-  $wa = [System.Windows.SystemParameters]::WorkArea
-  $win.Left = $wa.Right - $win.ActualWidth - 16; $win.Top = $wa.Bottom - $win.ActualHeight - 8
+$tigre.add_MouseLeftButtonDown({
+  $p0 = [System.Windows.Forms.Cursor]::Position
+  try { $win.DragMove() } catch {}
+  $p1 = [System.Windows.Forms.Cursor]::Position
+  if ([math]::Abs($p1.X - $p0.X) + [math]::Abs($p1.Y - $p0.Y) -gt 6) { $cfg.x = $win.Left + $win.ActualWidth; $cfg.y = $win.Top + $win.ActualHeight; Save-Cfg }
+  elseif ($globo.Visibility -eq 'Visible') { Esconder-Globo } else { Mostrar }
 })
-$timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMinutes(10)
-$timer.add_Tick({ Actualizar }); $timer.Start()
+$tigre.add_MouseEnter({ $tigre.Opacity = 1 }); $tigre.add_MouseLeave({ $tigre.Opacity = 0.9 })
+$globo.add_MouseEnter({ $ocultar.Stop() }); $globo.add_MouseLeave({ $ocultar.Start() })
+$cerrar.add_MouseLeftButtonUp({ param($s, $ev) $ev.Handled = $true; Esconder-Globo })
+$texto.add_MouseLeftButtonUp({ $script:i++; Mostrar })
+$cnt.add_MouseLeftButtonUp({ $script:i++; Mostrar })
 
-Set-Estado 'feliz'; $texto.Text = '¡Hola! Soy Conti, tu asistente CGO. Estoy revisando tus datos…'
-$win.Show(); Actualizar
+$timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMinutes(10)
+$timer.add_Tick({ Actualizar $false }); $timer.Start()
+
+Set-Estado 'feliz'
+$texto.Text = '¡Hola! Soy Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
+$globo.Visibility = 'Visible'; $globo.Opacity = 1
+$win.Show(); Anclar; $ocultar.Start()
+Actualizar $false
 $app = New-Object System.Windows.Application
 [void]$app.Run($win)
 $ni.Dispose()

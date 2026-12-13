@@ -3,8 +3,11 @@
 1. Descomprime esta carpeta donde quieras (por ejemplo en Documentos).
 2. Doble clic en Conti.bat
 3. La primera vez elige tu nombre (y si tienes, pega tu código de avisos).
-4. El tigre aparece abajo a la derecha. Clic en el globo = siguiente aviso.
-   Arrastra el tigre para moverlo. Clic derecho en el tigre = esconder el globo.
+4. El tigre aparece abajo a la derecha (pequeño). El globo sale solo cuando hay algo nuevo
+   y se esconde a los 12 segundos. Punto rojo = avisos sin leer.
+   Clic en el tigre = ver/ocultar avisos. Clic en el texto = siguiente. X = cerrar.
+   Arrastra el tigre para moverlo (recuerda el lugar). Menú: 'Silenciar 1 hora'.
+   Si algo falla, mándame el archivo %APPDATA%\ContiCGO\log.txt
 5. Menú: clic derecho en el ícono del tigre junto al reloj de Windows.
 
 Para que arranque solo al prender la PC:
