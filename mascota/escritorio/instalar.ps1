@@ -17,7 +17,7 @@ try {
   foreach ($f in 'Conti.ps1', 'conti.ico', 'conti.png') { Invoke-WebRequest -Uri ($GH + $f + '?t=' + $t) -OutFile (Join-Path $APP $f) -UseBasicParsing }
   # lanzador sin ventana: así no aparece el ícono azul de PowerShell en la barra
   $q = [char]34
-  $vbs = 'CreateObject(' + $q + 'WScript.Shell' + $q + ').Run ' + $q + 'powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + $q + $q + (Join-Path $APP 'Conti.ps1') + $q + $q + $q + ', 0, False'
+  $vbs = 'CreateObject(' + $q + 'WScript.Shell' + $q + ').Run ' + $q + 'conhost.exe --headless powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + $q + $q + (Join-Path $APP 'Conti.ps1') + $q + $q + $q + ', 0, False'
   Set-Content -Path (Join-Path $APP 'Conti.vbs') -Value $vbs -Encoding ASCII
   if ($Asesor) {
     $c = [ordered]@{ slug = $Asesor; k = $Codigo; x = -1; y = -1; silencio = '' }
