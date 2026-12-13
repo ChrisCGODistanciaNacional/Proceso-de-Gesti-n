@@ -34,20 +34,78 @@ function Save-Cfg { $script:cfg | ConvertTo-Json | Set-Content $CFG -Encoding UT
 $cfg = $null
 if (Test-Path $CFG) { try { $cfg = Get-Content $CFG -Raw | ConvertFrom-Json } catch { $cfg = $null } }
 if ($Asesor) { $cfg = [pscustomobject]@{ slug = $Asesor; k = $Codigo; x = -1; y = -1; silencio = '' }; $cfg | ConvertTo-Json | Set-Content $CFG -Encoding UTF8 }
-if (-not $cfg -or -not $cfg.slug) {
+# Selector amable: tarjeta con el tigre, nombres por sede y código opcional (se puede pegar el enlace completo)
+function Elegir-Asesor($actual) {
   $idx = Get-Json 'fichas/index.json'
-  if (-not $idx) { [System.Windows.MessageBox]::Show('No hay internet para leer la lista de asesores.', 'Conti') | Out-Null; exit }
-  $f = New-Object System.Windows.Forms.Form
-  $f.Text = 'Conti · ¿quién eres?'; $f.Width = 360; $f.Height = 215; $f.StartPosition = 'CenterScreen'; $f.TopMost = $true; $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false
-  $l = New-Object System.Windows.Forms.Label; $l.Text = 'Elige tu nombre:'; $l.Left = 16; $l.Top = 14; $l.Width = 300; $f.Controls.Add($l)
-  $c = New-Object System.Windows.Forms.ComboBox; $c.Left = 16; $c.Top = 38; $c.Width = 310; $c.DropDownStyle = 'DropDownList'
-  $idx.asesores | Sort-Object d | ForEach-Object { [void]$c.Items.Add($_.d + '  ·  ' + $_.s) }
-  $f.Controls.Add($c)
-  $l2 = New-Object System.Windows.Forms.Label; $l2.Text = 'Tu código de avisos (opcional, de QUIÉN ES QUIÉN):'; $l2.Left = 16; $l2.Top = 72; $l2.Width = 320; $f.Controls.Add($l2)
-  $t = New-Object System.Windows.Forms.TextBox; $t.Left = 16; $t.Top = 94; $t.Width = 310; $f.Controls.Add($t)
-  $b = New-Object System.Windows.Forms.Button; $b.Text = 'Listo'; $b.Left = 236; $b.Top = 130; $b.DialogResult = 'OK'; $f.AcceptButton = $b; $f.Controls.Add($b)
-  if ($f.ShowDialog() -ne 'OK' -or -not $c.SelectedItem) { exit }
-  $cfg = [pscustomobject]@{ slug = ($c.SelectedItem -split '  ·  ')[1]; k = $t.Text.Trim(); x = -1; y = -1; silencio = '' }
+  if (-not $idx) { [System.Windows.MessageBox]::Show('No hay internet para leer la lista de asesores. Inténtalo en un momento.', 'Conti') | Out-Null; return $null }
+  [xml]$xs = @"
+<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Conti' Width='460' SizeToContent='Height'
+        WindowStyle='None' AllowsTransparency='True' Background='Transparent' WindowStartupLocation='CenterScreen' Topmost='True' ResizeMode='NoResize'>
+  <Border Background='White' CornerRadius='18' Margin='12'>
+    <Border.Effect><DropShadowEffect BlurRadius='18' ShadowDepth='3' Opacity='0.3'/></Border.Effect>
+    <StackPanel>
+      <Border Name='Cab' CornerRadius='18,18,0,0' Padding='22,18,22,16' Cursor='SizeAll'>
+        <Border.Background><LinearGradientBrush StartPoint='0,0' EndPoint='1,1'><GradientStop Color='#5B2A86' Offset='0'/><GradientStop Color='#3B1A5A' Offset='1'/></LinearGradientBrush></Border.Background>
+        <DockPanel>
+          <Image Name='Foto' DockPanel.Dock='Right' Width='86' Height='86' Margin='8,-6,0,-10'/>
+          <StackPanel VerticalAlignment='Center'>
+            <TextBlock Text='¡Hola! Soy Conti 🐯' FontFamily='Segoe UI' FontSize='21' FontWeight='Bold' Foreground='White'/>
+            <TextBlock Text='Tu asistente de gestión. Toca tu nombre para empezar.' FontFamily='Segoe UI' FontSize='13' Foreground='#DDD6FE' TextWrapping='Wrap' Margin='0,4,0,0'/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <StackPanel Margin='22,14,22,18'>
+        <TextBlock Text='HUANCAYO' FontFamily='Segoe UI' FontSize='11' FontWeight='Bold' Foreground='#B45309' Margin='0,0,0,6'/>
+        <WrapPanel Name='Hyo'/>
+        <TextBlock Text='MIRAFLORES' FontFamily='Segoe UI' FontSize='11' FontWeight='Bold' Foreground='#2563EB' Margin='0,12,0,6'/>
+        <WrapPanel Name='Mir'/>
+        <Border Name='Paso2' Visibility='Collapsed' Background='#F6F5FA' CornerRadius='12' Padding='14,12' Margin='0,14,0,0'>
+          <StackPanel>
+            <TextBlock Name='Elegido' FontFamily='Segoe UI' FontSize='14' FontWeight='Bold' Foreground='#1F2937'/>
+            <TextBlock Text='Si tienes tu enlace o código Conti, pégalo aquí para recibir tus avisos al momento (si no, déjalo vacío):' FontFamily='Segoe UI' FontSize='12' Foreground='#6B7280' TextWrapping='Wrap' Margin='0,4,0,6'/>
+            <TextBox Name='Cod' FontFamily='Segoe UI' FontSize='13' Padding='8,6' BorderBrush='#D1D5DB'/>
+          </StackPanel>
+        </Border>
+        <DockPanel Margin='0,16,0,0'>
+          <Button Name='Ok' DockPanel.Dock='Right' Content='¡Listo!' IsEnabled='False' Padding='22,8' FontFamily='Segoe UI' FontSize='14' FontWeight='Bold' Foreground='White' Background='#5B2A86' BorderThickness='0' Cursor='Hand'/>
+          <Button Name='No' DockPanel.Dock='Right' Content='Cancelar' Padding='16,8' Margin='0,0,8,0' FontFamily='Segoe UI' FontSize='13' Foreground='#5B2A86' Background='White' BorderBrush='#E5E7EB' Cursor='Hand'/>
+          <TextBlock/>
+        </DockPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>
+"@
+  $w = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xs))
+  $hyo = $w.FindName('Hyo'); $mir = $w.FindName('Mir'); $p2 = $w.FindName('Paso2'); $ele = $w.FindName('Elegido'); $cod = $w.FindName('Cod'); $ok = $w.FindName('Ok')
+  try { $bi = New-Object System.Windows.Media.Imaging.BitmapImage; $bi.BeginInit(); $bi.UriSource = [Uri]($IMG + 'feliz.png'); $bi.EndInit(); $w.FindName('Foto').Source = $bi } catch {}
+  $w.FindName('Cab').add_MouseLeftButtonDown({ try { $w.DragMove() } catch {} })
+  $w.FindName('No').add_Click({ $w.Tag = $null; $w.Close() })
+  $bc2 = New-Object System.Windows.Media.BrushConverter
+  $script:selSlug = ''; $botones = @()
+  foreach ($a in ($idx.asesores | Sort-Object d)) {
+    $bt = New-Object System.Windows.Controls.Button
+    $bt.Content = $a.d; $bt.Tag = $a.s; $bt.Margin = '0,0,6,6'; $bt.Padding = '12,6'; $bt.Cursor = 'Hand'
+    $bt.FontFamily = 'Segoe UI'; $bt.FontSize = 13; $bt.FontWeight = 'SemiBold'
+    $bt.Background = $bc2.ConvertFromString('#F3E8FF'); $bt.Foreground = $bc2.ConvertFromString('#5B2A86'); $bt.BorderThickness = 0
+    $bt.add_Click({ param($sd, $ev)
+      foreach ($o in $script:todosBt) { $o.Background = $bc2.ConvertFromString('#F3E8FF'); $o.Foreground = $bc2.ConvertFromString('#5B2A86') }
+      $sd.Background = $bc2.ConvertFromString('#5B2A86'); $sd.Foreground = $bc2.ConvertFromString('#FFFFFF')
+      $script:selSlug = $sd.Tag; $ele.Text = '¡Hola, ' + $sd.Content + '! 👋'; $p2.Visibility = 'Visible'; $ok.IsEnabled = $true })
+    if ($a.sede -match 'MIR|Miraflores') { [void]$mir.Children.Add($bt) } else { [void]$hyo.Children.Add($bt) }
+    $botones += $bt
+  }
+  $script:todosBt = $botones
+  $ok.add_Click({
+    $t = $cod.Text.Trim(); $m = [regex]::Match($t, 'cgo-[0-9a-f]{12}')
+    $w.Tag = [pscustomobject]@{ slug = $script:selSlug; k = $(if ($m.Success) { $m.Value } else { '' }) }; $w.Close() })
+  [void]$w.ShowDialog()
+  return $w.Tag
+}
+if (-not $cfg -or -not $cfg.slug) {
+  $r = Elegir-Asesor $null
+  if (-not $r) { exit }
+  $cfg = [pscustomobject]@{ slug = $r.slug; k = $r.k; x = -1; y = -1; silencio = '' }
   Save-Cfg
 }
 foreach ($p in 'x','y','silencio','k') { if (-not ($cfg.PSObject.Properties.Name -contains $p)) { $cfg | Add-Member -NotePropertyName $p -NotePropertyValue $(if ($p -in 'x','y') { -1 } else { '' }) } }
@@ -256,7 +314,7 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('Mostrar / ocultar el tigre', $null, { if ($win.IsVisible) { $win.Hide() } else { $win.Show(); Anclar } })
 [void]$menu.Items.Add('Volver a la esquina', $null, { $cfg.x = -1; $cfg.y = -1; Save-Cfg; Anclar })
 [void]$menu.Items.Add('Actualizar ahora', $null, { Actualizar $true })
-[void]$menu.Items.Add('Cambiar de asesor', $null, { Remove-Item $CFG; $ni.Visible = $false; Start-Process powershell.exe -ArgumentList ('-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $PSCommandPath + '"'); $win.Close() })
+[void]$menu.Items.Add('Cambiar de asesor', $null, { $r = Elegir-Asesor $cfg; if ($r) { $cfg.slug = $r.slug; $cfg.k = $r.k; Save-Cfg; $script:vistos = @{}; $script:ultHora = ''; Log ('cambio de asesor · ' + $r.slug); Actualizar $true } })
 [void]$menu.Items.Add('Salir', $null, { $ni.Visible = $false; $win.Close() })
 $ni.ContextMenuStrip = $menu
 $ni.add_DoubleClick({ $win.Show(); Mostrar })
