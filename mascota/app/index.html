@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5B2A86">
+<title>Conti · tu asistente CGO</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="../casos.js"></script>
+<style>
+  :root{--uc:#5B2A86;--uc2:#7C3AED;--tx:#1F2937;--mu:#6B7280;--ln:#E5E7EB;--ok:#16A34A;--mal:#DC2626;--amb:#D97706;--bg:#F6F5FA}
+  *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,Segoe UI,Arial,sans-serif}
+  .app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:84px}
+  header{position:relative;background:linear-gradient(150deg,#5B2A86 0,#3B1A5A 100%);color:#fff;padding:18px 20px 22px;border-radius:0 0 26px 26px;overflow:hidden;min-height:150px}
+  header .hola{font:800 24px/1.15 Inter;max-width:62%}header .sub{margin-top:6px;font:400 14px Inter;color:#DDD6FE;max-width:62%}
+  header .hora{margin-top:12px;font:600 11px Inter;color:#C4B5FD}
+  header .tigre{position:absolute;right:6px;bottom:-4px;width:140px;height:150px;transform-origin:50% 100%;animation:resp 3.2s ease-in-out infinite}
+  header .tigre img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom;transition:opacity .3s}
+  header svg{position:absolute;inset:0;opacity:.18}
+  @keyframes resp{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035) rotate(-.6deg)}}
+  @keyframes salta{0%{transform:scale(1,1)}15%{transform:scale(1.12,.86)}40%{transform:translateY(-22px) scale(.94,1.08)}62%{transform:translateY(0) scale(1.1,.9)}100%{transform:scale(1,1)}}
+  @keyframes entra{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--ln);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:9}
+  nav .in{display:flex;max-width:560px;width:100%}
+  nav button{flex:1;border:0;background:none;font:600 11px Inter;color:var(--mu);padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button span{font-size:20px}nav button.on{color:var(--uc)}
+  main{padding:16px}
+  section{display:none;animation:entra .3s ease-out}section.on{display:block}
+  h3{font:800 13px Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:18px 4px 10px}
+  .card{position:relative;border-radius:18px;padding:14px 16px 14px 16px;margin-bottom:12px;background:#fff;border:2px solid #EDE9FE;display:flex;gap:12px;align-items:center;animation:entra .35s ease-out both}
+  .card .b{flex:1}.card .chip{display:inline-block;font:800 10px Inter;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:#F3E8FF;color:var(--uc)}
+  .card .t{margin-top:6px;font:600 15px/1.4 Inter}.card img{width:64px;height:72px;object-fit:contain;object-position:bottom;flex:none}
+  .card.alerta{background:#FFF5F5;border-color:#FCA5A5}.card.alerta .chip{background:#FEE2E2;color:var(--mal)}
+  .card.aviso{background:#FFFBEB;border-color:#FCD34D}.card.aviso .chip{background:#FEF3C7;color:#B45309}
+  .card.fiesta{background:linear-gradient(135deg,#FFF7ED,#FEF3C7);border-color:#FCD34D}.card.fiesta .chip{background:#F59E0B;color:#fff}
+  .card.nave{background:radial-gradient(120% 120% at 80% 10%,#2B1B4F,#0F172A 60%);border-color:#38BDF8;color:#E5E7EB}.card.nave .chip{background:rgba(56,189,248,.15);color:#7DD3FC}
+  .card.noche{background:#EEF2FF;border-color:#A5B4FC}.card.noche .chip{background:#E0E7FF;color:#4338CA}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:12px 14px}
+  .kpi .l{font:600 12px Inter;color:var(--mu)}.kpi .v{font:800 28px Inter;margin-top:2px}.kpi .s{font:400 12px Inter;color:var(--mu)}
+  .bar{height:10px;border-radius:99px;background:#EDE9FE;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:99px;background:var(--uc)}
+  .box{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:14px}
+  .nave3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .nave3 div{border-radius:12px;padding:10px;text-align:center;font:600 12px Inter}.nave3 b{display:block;font:800 18px Inter;margin-top:2px}
+  .ok{background:#DCFCE7;color:#166534}.mal{background:#FEE2E2;color:#991B1B}
+  .btn{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:14px;padding:13px 14px;margin-bottom:10px;background:#fff;border:1px solid var(--ln);font:600 15px Inter;color:var(--tx);text-decoration:none;cursor:pointer;text-align:left}
+  .btn span{font-size:20px}.btn.pri{background:var(--uc);color:#fff;border-color:var(--uc)}
+  .vacio{text-align:center;color:var(--mu);padding:24px 10px;font:400 14px/1.5 Inter}.vacio img{width:120px;display:block;margin:0 auto 8px}
+  .leg{font:400 12px Inter;color:var(--mu);margin-top:6px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <svg viewBox="0 0 560 160" preserveAspectRatio="none"><circle cx="480" cy="40" r="90" fill="#fff"/><circle cx="60" cy="150" r="60" fill="#fff"/></svg>
+    <div class="hola" id="hola">¡Hola!</div>
+    <div class="sub" id="sub">Soy Conti, tu asistente de gestión.</div>
+    <div class="hora" id="hora"></div>
+    <div class="tigre" id="tigre"><img alt="Conti" src="../feliz.webp"><img alt="" src="../feliz.webp" style="opacity:0"></div>
+  </header>
+  <main>
+    <section id="s-hoy" class="on"><h3>Para ti hoy</h3><div id="hoy"></div></section>
+    <section id="s-mes"><h3>Tu mes</h3><div id="mes"></div></section>
+    <section id="s-logros"><h3>Tus logros</h3><div id="logros"></div></section>
+    <section id="s-ayuda"><h3>Atajos</h3><div id="ayuda"></div></section>
+  </main>
+</div>
+<nav><div class="in">
+  <button class="on" data-s="hoy"><span>🐯</span>Hoy</button>
+  <button data-s="mes"><span>🎯</span>Mi mes</button>
+  <button data-s="logros"><span>🏆</span>Logros</button>
+  <button data-s="ayuda"><span>🧭</span>Ayuda</button>
+</div></nav>
+<script>
+const API='https://script.google.com/a/macros/continental.edu.pe/s/AKfycbxtxA4CJV67zr4lAfzIgkUwjj3Q10fXsdYYqbA82sHKyiPhmIS_V7FYETmld24-rXKekg/exec';
+const R='../', GH='https://chriscgodistancianacional.github.io/';
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+const ls={get:(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const q=new URLSearchParams(location.search); if(q.get('k')) ls.set('cgo_k',q.get('k'));
+const K=ls.get('cgo_k',''); let ultimo=null;
+
+/* navegación */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));
+  scrollTo(0,0);
+});
+
+/* tigre con fundido y salto */
+function pose(p,saltar){
+  const t=$('tigre'),[a,b]=t.querySelectorAll('img'),vis=a.style.opacity==='0'?b:a,oc=vis===a?b:a,src=R+p+'.webp';
+  if(!vis.src.endsWith(src.slice(2))){oc.onload=()=>{oc.style.opacity='1';vis.style.opacity='0'};oc.src=src}
+  if(saltar){t.style.animation='salta .9s cubic-bezier(.3,.7,.4,1) 2';setTimeout(()=>t.style.animation='',1900)}
+}
+
+function tarjeta(m,i){
+  const k=contiCaso(m),c=CONTI_CASOS[k];
+  return `<div class="card ${c.estilo}" style="animation-delay:${i*60}ms"><div class="b"><span class="chip">${c.icono} ${c.tag}</span><div class="t">${esc(m.texto)}</div></div><img src="${R}busto/${c.pose}.webp" alt=""></div>`;
+}
+
+function pintar(r){
+  ultimo=r; const p=r.persona||{}, f=r.ficha||{}, ms=r.mensajes||[], h=new Date().getHours();
+  ls.set('cgo_nombre',p.corto||'');
+  $('hola').textContent=(h<12?'¡Buenos días':h<19?'¡Vamos':'¡Buen cierre')+(p.corto?', '+p.corto:'')+'!';
+  const alertas=ms.filter(m=>m.tipo==='alerta').length;
+  $('sub').textContent=alertas?`Tienes ${alertas} cosa${alertas>1?'s':''} para atender primero.`:'Todo en orden. ¡Sigue así!';
+  $('hora').textContent='Actualizado '+(r.hora||'')+(f.corte?' · '+f.corte:'');
+  const top=ms[0]; pose(top?CONTI_CASOS[contiCaso(top)].pose:'feliz', top&&top.tipo==='logro');
+  $('hoy').innerHTML=ms.length?ms.map(tarjeta).join(''):`<div class="vacio"><img src="${R}busto/feliz.webp" alt="">No tienes pendientes ahora. ¡Buen trabajo!</div>`;
+  /* logros: guarda los de hoy en este equipo */
+  const hist=JSON.parse(ls.get('cgo_logros','[]')), hoy=new Date().toLocaleDateString('es-PE');
+  ms.filter(m=>m.tipo==='logro').forEach(m=>{if(!hist.some(x=>x.t===m.texto&&x.d===hoy))hist.unshift({d:hoy,t:m.texto})});
+  ls.set('cgo_logros',JSON.stringify(hist.slice(0,40)));
+  $('logros').innerHTML=hist.length?hist.map((x,i)=>tarjeta({tipo:'logro',texto:x.t},i).replace('<div class="t">',`<div class="leg">${x.d}</div><div class="t">`)).join(''):`<div class="vacio"><img src="${R}busto/esfuerzo.webp" alt="">Aquí se juntan tus logros: rachas, TOP del día, primer PRE…</div>`;
+  pintarMes(f); notificar(r);
+}
+
+async function pintarMes(f){
+  if(!f||!f.meta){$('mes').innerHTML='<div class="vacio">Tu ficha aparecerá después del próximo corte.</div>';return}
+  const pct=Math.min(100,Math.round(100*f.preMes/Math.max(1,f.debePre))), n=f.nave||{};
+  const cel=(ok,l,v,u)=>`<div class="${ok?'ok':'mal'}">${l}<b>${v}${u}</b>${ok?'✔':'✖'}</div>`;
+  let html=`<div class="kpis">
+    <div class="kpi"><div class="l">Llamadas día ${f.ultDia}</div><div class="v" style="color:${f.llUlt>=f.meta?'var(--ok)':'var(--amb)'}">${f.llUlt}</div><div class="s">meta ${f.meta}</div></div>
+    <div class="kpi"><div class="l">Racha</div><div class="v">${f.racha} 🔥</div><div class="s">días seguidos en verde</div></div>
+    <div class="kpi" style="grid-column:1/-1"><div class="l">Preinscritos del mes</div><div class="v">${f.preMes} <span style="font:600 14px Inter;color:var(--mu)">de ${f.debePre} a tu ritmo</span></div><div class="bar"><i style="width:${pct}%;background:${pct>=100?'var(--ok)':'var(--uc)'}"></i></div><div class="s" style="margin-top:6px">${pct>=100?'¡Al día con 2 por día!':'Te faltan '+(f.debePre-f.preMes)+' para estar al día'}</div></div>
+  </div>
+  <h3>Llamadas por día</h3><div class="box" id="graf">Cargando…</div>
+  <h3>Tu nave · semana ${n.semana||''}</h3><div class="nave3">${n.vol?cel(n.vol[0],'Llamadas/día',n.vol[1],''):''}${n.dis?cel(n.dis[0],'Time out',n.dis[1],'%'):''}${n.fdc?cel(n.fdc[0],'Fuera de cola',n.fdc[1],'%'):''}</div>
+  <a class="btn" style="margin-top:14px" href="${f.enlace}" target="_blank"><span>🚀</span>Ver mi ficha completa</a>`;
+  $('mes').innerHTML=html;
+  try{
+    const sim=await fetch(R+'../sim/datos.json',{cache:'no-store'}).then(x=>x.json()), ll=(sim.a[f.slug]||{}).ll||{};
+    const d=Object.keys(ll).sort(); if(!d.length) throw 0;
+    const W=500,H=150,mx=Math.max(f.meta*1.25,...d.map(k=>ll[k])),bw=W/d.length;
+    const y=v=>H-20-(H-34)*v/mx;
+    const barras=d.map((k,i)=>`<rect x="${i*bw+bw*.18}" y="${y(ll[k])}" width="${bw*.64}" height="${H-20-y(ll[k])}" rx="4" fill="${ll[k]>=f.meta?'#16A34A':'#F59E0B'}"><title>Día ${k}: ${ll[k]} llamadas</title></rect><text x="${i*bw+bw/2}" y="${H-6}" font-size="10" text-anchor="middle" fill="#6B7280">${k}</text>`).join('');
+    $('graf').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%">${barras}<line x1="0" x2="${W}" y1="${y(f.meta)}" y2="${y(f.meta)}" stroke="#5B2A86" stroke-dasharray="4 4"/><text x="4" y="${y(f.meta)-4}" font-size="10" text-anchor="start" fill="#5B2A86">meta ${f.meta}</text></svg><div class="leg">Verde: llegaste a la meta · Ámbar: por debajo</div>`;
+  }catch(e){$('graf').textContent='Sin datos diarios todavía.'}
+}
+
+/* notificaciones (con el service worker, también en el celular) */
+let reg=null; if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r=>reg=r).catch(()=>{});
+function notificar(r,forzar){
+  if(!('Notification' in window)||Notification.permission!=='granted'||!r.mensajes) return;
+  const v=JSON.parse(ls.get('cgo_vistos','{}')), hoy=new Date().toISOString().slice(0,10);
+  r.mensajes.filter(m=>forzar||!v[hoy+m.texto]).slice(0,2).forEach((m,i)=>{
+    const c=CONTI_CASOS[contiCaso(m)], t='🐯 '+c.tag+' · '+(r.persona||{}).corto, o={body:m.texto,icon:'icono-192.png',badge:'icono-192.png',tag:'conti-'+i};
+    setTimeout(()=>{try{reg?reg.showNotification(t,o):new Notification(t,o)}catch(e){}},i*1200); v[hoy+m.texto]=1;
+  });
+  ls.set('cgo_vistos',JSON.stringify(v));
+}
+
+/* atajos */
+let instalar=null; addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;ayuda()});
+function ayuda(){
+  const perm=('Notification' in window)?Notification.permission:'no';
+  $('ayuda').innerHTML=
+   (instalar?`<button class="btn pri" id="bInst"><span>📲</span>Instalar Conti en este equipo</button>`:'')+
+   (perm==='default'?`<button class="btn pri" id="bNot"><span>🔔</span>Activar avisos</button>`:perm==='denied'?`<div class="box leg" style="margin-bottom:10px">🔕 Los avisos están bloqueados: tócalos desde el candado de la barra de dirección.</div>`:'')+
+   `<a class="btn" href="${GH}Biblioteca-de-Mensajes/" target="_blank"><span>💬</span>Biblioteca de mensajes</a>
+    <a class="btn" href="${GH}Propuesta-de-Valor/" target="_blank"><span>🎓</span>Propuesta de valor</a>
+    <a class="btn" href="${GH}Proceso-de-Gesti-n/" target="_blank"><span>🗺️</span>Proceso de gestión</a>
+    <h3>Cómo instalarme</h3><div class="box leg" style="font-size:14px;line-height:1.6">
+    <b>Celular Android:</b> abre este enlace en Chrome → menú ⋮ → «Agregar a pantalla principal».<br>
+    <b>iPhone:</b> abre en Safari → Compartir → «Agregar a inicio».<br>
+    <b>PC:</b> en Chrome, el ícono de instalar a la derecha de la barra de dirección.</div>`;
+  const bi=$('bInst'); if(bi) bi.onclick=async()=>{instalar.prompt();await instalar.userChoice;instalar=null;ayuda()};
+  const bn=$('bNot'); if(bn) bn.onclick=()=>Notification.requestPermission().then(p=>{ayuda();if(p==='granted'&&ultimo)notificar(ultimo,true)});
+}
+
+/* datos */
+function pedir(){
+  if(!K){
+    $('hoy').innerHTML=`<div class="vacio"><img src="${R}busto/ayuda.webp" alt="">Abre Conti con el enlace personal que te envió tu supervisor (termina en <b>?k=…</b>). Solo la primera vez.</div>`;
+    pose('ayuda'); return;
+  }
+  const cb='conti'+Date.now(), s=document.createElement('script');
+  window[cb]=r=>{delete window[cb];s.remove();if(r&&!r.error){ls.set('cgo_ultimo',JSON.stringify(r));pintar(r)}};
+  s.onerror=()=>{delete window[cb];$('sub').textContent='Entra con tu cuenta @continental en este navegador para ver tus avisos.';pose('really')};
+  s.src=API+'?k='+encodeURIComponent(K)+'&cb='+cb; document.head.appendChild(s);
+}
+try{const c=JSON.parse(ls.get('cgo_ultimo','null'));if(c)pintar(c)}catch(e){}
+ayuda(); pedir(); setInterval(()=>{const h=new Date().getHours();if(h>=7&&h<21)pedir()},5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pedir()});
+</script>
+</body>
+</html>

@@ -28,10 +28,10 @@
   function caso(m) {
     var t = String((m && m.texto) || ''), tipo = (m && m.tipo) || 'info', k = m && m.caso;
     if (k && C[k]) return k;
+    if (/nave/i.test(t)) return /rasgu|revisi|rojo/i.test(t) ? 'naveroja' : 'nave';
     if (/chat/i.test(t)) return 'chats';
     if (/time ?out/i.test(t)) return 'to';
     if (/fuera de cola/i.test(t)) return 'fdc';
-    if (/nave/i.test(t)) return /rasgu|revisi|rojo/i.test(t) ? 'naveroja' : 'nave';
     if (/primer (pre|preinscrito)/i.test(t)) return 'primerpre';
     if (/top|lidera/i.test(t)) return /semana/i.test(t) ? 'topsemana' : 'topdia';
     if (/racha|seguidos/i.test(t)) return 'racha';
@@ -84,7 +84,9 @@
     globo = el('div', 'globo'); var x = el('span', 'x'); x.textContent = '✕'; txt = el('span'); chip = el('div', 'chip'); chip.style.display = 'none';
     var ctl = el('div', 'ctl'), bSig = el('button'), bNot = el('button', 'sec'), cnt = el('span', 'cnt');
     bSig.textContent = 'Siguiente ›'; bNot.textContent = '🔔 Activar avisos';
-    ctl.appendChild(bNot); ctl.appendChild(bSig); ctl.appendChild(cnt);
+    var bApp = el('button', 'sec'); bApp.textContent = '📲 App'; bApp.title = 'Abrir la app Conti';
+    bApp.onclick = function (e) { e.stopPropagation(); var k = clave(); window.open(BASE + 'app/' + (k ? '?k=' + encodeURIComponent(k) : ''), '_blank'); };
+    ctl.appendChild(bNot); ctl.appendChild(bApp); ctl.appendChild(bSig); ctl.appendChild(cnt);
     globo.appendChild(x); globo.appendChild(chip); globo.appendChild(txt); globo.appendChild(ctl);
     window.__cgoCtl = { sig: bSig, not: bNot, cnt: cnt };
     bSig.onclick = function (e) { e.stopPropagation(); siguiente(); };

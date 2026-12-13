@@ -23,10 +23,10 @@
   function caso(m) {
     var t = String((m && m.texto) || ''), tipo = (m && m.tipo) || 'info', k = m && m.caso;
     if (k && C[k]) return k;
+    if (/nave/i.test(t)) return /rasgu|revisi|rojo/i.test(t) ? 'naveroja' : 'nave';
     if (/chat/i.test(t)) return 'chats';
     if (/time ?out/i.test(t)) return 'to';
     if (/fuera de cola/i.test(t)) return 'fdc';
-    if (/nave/i.test(t)) return /rasgu|revisi|rojo/i.test(t) ? 'naveroja' : 'nave';
     if (/primer (pre|preinscrito)/i.test(t)) return 'primerpre';
     if (/top|lidera/i.test(t)) return /semana/i.test(t) ? 'topsemana' : 'topdia';
     if (/racha|seguidos/i.test(t)) return 'racha';
