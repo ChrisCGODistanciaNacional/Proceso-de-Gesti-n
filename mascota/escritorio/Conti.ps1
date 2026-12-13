@@ -63,6 +63,14 @@ function Get-Avisos {
   $dias = @($ll.Keys | Sort-Object); $ult = $null; if ($dias.Count) { $ult = $dias[-1] }
   $racha = 0; for ($i = $dias.Count - 1; $i -ge 0 -and $ll[$dias[$i]] -ge $meta; $i--) { $racha++ }
   $verdes = @($dias | Where-Object { $ll[$_] -ge $meta }).Count; $debe = $dias.Count * 2
+  # Alertas de Sheets/Chattigo publicadas por código (rama «datos»; sin nombres)
+  if ($cfg.k) {
+    try {
+      $al = Invoke-RestMethod -Uri ('https://raw.githubusercontent.com/ChrisCGODistanciaNacional/Proceso-de-Gesti-n/datos/conti/alertas.json?t=' + [DateTimeOffset]::Now.ToUnixTimeSeconds()) -TimeoutSec 20
+      $mios = $al.a.($cfg.k)
+      if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos|Nave impecable|rasguños') { [void]$m.Add(@{ t = $x.t; e = $x.e }) } } }
+    } catch { Log ('alertas: ' + $_.Exception.Message) }
+  }
   $h = (Get-Date).ToString('HH:mm')
   foreach ($cc in '08:18','09:18','11:18','12:18','15:10','17:10','19:10') {
     $fin = ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(20).ToString('HH:mm')
