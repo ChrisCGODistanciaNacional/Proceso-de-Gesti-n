@@ -111,8 +111,11 @@ function Get-Avisos {
         Background='Transparent' Topmost='True' ShowInTaskbar='False' SizeToContent='WidthAndHeight' ResizeMode='NoResize'>
   <Grid>
     <StackPanel Orientation='Horizontal' VerticalAlignment='Bottom'>
-      <Border Name='Globo' Visibility='Collapsed' Background='White' BorderBrush='#5B2A86' BorderThickness='2' CornerRadius='14,14,4,14'
-              Padding='10,8,10,8' Width='230' VerticalAlignment='Bottom' Margin='0,0,4,26' Cursor='Hand' Opacity='0'>
+      <Grid Name='GloboCaja' VerticalAlignment='Center' Margin='0,32,2,0'>
+      <Polygon Name='Cola' Points='0,0 11,8 0,16' HorizontalAlignment='Right' VerticalAlignment='Center' Margin='0,0,-9,0'
+               Fill='White' Stroke='#5B2A86' StrokeThickness='2' Visibility='{Binding Visibility, ElementName=Globo}' Opacity='{Binding Opacity, ElementName=Globo}'/>
+      <Border Name='Globo' Visibility='Collapsed' Background='White' BorderBrush='#5B2A86' BorderThickness='2' CornerRadius='14'
+              Padding='12,9,12,9' Width='240' VerticalAlignment='Center' Margin='0,0,0,0' Cursor='Hand' Opacity='0'>
         <Border.Effect><DropShadowEffect BlurRadius='10' ShadowDepth='2' Opacity='0.25'/></Border.Effect>
         <StackPanel>
           <Border Name='Chip' HorizontalAlignment='Left' CornerRadius='9' Padding='7,2,7,2' Margin='0,0,0,5' Background='#F3E8FF'>
@@ -125,8 +128,9 @@ function Get-Avisos {
           <TextBlock Name='Cnt' FontFamily='Segoe UI' FontSize='10.5' Foreground='#6B7280' Margin='0,6,0,0'/>
         </StackPanel>
       </Border>
-      <Grid Width='92' Height='116'>
-        <Image Name='Tigre' Width='84' Height='84' VerticalAlignment='Bottom' Cursor='Hand' RenderTransformOrigin='0.5,1' Opacity='0.9'/>
+      </Grid>
+      <Grid Width='100' Height='132' Margin='6,0,0,0'>
+        <Image Name='Tigre' Width='96' Height='96' Margin='0,0,0,4' VerticalAlignment='Bottom' Cursor='Hand' RenderTransformOrigin='0.5,1' Opacity='0.9'/>
         <Border Name='Badge' Visibility='Collapsed' Background='#DC2626' CornerRadius='9' MinWidth='18' Height='18'
                 HorizontalAlignment='Right' VerticalAlignment='Top' Margin='0,28,0,0' Padding='5,0'>
           <TextBlock Name='BadgeTxt' Foreground='White' FontSize='11' FontWeight='Bold' HorizontalAlignment='Center' VerticalAlignment='Center'/>
@@ -138,7 +142,7 @@ function Get-Avisos {
 "@
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $globo = $win.FindName('Globo'); $texto = $win.FindName('Texto'); $cnt = $win.FindName('Cnt'); $tigre = $win.FindName('Tigre')
-$chip = $win.FindName('Chip'); $chipTxt = $win.FindName('ChipTxt')
+$cola = $win.FindName('Cola'); $chip = $win.FindName('Chip'); $chipTxt = $win.FindName('ChipTxt')
 $cerrar = $win.FindName('Cerrar'); $badge = $win.FindName('Badge'); $badgeTxt = $win.FindName('BadgeTxt')
 
 # Transformaciones: respirar (escala) + girar + saltar
@@ -185,7 +189,7 @@ function Get-Caso($t, $e) {
 $bc = New-Object System.Windows.Media.BrushConverter
 function Pintar-Globo($k) {
   $c = $CASOS[$k]; if (-not $c) { $c = $CASOS['info'] }; $st = $ESTILOS[$c[0]]
-  $globo.Background = $bc.ConvertFromString($st[0]); $globo.BorderBrush = $bc.ConvertFromString($st[1])
+  $globo.Background = $bc.ConvertFromString($st[0]); $globo.BorderBrush = $bc.ConvertFromString($st[1]); $cola.Fill = $bc.ConvertFromString($st[0]); $cola.Stroke = $bc.ConvertFromString($st[1])
   $chip.Background = $bc.ConvertFromString($st[2]); $chipTxt.Foreground = $bc.ConvertFromString($st[3]); $texto.Foreground = $bc.ConvertFromString($st[4])
   $chipTxt.Text = $c[1]; return $c[2]
 }
