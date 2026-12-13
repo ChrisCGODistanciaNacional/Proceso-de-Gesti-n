@@ -148,7 +148,7 @@ function notificar(r,forzar){
   if(!('Notification' in window)||Notification.permission!=='granted'||!r.mensajes) return;
   const v=JSON.parse(ls.get('cgo_vistos','{}')), hoy=new Date().toISOString().slice(0,10);
   r.mensajes.filter(m=>forzar||!v[hoy+m.texto]).slice(0,2).forEach((m,i)=>{
-    const c=CONTI_CASOS[contiCaso(m)], t='🐯 '+c.tag+' · '+(r.persona||{}).corto, o={body:m.texto,icon:'icono-192.png',badge:'icono-192.png',tag:'conti-'+i};
+    const c=CONTI_CASOS[contiCaso(m)], t=c.icono+' '+c.tag+' · '+(r.persona||{}).corto, o={body:m.texto,icon:R+'busto/png/'+c.pose+'.png',badge:'icono-192.png',tag:'conti-'+i};
     setTimeout(()=>{try{reg?reg.showNotification(t,o):new Notification(t,o)}catch(e){}},i*1200); v[hoy+m.texto]=1;
   });
   ls.set('cgo_vistos',JSON.stringify(v));

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/casos.js"></script>
+<style>
+  /* Mismo diseño que la app Conti y el kit (13/12) */
+  :root{--uc:#5B2A86;--tx:#1F2937;--mu:#6B7280;--ln:#E5E7EB;--ok:#16A34A;--amb:#D97706}
+  *{box-sizing:border-box}body{font-family:Inter,Arial,sans-serif;margin:0;color:var(--tx);background:#F6F5FA}
+  header{position:relative;background:linear-gradient(150deg,#5B2A86 0,#3B1A5A 100%);color:#fff;padding:16px 14px 18px;border-radius:0 0 20px 20px;overflow:hidden;min-height:128px}
+  header .hola{font:800 19px/1.15 Inter,Arial;max-width:58%}header .sub{margin-top:5px;font-size:12px;color:#DDD6FE;max-width:58%}
+  header .hora{margin-top:8px;font:600 10px Inter,Arial;color:#C4B5FD}
+  header .tigre{position:absolute;right:2px;bottom:-4px;width:112px;height:124px;transform-origin:50% 100%;animation:resp 3.2s ease-in-out infinite}
+  header .tigre img{width:100%;height:100%;object-fit:contain;object-position:bottom}
+  header svg{position:absolute;inset:0;opacity:.18}
+  @keyframes resp{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.035) rotate(-.6deg)}}
+  @keyframes salta{0%{transform:scale(1,1)}15%{transform:scale(1.12,.86)}40%{transform:translateY(-18px) scale(.94,1.08)}62%{transform:translateY(0) scale(1.1,.9)}100%{transform:scale(1,1)}}
+  @keyframes entra{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+  main{padding:12px}
+  h3{font:800 11px Inter,Arial;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:12px 2px 8px}
+  .card{border-radius:16px;padding:11px 12px;margin-bottom:9px;background:#fff;border:2px solid #EDE9FE;display:flex;gap:8px;align-items:center;animation:entra .35s ease-out both}
+  .card .b{flex:1}.chip{display:inline-block;font:800 9.5px Inter,Arial;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:#F3E8FF;color:var(--uc)}
+  .card .t{margin-top:5px;font:600 13px/1.4 Inter,Arial}.card img{width:52px;height:58px;object-fit:contain;object-position:bottom;flex:none}
+  .card.alerta{background:#FFF5F5;border-color:#FCA5A5}.card.alerta .chip{background:#FEE2E2;color:#DC2626}
+  .card.aviso{background:#FFFBEB;border-color:#FCD34D}.card.aviso .chip{background:#FEF3C7;color:#B45309}
+  .card.fiesta{background:linear-gradient(135deg,#FFF7ED,#FEF3C7);border-color:#FCD34D}.card.fiesta .chip{background:#F59E0B;color:#fff}
+  .card.nave{background:radial-gradient(120% 120% at 80% 10%,#2B1B4F,#0F172A 60%);border-color:#38BDF8;color:#E5E7EB}.card.nave .chip{background:rgba(56,189,248,.15);color:#7DD3FC}
+  .card.noche{background:#EEF2FF;border-color:#A5B4FC}.card.noche .chip{background:#E0E7FF;color:#4338CA}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:9px 11px}
+  .kpi .l{font:600 10.5px Inter,Arial;color:var(--mu)}.kpi .v{font:800 22px Inter,Arial;margin-top:1px}.kpi .s{font-size:10.5px;color:var(--mu)}
+  .bar{height:8px;border-radius:99px;background:#EDE9FE;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:99px;background:var(--uc)}
+  .nave3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .nave3 div{border-radius:10px;padding:7px 4px;text-align:center;font:600 10px Inter,Arial}.nave3 b{display:block;font:800 14px Inter,Arial}
+  .ok{background:#DCFCE7;color:#166534}.mal{background:#FEE2E2;color:#991B1B}
+  a.btn,button{display:block;width:100%;margin-top:9px;padding:10px;border:0;border-radius:12px;background:var(--uc);color:#fff;font:700 13px Inter,Arial;cursor:pointer;text-align:center;text-decoration:none}
+  button.sec{background:#fff;color:var(--uc);border:1px solid var(--ln)}
+  .vacio{text-align:center;color:var(--mu);padding:16px;font-size:13px}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+  <header>
+    <svg viewBox="0 0 300 130" preserveAspectRatio="none"><circle cx="260" cy="30" r="70" fill="#fff"/><circle cx="30" cy="125" r="45" fill="#fff"/></svg>
+    <div id="hola" class="hola">Cargando…</div><div id="sub" class="sub">Soy Conti, tu asistente de gestión.</div><div id="hora" class="hora"></div>
+    <div class="tigre" id="tigre"><img alt="Conti" src="https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/feliz.webp"></div>
+  </header>
+  <main>
+    <h3>Para ti hoy</h3><div id="lista"></div>
+    <div id="ficha"></div>
+    <button class="sec" onclick="cargar()">Actualizar</button>
+  </main>
+<script>
+  var R='https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/';
+  function esc(s){return String(s).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})}
+  function caso(m){var C=window.CONTI_CASOS||{},k=window.contiCaso?contiCaso(m):'info';return C[k]||{estilo:'clasico',tag:'Para ti',pose:'feliz',icono:'🐯'};}
+  function pinta(r){
+    var p=r.persona, m=r.mensajes||[], h=new Date().getHours();
+    document.getElementById('hola').textContent=(h<12?'¡Buenos días':h<19?'¡Vamos':'¡Buen cierre')+(p?', '+p.corto:'')+'!';
+    var al=m.filter(function(x){return x.tipo==='alerta'}).length;
+    document.getElementById('sub').textContent=al?('Tienes '+al+' cosa'+(al>1?'s':'')+' para atender primero.'):'Todo en orden. ¡Sigue así!';
+    document.getElementById('hora').textContent=(p?p.sede+' · ':'')+'Actualizado '+(r.hora||'');
+    var t=document.getElementById('tigre'), c0=m[0]?caso(m[0]):null;
+    t.innerHTML='<img alt="Conti" src="'+R+(c0?c0.pose:'feliz')+'.webp">';
+    if(m[0]&&m[0].tipo==='logro'){t.style.animation='salta .9s cubic-bezier(.3,.7,.4,1) 2';setTimeout(function(){t.style.animation=''},1900);}
+    document.getElementById('lista').innerHTML = m.length ? m.map(function(x,i){var c=caso(x);
+      return '<div class="card '+c.estilo+'" style="animation-delay:'+(i*60)+'ms"><div class="b"><span class="chip">'+c.icono+' '+c.tag+'</span><div class="t">'+esc(x.texto)+'</div></div><img src="'+R+'busto/'+c.pose+'.webp" alt=""></div>';
+    }).join('') : '<div class="vacio">No tienes pendientes ahora. ¡Buen trabajo!</div>';
+    var f=r.ficha, el=document.getElementById('ficha');
+    if(!f){el.innerHTML='';return;}
+    var pct=Math.min(100,Math.round(100*f.preMes/Math.max(1,f.debePre))), n=f.nave||{};
+    function cel(o,l,u){return o?'<div class="'+(o[0]?'ok':'mal')+'">'+l+'<b>'+o[1]+u+'</b>'+(o[0]?'✔':'✖')+'</div>':''}
+    el.innerHTML='<h3>Tu mes</h3><div class="kpis">'+
+      '<div class="kpi"><div class="l">Llamadas día '+(f.ultDia||'-')+'</div><div class="v" style="color:'+(f.llUlt>=f.meta?'var(--ok)':'var(--amb)')+'">'+f.llUlt+'</div><div class="s">meta '+f.meta+'</div></div>'+
+      '<div class="kpi"><div class="l">Racha</div><div class="v">'+f.racha+' 🔥</div><div class="s">días seguidos en verde</div></div>'+
+      '<div class="kpi" style="grid-column:1/-1"><div class="l">Preinscritos del mes</div><div class="v">'+f.preMes+' <span style="font-size:12px;color:var(--mu)">de '+f.debePre+' a tu ritmo</span></div><div class="bar"><i style="width:'+pct+'%;background:'+(pct>=100?'var(--ok)':'var(--uc)')+'"></i></div></div></div>'+
+      (n.vol?'<h3>Tu nave · semana '+(n.semana||'')+'</h3><div class="nave3">'+cel(n.vol,'Llamadas/día','')+cel(n.dis,'Time out','%')+cel(n.fdc,'Fuera de cola','%')+'</div>':'')+
+      '<a class="btn" href="'+f.enlace+'" target="_blank">🚀 Ver mi ficha completa</a>';
+  }
+  function cargar(){
+    document.getElementById('hola').textContent='Revisando tus datos…';
+    google.script.run.withSuccessHandler(pinta)
+      .withFailureHandler(function(e){document.getElementById('hola').textContent='No pude leer tus datos: '+e.message})
+      .MAS_datosPanel();
+  }
+  cargar();
+</script>
+</body>
+</html>

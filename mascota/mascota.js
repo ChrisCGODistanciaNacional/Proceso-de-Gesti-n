@@ -244,7 +244,7 @@
     var hoy = new Date().toISOString().slice(0, 10), nuevos = r.mensajes.filter(function (m) { return forzar || !vistos[hoy + m.texto]; });
     nuevos.slice(0, 2).forEach(function (m, i) {
       setTimeout(function () {
-        try { var n = new Notification('🐯 Conti · ' + r.persona.corto, { body: m.texto, icon: BASE + 'app/icono-192.png', tag: 'conti-' + i }); n.onclick = function () { window.focus(); n.close(); }; } catch (e) {}
+        try { var c = CASOS[caso(m)] || CASOS.info; var n = new Notification(c.icono + ' ' + c.tag + ' · ' + r.persona.corto, { body: m.texto, icon: BASE + 'busto/png/' + c.pose + '.png', badge: BASE + 'app/icono-192.png', tag: 'conti-' + i }); n.onclick = function () { window.focus(); n.close(); }; } catch (e) {}
       }, i * 1200);
       vistos[hoy + m.texto] = 1;
     });

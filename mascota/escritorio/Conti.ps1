@@ -115,6 +115,9 @@ function Get-Avisos {
               Padding='10,8,10,8' Width='230' VerticalAlignment='Bottom' Margin='0,0,4,26' Cursor='Hand' Opacity='0'>
         <Border.Effect><DropShadowEffect BlurRadius='10' ShadowDepth='2' Opacity='0.25'/></Border.Effect>
         <StackPanel>
+          <Border Name='Chip' HorizontalAlignment='Left' CornerRadius='9' Padding='7,2,7,2' Margin='0,0,0,5' Background='#F3E8FF'>
+            <TextBlock Name='ChipTxt' FontFamily='Segoe UI' FontSize='9.5' FontWeight='Bold' Foreground='#5B2A86'/>
+          </Border>
           <DockPanel>
             <TextBlock Name='Cerrar' DockPanel.Dock='Right' Text='✕' Foreground='#9CA3AF' FontSize='12' Margin='6,0,0,0' Cursor='Hand'/>
             <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='12.5' Foreground='#1F2937'/>
@@ -135,6 +138,7 @@ function Get-Avisos {
 "@
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $globo = $win.FindName('Globo'); $texto = $win.FindName('Texto'); $cnt = $win.FindName('Cnt'); $tigre = $win.FindName('Tigre')
+$chip = $win.FindName('Chip'); $chipTxt = $win.FindName('ChipTxt')
 $cerrar = $win.FindName('Cerrar'); $badge = $win.FindName('Badge'); $badgeTxt = $win.FindName('BadgeTxt')
 
 # Transformaciones: respirar (escala) + girar + saltar
@@ -149,6 +153,42 @@ function Anim($desde, $hasta, $ms, $rep, $auto) {
   return $a
 }
 $esc.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, (Anim 1 1.03 1600 0 $true))   # respira siempre
+
+# ---------- Casos: mismo catálogo que mascota/casos.js (páginas, app, Sheets y correo) ----------
+$CASOS = @{
+  chats=@('alerta','ATIENDE PRIMERO','urgente'); to=@('alerta','CUIDA EL TIMBRE','alerta'); fdc=@('alerta','VUELVE A LA COLA','cola')
+  ritmo=@('aviso','SUBE EL RITMO','esfuerzo'); cero=@('aviso','ARRANCA LA SEMANA','really')
+  seguimiento=@('clasico','TUS SEGUIMIENTOS','ayuda'); bases=@('clasico','BASES NUEVAS','bases'); mes=@('clasico','TU MES','esfuerzo')
+  topdia=@('fiesta','TOP DEL DÍA','celebra'); topsemana=@('fiesta','TOP DE LA SEMANA','celebra'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
+  racha=@('fiesta','RACHA','celebra'); logro=@('fiesta','LOGRO','celebra'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
+  noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz') }
+# fondo, borde, chip fondo, chip texto, texto
+$ESTILOS = @{ alerta=@('#FFF5F5','#DC2626','#FEE2E2','#DC2626','#1F2937'); aviso=@('#FFFBEB','#F59E0B','#FEF3C7','#B45309','#1F2937')
+  clasico=@('#FFFFFF','#5B2A86','#F3E8FF','#5B2A86','#1F2937'); fiesta=@('#FEF3C7','#F59E0B','#F59E0B','#FFFFFF','#1F2937')
+  nave=@('#0F172A','#38BDF8','#0C4A6E','#7DD3FC','#E5E7EB'); noche=@('#EEF2FF','#6366F1','#E0E7FF','#4338CA','#1F2937') }
+function Get-Caso($t, $e) {
+  $tipo = if ($e -in 'celebra','listo') { 'logro' } elseif ($e -in 'alerta','urgente','golpe','cola') { 'alerta' } else { 'tarea' }
+  if ($t -match '(?i)nave') { if ($t -match '(?i)rasgu|revisi|rojo') { return 'naveroja' } else { return 'nave' } }
+  if ($t -match '(?i)chat') { return 'chats' }
+  if ($t -match '(?i)time ?out') { return 'to' }
+  if ($t -match '(?i)fuera de cola') { return 'fdc' }
+  if ($t -match '(?i)primer (pre|preinscrito)') { return 'primerpre' }
+  if ($t -match '(?i)top|lidera') { if ($t -match '(?i)semana') { return 'topsemana' } else { return 'topdia' } }
+  if ($t -match '(?i)racha|seguidos') { return 'racha' }
+  if ($t -match '(?i)0 pre|ning[uú]n pre|sin pre') { return 'cero' }
+  if ($t -match '(?i)bases?|new lead') { return 'bases' }
+  if ($t -match '(?i)seguimiento') { return 'seguimiento' }
+  if ($t -match '(?i)llamadas' -and $tipo -ne 'logro') { return 'ritmo' }
+  if ($t -match '(?i)preinscrit|matr[ií]cul|ritmo') { if ($tipo -eq 'logro') { return 'logro' } else { return 'mes' } }
+  if ($tipo -eq 'logro') { return 'logro' } elseif ($tipo -eq 'alerta') { return 'ritmo' } else { return 'info' }
+}
+$bc = New-Object System.Windows.Media.BrushConverter
+function Pintar-Globo($k) {
+  $c = $CASOS[$k]; if (-not $c) { $c = $CASOS['info'] }; $st = $ESTILOS[$c[0]]
+  $globo.Background = $bc.ConvertFromString($st[0]); $globo.BorderBrush = $bc.ConvertFromString($st[1])
+  $chip.Background = $bc.ConvertFromString($st[2]); $chipTxt.Foreground = $bc.ConvertFromString($st[3]); $texto.Foreground = $bc.ConvertFromString($st[4])
+  $chipTxt.Text = $c[1]; return $c[2]
+}
 
 $imgs = @{}
 function Set-Estado($e) {
@@ -186,10 +226,11 @@ function Mostrar {
   if ($script:avisos.Count -eq 0) { return }
   $n = $script:avisos.Count; $a = $script:avisos[$script:i % $n]
   $texto.Text = $a.t
+  $pose = Pintar-Globo (Get-Caso $a.t $a.e)
   $cnt.Text = $(if ($n -gt 1) { "$(($script:i % $n) + 1) de $n · clic = siguiente" } else { '' })
   $globo.Visibility = 'Visible'; Anclar
   $globo.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 250 1 $false))
-  Set-Estado $a.e
+  Set-Estado $pose
   $badge.Visibility = 'Collapsed'
   $ocultar.Stop(); $ocultar.Start()
 }
@@ -227,7 +268,7 @@ function Actualizar($forzar) {
   foreach ($p in $pend) { $script:vistos[$hoy + $p.t] = 1 }
   if ($pend.Count -gt 0 -and -not (Silenciado)) {
     $badgeTxt.Text = [string]$pend.Count; $badge.Visibility = 'Visible'
-    $ni.ShowBalloonTip(7000, 'Conti · CGO', $pend[0].t, [System.Windows.Forms.ToolTipIcon]::Info)
+    $ni.ShowBalloonTip(7000, ('Conti · ' + $CASOS[(Get-Caso $pend[0].t $pend[0].e)][1]), $pend[0].t, [System.Windows.Forms.ToolTipIcon]::Info)
     for ($j = 0; $j -lt $nuevos.Count; $j++) { if ($nuevos[$j].t -eq $pend[0].t) { $script:i = $j; break } }
     Mostrar
   } elseif ($forzar) { Mostrar }
