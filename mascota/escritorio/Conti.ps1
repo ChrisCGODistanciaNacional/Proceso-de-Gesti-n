@@ -196,11 +196,13 @@ function Mostrar {
 
 # ---------- 4) Bandeja de Windows ----------
 $ni = New-Object System.Windows.Forms.NotifyIcon
-try {
+$icoLocal = Join-Path $PSScriptRoot 'conti.ico'
+if (Test-Path $icoLocal) { try { $ni.Icon = New-Object System.Drawing.Icon($icoLocal, 32, 32); $win.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icoLocal) } catch {} }
+if (-not $ni.Icon) { try {
   $ico = (New-Object System.Net.WebClient).DownloadData($GH + 'mascota/app/icono-192.png')
   $bmp = New-Object System.Drawing.Bitmap((New-Object System.IO.MemoryStream(,$ico)))
   $ni.Icon = [System.Drawing.Icon]::FromHandle((New-Object System.Drawing.Bitmap($bmp, 32, 32)).GetHicon())
-} catch { $ni.Icon = [System.Drawing.SystemIcons]::Information }
+} catch { $ni.Icon = [System.Drawing.SystemIcons]::Information } }
 $ni.Text = 'Conti · CGO'; $ni.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('Ver mis avisos', $null, { $win.Show(); Mostrar })

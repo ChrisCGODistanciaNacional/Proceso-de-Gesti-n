@@ -13,19 +13,25 @@ try {
   # cerrar una copia anterior si estaba abierta
   Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue |
     Where-Object { $_.CommandLine -match 'Conti\.ps1' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
-  Invoke-WebRequest -Uri ($GH + 'Conti.ps1?t=' + [DateTimeOffset]::Now.ToUnixTimeSeconds()) -OutFile (Join-Path $APP 'Conti.ps1') -UseBasicParsing
+  $t = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+  foreach ($f in 'Conti.ps1', 'conti.ico', 'conti.png') { Invoke-WebRequest -Uri ($GH + $f + '?t=' + $t) -OutFile (Join-Path $APP $f) -UseBasicParsing }
+  # lanzador sin ventana: así no aparece el ícono azul de PowerShell en la barra
+  $q = [char]34
+  $vbs = 'CreateObject(' + $q + 'WScript.Shell' + $q + ').Run ' + $q + 'powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + $q + $q + (Join-Path $APP 'Conti.ps1') + $q + $q + $q + ', 0, False'
+  Set-Content -Path (Join-Path $APP 'Conti.vbs') -Value $vbs -Encoding ASCII
   if ($Asesor) {
     $c = [ordered]@{ slug = $Asesor; k = $Codigo; x = -1; y = -1; silencio = '' }
     $c | ConvertTo-Json | Set-Content (Join-Path $CFG 'config.json') -Encoding UTF8
   }
-  $ps  = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
-  $arg = '-NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $APP 'Conti.ps1') + '"'
+  $ps  = Join-Path $env:WINDIR 'System32\wscript.exe'
+  $arg = '"' + (Join-Path $APP 'Conti.vbs') + '"'
   $sh  = New-Object -ComObject WScript.Shell
   foreach ($lnk in @((Join-Path ([Environment]::GetFolderPath('Startup')) 'Conti CGO.lnk'), (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Conti CGO.lnk'))) {
     $s = $sh.CreateShortcut($lnk); $s.TargetPath = $ps; $s.Arguments = $arg; $s.WorkingDirectory = $APP
-    $s.IconLocation = "$env:WINDIR\System32\shell32.dll,43"; $s.Description = 'Conti · asistente CGO Distancia'; $s.Save()
+    $s.IconLocation = (Join-Path $APP 'conti.ico') + ',0'; $s.Description = 'Conti · asistente CGO Distancia'; $s.Save()
   }
-  Start-Process -FilePath $ps -ArgumentList $arg -WindowStyle Hidden
+  Remove-Item (Join-Path ([Environment]::GetFolderPath('Startup')) 'Conti.lnk') -ErrorAction SilentlyContinue
+  Start-Process -FilePath $ps -ArgumentList $arg
   Write-Host '  Listo: Conti aparece abajo a la derecha y arrancará solo cada vez que prendas la PC.' -ForegroundColor Green
   Write-Host '  (También quedó un acceso directo "Conti CGO" en tu escritorio.)'
 } catch {
