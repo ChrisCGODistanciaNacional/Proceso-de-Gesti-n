@@ -1737,6 +1737,32 @@ details.gu-det ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:.86r
 @media (max-width:600px){ .pz-strip div{flex-direction:column;align-items:flex-start;gap:2px} .pz-strip b{white-space:normal} }
 .gu-wide-in>p,.gu-wide-in>.note,.gu-wide-in>h3,.gu-wide-in>.legend,.gu-wide-in>.callout{max-width:calc(100vw - 72px);max-width:min(100%,calc(100vw - 72px))}
 .gu-d.off b{color:var(--muted);font-weight:600}.gu-d.off i{background:var(--line)}
+/* ===== v704: Guía limpia en celular y tablet (menos texto a la vista, todo sigue a un toque) ===== */
+.gu-grp{display:flex;align-items:center;gap:8px;width:100%;margin:14px 0 2px;padding:6px 2px 8px;border:0;border-bottom:2px solid var(--line,#e3e7ee);background:none;font:inherit;font-size:.86rem;font-weight:800;color:var(--ink,#1c2434);letter-spacing:.02em;text-align:left;cursor:pointer}
+.gu-grp:first-child{margin-top:4px}
+.gu-grp .gt{flex:1;min-width:0}.gu-grp .gt small{font-weight:600;color:var(--muted)}
+.gu-grp .gc{font-size:.74rem;font-weight:700;color:var(--muted);background:var(--gu-card);border-radius:999px;padding:2px 8px;box-shadow:var(--gu-shadow)}
+.gu-grp .gc.ok{color:var(--ok)}
+.gu-grp .gv{color:var(--muted);transition:transform .2s;transform:rotate(-90deg)}.gu-grp.ab .gv{transform:none}
+@media (min-width:900px){ .gu-grp{cursor:default}.gu-grp .gv{display:none} }
+@media (max-width:899px){
+  .gu-grp{min-height:44px;margin-top:8px}
+  .gu-grp .gt small{display:none}
+  .gu-card{padding:9px 10px 9px 8px;border-radius:14px}
+  .gu-card .gu-tag.gu-ges,.gu-card .gu-tag.gu-cal,.gu-card .gu-tag.gu-cli,.gu-card .gu-tag.gu-n{display:none}
+  .gu-card .gu-ct .w{display:none}
+  .gu-card.done{padding-top:6px;padding-bottom:6px}
+  .gu-card.done .gu-row{display:none}
+  .gu-p small.mut,.gu-p .gu-pcono{display:none}
+  .gu-p{min-height:46px;padding:8px 12px}
+  .gu-h small{font-weight:600}
+}
+@media (min-width:600px) and (max-width:899px){
+  .gu-app{max-width:780px}
+  .gu-tabs{max-width:780px}
+  .gu-list,.gu-ppl,.gu-wk{grid-template-columns:1fr 1fr;gap:8px}
+  .gu-list>.gu-empty{grid-column:1/-1}
+}
 /* ===== v227: escritorio (≥ 900 px): menú a la izquierda, agenda al centro, detalle a la derecha ===== */
 @media (min-width:900px){
   .gu-app{max-width:1180px;margin:0 auto;padding-left:250px;padding-bottom:40px;border:0;background:transparent}
@@ -2192,6 +2218,8 @@ details.scc.alta{box-shadow:inset 0 0 0 1px rgba(214,69,69,.35)}
 @media(max-width:1100px){.scrks{grid-template-columns:repeat(4,minmax(0,1fr))}.scrwk{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.scrks{grid-template-columns:1fr 1fr}.scrroles,.scgr2,.scagw,.scsgk{grid-template-columns:1fr}.scrwk{grid-template-columns:1fr 1fr}.scrreg{columns:1}
   .sckb{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.sccol{flex:0 0 82%;scroll-snap-align:start}.scsel{min-width:44%}}
+
+
 
 /* ===== Ajustes para la ficha sola (fuera del tablero) ===== */
 html,body{min-height:0}

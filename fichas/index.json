@@ -1,1 +1,159 @@
-{"version": "2026-12-13T01:00:10.210Z", "corte": "Corte 12/12 19:43", "fecha": "12/12", "css": "13abcdb086", "generado": "2026-12-12T20:02:09-0500", "asesores": [{"n": "NICOL ALISSON ROMERO ESPINOZA", "s": "nicol-alisson-romero-espinoza", "d": "Alisson", "sede": "HYO"}, {"n": "ANA MARIA PADILLA PARRA", "s": "ana-maria-padilla-parra", "d": "Ana", "sede": "HYO"}, {"n": "ANGELO FRANCO SARMIENTO", "s": "angelo-franco-sarmiento", "d": "Angelo", "sede": "MIR"}, {"n": "BETSABETH ALEXANDRA ROJAS PALACIOS", "s": "betsabeth-alexandra-rojas-palacios", "d": "Betsabeth", "sede": "MIR"}, {"n": "CECILIA ESTHER ALIAGA LAPA", "s": "cecilia-esther-aliaga-lapa", "d": "Cecilia", "sede": "HYO"}, {"n": "DANIEL MATTA RODRIGUEZ", "s": "daniel-matta-rodriguez", "d": "Daniel Matta", "sede": "HYO"}, {"n": "DIANA CAROL TAIPE ROJAS", "s": "diana-carol-taipe-rojas", "d": "Diana", "sede": "HYO"}, {"n": "EDGARD CHAVEZ VIZCARRA", "s": "edgard-chavez-vizcarra", "d": "Edgard", "sede": "MIR"}, {"n": "EDWARD NELSON GONZALES VILLANEDA", "s": "edward-nelson-gonzales-villaneda", "d": "Edward", "sede": "HYO"}, {"n": "ISAI YULINO MERCADO BRAVO", "s": "isai-yulino-mercado-bravo", "d": "Isai", "sede": "HYO"}, {"n": "JEAN CARLOS ESPINOZA", "s": "jean-carlos-espinoza", "d": "Jean", "sede": "HYO"}, {"n": "JIMENA DEL ROSARIO VERA OSORES", "s": "jimena-del-rosario-vera-osores", "d": "Jimena", "sede": "HYO"}, {"n": "JOSE AUGUSTO SALLES GAMARRA", "s": "jose-augusto-salles-gamarra", "d": "Jose Salles", "sede": "MIR"}, {"n": "JOSTYN FLORES SOLANO", "s": "jostyn-flores-solano", "d": "Jostyn", "sede": "MIR"}, {"n": "KARLA ASHLEY BENAVIDES PONCE", "s": "karla-ashley-benavides-ponce", "d": "Karla Benavides", "sede": "MIR"}, {"n": "LISETTE VALERIANA BLANCO CHUCO", "s": "lisette-valeriana-blanco-chuco", "d": "Lisette", "sede": "HYO"}, {"n": "JORGE LUIS VALENCIA CARDENAS", "s": "jorge-luis-valencia-cardenas", "d": "Luis", "sede": "HYO"}, {"n": "MARUZZELLA KRUSKAYA ALVARO CARHUANCHO", "s": "maruzzella-kruskaya-alvaro-carhuancho", "d": "Maruzzella Alvaro", "sede": "HYO"}, {"n": "MARIA ALEJANDRA PINO CONTRERAS", "s": "maria-alejandra-pino-contreras", "d": "María", "sede": "MIR"}, {"n": "MELISSA LESLIE FERNANDEZ AVALOS", "s": "melissa-leslie-fernandez-avalos", "d": "Melissa", "sede": "MIR"}, {"n": "MILAGROS TORRES SANTOS", "s": "milagros-torres-santos", "d": "Milagros", "sede": "HYO"}, {"n": "ORLANDO JESUS PINTADO SANDOVAL", "s": "orlando-jesus-pintado-sandoval", "d": "Orlando", "sede": "MIR"}, {"n": "PATRICIA ROXANA MERCADO ZACARIAS", "s": "patricia-roxana-mercado-zacarias", "d": "Patricia", "sede": "HYO"}, {"n": "JUDITH ROCIO VILA INGAROCA", "s": "judith-rocio-vila-ingaroca", "d": "Rocío", "sede": "HYO"}, {"n": "RUTH ALEXANDRA MAURICIO VERDE", "s": "ruth-alexandra-mauricio-verde", "d": "Ruth", "sede": "MIR"}]}
+{
+ "version": "2026-12-13T13:00:15.082Z",
+ "corte": "Corte 13/12 07:12",
+ "fecha": "13/12",
+ "css": "e2436ecfb2",
+ "generado": "2026-12-13T08:02:16-0500",
+ "asesores": [
+  {
+   "n": "NICOL ALISSON ROMERO ESPINOZA",
+   "s": "nicol-alisson-romero-espinoza",
+   "d": "Alisson",
+   "sede": "HYO"
+  },
+  {
+   "n": "ANA MARIA PADILLA PARRA",
+   "s": "ana-maria-padilla-parra",
+   "d": "Ana",
+   "sede": "HYO"
+  },
+  {
+   "n": "ANGELO FRANCO SARMIENTO",
+   "s": "angelo-franco-sarmiento",
+   "d": "Angelo",
+   "sede": "MIR"
+  },
+  {
+   "n": "BETSABETH ALEXANDRA ROJAS PALACIOS",
+   "s": "betsabeth-alexandra-rojas-palacios",
+   "d": "Betsabeth",
+   "sede": "MIR"
+  },
+  {
+   "n": "CECILIA ESTHER ALIAGA LAPA",
+   "s": "cecilia-esther-aliaga-lapa",
+   "d": "Cecilia",
+   "sede": "HYO"
+  },
+  {
+   "n": "DANIEL MATTA RODRIGUEZ",
+   "s": "daniel-matta-rodriguez",
+   "d": "Daniel Matta",
+   "sede": "HYO"
+  },
+  {
+   "n": "DIANA CAROL TAIPE ROJAS",
+   "s": "diana-carol-taipe-rojas",
+   "d": "Diana",
+   "sede": "HYO"
+  },
+  {
+   "n": "EDGARD CHAVEZ VIZCARRA",
+   "s": "edgard-chavez-vizcarra",
+   "d": "Edgard",
+   "sede": "MIR"
+  },
+  {
+   "n": "EDWARD NELSON GONZALES VILLANEDA",
+   "s": "edward-nelson-gonzales-villaneda",
+   "d": "Edward",
+   "sede": "HYO"
+  },
+  {
+   "n": "ISAI YULINO MERCADO BRAVO",
+   "s": "isai-yulino-mercado-bravo",
+   "d": "Isai",
+   "sede": "HYO"
+  },
+  {
+   "n": "JEAN CARLOS ESPINOZA",
+   "s": "jean-carlos-espinoza",
+   "d": "Jean",
+   "sede": "HYO"
+  },
+  {
+   "n": "JIMENA DEL ROSARIO VERA OSORES",
+   "s": "jimena-del-rosario-vera-osores",
+   "d": "Jimena",
+   "sede": "HYO"
+  },
+  {
+   "n": "JOSE AUGUSTO SALLES GAMARRA",
+   "s": "jose-augusto-salles-gamarra",
+   "d": "Jose Salles",
+   "sede": "MIR"
+  },
+  {
+   "n": "JOSTYN FLORES SOLANO",
+   "s": "jostyn-flores-solano",
+   "d": "Jostyn",
+   "sede": "MIR"
+  },
+  {
+   "n": "KARLA ASHLEY BENAVIDES PONCE",
+   "s": "karla-ashley-benavides-ponce",
+   "d": "Karla Benavides",
+   "sede": "MIR"
+  },
+  {
+   "n": "LISETTE VALERIANA BLANCO CHUCO",
+   "s": "lisette-valeriana-blanco-chuco",
+   "d": "Lisette",
+   "sede": "HYO"
+  },
+  {
+   "n": "JORGE LUIS VALENCIA CARDENAS",
+   "s": "jorge-luis-valencia-cardenas",
+   "d": "Luis",
+   "sede": "HYO"
+  },
+  {
+   "n": "MARUZZELLA KRUSKAYA ALVARO CARHUANCHO",
+   "s": "maruzzella-kruskaya-alvaro-carhuancho",
+   "d": "Maruzzella Alvaro",
+   "sede": "HYO"
+  },
+  {
+   "n": "MARIA ALEJANDRA PINO CONTRERAS",
+   "s": "maria-alejandra-pino-contreras",
+   "d": "María",
+   "sede": "MIR"
+  },
+  {
+   "n": "MELISSA LESLIE FERNANDEZ AVALOS",
+   "s": "melissa-leslie-fernandez-avalos",
+   "d": "Melissa",
+   "sede": "MIR"
+  },
+  {
+   "n": "MILAGROS TORRES SANTOS",
+   "s": "milagros-torres-santos",
+   "d": "Milagros",
+   "sede": "HYO"
+  },
+  {
+   "n": "ORLANDO JESUS PINTADO SANDOVAL",
+   "s": "orlando-jesus-pintado-sandoval",
+   "d": "Orlando",
+   "sede": "MIR"
+  },
+  {
+   "n": "PATRICIA ROXANA MERCADO ZACARIAS",
+   "s": "patricia-roxana-mercado-zacarias",
+   "d": "Patricia",
+   "sede": "HYO"
+  },
+  {
+   "n": "JUDITH ROCIO VILA INGAROCA",
+   "s": "judith-rocio-vila-ingaroca",
+   "d": "Rocío",
+   "sede": "HYO"
+  },
+  {
+   "n": "RUTH ALEXANDRA MAURICIO VERDE",
+   "s": "ruth-alexandra-mauricio-verde",
+   "d": "Ruth",
+   "sede": "MIR"
+  }
+ ]
+}
