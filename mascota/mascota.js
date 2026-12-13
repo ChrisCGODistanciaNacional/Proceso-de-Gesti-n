@@ -84,9 +84,7 @@
     globo = el('div', 'globo'); var x = el('span', 'x'); x.textContent = '✕'; txt = el('span'); chip = el('div', 'chip'); chip.style.display = 'none';
     var ctl = el('div', 'ctl'), bSig = el('button'), bNot = el('button', 'sec'), cnt = el('span', 'cnt');
     bSig.textContent = 'Siguiente ›'; bNot.textContent = '🔔 Activar avisos';
-    var bApp = el('button', 'sec'); bApp.textContent = '📲 App'; bApp.title = 'Abrir la app Conti';
-    bApp.onclick = function (e) { e.stopPropagation(); var k = clave(); window.open(BASE + 'app/' + (k ? '?k=' + encodeURIComponent(k) : ''), '_blank'); };
-    ctl.appendChild(bNot); ctl.appendChild(bApp); ctl.appendChild(bSig); ctl.appendChild(cnt);
+    ctl.appendChild(bNot); ctl.appendChild(bSig); ctl.appendChild(cnt);
     globo.appendChild(x); globo.appendChild(chip); globo.appendChild(txt); globo.appendChild(ctl);
     window.__cgoCtl = { sig: bSig, not: bNot, cnt: cnt };
     bSig.onclick = function (e) { e.stopPropagation(); siguiente(); };
@@ -221,7 +219,7 @@
     c.sig.style.display = cola.length > 1 ? '' : 'none';
     c.cnt.textContent = cola.length > 1 ? (n || 1) + ' de ' + cola.length : '';
     var ok = ('Notification' in window) && Notification.permission === 'granted';
-    c.not.style.display = (!('Notification' in window) || ok) ? 'none' : '';
+    c.not.style.display = (!('Notification' in window) || ok || !clave()) ? 'none' : '';
     if ('Notification' in window && Notification.permission === 'denied') { c.not.textContent = '🔕 Avisos bloqueados'; c.not.title = 'Para activarlos: candado de la barra de dirección → Notificaciones → Permitir'; c.not.disabled = true; }
   }
   var ultimoR = null;
