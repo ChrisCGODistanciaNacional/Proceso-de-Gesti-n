@@ -161,6 +161,7 @@ function ayuda(){
   $('ayuda').innerHTML=
    (instalar?`<button class="btn pri" id="bInst"><span>📲</span>Instalar Conti en este equipo</button>`:'')+
    (perm==='default'?`<button class="btn pri" id="bNot"><span>🔔</span>Activar avisos</button>`:perm==='denied'?`<div class="box leg" style="margin-bottom:10px">🔕 Los avisos están bloqueados: tócalos desde el candado de la barra de dirección.</div>`:'')+
+   (K&&ultimo&&ultimo.ficha&&ultimo.ficha.slug&&/Windows/i.test(navigator.userAgent)?`<button class="btn pri" id="bPc"><span>💻</span>Instalar Conti en mi PC (Windows)</button>`:'')+
    `<a class="btn" href="${GH}Biblioteca-de-Mensajes/" target="_blank"><span>💬</span>Biblioteca de mensajes</a>
     <a class="btn" href="${GH}Propuesta-de-Valor/" target="_blank"><span>🎓</span>Propuesta de valor</a>
     <a class="btn" href="${GH}Proceso-de-Gesti-n/" target="_blank"><span>🗺️</span>Proceso de gestión</a>
@@ -168,6 +169,13 @@ function ayuda(){
     <b>Celular Android:</b> abre este enlace en Chrome → menú ⋮ → «Agregar a pantalla principal».<br>
     <b>iPhone:</b> abre en Safari → Compartir → «Agregar a inicio».<br>
     <b>PC:</b> en Chrome, el ícono de instalar a la derecha de la barra de dirección.</div>`;
+  const bp=$('bPc'); if(bp) bp.onclick=()=>{
+    const U='https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/escritorio/instalar.ps1';
+    const bat=['@echo off','title Instalar Conti','echo Descargando Conti...',
+      `powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol='Tls12'; Invoke-WebRequest -UseBasicParsing -Uri '${U}' -OutFile ($env:TEMP + '\\conti-instalar.ps1')"`,
+      `powershell -NoProfile -ExecutionPolicy Bypass -File "%TEMP%\\conti-instalar.ps1" -Asesor "${ultimo.ficha.slug}" -Codigo "${K}"`,''].join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bat],{type:'application/octet-stream'})); a.download='Instalar Conti.bat'; a.click();
+  };
   const bi=$('bInst'); if(bi) bi.onclick=async()=>{instalar.prompt();await instalar.userChoice;instalar=null;ayuda()};
   const bn=$('bNot'); if(bn) bn.onclick=()=>Notification.requestPermission().then(p=>{ayuda();if(p==='granted'&&ultimo)notificar(ultimo,true)});
 }

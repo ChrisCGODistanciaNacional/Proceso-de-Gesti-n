@@ -1,5 +1,9 @@
 ﻿CONTI - mascota de escritorio CGO Distancia (prueba)
 
+FORMA FÁCIL: doble clic en «Instalar Conti - <tu nombre>.bat» (te lo da tu supervisor)
+   o en la app Conti → Ayuda → «Instalar Conti en mi PC». Queda arrancando solo.
+
+FORMA MANUAL:
 1. Descomprime esta carpeta donde quieras (por ejemplo en Documentos).
 2. Doble clic en Conti.bat
 3. La primera vez elige tu nombre (y si tienes, pega tu código de avisos).

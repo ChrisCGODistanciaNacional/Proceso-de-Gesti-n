@@ -7,8 +7,11 @@
 #  - Arrástralo a donde quieras: recuerda el lugar.
 #  - Errores en %APPDATA%\ContiCGO\log.txt (mándamelo si algo falla).
 # ===================================================================
-param([string]$Asesor = '')
+param([string]$Asesor = '', [string]$Codigo = '')
 $ErrorActionPreference = 'Continue'
+# una sola copia abierta (si ya corre, no abre otra)
+$script:mtx = New-Object System.Threading.Mutex($false, 'Local\ContiCGO')
+if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
@@ -30,7 +33,7 @@ function Save-Cfg { $script:cfg | ConvertTo-Json | Set-Content $CFG -Encoding UT
 # ---------- 1) Quién soy (una sola vez) ----------
 $cfg = $null
 if (Test-Path $CFG) { try { $cfg = Get-Content $CFG -Raw | ConvertFrom-Json } catch { $cfg = $null } }
-if ($Asesor) { $cfg = [pscustomobject]@{ slug = $Asesor; k = ''; x = -1; y = -1; silencio = '' } }
+if ($Asesor) { $cfg = [pscustomobject]@{ slug = $Asesor; k = $Codigo; x = -1; y = -1; silencio = '' }; $cfg | ConvertTo-Json | Set-Content $CFG -Encoding UTF8 }
 if (-not $cfg -or -not $cfg.slug) {
   $idx = Get-Json 'fichas/index.json'
   if (-not $idx) { [System.Windows.MessageBox]::Show('No hay internet para leer la lista de asesores.', 'Conti') | Out-Null; exit }
@@ -51,6 +54,12 @@ foreach ($p in 'x','y','silencio','k') { if (-not ($cfg.PSObject.Properties.Name
 Log ('inicio · ' + $cfg.slug)
 
 # ---------- 2) Avisos desde la ficha publicada ----------
+$RAW = 'https://raw.githubusercontent.com/ChrisCGODistanciaNacional/Proceso-de-Gesti-n/datos/conti/alertas.json'
+function Get-Alertas {
+  # archivo chico y sin nombres; el ?t= evita la copia guardada del servidor
+  try { return Invoke-RestMethod -Uri ($RAW + '?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' } }
+  catch { Log ('alertas: ' + $_.Exception.Message); return $null }
+}
 function Get-Avisos {
   $sim = Get-Json 'sim/datos.json'; $sem = Get-Json 'juego/semanas.json'; $idx = Get-Json 'fichas/index.json'
   $m = New-Object System.Collections.ArrayList
@@ -66,7 +75,7 @@ function Get-Avisos {
   # Alertas de Sheets/Chattigo publicadas por código (rama «datos»; sin nombres)
   if ($cfg.k) {
     try {
-      $al = Invoke-RestMethod -Uri ('https://raw.githubusercontent.com/ChrisCGODistanciaNacional/Proceso-de-Gesti-n/datos/conti/alertas.json?t=' + [DateTimeOffset]::Now.ToUnixTimeSeconds()) -TimeoutSec 20
+      $al = Get-Alertas
       $mios = $al.a.($cfg.k)
       if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos|Nave impecable|rasguños') { [void]$m.Add(@{ t = $x.t; e = $x.e }) } } }
     } catch { Log ('alertas: ' + $_.Exception.Message) }
@@ -239,6 +248,17 @@ $cnt.add_MouseLeftButtonUp({ $script:i++; Mostrar })
 
 $timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMinutes(10)
 $timer.add_Tick({ Actualizar $false }); $timer.Start()
+
+# Revisión rápida cada 45 s (7:00–21:00): si Sheets publicó alertas nuevas, avisa al toque
+$script:ultHora = ''
+$rapido = New-Object System.Windows.Threading.DispatcherTimer; $rapido.Interval = [TimeSpan]::FromSeconds(45)
+$rapido.add_Tick({
+  if (-not $cfg.k) { return }
+  $hh = (Get-Date).Hour; if ($hh -lt 7 -or $hh -ge 21) { return }
+  $al = Get-Alertas; if (-not $al) { return }
+  $firma = ($al.a.($cfg.k) | ConvertTo-Json -Compress -Depth 4)
+  if ($firma -and $firma -ne $script:ultHora) { $primera = ($script:ultHora -eq ''); $script:ultHora = $firma; if (-not $primera) { Log 'alerta nueva publicada'; Actualizar $false } }
+}); $rapido.Start()
 
 Set-Estado 'feliz'
 $texto.Text = '¡Hola! Soy Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
