@@ -308,7 +308,7 @@ if (-not $ni.Icon) { try {
 $ni.Text = 'Conti · CGO'; $ni.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('Ver mis avisos', $null, { $win.Show(); Mostrar })
-[void]$menu.Items.Add('Abrir mis avisos completos (navegador)', $null, { if ($cfg.k) { Start-Process ($GH + '?k=' + $cfg.k) } else { Start-Process ($GH + '?ficha=' + $cfg.slug + '#cabina') } })
+[void]$menu.Items.Add('🚀 Ver mi ficha', $null, { Start-Process ($GH + '?ficha=' + $cfg.slug + '#cabina') })
 [void]$menu.Items.Add('💬 Biblioteca de mensajes', $null, { Start-Process 'https://chriscgodistancianacional.github.io/Biblioteca-de-Mensajes/' })
 [void]$menu.Items.Add('🎓 Propuesta de valor', $null, { Start-Process 'https://chriscgodistancianacional.github.io/Propuesta-de-Valor/' })
 [void]$menu.Items.Add('Silenciar 1 hora', $null, { $cfg.silencio = (Get-Date).AddHours(1).ToString('o'); Save-Cfg; Esconder-Globo })
