@@ -101,7 +101,7 @@
     pintarCtl((iCola - 1) % cola.length + 1);
   }
   function arrancarAvisos() {
-    pedir(); setInterval(pedir, 10 * 60 * 1000);           // cada 10 min
+    pedir(); setInterval(pedir, 5 * 60 * 1000);            // cada 5 min (lee la caché, es liviano)
   }
 
   /* ---- Modo prueba con datos publicados: ?conti=<slug de la ficha> (ej. jean-carlos-espinoza) ---- */
