@@ -113,10 +113,10 @@ function Get-Avisos {
           <TextBlock Name='Cnt' FontFamily='Segoe UI' FontSize='10.5' Foreground='#6B7280' Margin='0,6,0,0'/>
         </StackPanel>
       </Border>
-      <Grid Width='88' Height='88'>
-        <Image Name='Tigre' Width='84' Height='84' Cursor='Hand' RenderTransformOrigin='0.5,1' Opacity='0.9'/>
+      <Grid Width='92' Height='116'>
+        <Image Name='Tigre' Width='84' Height='84' VerticalAlignment='Bottom' Cursor='Hand' RenderTransformOrigin='0.5,1' Opacity='0.9'/>
         <Border Name='Badge' Visibility='Collapsed' Background='#DC2626' CornerRadius='9' MinWidth='18' Height='18'
-                HorizontalAlignment='Right' VerticalAlignment='Top' Padding='5,0'>
+                HorizontalAlignment='Right' VerticalAlignment='Top' Margin='0,28,0,0' Padding='5,0'>
           <TextBlock Name='BadgeTxt' Foreground='White' FontSize='11' FontWeight='Bold' HorizontalAlignment='Center' VerticalAlignment='Center'/>
         </Border>
       </Grid>

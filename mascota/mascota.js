@@ -11,15 +11,17 @@
   var ANIM = { celebra:'salta', listo:'salta', esfuerzo:'vibra', alerta:'mueve', urgente:'mueve', golpe:'vibra', triste:'baja' };
 
   var css = '#cgo-pet{position:fixed;right:18px;bottom:18px;z-index:99999;display:flex;align-items:flex-end;gap:8px;font-family:Inter,Arial,sans-serif}' +
-    '#cgo-pet .img{width:96px;height:96px;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));transform-origin:50% 100%;animation:cgoResp 3.2s ease-in-out infinite}' +
-    '#cgo-pet .img img{width:100%;height:100%;object-fit:contain}' +
+    '#cgo-pet .img{position:relative;width:96px;height:96px;margin-top:28px;cursor:pointer;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));transform-origin:50% 100%;animation:cgoResp 3.2s ease-in-out infinite}' +
+    '#cgo-pet .img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .28s ease}' +
     '#cgo-pet .globo{max-width:240px;background:#fff;border:2px solid #5b2a86;border-radius:14px 14px 4px 14px;padding:9px 12px;font-size:13px;color:#1f2937;box-shadow:0 4px 14px rgba(0,0,0,.15);display:none}' +
     '#cgo-pet .globo b{color:#5b2a86}#cgo-pet .x{float:right;margin-left:8px;cursor:pointer;color:#9ca3af}' +
     '#cgo-pet.min .img{width:56px;height:56px}' +
     '#cgo-pet .ctl{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}#cgo-pet .ctl button{border:0;border-radius:8px;padding:5px 9px;font:600 12px Inter,Arial,sans-serif;cursor:pointer;background:#5b2a86;color:#fff}' +
     '#cgo-pet .ctl button.sec{background:#ede9fe;color:#5b2a86}#cgo-pet .cnt{font-size:11px;color:#6b7280;margin-left:auto;align-self:center}' +
-    '@keyframes cgoResp{50%{transform:scale(1.04)}}@keyframes cgoSalta{30%{transform:translateY(-18px)}60%{transform:translateY(0)}}' +
-    '@keyframes cgoMueve{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}@keyframes cgoVibra{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}' +
+    '@keyframes cgoResp{0%,100%{transform:scale(1,1) rotate(0)}50%{transform:scale(1.015,1.035) rotate(-.6deg)}}' +
+    '@keyframes cgoSalta{0%{transform:scale(1,1)}15%{transform:scale(1.12,.86)}40%{transform:translateY(-22px) scale(.94,1.08)}62%{transform:translateY(0) scale(1.1,.9)}78%{transform:scale(.97,1.03)}100%{transform:scale(1,1)}}' +
+    '@keyframes cgoMueve{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(2deg)}}@keyframes cgoVibra{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}' +
+    '@keyframes cgoEntra{0%{transform:translateY(40px) scale(.6);opacity:0}70%{transform:translateY(-6px) scale(1.04);opacity:1}100%{transform:none}}' +
     '@keyframes cgoBaja{50%{transform:translateY(6px) scale(.97)}}' +
     '@media (prefers-reduced-motion:reduce){#cgo-pet .img{animation:none!important}}@media (max-width:600px){#cgo-pet .img{width:72px;height:72px}}';
 
@@ -40,7 +42,8 @@
     txt.onclick = function () { if (cola.length > 1) siguiente(); };
     pintarCtl();
     img = el('div', 'img'); img.title = 'Conti · tu asistente CGO';
-    img.innerHTML = '<img alt="Tigre Conti" src="' + BASE + 'feliz.webp">';
+    img.innerHTML = '<img alt="Tigre Conti" src="' + BASE + 'feliz.webp"><img alt="" src="' + BASE + 'feliz.webp" style="opacity:0">';
+    img.style.animation = 'cgoEntra .7s ease-out';
     raiz.appendChild(globo); raiz.appendChild(img); document.body.appendChild(raiz);
     x.onclick = function () { globo.style.display = 'none'; raiz.classList.add('min'); };
     img.onclick = function () { raiz.classList.remove('min'); if (globo.style.display === 'block' && cola.length > 1) { siguiente(); return; } globo.style.display = globo.style.display === 'block' ? 'none' : 'block'; };
@@ -52,9 +55,13 @@
   function decir(texto, estado) {
     if (!raiz) return;
     estado = ESTADOS.indexOf(estado) >= 0 ? estado : 'feliz';
-    img.firstChild.src = BASE + estado + '.webp';
+    var capas = img.querySelectorAll('img'), vis = capas[0].style.opacity === '0' ? capas[1] : capas[0], oculta = vis === capas[0] ? capas[1] : capas[0];
+    if (vis.getAttribute('src') !== BASE + estado + '.webp') {
+      oculta.onload = function () { oculta.style.opacity = '1'; vis.style.opacity = '0'; };
+      oculta.src = BASE + estado + '.webp';
+    }
     var a = ANIM[estado];
-    img.style.animation = a ? 'cgo' + a[0].toUpperCase() + a.slice(1) + ' .6s ease-in-out 3' : '';
+    img.style.animation = a ? 'cgo' + a[0].toUpperCase() + a.slice(1) + (a === 'salta' ? ' .9s cubic-bezier(.3,.7,.4,1) 2' : ' .7s ease-in-out 2') : '';
     clearTimeout(timer); timer = setTimeout(function () { img.style.animation = ''; }, 2200);
     txt.innerHTML = String(texto).replace(/[<>&]/g, function (c) { return { '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]; })
       .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');

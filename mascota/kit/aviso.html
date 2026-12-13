@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Conti · aviso</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--uc:#5B2A86;--uc2:#7C3AED;--hyo:#F59E0B;--mir:#2563EB;--ok:#16A34A;--mal:#DC2626;--tx:#1F2937;--mu:#6B7280}
+  *{box-sizing:border-box}body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:#eef0f4}
+  .lienzo{display:flex;flex-wrap:wrap;gap:28px;padding:28px}
+  .card{position:relative;width:540px;height:300px;border-radius:24px;overflow:hidden;display:flex;align-items:center;padding:28px 30px;color:var(--tx)}
+  .card .txt{position:relative;z-index:2;width:300px}
+  .card .tag{display:inline-flex;align-items:center;gap:6px;font:800 12px Inter;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px}
+  .card h2{margin:12px 0 6px;font:800 28px/1.12 Inter}
+  .card p{margin:0;font:400 16px/1.4 Inter;color:var(--mu)}
+  .card .dato{margin-top:14px;display:flex;align-items:baseline;gap:8px}
+  .card .dato b{font:800 44px Inter}.card .dato span{font:600 14px Inter;color:var(--mu)}
+  .card .tigre{position:absolute;z-index:3;right:10px;bottom:0;height:250px;max-width:210px;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 14px rgba(0,0,0,.22))}
+  .card .pie{position:absolute;z-index:2;left:30px;bottom:16px;font:600 11px Inter;color:var(--mu)}
+  .card svg.deco{position:absolute;inset:0;z-index:1}
+  /* 1 · Clásico blanco */
+  .clasico{background:#fff;box-shadow:0 8px 30px rgba(17,24,39,.08)}
+  .clasico .tag{background:#F3E8FF;color:var(--uc)}
+  .clasico h2{color:var(--uc)}
+  /* 2 · Nave / cabina */
+  .nave{background:radial-gradient(120% 120% at 80% 10%,#2B1B4F 0,#0F172A 60%);color:#E5E7EB}
+  .nave .tag{background:rgba(56,189,248,.15);color:#7DD3FC;border:1px solid rgba(125,211,252,.4)}
+  .nave h2{color:#fff}.nave p,.nave .dato span,.nave .pie{color:#94A3B8}.nave .dato b{color:#7DD3FC}
+  /* 3 · Celebración */
+  .fiesta{background:linear-gradient(135deg,#FFF7ED 0,#FEF3C7 100%)}
+  .fiesta .tag{background:var(--hyo);color:#fff}
+  .fiesta h2{color:#92400E}.fiesta .dato b{color:var(--uc)}
+  /* 4 · Alerta */
+  .alerta{background:#fff;border:3px solid var(--mal)}
+  .alerta .tag{background:#FEE2E2;color:var(--mal)}
+  .alerta h2{color:var(--mal)}.alerta .dato b{color:var(--mal)}
+</style>
+</head>
+<body>
+<div class="lienzo" id="L"></div>
+<script>
+const B='../busto/';
+const q=new URLSearchParams(location.search);
+const DECO={
+  clasico:`<svg class="deco" viewBox="0 0 540 300"><circle cx="470" cy="70" r="120" fill="#F3E8FF"/><circle cx="470" cy="70" r="80" fill="#EDE9FE"/><rect x="30" y="20" width="44" height="5" rx="2.5" fill="#5B2A86"/></svg>`,
+  nave:`<svg class="deco" viewBox="0 0 540 300">${Array.from({length:38},(_,i)=>`<circle cx="${(i*137)%540}" cy="${(i*71)%300}" r="${i%5?1:1.8}" fill="#fff" opacity="${.25+.5*((i*7)%10)/10}"/>`).join('')}<path d="M300 300 Q420 150 540 210 L540 300Z" fill="#7C3AED" opacity=".25"/><circle cx="455" cy="70" r="46" fill="none" stroke="#7DD3FC" stroke-width="1.5" opacity=".5"/><circle cx="455" cy="70" r="70" fill="none" stroke="#7DD3FC" stroke-width="1" opacity=".25"/></svg>`,
+  fiesta:`<svg class="deco" viewBox="0 0 540 300">${Array.from({length:26},(_,i)=>{const x=330+(i*137)%200,y=8+(i*89)%150,c=['#F59E0B','#5B2A86','#16A34A','#2563EB','#EC4899'][i%5];return i%2?`<rect x="${x}" y="${y}" width="10" height="5" rx="1" fill="${c}" transform="rotate(${i*33} ${x} ${y})"/>`:`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`}).join('')}<g transform="translate(470 54) scale(.62)" opacity=".95"><circle r="38" fill="#F59E0B"/><circle r="30" fill="#FBBF24"/><path d="M-12 30 L-20 70 L0 58 L20 70 L12 30Z" fill="#5B2A86"/><text y="9" text-anchor="middle" font-family="Inter" font-weight="800" font-size="24" fill="#92400E">1°</text></g></svg>`,
+  alerta:`<svg class="deco" viewBox="0 0 540 300"><path d="M0 0 H540 V14 H0Z" fill="#DC2626"/>${Array.from({length:14},(_,i)=>`<path d="M${i*40} 14 l20 0 l-20 0" stroke="#fff"/>`).join('')}<g transform="translate(470 78)" opacity=".12"><path d="M0 -60 L56 40 H-56Z" fill="#DC2626"/></g></svg>`
+};
+const EJ=[
+  {estilo:'clasico', tag:'Bases actualizadas', h:'¡Tus bases ya están!', p:'Empieza por New Lead: son los más calientes.', dato:'18', unidad:'New Lead nuevos', pose:'bases'},
+  {estilo:'nave', tag:'Estado de tu nave', h:'Nave impecable ✨', p:'Llamadas, time out y fuera de cola en verde esta semana.', dato:'171', unidad:'llamadas por día', pose:'listo'},
+  {estilo:'fiesta', tag:'TOP del día', h:'¡Lideras el día!', p:'Mayor logro del equipo. Sigue así hasta el cierre.', dato:'140%', unidad:'de logro', pose:'celebra'},
+  {estilo:'alerta', tag:'Atiende primero', h:'Clientes esperando', p:'Respóndeles ya: el primer minuto decide.', dato:'3', unidad:'chats sin responder', pose:'alerta'}
+];
+function card(c){return `<div class="card ${c.estilo}">${DECO[c.estilo]}<div class="txt"><span class="tag">${c.tag}</span><h2>${c.h}</h2><p>${c.p}</p>${c.dato?`<div class="dato"><b>${c.dato}</b><span>${c.unidad||''}</span></div>`:''}</div><img class="tigre" src="${B}${c.pose}.webp" alt=""><div class="pie">Conti · CGO Distancia${c.nombre?' · '+c.nombre:''}</div></div>`}
+const uno=q.get('estilo');
+document.getElementById('L').innerHTML = uno
+  ? card({estilo:uno, tag:q.get('tag')||'', h:q.get('h')||'', p:q.get('p')||'', dato:q.get('dato')||'', unidad:q.get('u')||'', pose:q.get('pose')||'feliz', nombre:q.get('n')||''})
+  : EJ.map(card).join('');
+</script>
+</body>
+</html>
