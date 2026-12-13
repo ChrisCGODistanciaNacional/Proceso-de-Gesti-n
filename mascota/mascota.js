@@ -35,7 +35,7 @@
     img.onclick = function () { raiz.classList.remove('min'); if (globo.style.display === 'block' && cola.length > 1) { siguiente(); return; } globo.style.display = globo.style.display === 'block' ? 'none' : 'block'; };
     ESTADOS.forEach(function (s) { var p = new Image(); p.src = BASE + s + '.webp'; }); // precarga
     saludo();
-    setTimeout(arrancarAvisos, 2500);
+    setTimeout(function () { if (!modoPrueba()) arrancarAvisos(); }, 2500);
   }
 
   function decir(texto, estado) {
@@ -91,6 +91,66 @@
     pedir(); setInterval(pedir, 15 * 60 * 1000);           // cada 15 min
   }
 
-  window.CGOMascota = { decir: decir, estados: ESTADOS, base: BASE, actualizar: pedir };
+  /* ---- Modo prueba con datos publicados: ?conti=<slug de la ficha> (ej. jean-carlos-espinoza) ---- */
+  var RAIZ = BASE.replace(/mascota\/$/, '');
+  function hoyLima() { var d = new Date(Date.now() - 5 * 3600e3); return { dd: ('0' + d.getUTCDate()).slice(-2), dow: d.getUTCDay() }; }
+  function avisosPublicos(slug) {
+    return Promise.all([
+      fetch(RAIZ + 'sim/datos.json', { cache: 'no-store' }).then(function (r) { return r.json(); }),
+      fetch(RAIZ + 'juego/semanas.json', { cache: 'no-store' }).then(function (r) { return r.json(); }),
+      fetch(RAIZ + 'fichas/index.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
+    ]).then(function (x) {
+      var sim = x[0], sem = x[1], idx = x[2], a = sim.a[slug] || { ll: {}, pre: {} }, m = [];
+      var yo = (idx.asesores || []).filter(function (p) { return p.s === slug; })[0];
+      var nombre = yo ? yo.d : slug.split('-')[0];
+      var dias = Object.keys(a.ll || {}).sort(), ult = dias[dias.length - 1];
+      var meta = sem.reglas ? sem.reglas.ll : 130;
+      var preMes = 0; Object.keys(a.pre || {}).forEach(function (k) { preMes += a.pre[k]; });
+      var transcurridos = dias.length || 1, debePre = transcurridos * 2;
+      var verdes = dias.filter(function (k) { return a.ll[k] >= meta; }).length;
+      var racha = 0; for (var i = dias.length - 1; i >= 0 && a.ll[dias[i]] >= meta; i--) racha++;
+      if (racha >= 3) m.push({ tipo: 'logro', estado: 'celebra', texto: '¡' + racha + ' días seguidos con ' + meta + '+ llamadas, ' + nombre + '! Esa es la racha que construye la matrícula 🔥' });
+      if (ult) {
+        var ll = a.ll[ult], pre = (a.pre || {})[ult] || 0;
+        if (ll < meta) m.push({ tipo: 'alerta', estado: 'alerta', texto: 'El día ' + ult + ' cerraste con ' + ll + ' llamadas: te faltaron ' + (meta - ll) + ' para la meta de ' + meta + '.' });
+        else m.push({ tipo: 'logro', estado: 'listo', texto: 'El día ' + ult + ' hiciste ' + ll + ' llamadas ✅ y ' + pre + ' preinscrito(s).' });
+      }
+      if (preMes >= debePre) m.push({ tipo: 'logro', estado: 'celebra', texto: 'Vas ' + preMes + ' preinscritos en el mes: estás al día con tu ritmo de 2 por día 💪' });
+      else m.push({ tipo: 'tarea', estado: 'esfuerzo', texto: 'Llevas ' + preMes + ' preinscritos en el mes; a tu ritmo deberías llevar ' + debePre + '. Te faltan ' + (debePre - preMes) + ': ¡último esfuerzo!' });
+      var s = (sem.sem || []).filter(function (w) { return w.a && w.a[slug]; }).pop();
+      if (s) {
+        var q = s.a[slug], malos = [];
+        if (q.VOL && !q.VOL[0]) malos.push('llamadas (' + q.VOL[1] + ' por día)');
+        if (q.DIS && !q.DIS[0]) malos.push('time out (' + q.DIS[1] + '%)');
+        if (q.FDC && !q.FDC[0]) malos.push('fuera de cola (' + q.FDC[1] + '%)');
+        m.push(malos.length
+          ? { tipo: 'alerta', estado: 'golpe', texto: 'Tu nave esta semana tiene rasguños en: ' + malos.join(', ') + '. Ajusta eso hoy.' }
+          : { tipo: 'logro', estado: 'celebra', texto: 'Nave impecable esta semana ✨: llamadas, time out y fuera de cola en verde.' });
+      }
+      m.push({ tipo: 'info', estado: 'ayuda', texto: 'Este mes llevas ' + verdes + ' de ' + transcurridos + ' días con ' + meta + '+ llamadas.' });
+      return { persona: { corto: nombre }, mensajes: m };
+    });
+  }
+  function notificar(r) {
+    if (!('Notification' in window) || !r.mensajes.length) return;
+    var top = r.mensajes.filter(function (x) { return x.tipo === 'alerta'; })[0] || r.mensajes[0];
+    var go = function () {
+      try { new Notification('🐯 Conti · ' + r.persona.corto, { body: top.texto, icon: BASE + 'app/icono-192.png' }); } catch (e) {}
+    };
+    if (Notification.permission === 'granted') go();
+    else if (Notification.permission !== 'denied') Notification.requestPermission().then(function (p) { if (p === 'granted') go(); });
+  }
+  function modoPrueba() {
+    var slug = new URLSearchParams(location.search).get('conti');
+    try { if (slug) localStorage.setItem('cgo_conti', slug); else slug = localStorage.getItem('cgo_conti'); } catch (e) {}
+    if (!slug) return false;
+    avisosPublicos(slug).then(function (r) {
+      try { localStorage.setItem('cgo_nombre', r.persona.corto); } catch (e) {}
+      cola = r.mensajes; iCola = 0; siguiente(); notificar(r);
+    }).catch(function () {});
+    return true;
+  }
+
+  window.CGOMascota = { decir: decir, estados: ESTADOS, base: BASE, actualizar: pedir, prueba: modoPrueba };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
 })();
