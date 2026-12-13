@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conti · Mascota CGO</title>
+<style>
+  body{font-family:Inter,Arial,sans-serif;margin:0;background:#f6f7fb;color:#1f2937}
+  header{background:#1e3a5e;color:#fff;padding:18px 22px}
+  header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:13px;opacity:.85}
+  main{max-width:1000px;margin:0 auto;padding:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .card{background:#fff;border-radius:12px;padding:10px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer}
+  .card img{width:110px;height:110px;object-fit:contain}
+  .card b{display:block;font-size:13px;margin-top:4px}.card span{font-size:11px;color:#6b7280}
+</style>
+</head>
+<body>
+<header><h1>🐯 Conti · el tigre de CGO Distancia</h1><p>Toca un estado para ver cómo habla en las páginas. Úsalo con ?a=TuNombre</p></header>
+<main><div class="grid" id="g"></div></main>
+<script src="mascota.js"></script>
+<script>
+  var USO = {
+    feliz:['Saludo','Inicio del turno'], listo:['Listo','Tarea cumplida'], celebra:['Gracias','Logro o meta'],
+    bases:['Bases','Corte de bases repartido'], esfuerzo:['Último esfuerzo','Cierre de día o de mes'],
+    triste:['Pipipipi','Meta no alcanzada'], cola:['Cola paralela','Cola actualizada'], noche:['Buenas noches','Fin del turno'],
+    urgente:['Urgente','Comunicado importante'], alerta:['Atención','Cliente esperando o vencido'],
+    ayuda:['Ayuda','Sugerencia o técnica'], really:['¿Really?','Algo raro en los datos'], golpe:['Golpe','Error a corregir']
+  };
+  var FRASE = {
+    feliz:'¡Buenos días! Hoy vamos con todo 💪', listo:'Listo, tarea cumplida ✅', celebra:'¡Tercer preinscrito del día! Ya pasaste tu meta 🔥',
+    bases:'¡Bases actualizadas! Tienes 12 leads nuevos.', esfuerzo:'Faltan 2 horas: un último esfuerzo y llegas a la meta.',
+    triste:'Hoy no salió, mañana recuperamos. ¿Revisamos tus seguimientos?', cola:'Cola paralela actualizada 📞', noche:'¡Gracias por tu trabajo! Nos vemos mañana.',
+    urgente:'Comunicado: reunión de 15 min a las 11:00.', alerta:'Tienes 3 clientes esperando en Chattigo. Respóndeles primero.',
+    ayuda:'¿Te pidieron precio? Usa la secuencia 2.A de la Biblioteca.', really:'¿Really? Tienes 30 seguimientos vencidos 😳', golpe:'Ojo: este lead tiene la tipificación incompleta.'
+  };
+  var g = document.getElementById('g');
+  Object.keys(USO).forEach(function (k) {
+    var c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = '<img src="' + k + '.webp" alt="' + USO[k][0] + '"><b>' + USO[k][0] + '</b><span>' + USO[k][1] + '</span>';
+    c.onclick = function () { CGOMascota.decir(FRASE[k], k); };
+    g.appendChild(c);
+  });
+</script>
+</body>
+</html>
