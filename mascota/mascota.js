@@ -32,9 +32,10 @@
     img.innerHTML = '<img alt="Tigre Conti" src="' + BASE + 'feliz.webp">';
     raiz.appendChild(globo); raiz.appendChild(img); document.body.appendChild(raiz);
     x.onclick = function () { globo.style.display = 'none'; raiz.classList.add('min'); };
-    img.onclick = function () { raiz.classList.remove('min'); globo.style.display = globo.style.display === 'block' ? 'none' : 'block'; };
+    img.onclick = function () { raiz.classList.remove('min'); if (globo.style.display === 'block' && cola.length > 1) { siguiente(); return; } globo.style.display = globo.style.display === 'block' ? 'none' : 'block'; };
     ESTADOS.forEach(function (s) { var p = new Image(); p.src = BASE + s + '.webp'; }); // precarga
     saludo();
+    setTimeout(arrancarAvisos, 2500);
   }
 
   function decir(texto, estado) {
@@ -59,6 +60,37 @@
     else decir('¡Gracias por tu trabajo' + hola + '! Nos vemos mañana.', 'noche');
   }
 
-  window.CGOMascota = { decir: decir, estados: ESTADOS, base: BASE };
+  /* ---- Fase 2: avisos reales del asesor (misma fuente que Sheets y el celular) ----
+     El asesor entra una vez con su enlace ?k=<su código> y queda guardado en este navegador. */
+  var API = window.CGO_MASCOTA_API || 'PENDIENTE_API';
+  var ESTADO_POR_TIPO = { logro: 'celebra', alerta: 'alerta', tarea: 'ayuda', info: 'listo' };
+  var cola = [], iCola = 0;
+  function clave() {
+    var q = new URLSearchParams(location.search).get('k'), k = '';
+    try { if (q) localStorage.setItem('cgo_k', q); k = localStorage.getItem('cgo_k') || ''; } catch (e) { k = q || ''; }
+    return k;
+  }
+  function pedir() {
+    var k = clave(); if (!k || API.indexOf('http') !== 0) return;
+    var cb = 'cgoMas' + Date.now(), s = document.createElement('script');
+    window[cb] = function (r) {
+      delete window[cb]; s.remove();
+      if (!r || r.error || !r.mensajes) return;
+      try { if (r.persona) localStorage.setItem('cgo_nombre', r.persona.corto); } catch (e) {}
+      cola = r.mensajes; iCola = 0; siguiente();
+    };
+    s.src = API + '?k=' + encodeURIComponent(k) + '&cb=' + cb; s.onerror = function () { delete window[cb]; };
+    document.head.appendChild(s);
+  }
+  function siguiente() {
+    if (!cola.length) return;
+    var m = cola[iCola % cola.length]; iCola++;
+    decir(m.texto + (cola.length > 1 ? '  (' + ((iCola - 1) % cola.length + 1) + '/' + cola.length + ' · toca para ver otro)' : ''), m.estado || ESTADO_POR_TIPO[m.tipo] || 'feliz');
+  }
+  function arrancarAvisos() {
+    pedir(); setInterval(pedir, 15 * 60 * 1000);           // cada 15 min
+  }
+
+  window.CGOMascota = { decir: decir, estados: ESTADOS, base: BASE, actualizar: pedir };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', montar); else montar();
 })();
