@@ -62,8 +62,7 @@ function Elegir-Asesor($actual) {
         <Border Name='Paso2' Visibility='Collapsed' Background='#F6F5FA' CornerRadius='12' Padding='14,12' Margin='0,14,0,0'>
           <StackPanel>
             <TextBlock Name='Elegido' FontFamily='Segoe UI' FontSize='14' FontWeight='Bold' Foreground='#1F2937'/>
-            <TextBlock Text='Si tienes tu enlace o código Conti, pégalo aquí para recibir tus avisos al momento (si no, déjalo vacío):' FontFamily='Segoe UI' FontSize='12' Foreground='#6B7280' TextWrapping='Wrap' Margin='0,4,0,6'/>
-            <TextBox Name='Cod' FontFamily='Segoe UI' FontSize='13' Padding='8,6' BorderBrush='#D1D5DB'/>
+            <TextBlock Text='Te aviso aquí, junto al reloj, cuando tengas clientes esperando, seguimientos o un logro. 🐯' FontFamily='Segoe UI' FontSize='12.5' Foreground='#6B7280' TextWrapping='Wrap' Margin='0,4,0,0'/>
           </StackPanel>
         </Border>
         <DockPanel Margin='0,16,0,0'>
@@ -77,7 +76,7 @@ function Elegir-Asesor($actual) {
 </Window>
 "@
   $w = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xs))
-  $hyo = $w.FindName('Hyo'); $mir = $w.FindName('Mir'); $p2 = $w.FindName('Paso2'); $ele = $w.FindName('Elegido'); $cod = $w.FindName('Cod'); $ok = $w.FindName('Ok')
+  $hyo = $w.FindName('Hyo'); $mir = $w.FindName('Mir'); $p2 = $w.FindName('Paso2'); $ele = $w.FindName('Elegido'); $ok = $w.FindName('Ok')
   try { $bi = New-Object System.Windows.Media.Imaging.BitmapImage; $bi.BeginInit(); $bi.UriSource = [Uri]($IMG + 'feliz.png'); $bi.EndInit(); $w.FindName('Foto').Source = $bi } catch {}
   $w.FindName('Cab').add_MouseLeftButtonDown({ try { $w.DragMove() } catch {} })
   $w.FindName('No').add_Click({ $w.Tag = $null; $w.Close() })
@@ -97,8 +96,7 @@ function Elegir-Asesor($actual) {
   }
   $script:todosBt = $botones
   $ok.add_Click({
-    $t = $cod.Text.Trim(); $m = [regex]::Match($t, 'cgo-[0-9a-f]{12}')
-    $w.Tag = [pscustomobject]@{ slug = $script:selSlug; k = $(if ($m.Success) { $m.Value } else { '' }) }; $w.Close() })
+    $w.Tag = [pscustomobject]@{ slug = $script:selSlug; k = '' }; $w.Close() })
   [void]$w.ShowDialog()
   return $w.Tag
 }
@@ -118,6 +116,7 @@ function Get-Alertas {
   try { return Invoke-RestMethod -Uri ($RAW + '?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' } }
   catch { Log ('alertas: ' + $_.Exception.Message); return $null }
 }
+function Mis-Alertas($al) { if (-not $al) { return $null }; if ($cfg.k -and $al.a -and $al.a.($cfg.k)) { return $al.a.($cfg.k) }; if ($al.s) { return $al.s.($cfg.slug) }; return $null }
 function Get-Avisos {
   $sim = Get-Json 'sim/datos.json'; $sem = Get-Json 'juego/semanas.json'; $idx = Get-Json 'fichas/index.json'
   $m = New-Object System.Collections.ArrayList
@@ -131,10 +130,10 @@ function Get-Avisos {
   $racha = 0; for ($i = $dias.Count - 1; $i -ge 0 -and $ll[$dias[$i]] -ge $meta; $i--) { $racha++ }
   $verdes = @($dias | Where-Object { $ll[$_] -ge $meta }).Count; $debe = $dias.Count * 2
   # Alertas de Sheets/Chattigo publicadas por código (rama «datos»; sin nombres)
-  if ($cfg.k) {
+  if ($true) {
     try {
       $al = Get-Alertas
-      $mios = $al.a.($cfg.k)
+      $mios = Mis-Alertas $al
       if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos|Nave impecable|rasguños') { [void]$m.Add(@{ t = $x.t; e = $x.e }) } } }
     } catch { Log ('alertas: ' + $_.Exception.Message) }
   }
@@ -358,10 +357,9 @@ $timer.add_Tick({ Actualizar $false }); $timer.Start()
 $script:ultHora = ''
 $rapido = New-Object System.Windows.Threading.DispatcherTimer; $rapido.Interval = [TimeSpan]::FromSeconds(45)
 $rapido.add_Tick({
-  if (-not $cfg.k) { return }
   $hh = (Get-Date).Hour; if ($hh -lt 7 -or $hh -ge 21) { return }
   $al = Get-Alertas; if (-not $al) { return }
-  $firma = ($al.a.($cfg.k) | ConvertTo-Json -Compress -Depth 4)
+  $firma = ((Mis-Alertas $al) | ConvertTo-Json -Compress -Depth 4)
   if ($firma -and $firma -ne $script:ultHora) { $primera = ($script:ultHora -eq ''); $script:ultHora = $firma; if (-not $primera) { Log 'alerta nueva publicada'; Actualizar $false } }
 }); $rapido.Start()
 
