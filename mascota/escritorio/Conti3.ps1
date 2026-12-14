@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.28'
+$VER = '3.29'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -752,12 +752,17 @@ function Actualizar($forzar) {
   # 14/12 cadencia: cada tipo sale a su hora y con un mínimo entre repeticiones (las alertas urgentes, más seguido); lo demás queda en la bandeja
   $cad = @{}; try { if (Test-Path $CADF) { foreach ($ln in @(Get-Content $CADF -Encoding UTF8)) { $k = ([string]$ln).IndexOf('|'); if ($k -gt 0) { $cad[([string]$ln).Substring(0, $k)] = [datetime]::Parse(([string]$ln).Substring($k + 1)) } } } } catch {}
   $ahoraC = Get-Date; $hd = $ahoraC.Hour + $ahoraC.Minute / 60; $usados = @{}
+  if (-not $script:dif) { $script:dif = @{} }
+  $ya = @{}; foreach ($q in @($pend)) { $ya[[string]$q.t] = 1 }
+  foreach ($q in @($nuevos)) { if ($script:dif[[string]$q.t] -and -not $ya[[string]$q.t]) { $pend += ,$q; $ya[[string]$q.t] = 1 } }
+  $difN = @{}
   $pend = @($pend | Where-Object {
     $kc = $(if ($_.c -and $CASOS[$_.c]) { $_.c } else { Get-Caso $_.t $_.e }); $cool = $COOL[$kc]; if ($null -eq $cool) { $cool = 240 }
-    $desde = $DESDE[$kc]; if ($desde -and $hd -lt $desde) { return $false }
+    $desde = $DESDE[$kc]; if ($desde -and $hd -lt $desde) { $difN[[string]$_.t] = 1; return $false }
     if ($usados[$kc]) { return $false }
     if ($cad.ContainsKey($kc) -and ($ahoraC - $cad[$kc]).TotalMinutes -lt $cool) { return $false }
     $usados[$kc] = 1; $cad[$kc] = $ahoraC; return $true })
+  $script:dif = $difN
   try { Set-Content -Path $CADF -Value @($cad.Keys | ForEach-Object { $_ + '|' + $cad[$_].ToString('s') }) -Encoding UTF8 } catch {}
   $script:avisos = $nuevos; $script:i = 0
   foreach ($p in $pend) { $script:vistos[$hoy + $p.t] = 1 }
