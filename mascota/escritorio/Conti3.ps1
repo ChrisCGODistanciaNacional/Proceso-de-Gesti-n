@@ -171,23 +171,40 @@ function Get-Avisos {
   <Grid>
     <StackPanel Orientation='Horizontal' VerticalAlignment='Bottom'>
       <Grid Name='GloboCaja' VerticalAlignment='Bottom' Margin='0,0,2,0'>
-      <Polygon Name='Cola' Points='0,0 11,8 0,16' HorizontalAlignment='Right' VerticalAlignment='Center' Margin='0,0,-9,0'
-               Fill='White' Stroke='#5B2A86' StrokeThickness='2' Visibility='{Binding Visibility, ElementName=Globo}' Opacity='{Binding Opacity, ElementName=Globo}'/>
-      <Border Name='Globo' Visibility='Collapsed' Background='White' BorderBrush='#5B2A86' BorderThickness='3' CornerRadius='18'
-              Padding='16,12,12,12' Width='360' VerticalAlignment='Center' Margin='34,34,0,34' Cursor='Hand' Opacity='0'>
-        <Border.Effect><DropShadowEffect BlurRadius='14' ShadowDepth='2' Opacity='0.3'/></Border.Effect>
-        <StackPanel>
-          <Border Name='Chip' HorizontalAlignment='Left' CornerRadius='11' Padding='10,3,10,3' Margin='0,0,0,8' Background='#F3E8FF'>
-            <TextBlock Name='ChipTxt' FontFamily='Segoe UI' FontSize='11' FontWeight='Bold' Foreground='#5B2A86'/>
+      <Polygon Name='Cola' Points='0,0 11,8 0,16' Visibility='Collapsed'/>
+      <Grid Name='Globo' Visibility='Collapsed' Width='430' MinHeight='188' VerticalAlignment='Center' Margin='34,34,4,34' Cursor='Hand' Opacity='0'>
+        <Grid.Effect><DropShadowEffect BlurRadius='14' ShadowDepth='2' Opacity='0.3'/></Grid.Effect>
+        <Border Name='Mask' Background='White' CornerRadius='20'/>
+        <Grid>
+          <Grid.OpacityMask><VisualBrush Visual='{Binding ElementName=Mask}'/></Grid.OpacityMask>
+          <Border Name='Fondo' Background='White'/>
+          <Ellipse Name='Halo1' Width='250' Height='250' HorizontalAlignment='Right' VerticalAlignment='Bottom' Margin='0,0,-46,-70' Fill='#F3E8FF'/>
+          <Ellipse Name='Halo2' Width='170' Height='170' HorizontalAlignment='Right' VerticalAlignment='Bottom' Margin='0,0,-6,-30' Fill='#E9D5FF' Opacity='0.8'/>
+          <Rectangle Name='Franja' Height='5' VerticalAlignment='Top' Fill='#6B3FA0' Opacity='0.55'/>
+          <Rectangle Name='Barra' Width='7' HorizontalAlignment='Left' Fill='#6B3FA0'/>
+          <Image Name='Sticker' Width='150' Height='150' HorizontalAlignment='Right' VerticalAlignment='Bottom' Margin='0,0,8,0' RenderTransformOrigin='0.5,1'/>
+          <Border Name='DiceG' Background='White' CornerRadius='12,12,3,12' Padding='9,4,9,4' HorizontalAlignment='Right' VerticalAlignment='Top' Margin='0,26,134,0'>
+            <Border.Effect><DropShadowEffect BlurRadius='8' ShadowDepth='1' Opacity='0.3'/></Border.Effect>
+            <TextBlock Name='DiceGTxt' FontFamily='Segoe UI' FontSize='12' FontWeight='Bold' Foreground='#2A1B45'/>
           </Border>
-          <DockPanel>
-            <TextBlock Name='Cerrar' DockPanel.Dock='Right' Text='✕' Foreground='#9CA3AF' FontSize='12' Margin='6,0,0,0' Cursor='Hand' VerticalAlignment='Top'/>
-            <Image Name='Sticker' DockPanel.Dock='Right' Width='88' Height='88' Margin='8,-18,0,0' RenderTransformOrigin='0.5,1'/>
-            <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='15' FontWeight='SemiBold' LineHeight='21' Foreground='#1F2937'/>
-          </DockPanel>
-          <TextBlock Name='Cnt' FontFamily='Segoe UI' FontSize='10.5' Foreground='#6B7280' Margin='0,6,0,0'/>
-        </StackPanel>
-      </Border>
+          <TextBlock Name='Cerrar' Text='✕' Foreground='#9CA3AF' FontSize='13' Margin='0,10,12,0' Cursor='Hand' HorizontalAlignment='Right' VerticalAlignment='Top'/>
+          <StackPanel Margin='24,18,168,12'>
+            <Border Name='Chip' HorizontalAlignment='Left' CornerRadius='12' Padding='11,3,11,4' Background='#6B3FA0'>
+              <TextBlock Name='ChipTxt' FontFamily='Segoe UI' FontSize='11.5' FontWeight='Bold' Foreground='White'/>
+            </Border>
+            <Border Name='DatoCaja' HorizontalAlignment='Left' BorderThickness='0,0,0,3' BorderBrush='#E9D5FF' Margin='0,8,0,0' Padding='0,0,0,2'>
+              <StackPanel Orientation='Horizontal'>
+                <TextBlock Name='Dato' FontFamily='Segoe UI' FontSize='42' FontWeight='Black' Foreground='#6B3FA0' LineHeight='44' LineStackingStrategy='BlockLineHeight'/>
+                <TextBlock Name='Unidad' FontFamily='Segoe UI' FontSize='13' FontWeight='Bold' Foreground='#6B6478' VerticalAlignment='Bottom' Margin='7,0,0,6' TextWrapping='Wrap' MaxWidth='150'/>
+              </StackPanel>
+            </Border>
+            <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='16.5' FontWeight='Bold' LineHeight='22' Foreground='#1F1530' Margin='0,8,0,0'/>
+            <TextBlock Name='Parr' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='13.5' LineHeight='19' Foreground='#3D3350' Margin='0,3,0,0'/>
+            <TextBlock Name='Pie' Text='CONTI · CGO DISTANCIA' FontFamily='Segoe UI' FontSize='10' FontWeight='Bold' Foreground='#6B3FA0' Margin='0,10,0,0'/>
+            <TextBlock Name='Cnt' FontFamily='Segoe UI' FontSize='10.5' Foreground='#6B7280' Margin='0,3,0,0'/>
+          </StackPanel>
+        </Grid>
+      </Grid>
       </Grid>
       <Grid Width='156' Height='176' Margin='6,0,0,0'>
         <Border Name='Dice' Visibility='Collapsed' Background='White' CornerRadius='12,12,12,3' Padding='9,4,9,4' HorizontalAlignment='Left' VerticalAlignment='Top' Margin='0,2,0,0'>
@@ -211,6 +228,8 @@ $cola = $win.FindName('Cola'); $chip = $win.FindName('Chip'); $chipTxt = $win.Fi
 $cerrar = $win.FindName('Cerrar'); $badge = $win.FindName('Badge'); $badgeTxt = $win.FindName('BadgeTxt')
 $dice = $win.FindName('Dice'); $diceTxt = $win.FindName('DiceTxt'); $sombra = $globo.Effect
 $bola = $win.FindName('Bola'); $sticker = $win.FindName('Sticker')
+$fondo = $win.FindName('Fondo'); $halo1 = $win.FindName('Halo1'); $halo2 = $win.FindName('Halo2'); $barra = $win.FindName('Barra'); $franja = $win.FindName('Franja')
+$datoCaja = $win.FindName('DatoCaja'); $dato = $win.FindName('Dato'); $unidad = $win.FindName('Unidad'); $parr = $win.FindName('Parr'); $pie = $win.FindName('Pie'); $diceG = $win.FindName('DiceG'); $diceGTxt = $win.FindName('DiceGTxt')
 
 # Transformaciones: respirar (escala) + girar + saltar
 $tg = New-Object System.Windows.Media.TransformGroup
@@ -234,10 +253,10 @@ $CASOS = @{
   topdia=@('fiesta','TOP DEL DÍA','celebra'); topsemana=@('fiesta','TOP DE LA SEMANA','celebra'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
   racha=@('fiesta','RACHA','celebra'); logro=@('fiesta','LOGRO','celebra'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
   noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz') }
-# fondo, borde, chip fondo, chip texto, texto
-$ESTILOS = @{ alerta=@('#FFF5F5','#DC2626','#FEE2E2','#DC2626','#1F2937'); aviso=@('#FFFBEB','#F59E0B','#FEF3C7','#B45309','#1F2937')
-  clasico=@('#FFFFFF','#5B2A86','#F3E8FF','#5B2A86','#1F2937'); fiesta=@('#FEF3C7','#F59E0B','#F59E0B','#FFFFFF','#1F2937')
-  nave=@('#0F172A','#38BDF8','#0C4A6E','#7DD3FC','#E5E7EB'); noche=@('#EEF2FF','#6366F1','#E0E7FF','#4338CA','#1F2937') }
+# color, fondo claro, halo 1, halo 2, oscuro
+$ESTILOS = @{ alerta=@('#D92D20','#FDE3E1','#FEE2E2','#FECACA',0); aviso=@('#D97706','#FBEBD0','#FEF3C7','#FDE68A',0)
+  clasico=@('#6B3FA0','#EDE4F7','#F3E8FF','#E9D5FF',0); fiesta=@('#B8860B','#FCE9A8','#FDE68A','#FCD34D',0)
+  nave=@('#0B7FB8','#CDEBFA','#CDEBFA','#BAE6FD',0); noticia=@('#0B7FB8','#CDEBFA','#CDEBFA','#BAE6FD',0); noche=@('#6366F1','#3730A3','#4338CA','#6366F1',1) }
 function Get-Caso($t, $e) {
   $tipo = if ($e -in 'celebra','listo') { 'logro' } elseif ($e -in 'alerta','urgente','golpe','cola') { 'alerta' } else { 'tarea' }
   if ($t -match '(?i)nave') { if ($t -match '(?i)rasgu|revisi|rojo') { return 'naveroja' } else { return 'nave' } }
@@ -255,23 +274,43 @@ function Get-Caso($t, $e) {
   if ($tipo -eq 'logro') { return 'logro' } elseif ($tipo -eq 'alerta') { return 'ritmo' } else { return 'info' }
 }
 $bc = New-Object System.Windows.Media.BrushConverter
-function Pintar-Globo($k) {
-  $c = $CASOS[$k]; if (-not $c) { $c = $CASOS['info'] }; $st = $ESTILOS[$c[0]]
-  $globo.Background = $bc.ConvertFromString($st[0]); $globo.BorderBrush = $bc.ConvertFromString($st[1]); $cola.Fill = $bc.ConvertFromString($st[0]); $cola.Stroke = $bc.ConvertFromString($st[1])
-  $chip.Background = $bc.ConvertFromString($st[2]); $chipTxt.Foreground = $bc.ConvertFromString($st[3]); $texto.Foreground = $bc.ConvertFromString($st[4])
-  $chipTxt.Text = $c[1]; return $c[2]
+function Tono($h) { return [System.Windows.Media.ColorConverter]::ConvertFromString($h) }
+function Pintar-Globo($k, $noticia) {
+  $c = $CASOS[$k]; if (-not $c) { $c = $CASOS['info'] }; $en = $c[0]; if ($noticia) { $en = 'noticia' }; $st = $ESTILOS[$en]
+  $col = $bc.ConvertFromString($st[0]); $osc = [bool]$st[4]
+  $g = New-Object System.Windows.Media.LinearGradientBrush; $g.StartPoint = New-Object System.Windows.Point(0, 0.3); $g.EndPoint = New-Object System.Windows.Point(1, 0.7)
+  if ($osc) { [void]$g.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Tono '#1E1B4B'), 0))); [void]$g.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Tono $st[1]), 1))) }
+  else { [void]$g.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Tono $(if ($en -eq 'fiesta') { '#FFFDF3' } else { '#FFFFFF' })), 0.5))); [void]$g.GradientStops.Add((New-Object System.Windows.Media.GradientStop((Tono $st[1]), 1))) }
+  $fondo.Background = $g; $halo1.Fill = $bc.ConvertFromString($st[2]); $halo2.Fill = $bc.ConvertFromString($st[3])
+  $barra.Fill = $col; $franja.Fill = $col; $chip.Background = $col; $datoCaja.BorderBrush = $bc.ConvertFromString($st[3])
+  $claro = [System.Windows.Media.Brushes]::White
+  $dato.Foreground = $(if ($osc) { $bc.ConvertFromString('#C7D2FE') } else { $col }); $pie.Foreground = $(if ($osc) { $bc.ConvertFromString('#A5B4FC') } else { $col })
+  $texto.Foreground = $(if ($osc) { $claro } else { $bc.ConvertFromString('#1F1530') }); $parr.Foreground = $(if ($osc) { $bc.ConvertFromString('#DAD8FF') } else { $bc.ConvertFromString('#3D3350') })
+  $unidad.Foreground = $(if ($osc) { $bc.ConvertFromString('#C7D2FE') } else { $bc.ConvertFromString('#6B6478') }); $cnt.Foreground = $unidad.Foreground
+  $chipTxt.Text = $(if ($noticia) { 'NOTICIA DEL EQUIPO' } else { $c[1] })
+  $diceGTxt.Text = $DICEN[$en]
+  return $c[2]
+}
+# número grande + título + detalle a partir de la frase del aviso
+function Partir($t) {
+  $t = ([string]$t).Trim(); $r = @{ d = ''; u = ''; h = $t; p = '' }
+  if ($t -match '^\D{0,3}?(\d+(?:[.,]\d+)?\s?%?)\s+([^.!?:]{3,40})[.!?:]\s*(.*)$') { $r.d = $Matches[1]; $r.u = $Matches[2]; $resto = $Matches[3] }
+  else { $resto = $t }
+  if ($resto -match '^(.{12,}?[.!?])\s+(.+)$') { $r.h = $Matches[1]; $r.p = $Matches[2] } elseif ($resto) { $r.h = $resto } else { $r.h = ''; }
+  if (-not $r.h -and $r.d) { $r.h = $r.u; $r.u = '' }
+  return $r
 }
 
 # ---------- Tigre vivo (v3): cuadros base / parpadeo / habla + gesto por tipo ----------
 $V3 = @{ feliz='base'; urgente='alerta'; alerta='alerta'; cola='alerta'; esfuerzo='animo'; really='animo'; ayuda='piensa'; bases='saludo'
          celebra='celebra'; listo='celebra'; golpe='apenado'; noche='cierre'; triste='apenado' }
-$DICEN = @{ alerta='¡Ojo aquí!'; aviso='¡Tú puedes!'; fiesta='¡Bravo!'; noche='¡Descansa!'; nave='¡Buen vuelo!'; clasico='¡Hola!' }
+$DICEN = @{ alerta='¡Ojo aquí!'; aviso='¡Tú puedes!'; fiesta='¡Bravo!'; noche='¡Descansa!'; nave='¡Buen vuelo!'; clasico='¡Hola!'; noticia='¡Bien ahí!' }
 $imgs = @{}
 function Cuadro($n) {
   if (-not $imgs[$n]) {
     try {
       $bi = New-Object System.Windows.Media.Imaging.BitmapImage
-      $bi.BeginInit(); $bi.UriSource = [Uri]($IMG3 + $n + '.png'); $bi.CacheOption = 'OnLoad'; $bi.EndInit()
+      $bi.BeginInit(); $bi.UriSource = [Uri]($IMG3 + $n + '.png'); $bi.DecodePixelWidth = 300; $bi.CacheOption = 'OnLoad'; $bi.EndInit(); $bi.Freeze()
       $imgs[$n] = $bi
     } catch { Log ('imagen ' + $n + ': ' + $_.Exception.Message); return $null }
   }
@@ -279,7 +318,7 @@ function Cuadro($n) {
 }
 $script:cara = 'base'; $script:pose = 'base'; $script:ocupado = $false; $script:tic = 0
 function Ver($n) { $b = Cuadro $n; if ($b) { $tigre.Source = $b; $script:cara = $n } }
-foreach ($n in 'base','parpadeo','habla','habla2') { [void](Cuadro $n) }
+[void](Cuadro 'base')   # los demás cuadros se cargan cuando hacen falta
 
 # parpadeo: cada ~3,4 s, solo si está en reposo
 $abre = New-Object System.Windows.Threading.DispatcherTimer; $abre.Interval = [TimeSpan]::FromMilliseconds(150)
@@ -342,7 +381,7 @@ $cadaAnimo.add_Tick({ $hh = (Get-Date).Hour; if ($hh -ge 9 -and $hh -lt 19 -and 
 # fuegos artificiales sobre toda la pantalla (~5 s); no bloquea clics
 $script:fw = $null
 $apagaFw = New-Object System.Windows.Threading.DispatcherTimer; $apagaFw.Interval = [TimeSpan]::FromMilliseconds(5600)
-$apagaFw.add_Tick({ $apagaFw.Stop(); try { if ($script:fw) { $script:fw.Close(); $script:fw = $null } } catch {} })
+$apagaFw.add_Tick({ $apagaFw.Stop(); try { if ($script:fw) { $script:fw.Content = $null; $script:fw.Close(); $script:fw = $null } } catch {}; [GC]::Collect() })
 function Es-Noticia($t) {
   if ($t -cmatch '([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+) (lidera|abrió|logró|cierra|lleva|puso|alcanzó|ganó)') { return ($Matches[1] -ne $script:miNombre) }
   return $false
@@ -396,29 +435,30 @@ function Esconder-Globo {
   $globo.Opacity = 0; $globo.Visibility = 'Collapsed'; Set-Estado 'feliz' $false; if (-not $script:animo) { Modo $false }; Anclar
 }
 $ocultar.add_Tick({ Esconder-Globo })
+function Poner-Texto($t) {
+  $x = Partir $t
+  $dato.Text = $x.d; $unidad.Text = $x.u; $datoCaja.Visibility = $(if ($x.d) { 'Visible' } else { 'Collapsed' })
+  $texto.Text = $x.h; $parr.Text = $x.p; $parr.Visibility = $(if ($x.p) { 'Visible' } else { 'Collapsed' })
+}
 function Mostrar {
   if ($script:avisos.Count -eq 0) { return }
   $n = $script:avisos.Count; $a = $script:avisos[$script:i % $n]
-  $texto.Text = $a.t
-  $kc = Get-Caso $a.t $a.e; $pose = Pintar-Globo $kc; $est = $CASOS[$kc][0]
-  Pegatina $pose; $stT.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, (Anim 0 -10 220 2 $true))
+  $kc = Get-Caso $a.t $a.e; $est = $CASOS[$kc][0]
   $noticia = ($est -eq 'fiesta') -and (Es-Noticia $a.t)
+  $pose = Pintar-Globo $kc $noticia; Poner-Texto $a.t
+  Pegatina $pose; $stT.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, (Anim 0 -12 220 2 $true))
   $script:animo = $false; $finAnimo.Stop(); $esFiesta = ($est -eq 'fiesta') -and -not $noticia; Modo $esFiesta
-  $sticker.Visibility = $(if ($esFiesta) { 'Collapsed' } else { 'Visible' })
-  if ($esFiesta) { $diceTxt.Text = $DICEN[$est]; $dice.Visibility = 'Visible' }
-  if ($noticia) {
-    $chipTxt.Text = '📣 NOTICIA DEL EQUIPO'; $azul = $bc.ConvertFromString('#0B7FB8'); $cla = $bc.ConvertFromString('#EFF8FF')
-    $globo.Background = $cla; $globo.BorderBrush = $azul; $cola.Fill = $cla; $cola.Stroke = $azul; $chip.Background = $azul; $chipTxt.Foreground = [System.Windows.Media.Brushes]::White
-    $sombra.Color = [System.Windows.Media.Colors]::Black; $sombra.BlurRadius = 14; $sombra.ShadowDepth = 2; $sombra.Opacity = 0.3
-    $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
-    if (-not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 4 }
-  } elseif ($est -eq 'fiesta') {
+  if ($esFiesta) { $diceTxt.Text = $DICEN[$est]; $dice.Visibility = 'Visible'; $diceG.Visibility = 'Collapsed' } else { $diceG.Visibility = 'Visible' }
+  $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
+  if ($esFiesta) {
     $sombra.Color = [System.Windows.Media.Colors]::Gold; $sombra.BlurRadius = 26; $sombra.ShadowDepth = 0; $sombra.Opacity = 0.9
-    $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
     if (-not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 16 }
-  } else { $sombra.Color = [System.Windows.Media.Colors]::Black; $sombra.BlurRadius = 14; $sombra.ShadowDepth = 2; $sombra.Opacity = 0.3 }
+  } else {
+    $sombra.Color = [System.Windows.Media.Colors]::Black; $sombra.BlurRadius = 14; $sombra.ShadowDepth = 2; $sombra.Opacity = 0.3
+    if ($noticia -and -not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 4 }
+  }
   $cnt.Text = $(if ($n -gt 1) { "$(($script:i % $n) + 1) de $n · clic = siguiente" } else { '' })
-  $globo.Visibility = 'Visible'; Anclar
+  $globo.Visibility = 'Visible'; $globo.Opacity = 1; Anclar     # opacidad base 1: así no desaparece al terminar el fundido
   $globo.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 250 1 $false))
   Set-Estado $pose $esFiesta
   $badge.Visibility = 'Collapsed'
@@ -493,8 +533,7 @@ foreach ($el in $tigre, $bola) { $el.add_MouseLeftButtonDown($baja); $el.add_Mou
 $tigre.add_MouseEnter({ $tigre.Opacity = 1 }); $tigre.add_MouseLeave({ $tigre.Opacity = 0.9 })
 $globo.add_MouseEnter({ $ocultar.Stop() }); $globo.add_MouseLeave({ $ocultar.Start() })
 $cerrar.add_MouseLeftButtonUp({ param($s, $ev) $ev.Handled = $true; Esconder-Globo })
-$texto.add_MouseLeftButtonUp({ $script:i++; Mostrar })
-$cnt.add_MouseLeftButtonUp({ $script:i++; Mostrar })
+$globo.add_MouseLeftButtonUp({ $script:i++; Mostrar })
 
 $timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMinutes(10)
 $timer.add_Tick({ Actualizar $false }); $timer.Start()
@@ -510,7 +549,7 @@ $rapido.add_Tick({
 }); $rapido.Start()
 
 Set-Estado 'feliz' $false; Pegatina 'feliz'
-$texto.Text = '¡Hola! Soy Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
+[void](Pintar-Globo 'info' $false); Poner-Texto '¡Hola! Soy Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
 $globo.Visibility = 'Visible'; $globo.Opacity = 1
 $win.Show(); Anclar; $ocultar.Start()
 Actualizar $false
