@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.14'
+$VER = '3.15'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -84,7 +84,82 @@ function Elegir-Asesor($actual) {
   </Border>
 </Window>
 "@
-  $w = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xs))
+  [xml]$xsN = @"
+<Window xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' Title='Asistente Conti' Width='500' SizeToContent='Height'
+        WindowStyle='None' AllowsTransparency='True' Background='Transparent' WindowStartupLocation='CenterScreen' Topmost='True' ResizeMode='NoResize'>
+  <Window.Resources>
+    <Style TargetType='Button'>
+      <Setter Property='Template'>
+        <Setter.Value>
+          <ControlTemplate TargetType='Button'>
+            <Border Background='{TemplateBinding Background}' BorderBrush='{TemplateBinding BorderBrush}' BorderThickness='{TemplateBinding BorderThickness}' CornerRadius='15' Padding='{TemplateBinding Padding}'>
+              <ContentPresenter HorizontalAlignment='Center' VerticalAlignment='Center'/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property='IsEnabled' Value='False'><Setter Property='Opacity' Value='0.4'/></Trigger>
+              <Trigger Property='IsMouseOver' Value='True'><Setter Property='Opacity' Value='0.86'/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Border Background='White' CornerRadius='22' Margin='14'>
+    <Border.Effect><DropShadowEffect BlurRadius='22' ShadowDepth='3' Opacity='0.32'/></Border.Effect>
+    <StackPanel>
+      <Border Name='Cab' CornerRadius='22,22,0,0' Padding='26,22,20,20' Cursor='SizeAll'>
+        <Border.Background><LinearGradientBrush StartPoint='0,0' EndPoint='1,1'><GradientStop Color='#6B3FA0' Offset='0'/><GradientStop Color='#3B1A5A' Offset='1'/></LinearGradientBrush></Border.Background>
+        <DockPanel>
+          <Grid DockPanel.Dock='Right' Width='104' Height='104' Margin='10,-8,0,-12'>
+            <Ellipse Fill='#FFFFFF' Opacity='0.14'/>
+            <Image Name='Foto' Width='96' Height='96'/>
+          </Grid>
+          <StackPanel VerticalAlignment='Center'>
+            <TextBlock Text='ASISTENTE' FontFamily='Segoe UI' FontSize='11' FontWeight='Bold' Foreground='#E9D5FF'/>
+            <TextBlock Text='Conti' FontFamily='Segoe UI' FontSize='34' FontWeight='Black' Foreground='White' Margin='0,-4,0,0'/>
+            <TextBlock Text='Tu compañero de gestión en CGO Distancia.' FontFamily='Segoe UI' FontSize='13' Foreground='#E9D5FF' TextWrapping='Wrap' Margin='0,2,0,0'/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <StackPanel Margin='24,16,24,20'>
+        <UniformGrid Columns='3' Margin='-4,0,-4,0'>
+          <Border Background='#F6F5FA' CornerRadius='12' Padding='11,9' Margin='4,0'>
+            <StackPanel><TextBlock Text='Te aviso' FontFamily='Segoe UI' FontSize='12.5' FontWeight='Bold' Foreground='#5B2A86'/>
+              <TextBlock Text='Clientes esperando, seguimientos y tus llamadas.' FontFamily='Segoe UI' FontSize='11' Foreground='#6B7280' TextWrapping='Wrap' Margin='0,2,0,0'/></StackPanel>
+          </Border>
+          <Border Background='#F6F5FA' CornerRadius='12' Padding='11,9' Margin='4,0'>
+            <StackPanel><TextBlock Text='Te animo' FontFamily='Segoe UI' FontSize='12.5' FontWeight='Bold' Foreground='#5B2A86'/>
+              <TextBlock Text='Un mensaje corto para seguir con fuerza.' FontFamily='Segoe UI' FontSize='11' Foreground='#6B7280' TextWrapping='Wrap' Margin='0,2,0,0'/></StackPanel>
+          </Border>
+          <Border Background='#F6F5FA' CornerRadius='12' Padding='11,9' Margin='4,0'>
+            <StackPanel><TextBlock Text='Celebro contigo' FontFamily='Segoe UI' FontSize='12.5' FontWeight='Bold' Foreground='#5B2A86'/>
+              <TextBlock Text='Cada preinscrito, matrícula y logro.' FontFamily='Segoe UI' FontSize='11' Foreground='#6B7280' TextWrapping='Wrap' Margin='0,2,0,0'/></StackPanel>
+          </Border>
+        </UniformGrid>
+        <TextBlock Text='Elige tu nombre para empezar' FontFamily='Segoe UI' FontSize='15' FontWeight='Bold' Foreground='#1F2937' Margin='0,18,0,10'/>
+        <TextBlock Text='HUANCAYO' FontFamily='Segoe UI' FontSize='10.5' FontWeight='Bold' Foreground='#B45309' Margin='0,0,0,6'/>
+        <WrapPanel Name='Hyo'/>
+        <TextBlock Text='MIRAFLORES' FontFamily='Segoe UI' FontSize='10.5' FontWeight='Bold' Foreground='#2563EB' Margin='0,10,0,6'/>
+        <WrapPanel Name='Mir'/>
+        <Border Name='Paso2' Visibility='Collapsed' Background='#F3E8FF' CornerRadius='12' Padding='14,10' Margin='0,14,0,0'>
+          <StackPanel>
+            <TextBlock Name='Elegido' FontFamily='Segoe UI' FontSize='14' FontWeight='Bold' Foreground='#3B1A5A'/>
+            <TextBlock Text='Estaré abajo a la derecha, junto al reloj. Toca Empezar.' FontFamily='Segoe UI' FontSize='12' Foreground='#5B2A86' TextWrapping='Wrap' Margin='0,3,0,0'/>
+          </StackPanel>
+        </Border>
+        <DockPanel Margin='0,18,0,0'>
+          <Button Name='Ok' DockPanel.Dock='Right' Content='Empezar' IsEnabled='False' Padding='28,9' FontFamily='Segoe UI' FontSize='14' FontWeight='Bold' Foreground='White' Background='#5B2A86' BorderThickness='0' Cursor='Hand'/>
+          <Button Name='No' DockPanel.Dock='Right' Content='Ahora no' Padding='16,9' Margin='0,0,8,0' FontFamily='Segoe UI' FontSize='13' Foreground='#6B7280' Background='#F3F4F6' BorderThickness='0' Cursor='Hand'/>
+          <TextBlock/>
+        </DockPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>
+"@
+  $w = $null
+  try { $w = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xsN)) } catch { Log ('selector nuevo: ' + $_.Exception.Message); $w = $null }
+  if (-not $w) { $w = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xs)) }
   $hyo = $w.FindName('Hyo'); $mir = $w.FindName('Mir'); $p2 = $w.FindName('Paso2'); $ele = $w.FindName('Elegido'); $ok = $w.FindName('Ok')
   try { $bi = New-Object System.Windows.Media.Imaging.BitmapImage; $bi.BeginInit(); $bi.UriSource = [Uri]($IMG + 'feliz.png'); $bi.EndInit(); $w.FindName('Foto').Source = $bi } catch {}
   $w.FindName('Cab').add_MouseLeftButtonDown({ try { $w.DragMove() } catch {} })
@@ -93,7 +168,7 @@ function Elegir-Asesor($actual) {
   $script:selSlug = ''; $botones = @()
   foreach ($a in ($idx.asesores | Sort-Object d)) {
     $bt = New-Object System.Windows.Controls.Button
-    $bt.Content = $a.d; $bt.Tag = $a.s; $bt.Margin = '0,0,6,6'; $bt.Padding = '12,6'; $bt.Cursor = 'Hand'
+    $bt.Content = $a.d; $bt.Tag = $a.s; $bt.Margin = '0,0,6,6'; $bt.Padding = '13,6'; $bt.Cursor = 'Hand'
     $bt.FontFamily = 'Segoe UI'; $bt.FontSize = 13; $bt.FontWeight = 'SemiBold'
     $bt.Background = $bc2.ConvertFromString('#F3E8FF'); $bt.Foreground = $bc2.ConvertFromString('#5B2A86'); $bt.BorderThickness = 0
     $bt.add_Click({ param($sd, $ev)
@@ -461,11 +536,14 @@ function Animar($frase) {
   if ($globo.Visibility -eq 'Visible') { if ($frase) { Esconder-Globo } else { return } }
   $script:animo = $true; Modo $true
   $msj = $(if ($frase) { [string]$frase } else { Otra-Frase })
+  $conFuegos = $false; if ($msj -match '^\[fuegos\]\s*') { $msj = $msj -replace '^\[fuegos\]\s*', ''; $conFuegos = $true }
+  $nm = [string]$script:miNombre; $msj = $msj -replace ',?\s*\{nombre\}', $(if ($nm) { ', ' + $nm } else { '' })
   $burbTxt.Text = $msj; $burbuja.Visibility = 'Visible'; $dice.Visibility = 'Collapsed'; Anclar
   $burbuja.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 350 1 $false))
   Set-Estado 'bases' $true; $script:pa = Get-Random -Maximum 4; $bailaT.Stop(); $bailaT.Start()
   $finAnimo.Interval = [TimeSpan]::FromSeconds([math]::Min(15, 6 + [int]($msj.Length / 18)))
   $finAnimo.Stop(); $finAnimo.Start()
+  if ($conFuegos) { Fuegos 10 }
 }
 $cadaAnimo = New-Object System.Windows.Threading.DispatcherTimer; $cadaAnimo.Interval = [TimeSpan]::FromMinutes(40)
 $cadaAnimo.add_Tick({ $hh = (Get-Date).Hour; if ($hh -ge 9 -and $hh -lt 19 -and -not (Silenciado)) { Animar } }); $cadaAnimo.Start()
@@ -676,6 +754,7 @@ function Animo-Remoto {
     if ($r.para -and $r.para -ne 'todos' -and $r.para -ne $cfg.slug) { return }
     $script:serie.Clear(); foreach ($f in @($r.serie)) { if ($f) { [void]$script:serie.Add([string]$f) } }
     if ($script:serie.Count -eq 0) { return }
+    if ($r.fuegos -and ([string]$script:serie[0]) -notmatch '^\[fuegos\]') { $script:serie[0] = '[fuegos] ' + [string]$script:serie[0] }
     $cada = 30; if ($r.cada) { $cada = [math]::Max(10, [int]$r.cada) }
     $serieT.Stop(); $serieT.Interval = [TimeSpan]::FromSeconds($cada)
     $script:tras = 0; if ($r.tras) { $script:tras = [math]::Max(2, [int]$r.tras) }
@@ -692,9 +771,26 @@ $rapido.add_Tick({
 }); $rapido.Start()
 
 Set-Estado 'feliz' $false; Pegatina 'feliz'
-[void](Pintar-Globo 'info' $false); Poner-Texto '¡Hola! Soy Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
+[void](Pintar-Globo 'info' $false); Poner-Texto 'Hola, soy tu Asistente Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
 $globo.Visibility = 'Visible'; $globo.Opacity = 1; $zona.Visibility = 'Collapsed'
 $win.Show(); Anclar; $ocultar.Start()
+# Presentación de Conti la primera vez (una sola vez por PC): 4 globos y fuegos de buena suerte
+$bienArch = Join-Path $DIR 'bienvenida.txt'
+if (-not (Test-Path $bienArch)) {
+  try { Set-Content -Path $bienArch -Value $VER -Encoding ASCII } catch {}
+  $bienT = New-Object System.Windows.Threading.DispatcherTimer; $bienT.Interval = [TimeSpan]::FromSeconds(17)
+  $bienT.add_Tick({
+    $bienT.Stop()
+    try {
+      if ($script:serie.Count -eq 0 -and -not $script:animo) {
+        foreach ($f in @('Te avisaré aquí, junto al reloj, cuando tengas clientes esperando, seguimientos pendientes o un logro.', 'Cada cierto tiempo te dejaré un mensaje de ánimo en un globo como este.', 'Si quieres verme, haz clic derecho en mi ícono: ahí están tus avisos y Anímame ahora.', '[fuegos] ¡Mucho éxito hoy, {nombre}! Vamos por un gran día.')) { [void]$script:serie.Add($f) }
+        $script:tras = 3; Log 'bienvenida'
+        Animar '¡Hola, {nombre}! Soy Conti, tu asistente. Te voy a acompañar durante tu gestión.'
+      }
+    } catch { Log ('bienvenida: ' + $_.Exception.Message) }
+  })
+  $bienT.Start()
+}
 Actualizar $false
 Auto-Actualizar
 $app = New-Object System.Windows.Application
