@@ -14,6 +14,7 @@
       var R={}; qa('.v2a').forEach(function(a){var k=tx(a.querySelector('.fak')), b=a.querySelector(':scope>b'), lv=a.querySelector('.v2lv'), em=a.querySelector('em.fx-sem'), bar=a.querySelector('.cb span');
         if(!k||!lv)return; R[k]={n:b&&b.firstChild?b.firstChild.textContent.trim():k, v:tx(lv.querySelector('b')), m:tx(lv.querySelector('small')), e:em?(em.className.match(/ok|warn|bad/)||['warn'])[0]:'warn', w:bar?parseFloat(bar.style.width)||0:0}});
       var mat=T['Matrículas'], cal=T['Calidad de llamada'], cie=T['PRE → MAT'], out='';
+      if(!rk&&!mat){box.innerHTML='';return}
       var pm=mat?mat.v.match(/([\d.]+)\s*\/\s*([\d.]+)/):null, pct=pm?Math.min(100,Math.round(100*pm[1]/Math.max(1,pm[2]))):0;
       out+='<h3>Tu posición</h3><div class="fx-pos">'+
         '<div class="fx-b"><div class="l">Ranking</div><div class="v">'+esc(tx(rk&&rk.querySelector('b')))+' <small>'+esc(tx(rk&&rk.querySelector('small')))+'</small></div></div>'+
