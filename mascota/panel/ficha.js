@@ -1,0 +1,57 @@
+/* 🐯 Conti · ficha rápida del panel del Sheet (se carga desde GitHub: cambiarla no requiere tocar Apps Script) */
+(function(){
+  var st=document.createElement('style'); st.textContent="  /* ficha rápida en el panel (13/12) */\n  .fx-pos{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n  .fx-b{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:9px 11px}\n  .fx-b .l{font:700 10px Inter,Arial;letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}\n  .fx-b .v{font:800 22px Inter,Arial;margin-top:1px;font-variant-numeric:tabular-nums}.fx-b .v small{font:600 12px Inter,Arial;color:var(--mu)}\n  .fx-b .s{font-size:11px;color:var(--mu);margin-top:2px}\n  .fx-mat{grid-column:1/-1}.fx-bar{height:9px;border-radius:99px;background:#EDE9FE;overflow:hidden;margin-top:6px}.fx-bar i{display:block;height:100%;border-radius:99px;background:var(--uc)}\n  .fx-nave{background:radial-gradient(120% 140% at 85% 0,#2B1B4F,#0F172A 65%);border-radius:16px;padding:11px;color:#E5E7EB}\n  .fx-nave .t{display:flex;justify-content:space-between;align-items:baseline;font:800 12px Inter,Arial}.fx-nave .t small{font:600 10.5px Inter,Arial;color:#A5B4FC}\n  .fx-n3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}\n  .fx-n3 div{border-radius:11px;padding:7px 4px;text-align:center;font:600 10px Inter,Arial;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}\n  .fx-n3 div.ok,.fx-n3 div.warn,.fx-n3 div.bad{color:#E5E7EB;background:rgba(255,255,255,.08)}\n  .fx-n3 b{display:block;font:800 16px Inter,Arial;margin:1px 0;font-variant-numeric:tabular-nums}.fx-n3 small{font-size:9.5px;color:#C7D2FE}\n  .fx-n3 .ok b{color:#86EFAC}.fx-n3 .warn b{color:#FCD34D}.fx-n3 .bad b{color:#FCA5A5}\n  .fx-nave .p{margin-top:8px;font-size:11.5px;color:#DDD6FE}\n  .fx-row{display:grid;grid-template-columns:1fr auto 18px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid #F1EEF7;font-size:12.5px}\n  .fx-row:last-child{border-bottom:0}.fx-row b{font-weight:600}.fx-row .n{font:800 12.5px Inter,Arial;font-variant-numeric:tabular-nums;text-align:right}.fx-row .n small{font:400 10.5px Inter,Arial;color:var(--mu)}\n  .fx-row .bar{grid-column:1/-1;height:5px;border-radius:9px;background:#EEE;overflow:hidden;margin-top:-2px}.fx-row .bar i{display:block;height:100%;border-radius:9px}\n  .fx-foco{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:9px 11px;margin-bottom:7px}\n  .fx-foco .h{display:flex;gap:8px;align-items:flex-start;font:700 12.5px/1.3 Inter,Arial}.fx-foco .h span{flex:none;width:19px;height:19px;border-radius:50%;background:var(--uc);color:#fff;font:800 11px/19px Inter,Arial;text-align:center}\n  .fx-foco em{display:block;font-style:normal;font-size:11px;color:var(--mu);margin:3px 0 0 27px}\n  .fx-foco .q{margin:6px 0 0 27px;font-size:11.5px;line-height:1.4;color:#4B4560;background:#F6F5FA;border-radius:9px;padding:6px 8px}\n  details.fx-av{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:9px 11px;margin-top:12px}\n  details.fx-av summary{cursor:pointer;font:700 12.5px Inter,Arial;color:var(--uc)}details.fx-av[open] summary{margin-bottom:9px}\n"; document.head.appendChild(st);
+  function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
+  /* Ficha rápida: lee la ficha publicada del asesor y muestra lo esencial (puesto, matrículas, nave, gestión y foco) */
+  function tx(e){return e?e.textContent.replace(/\s+/g,' ').trim():''}
+  function fichaNueva(r){
+    var f=r.ficha, box=document.getElementById('fichaX'); if(!f||!f.slug){box.innerHTML='';return}
+    var G='https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/';
+    fetch(G+'fichas/'+f.slug+'.html?t='+Date.now()).then(function(x){if(!x.ok)throw 0;return x.text()}).then(function(h){
+      var d=new DOMParser().parseFromString(h,'text/html'), q=function(s){return d.querySelector(s)}, qa=function(s){return [].slice.call(d.querySelectorAll(s))};
+      var rk=q('.v2bdg>div:first-child'), nv=q('.v2bdg .v2nv'), T={};
+      qa('.v2k .v2t').forEach(function(t){var l=tx(t.querySelector('span')), b=t.querySelector('b'), c=b&&b.querySelector('.chip'); if(c)c.remove(); var sm=t.querySelectorAll(':scope>small'); T[l.replace(/^[^A-Za-zÁÉÍÓÚ]+/,'')]={v:tx(b),s:tx(sm[sm.length-1])}});
+      var R={}; qa('.v2a').forEach(function(a){var k=tx(a.querySelector('.fak')), b=a.querySelector(':scope>b'), lv=a.querySelector('.v2lv'), em=a.querySelector('em.fx-sem'), bar=a.querySelector('.cb span');
+        if(!k||!lv)return; R[k]={n:b&&b.firstChild?b.firstChild.textContent.trim():k, v:tx(lv.querySelector('b')), m:tx(lv.querySelector('small')), e:em?(em.className.match(/ok|warn|bad/)||['warn'])[0]:'warn', w:bar?parseFloat(bar.style.width)||0:0}});
+      var mat=T['Matrículas'], cal=T['Calidad de llamada'], cie=T['PRE → MAT'], out='';
+      var pm=mat?mat.v.match(/([\d.]+)\s*\/\s*([\d.]+)/):null, pct=pm?Math.min(100,Math.round(100*pm[1]/Math.max(1,pm[2]))):0;
+      out+='<h3>Tu posición</h3><div class="fx-pos">'+
+        '<div class="fx-b"><div class="l">Ranking</div><div class="v">'+esc(tx(rk&&rk.querySelector('b')))+' <small>'+esc(tx(rk&&rk.querySelector('small')))+'</small></div></div>'+
+        '<div class="fx-b"><div class="l">Nivel</div><div class="v">'+esc(tx(nv&&nv.querySelector('b')))+' <small>'+esc(tx(nv&&nv.querySelector('small')))+'</small></div></div>'+
+        (mat?'<div class="fx-b fx-mat"><div class="l">🎓 Matrículas del mes</div><div class="v">'+esc(mat.v.replace(/\s*\/\s*/,' / '))+'</div><div class="fx-bar"><i style="width:'+pct+'%;background:'+(pct>=100?'var(--ok)':'var(--uc)')+'"></i></div><div class="s">'+esc(mat.s)+'</div></div>':'')+'</div>';
+      var N=[['VOL','Llamadas'],['DIS','Time out'],['FDC','Fuera de cola']].filter(function(x){return R[x[0]]});
+      if(N.length){ out+='<h3>Tu nave</h3><div class="fx-nave"><div class="t"><span>🚀 Indicadores clave</span><small id="fxSem"></small></div><div class="fx-n3">'+
+        N.map(function(x){var o=R[x[0]];return '<div class="'+o.e+'">'+x[1]+'<b>'+esc(o.v)+'</b><small>meta '+esc(o.m.replace(/^\/\s*/,''))+'</small></div>'}).join('')+'</div><div class="p" id="fxPuesto">'+N.filter(function(x){return R[x[0]].e==='ok'}).length+' de '+N.length+' en verde.</div></div>'; }
+      var Gs=['PRG','FRE','RIT','CIE','CHT'].filter(function(k){return R[k]}), col={ok:'#16A34A',warn:'#D97706',bad:'#DC2626'}, ico={ok:'✅',warn:'⚠️',bad:'❌'};
+      if(Gs.length||cal){ out+='<h3>Gestión, atención y seguimiento</h3><div class="fx-b">'+
+        Gs.map(function(k){var o=R[k];return '<div class="fx-row"><b>'+esc(o.n)+'</b><span class="n">'+esc(o.v)+' <small>'+esc(o.m)+'</small></span><span>'+ico[o.e]+'</span><span class="bar"><i style="width:'+Math.max(4,Math.min(100,o.w))+'%;background:'+col[o.e]+'"></i></span></div>'}).join('')+
+        (cal?'<div class="fx-row"><b>Calidad de llamada</b><span class="n">'+esc(cal.v)+'</span><span>🎧</span></div>':'')+
+        (cie?'<div class="fx-row"><b>PRE → MAT</b><span class="n">'+esc(cie.v)+'</span><span>🔄</span></div>':'')+'</div>'; }
+      var F=qa('.v3f').slice(0,3);
+      if(F.length){ out+='<h3>Tu foco esta semana</h3>'+F.map(function(x,i){return '<div class="fx-foco"><div class="h"><span>'+(i+1)+'</span><b>'+esc(tx(x.querySelector('.v3fh b')))+'</b></div><em>'+esc(tx(x.querySelector('.v3fh em')))+'</em>'+(x.querySelector('li')?'<div class="q">'+esc(tx(x.querySelector('li')))+'</div>':'')+'</div>'}).join(''); }
+      out+='<a class="btn" href="'+esc(f.enlace||(G+'?ficha='+f.slug+'#cabina'))+'" target="_blank">🚀 Ver mi ficha completa</a>';
+      box.innerHTML=out; document.getElementById('ficha').innerHTML='';
+      /* puesto de la nave frente al equipo (sin nombres) */
+      fetch(G+'juego/semanas.json?t='+Date.now()).then(function(x){return x.json()}).then(function(s){
+        var ws=(s.sem||[]).filter(function(w){return w.a&&w.a[f.slug]}), w=ws[ws.length-1]; if(!w)return;
+        var pts=function(a){return ['VOL','DIS','FDC'].filter(function(k){return a[k]&&a[k][0]}).length}, yo=pts(w.a[f.slug]), ks=Object.keys(w.a), mejor=ks.filter(function(k){return pts(w.a[k])>yo}).length, imp=ks.filter(function(k){return pts(w.a[k])===3}).length;
+        var e1=document.getElementById('fxSem'), e2=document.getElementById('fxPuesto'); if(e1)e1.textContent='semana '+w.id;
+        if(e2)e2.textContent=(yo===3?'Nave impecable ✨ · ':yo+' de 3 en verde · ')+'puesto '+(mejor+1)+' de '+ks.length+' naves · '+imp+' impecables en el equipo';
+      }).catch(function(){});
+    }).catch(function(){ box.innerHTML=''; });
+  }
+
+  var listo=false;
+  function preparar(){
+    if(listo)return; var li=document.getElementById('lista'), fi=document.getElementById('ficha'); if(!li||!fi)return; listo=true;
+    var h=li.previousElementSibling; if(h&&h.tagName==='H3')h.remove();
+    var fx=document.createElement('div'); fx.id='fichaX'; fi.parentNode.insertBefore(fx,fi);
+    var d=document.createElement('details'); d.className='fx-av'; d.id='avisos'; d.innerHTML='<summary id="avisosT">🔔 Avisos de hoy</summary>';
+    fi.parentNode.insertBefore(d,fi.nextSibling); d.appendChild(li);
+  }
+  window.fichaPanel=function(r,m){
+    preparar(); m=m||[]; var al=m.filter(function(x){return x.tipo==='alerta'}).length, t=document.getElementById('avisosT');
+    if(t)t.textContent='🔔 Avisos de hoy ('+m.length+')'+(al?' · '+al+' para atender':'');
+    fichaNueva(r);
+  };
+})();
