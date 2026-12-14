@@ -15,9 +15,9 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.21'
+$VER = '3.22'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
-$IMG = $GH + 'mascota/png/'
+$IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
 $DIR = Join-Path $env:APPDATA 'ContiCGO'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -267,8 +267,8 @@ function Get-Avisos {
           <Border Name='Fondo' Background='White'/>
           <Grid Name='Arte' Width='148' HorizontalAlignment='Right'>
             <Ellipse Name='Halo1' Width='168' Height='168' HorizontalAlignment='Center' VerticalAlignment='Center' Margin='-10,-26,-10,-26' Fill='#F3E8FF'/>
-            <Ellipse Name='Halo2' Width='122' Height='122' HorizontalAlignment='Center' VerticalAlignment='Center' Fill='#E9D5FF' Opacity='0.8'/>
-            <Image Name='Sticker' Width='108' Height='108' HorizontalAlignment='Center' VerticalAlignment='Center' Stretch='Uniform' RenderTransformOrigin='0.5,1'/>
+            <Ellipse Name='Halo2' Width='134' Height='134' HorizontalAlignment='Center' VerticalAlignment='Center' Fill='#E9D5FF' Opacity='0.8'/>
+            <Image Name='Sticker' Width='124' Height='124' HorizontalAlignment='Center' VerticalAlignment='Center' Stretch='Uniform' RenderTransformOrigin='0.5,1'/>
           </Grid>
           <Rectangle Name='Franja' Height='5' VerticalAlignment='Top' Fill='#6B3FA0' Opacity='0.55'/>
           <Rectangle Name='Barra' Width='7' HorizontalAlignment='Left' Fill='#6B3FA0'/>
