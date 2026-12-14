@@ -28,6 +28,7 @@
     '.c3-t{position:absolute!important;right:4px;bottom:0;width:166px;height:166px;transform-origin:50% 100%;animation:c3entra .7s cubic-bezier(.2,1.5,.4,1) both,c3flota 3.2s ease-in-out .8s infinite;pointer-events:none}' +
     '.c3-t img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.22))}.c3-t img.on{opacity:1}.c3-t img.g{transition:opacity .22s}' +
     '.c3-dice{position:absolute;right:82%;top:6px;white-space:nowrap;background:#fff;color:#2A1B45;font-weight:800;font-size:12.5px;border-radius:14px 14px 4px 14px;padding:5px 10px;box-shadow:0 4px 12px rgba(20,10,40,.22);transform-origin:100% 100%;animation:c3dice .45s cubic-bezier(.2,1.6,.4,1) .9s both;z-index:2}' +
+    '.c3-s img{object-fit:contain;object-position:bottom}.c3-alerta .c3-s{animation:c3entra .7s cubic-bezier(.2,1.5,.4,1) both,c3tiembla .7s ease-in-out .7s 3,c3flota 3.2s ease-in-out 2.9s infinite}.c3-aviso .c3-s{animation:c3entra .7s cubic-bezier(.2,1.5,.4,1) both,c3asiente 1.1s ease-in-out .7s 2,c3flota 3.2s ease-in-out 3s infinite}.c3-fiesta .c3-s{animation:c3entra .7s cubic-bezier(.2,1.5,.4,1) both,c3salta .9s ease-in-out .7s 3,c3flota 3.2s ease-in-out 3.5s infinite}' +
     '.c3-alerta{animation:c3pop .5s cubic-bezier(.2,1.4,.4,1) both,c3late 1.2s .6s 3}.c3-alerta .c3-t.gesto{animation:c3tiembla .7s ease-in-out 2}' +
     '.c3-aviso .c3-t.gesto{animation:c3asiente 1s ease-in-out 2}.c3-fiesta .c3-t.gesto{animation:c3salta .9s ease-in-out 3}' +
     '.c3-fiesta{background:linear-gradient(120deg,#FFFDF3 50%,#FCE9A8);box-shadow:0 0 0 3px #F5B301,0 0 30px rgba(245,179,1,.55),0 12px 26px rgba(20,10,40,.22);animation:c3pop .5s cubic-bezier(.2,1.4,.4,1) both,c3aura 1.4s ease-in-out .5s 4}' +
@@ -35,7 +36,7 @@
     '.c3-conf{position:absolute!important;inset:0;overflow:hidden;pointer-events:none}.c3-conf i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:c3cae 1.8s ease-in forwards}' +
     '.c3-noche{background:linear-gradient(150deg,#1E1B4B,#3730A3);border-color:#4F52C9;color:#fff}.c3-noche .c3-dato{color:#C7D2FE;border-color:#6366F1}.c3-noche .c3-dato span,.c3-noche .c3-leg{color:#C7D2FE}.c3-noche .c3-pie{color:#A5B4FC}.c3-noche .c3-chip{background:#6366F1}' +
     '.c3-nave{background:linear-gradient(120deg,#fff 45%,#CDEBFA)}' +
-    '@container (max-width:400px){.c3{min-height:150px;padding:13px 118px 30px 13px;border-radius:18px}.c3-t{width:116px;height:116px;right:0}.c3-h{font-size:14.5px}.c3-dato{font-size:32px}.c3-dice{display:none}.c3-chip{font-size:10.5px;padding:3px 9px}}' +
+    '@container (max-width:400px){.c3{min-height:0;padding:12px 12px 28px 12px;border-radius:18px;border-left-width:6px}.c3 .c3-deco{opacity:.45}.c3-t{position:relative!important;float:right;width:86px;height:86px;right:auto;bottom:auto;margin:-2px -4px 0 6px}.c3-h{font-size:14.5px;line-height:1.38;margin-top:8px}.c3-dato{font-size:30px;margin-top:6px}.c3-dice{display:none}.c3-chip{font-size:10.5px;padding:3px 9px}.c3-pie{left:12px}}' +
     '#c3fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99999}' +
     '@keyframes c3pop{from{transform:scale(.86) translateY(16px);opacity:0}}@keyframes c3entra{from{transform:translateY(105%) rotate(-6deg)}60%{transform:translateY(-6%) rotate(2deg)}}@keyframes c3flota{50%{transform:translateY(-4px)}}' +
     '@keyframes c3tiembla{0%,100%{transform:none}20%{transform:translateX(-3px) rotate(-2.5deg)}40%{transform:translateX(3px) rotate(2.5deg)}60%{transform:translateX(-2px) rotate(-1.5deg)}80%{transform:translateX(2px) rotate(1deg)}}' +
@@ -54,10 +55,11 @@
   function card(m, i, o) {
     var k = g.contiCaso ? g.contiCaso(m) : 'info', c = (g.CONTI_CASOS || {})[k] || { estilo: 'clasico', tag: 'Para ti', icono: '🐯' }, e = c.estilo;
     return '<div class="c3w"><article class="c3 c3-' + e + '" data-caso="' + k + '" style="--c:' + (COL[e] || COL.clasico) + ';animation-delay:' + ((i || 0) * 90) + 'ms">' + (DECO[e] || DECO.clasico) +
+      '<div class="c3-t c3-s" data-vivo="s">' + ((o && o.sinDice) || !DICE[e] ? '' : '<span class="c3-dice">' + DICE[e] + '</span>') + '<img class="on" src="' + R + 'busto/' + (c.pose || 'feliz') + '.webp" alt="Conti"></div>' +
       (e === 'fiesta' ? conf() + '<span class="c3-luz"></span>' : '') + '<span class="c3-chip">' + c.icono + ' ' + esc(c.tag) + '</span>' +
       (m.dato ? '<div class="c3-dato">' + esc(m.dato) + '<span>' + esc(m.u || '') + '</span></div>' : '') +
       '<p class="c3-h">' + esc(m.texto) + '</p>' + (m.leyenda ? '<div class="c3-leg">' + esc(m.leyenda) + '</div>' : '') +
-      '<span class="c3-pie">Conti · CGO Distancia</span>' + tigre(POSE[k] || 'saludo', (o && o.sinDice) ? '' : DICE[e]) + '</article></div>';
+      '<span class="c3-pie">Conti · CGO Distancia</span></article></div>';
   }
 
   /* da vida: habla al entrar, hace su gesto, vuelve a la base y parpadea */

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icono-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="../casos.js"></script>
-<script src="../conti3.js?v=4"></script>
+<script src="../conti3.js?v=5"></script>
 <style>
   :root{--uc:#5B2A86;--uc2:#7C3AED;--tx:#1F2937;--mu:#6B7280;--ln:#E5E7EB;--ok:#16A34A;--mal:#DC2626;--amb:#D97706;--bg:#F6F5FA}
   *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,Segoe UI,Arial,sans-serif}
@@ -191,9 +191,18 @@ function pedir(){
   s.onerror=()=>{delete window[cb];$('sub').textContent='Entra con tu cuenta @continental en este navegador para ver tus avisos.';pose('really')};
   s.src=API+'?k='+encodeURIComponent(K)+'&cb='+cb; document.head.appendChild(s);
 }
+const DEMO=new URLSearchParams(location.search).has('demo');
+if(DEMO){localStorage.removeItem('c3_fiestas');pintar({persona:{corto:'Jean',sede:'HYO'},hora:'demo',ficha:{},mensajes:[
+ {tipo:'logro',caso:'primerpre',texto:'¡Abriste el marcador! El primer PRE del día es tuyo.',dato:'1.º',u:'PRE del día'},
+ {tipo:'alerta',caso:'chats',texto:'El primero lleva 28 min sin respuesta. Empieza por él.',dato:'3',u:'clientes te esperan'},
+ {tipo:'alerta',caso:'ritmo',texto:'Con 18 por hora llegas a tu meta. ¡Tú puedes!',dato:'62',u:'llamadas'},
+ {tipo:'tarea',caso:'seguimiento',texto:'Llama primero a los vencidos, luego por hora.',dato:'6',u:'seguimientos · 5 vencidos'},
+ {tipo:'info',caso:'noche',texto:'Buen trabajo hoy. Mañana te esperan 5 seguimientos listos.',dato:'2',u:'PRE · 148 llamadas'}]});ayuda()}
+else{
 try{const c=JSON.parse(ls.get('cgo_ultimo','null'));if(c)pintar(c)}catch(e){}
 ayuda(); pedir(); setInterval(()=>{const h=new Date().getHours();if(h>=7&&h<21)pedir()},5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pedir()});
+}
 </script>
 </body>
 </html>
