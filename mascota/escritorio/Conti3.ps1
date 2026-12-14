@@ -224,7 +224,7 @@ function Anim($desde, $hasta, $ms, $rep, $auto) {
   if ($rep -ne 0) { $a.FillBehavior = [System.Windows.Media.Animation.FillBehavior]::Stop }   # al terminar vuelve derecho (no queda inclinado)
   return $a
 }
-$esc.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, (Anim 1 1.03 1600 0 $true))   # respira siempre
+# respira solo cuando el tigre grande está visible (ver Modo)
 
 # ---------- Casos: mismo catálogo que mascota/casos.js (páginas, app, Sheets y correo) ----------
 $CASOS = @{
@@ -285,7 +285,7 @@ foreach ($n in 'base','parpadeo','habla','habla2') { [void](Cuadro $n) }
 $abre = New-Object System.Windows.Threading.DispatcherTimer; $abre.Interval = [TimeSpan]::FromMilliseconds(150)
 $abre.add_Tick({ $abre.Stop(); if (-not $script:ocupado -and $script:cara -eq 'parpadeo') { Ver 'base' } })
 $parpa = New-Object System.Windows.Threading.DispatcherTimer; $parpa.Interval = [TimeSpan]::FromMilliseconds(3400)
-$parpa.add_Tick({ if (-not $script:ocupado -and $script:cara -eq 'base') { Ver 'parpadeo'; $abre.Start() } }); $parpa.Start()
+$parpa.add_Tick({ if (-not $script:ocupado -and $script:cara -eq 'base') { Ver 'parpadeo'; $abre.Start() } })
 
 # hablar (1,3 s) -> gesto (3 s) -> reposo
 $reposo = New-Object System.Windows.Threading.DispatcherTimer; $reposo.Interval = [TimeSpan]::FromMilliseconds(3000)
@@ -312,7 +312,10 @@ function Set-Estado($e, $hablar) {
 
 # bolita en reposo / avatar grande solo en momentos especiales
 $script:animo = $false; $pegs = @{}
-function Modo($avatar) { if ($avatar) { $tigre.Visibility = 'Visible'; $bola.Visibility = 'Collapsed' } else { $tigre.Visibility = 'Collapsed'; $bola.Visibility = 'Visible'; $dice.Visibility = 'Collapsed' } }
+function Modo($avatar) {
+  if ($avatar) { $tigre.Visibility = 'Visible'; $bola.Visibility = 'Collapsed'; $parpa.Start(); $esc.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, (Anim 1 1.03 1600 0 $true)) }
+  else { $tigre.Visibility = 'Collapsed'; $bola.Visibility = 'Visible'; $dice.Visibility = 'Collapsed'; $parpa.Stop(); $esc.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleYProperty, $null) }
+}
 function Pegatina($p) {
   if (-not $pegs[$p]) {
     try { $bi = New-Object System.Windows.Media.Imaging.BitmapImage; $bi.BeginInit(); $bi.UriSource = [Uri]($IMG + $p + '.png'); $bi.CacheOption = 'OnLoad'; $bi.EndInit(); $pegs[$p] = $bi } catch { Log ('pegatina ' + $p + ': ' + $_.Exception.Message); return }
@@ -347,7 +350,7 @@ function Es-Noticia($t) {
 function Fuegos($n) {
   try {
     if ($script:fw) { return }
-    if (-not $n) { $n = 18 }
+    if (-not $n) { $n = 16 }
     $wa = [System.Windows.SystemParameters]::WorkArea
     $fw = New-Object System.Windows.Window
     $fw.WindowStyle = 'None'; $fw.AllowsTransparency = $true; $fw.Background = [System.Windows.Media.Brushes]::Transparent
@@ -359,8 +362,8 @@ function Fuegos($n) {
     for ($b = 0; $b -lt $n; $b++) {
       $cx = $wa.Width * (0.12 + 0.76 * $rnd.NextDouble()); $cy = $wa.Height * (0.10 + 0.42 * $rnd.NextDouble())
       $t0 = [TimeSpan]::FromMilliseconds($b * 330); $br = $bc.ConvertFromString($cols[$b % 6])
-      for ($k = 0; $k -lt 44; $k++) {
-        $ang = 2 * [math]::PI * $k / 44; $dist = 110 + 230 * $rnd.NextDouble(); $sz = 7 + 7 * $rnd.NextDouble()
+      for ($k = 0; $k -lt 36; $k++) {
+        $ang = 2 * [math]::PI * $k / 36; $dist = 110 + 230 * $rnd.NextDouble(); $sz = 7 + 7 * $rnd.NextDouble()
         $el = New-Object System.Windows.Shapes.Ellipse; $el.Width = $sz; $el.Height = $sz; $el.Fill = $br; $el.Opacity = 0
         [System.Windows.Controls.Canvas]::SetLeft($el, $cx); [System.Windows.Controls.Canvas]::SetTop($el, $cy); [void]$cv.Children.Add($el)
         $dur = [System.Windows.Duration][TimeSpan]::FromMilliseconds(1500 + 500 * $rnd.NextDouble())
@@ -412,7 +415,7 @@ function Mostrar {
   } elseif ($est -eq 'fiesta') {
     $sombra.Color = [System.Windows.Media.Colors]::Gold; $sombra.BlurRadius = 26; $sombra.ShadowDepth = 0; $sombra.Opacity = 0.9
     $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
-    if (-not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 18 }
+    if (-not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 16 }
   } else { $sombra.Color = [System.Windows.Media.Colors]::Black; $sombra.BlurRadius = 14; $sombra.ShadowDepth = 2; $sombra.Opacity = 0.3 }
   $cnt.Text = $(if ($n -gt 1) { "$(($script:i % $n) + 1) de $n · clic = siguiente" } else { '' })
   $globo.Visibility = 'Visible'; Anclar
@@ -434,13 +437,12 @@ if (-not $ni.Icon) { try {
 $ni.Text = 'Conti · CGO'; $ni.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('Ver mis avisos', $null, { $win.Show(); Mostrar })
-[void]$menu.Items.Add('🚀 Ver mi ficha', $null, { Start-Process ($GH + '?ficha=' + $cfg.slug + '#cabina') })
-[void]$menu.Items.Add('💬 Biblioteca de mensajes', $null, { Start-Process 'https://chriscgodistancianacional.github.io/Biblioteca-de-Mensajes/' })
-[void]$menu.Items.Add('🎓 Propuesta de valor', $null, { Start-Process 'https://chriscgodistancianacional.github.io/Propuesta-de-Valor/' })
-[void]$menu.Items.Add('💪 Anímame ahora', $null, { $win.Show(); Animar })
+[void]$menu.Items.Add('Anímame ahora', $null, { $win.Show(); Animar })
+[void]$menu.Items.Add('-')
 [void]$menu.Items.Add('Silenciar 1 hora', $null, { $cfg.silencio = (Get-Date).AddHours(1).ToString('o'); Save-Cfg; Esconder-Globo })
 [void]$menu.Items.Add('Mostrar / ocultar el tigre', $null, { if ($win.IsVisible) { $win.Hide() } else { $win.Show(); Anclar } })
 [void]$menu.Items.Add('Volver a la esquina', $null, { $cfg.x = -1; $cfg.y = -1; Save-Cfg; Anclar })
+[void]$menu.Items.Add('-')
 [void]$menu.Items.Add('Actualizar ahora', $null, { Actualizar $true })
 [void]$menu.Items.Add('Cambiar de asesor', $null, { $r = Elegir-Asesor $cfg; if ($r) { $cfg.slug = $r.slug; $cfg.k = $r.k; Save-Cfg; $script:vistos = @{}; $script:ultHora = ''; Log ('cambio de asesor · ' + $r.slug); Actualizar $true } })
 [void]$menu.Items.Add('Salir', $null, { $ni.Visible = $false; $win.Close() })
