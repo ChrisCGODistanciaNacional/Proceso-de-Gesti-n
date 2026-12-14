@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.9'
+$VER = '3.10'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -427,6 +427,21 @@ $FRASES = @(
   'Los días grandes se hacen con bloques cortos bien enfocados. Pon toda tu atención en los próximos 30 minutos.',
   'Exígete con atención: ritmo firme, voz clara y una meta pequeña para esta hora. ¿Cuántas conversaciones buenas vas a lograr?',
   'Tu energía se contagia al cliente y al equipo. Párate un momento, respira y vuelve a marcar con ganas.')
+# las frases se leen de un archivo publicado (se pueden renovar sin instalar nada) y salen sin repetirse hasta agotar todas
+function Cargar-Frases { try { $j = Get-Json 'mascota/escritorio/frases.json'; if ($j -and @($j.frases).Count -ge 5) { $script:FRASES = @($j.frases | ForEach-Object { [string]$_ }) } } catch {} }
+$script:FRASES = $FRASES; Cargar-Frases
+$MAZO = Join-Path $DIR 'frases-vistas.txt'
+function Otra-Frase {
+  $n = $script:FRASES.Count; $vistas = @()
+  try { if (Test-Path $MAZO) { $vistas = @((Get-Content $MAZO -Raw) -split ',' | Where-Object { $_ -match '^\d+$' } | ForEach-Object { [int]$_ } | Where-Object { $_ -lt $n }) } } catch {}
+  $libres = @(0..($n - 1) | Where-Object { $vistas -notcontains $_ })
+  if ($libres.Count -eq 0) { $vistas = @(); $libres = @(0..($n - 1)) }
+  $i = $libres[(Get-Random -Maximum $libres.Count)]
+  try { Set-Content -Path $MAZO -Value ((@($vistas) + $i) -join ',') -Encoding ASCII } catch {}
+  return $script:FRASES[$i]
+}
+$cadaFrases = New-Object System.Windows.Threading.DispatcherTimer; $cadaFrases.Interval = [TimeSpan]::FromHours(4)
+$cadaFrases.add_Tick({ Cargar-Frases }); $cadaFrases.Start()
 $script:posesA = 'esfuerzo','ayuda','celebra','bases'; $script:pa = 0
 $bailaT = New-Object System.Windows.Threading.DispatcherTimer; $bailaT.Interval = [TimeSpan]::FromMilliseconds(4200)
 $bailaT.add_Tick({ if (-not $script:animo) { $bailaT.Stop(); return }; Set-Estado $script:posesA[$script:pa % 4] $true; $script:pa++ })
@@ -436,7 +451,7 @@ function Fin-Animo { $finAnimo.Stop(); $bailaT.Stop(); $script:animo = $false; $
 function Animar($frase) {
   if ($globo.Visibility -eq 'Visible') { if ($frase) { Esconder-Globo } else { return } }
   $script:animo = $true; Modo $true
-  $msj = $(if ($frase) { [string]$frase } else { $FRASES[(Get-Random -Maximum $FRASES.Count)] })
+  $msj = $(if ($frase) { [string]$frase } else { Otra-Frase })
   $burbTxt.Text = $msj; $burbuja.Visibility = 'Visible'; $dice.Visibility = 'Collapsed'; Anclar
   $burbuja.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 350 1 $false))
   Set-Estado 'bases' $true; $script:pa = Get-Random -Maximum 4; $bailaT.Stop(); $bailaT.Start()
