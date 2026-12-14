@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.10'
+$VER = '3.11'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -320,7 +320,7 @@ function Partir($t) {
       $q = $q.Trim(); if ($q -match '[\p{L}\d]') { [void]$partes.Add($q) } elseif ($q -and $partes.Count) { $partes[$partes.Count - 1] = $partes[$partes.Count - 1] + ' ' + $q }
     }
   }
-  if ($partes.Count) { $r.h = $partes[0]; if ($partes.Count -gt 1) { $r.f = @($partes[1..([math]::Min(3, $partes.Count - 1))]) } }
+  if ($partes.Count) { $r.h = $partes[0]; if ($partes.Count -gt 1) { $r.f = @($partes[1..([math]::Min(4, $partes.Count - 1))]) } }
   if (-not $r.h -and $r.d) { $r.h = $r.u; $r.u = '' }
   return $r
 }
@@ -332,8 +332,13 @@ function Poner-Runs($tb, $txt, $col) {
     [void]$tb.Inlines.Add($run)
   }
 }
-function Poner-Texto($t) {
+$TITULOS = @{ chats='Clientes esperando tu respuesta'; to='Cuida el timbre'; fdc='Vuelve a la cola'; ritmo='Sube el ritmo de llamadas'; cero='Arranquemos la semana'
+  seguimiento='Tus seguimientos'; bases='Llegaron bases nuevas'; mes='Así va tu mes'; topdia='¡Felicitaciones! Lideras el día'; topsemana='¡Felicitaciones! Lideras la semana'
+  primerpre='¡Felicitaciones! Primer PRE del día'; racha='¡Felicitaciones! Estás en racha'; logro='¡Felicitaciones!'; nave='Tu nave está impecable'; naveroja='Tu nave necesita ajustes'
+  noche='Buen cierre de día'; info='Para ti'; noticia='Así va el equipo' }
+function Poner-Texto($t, $caso) {
   $x = Partir $t
+  if ($caso -and $TITULOS[$caso]) { $x.f = @(@($x.h) + @($x.f) | Where-Object { $_ }); $x.h = $TITULOS[$caso] }
   $dato.Text = $x.d; $unidad.Text = $x.u; $datoCaja.Visibility = $(if ($x.d) { 'Visible' } else { 'Collapsed' })
   $texto.Inlines.Clear(); Poner-Runs $texto ($x.h -replace '[.]$', '') $dato.Foreground
   $parr.Inlines.Clear(); $n = 0
@@ -341,7 +346,7 @@ function Poner-Texto($t) {
     if (-not $fila) { continue }
     if ($n -gt 0) { [void]$parr.Inlines.Add((New-Object System.Windows.Documents.LineBreak)) }
     $pt = New-Object System.Windows.Documents.Run('●  '); $pt.Foreground = $dato.Foreground; $pt.FontSize = 8; [void]$parr.Inlines.Add($pt)
-    $fila = ([string]$fila -replace '[.]$', ''); $fila = $fila.Substring(0, 1).ToUpper() + $fila.Substring(1)
+    $fila = ([string]$fila -replace '[.]$', '').Trim(); if ($fila -match '^¡' -and $fila -notmatch '!') { $fila = $fila + '!' }; if ($fila -match '^[^¡¿].*!$' ) { $fila = '¡' + $fila }; $fila = $fila.Substring(0, 1).ToUpper() + $fila.Substring(1)
     Poner-Runs $parr $fila $dato.Foreground; $n++
   }
   $parr.Visibility = $(if ($n) { 'Visible' } else { 'Collapsed' })
@@ -523,7 +528,7 @@ function Mostrar {
   $n = $script:avisos.Count; $a = $script:avisos[$script:i % $n]
   $kc = Get-Caso $a.t $a.e; $est = $CASOS[$kc][0]
   $noticia = ($est -eq 'fiesta') -and (Es-Noticia $a.t)
-  $pose = Pintar-Globo $kc $noticia; Poner-Texto $a.t
+  $pose = Pintar-Globo $kc $noticia; Poner-Texto $a.t $(if ($noticia) { 'noticia' } else { $kc })
   Pegatina $pose; $stT.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, (Anim 0 -12 220 2 $true))
   if ($script:animo) { Fin-Animo }; $esFiesta = ($est -eq 'fiesta') -and -not $noticia; Modo $false; $diceG.Visibility = 'Visible'; $zona.Visibility = 'Collapsed'
   $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
@@ -612,7 +617,7 @@ function Auto-Actualizar {
   } catch { Log ('auto-actualizar: ' + $_.Exception.Message) }
 }
 $cadaVer = New-Object System.Windows.Threading.DispatcherTimer; $cadaVer.Interval = [TimeSpan]::FromMinutes(5)
-$cadaVer.add_Tick({ if ($globo.Visibility -ne 'Visible') { Auto-Actualizar } }); $cadaVer.Start()
+$cadaVer.add_Tick({ if ($globo.Visibility -ne 'Visible' -and -not $script:animo -and $script:serie.Count -eq 0) { Auto-Actualizar } }); $cadaVer.Start()
 
 # ---------- 5) Interacción ----------
 $script:pz = $null; $script:arr = $false
