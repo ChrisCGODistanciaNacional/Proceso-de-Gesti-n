@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.27'
+$VER = '3.28'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -710,6 +710,11 @@ $script:vistos = @{}
 function Silenciado { if (-not $cfg.silencio) { return $false }; try { return (Get-Date) -lt [datetime]::Parse($cfg.silencio) } catch { return $false } }
 # Bandeja limpia: solo avisos de las últimas 5 horas y uno por tipo (el más nuevo reemplaza al anterior del mismo tipo)
 $HIST = Join-Path $DIR 'avisos-vistos.txt'
+$CADF = Join-Path $DIR 'cadencia.txt'
+# minutos mínimos entre dos avisos del mismo tipo · hora desde la que puede salir (datos frescos)
+$COOL = @{ chats=15; to=120; fdc=120; ritmo=120; seguimiento=240; positivos=240; pocospos=240; topdia=240; logro=240; noticia=240; info=240; bases=0
+  cero=1440; mes=1440; avsemana=1440; possemana=1440; possemanabaja=1440; topsemana=1440; primerpre=1440; racha=1440; rachalogro=1440; nave=1440; naveroja=1440; semana=1440; semanaok=1440; noche=1440 }
+$DESDE = @{ seguimiento=8.5; mes=9.5; avsemana=9.5; possemana=9.5; possemanabaja=9.5; racha=9; rachalogro=9; semana=9; semanaok=9; nave=9; naveroja=9; ritmo=10; positivos=12; pocospos=12; noche=18.5 }
 function Clave-Aviso($t) { $cl = ([string]$t -replace '[\d.,%]+', '#'); if ($cl.Length -gt 30) { $cl = $cl.Substring(0, 30) }; return $cl }
 $script:recien = @{}
 function Limpiar-Avisos($lista) {
@@ -744,6 +749,16 @@ function Actualizar($forzar) {
   if ($nuevos.Count -eq 0) { $script:avisos = $nuevos; $badge.Visibility = 'Collapsed'; Log ('sin avisos vigentes (de ' + $crudos.Count + ')'); return }
   $hoy = (Get-Date).ToString('yyyy-MM-dd')
   $pend = @($nuevos | Where-Object { $script:recien[[string]$_.t] -and -not $script:vistos[$hoy + $_.t] }); $script:recien = @{}
+  # 14/12 cadencia: cada tipo sale a su hora y con un mínimo entre repeticiones (las alertas urgentes, más seguido); lo demás queda en la bandeja
+  $cad = @{}; try { if (Test-Path $CADF) { foreach ($ln in @(Get-Content $CADF -Encoding UTF8)) { $k = ([string]$ln).IndexOf('|'); if ($k -gt 0) { $cad[([string]$ln).Substring(0, $k)] = [datetime]::Parse(([string]$ln).Substring($k + 1)) } } } } catch {}
+  $ahoraC = Get-Date; $hd = $ahoraC.Hour + $ahoraC.Minute / 60; $usados = @{}
+  $pend = @($pend | Where-Object {
+    $kc = $(if ($_.c -and $CASOS[$_.c]) { $_.c } else { Get-Caso $_.t $_.e }); $cool = $COOL[$kc]; if ($null -eq $cool) { $cool = 240 }
+    $desde = $DESDE[$kc]; if ($desde -and $hd -lt $desde) { return $false }
+    if ($usados[$kc]) { return $false }
+    if ($cad.ContainsKey($kc) -and ($ahoraC - $cad[$kc]).TotalMinutes -lt $cool) { return $false }
+    $usados[$kc] = 1; $cad[$kc] = $ahoraC; return $true })
+  try { Set-Content -Path $CADF -Value @($cad.Keys | ForEach-Object { $_ + '|' + $cad[$_].ToString('s') }) -Encoding UTF8 } catch {}
   $script:avisos = $nuevos; $script:i = 0
   foreach ($p in $pend) { $script:vistos[$hoy + $p.t] = 1 }
   if ($pend.Count -gt 0 -and -not (Silenciado)) {
