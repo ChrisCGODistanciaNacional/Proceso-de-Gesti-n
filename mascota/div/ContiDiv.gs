@@ -9,6 +9,7 @@ var CONTI_DIV = {
   ING: { nombre: 'Ingresantes', juntos: 'Juntos', tabs: [['Daniel', '🔰DIV/ING DANIEL'], ['José', '🔰DIV/ING JOSE']], rango: 'A2:AB8',
          eq: [3, 4], res: [17, 18], rec: 9, fun: [10, 11, 14], ale: [15, 16], jun: [19, 20, 22], rit: [23, 27] }
 };
+function onOpen() { contiMenu_(); }
 function contiMenu_() { SpreadsheetApp.getUi().createMenu('🐯 Conti').addItem('Abrir mi asistente', 'contiAbrir').addToUi(); }
 function contiAbrir() {
   SpreadsheetApp.getUi().showSidebar(HtmlService.createHtmlOutputFromFile('ContiDivPanel').setTitle('🐯 Conti · tu asistente'));
