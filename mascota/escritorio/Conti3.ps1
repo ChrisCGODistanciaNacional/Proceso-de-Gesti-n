@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.16'
+$VER = '3.17'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -236,7 +236,8 @@ function Get-Avisos {
   if ($w) {
     $q = $w.a.($cfg.slug); $mTo = 5; $mFc = 20; if ($sem.reglas) { if ($sem.reglas.to) { $mTo = $sem.reglas.to }; if ($sem.reglas.fc) { $mFc = $sem.reglas.fc } }
     $f1 = ''; try { $f1 = ([datetime]$w.ini).ToString('dd/MM') + ' al ' + ([datetime]$w.fin).ToString('dd/MM') } catch {}
-    $tx = 'Semana del ' + $f1 + '.'; $bien = 0; $tot = 0
+    $cuando = 'Resultado de esta semana'; try { if (([datetime]$w.fin).Date -lt (Get-Date).Date) { $cuando = 'Resultado de la semana pasada' } } catch {}
+    $tx = $cuando + '.'; $bien = 0; $tot = 0
     if ($q.VOL) { $tot++; if ($q.VOL[0]) { $bien++ }; $tx += ' Llamadas por día ' + $q.VOL[1] + ', meta ' + $meta + '.' }
     if ($q.DIS) { $tot++; if ($q.DIS[0]) { $bien++ }; $tx += ' Time out ' + $q.DIS[1] + ' %, máximo ' + $mTo + ' %.' }
     if ($q.FDC) { $tot++; if ($q.FDC[0]) { $bien++ }; $tx += ' Fuera de cola ' + $q.FDC[1] + ' %, máximo ' + $mFc + ' %.' }
@@ -287,7 +288,7 @@ function Get-Avisos {
               </StackPanel>
             </Border>
             <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='15' FontWeight='Bold' LineHeight='20' Foreground='#1F1530' Margin='0,7,0,0'/>
-            <TextBlock Name='Parr' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='13' FontWeight='Normal' LineHeight='19' Foreground='#3D3350' Margin='0,5,0,0'/>
+            <StackPanel Name='Parr' Margin='0,6,0,0'/>
             <TextBlock Name='Pie' Text='CONTI · CGO DISTANCIA' FontFamily='Segoe UI' FontSize='10' FontWeight='Bold' Foreground='#6B3FA0' Margin='0,10,0,0'/>
             <TextBlock Name='Cnt' FontFamily='Segoe UI' FontSize='10.5' Foreground='#6B7280' Margin='0,3,0,0'/>
           </StackPanel>
@@ -348,7 +349,7 @@ $ESTILOS = @{ alerta=@('#D92D20','#FDE3E1','#FEE2E2','#FECACA',0); aviso=@('#D97
   clasico=@('#6B3FA0','#EDE4F7','#F3E8FF','#E9D5FF',0); fiesta=@('#B8860B','#FCE9A8','#FDE68A','#FCD34D',0)
   nave=@('#0B7FB8','#CDEBFA','#CDEBFA','#BAE6FD',0); noticia=@('#0B7FB8','#CDEBFA','#CDEBFA','#BAE6FD',0); noche=@('#6366F1','#3730A3','#4338CA','#6366F1',1) }
 function Get-Caso($t, $e) {
-  if ($t -match '^Semana del ') { if ($e -eq 'listo') { return 'semanaok' } else { return 'semana' } }
+  if ($t -match '^(Semana del |Resultado de (esta semana|la semana pasada))') { if ($e -eq 'listo') { return 'semanaok' } else { return 'semana' } }
   $tipo = if ($e -in 'celebra','listo') { 'logro' } elseif ($e -in 'alerta','urgente','golpe','cola') { 'alerta' } else { 'tarea' }
   if ($t -match '(?i)nave') { if ($t -match '(?i)rasgu|revisi|rojo') { return 'naveroja' } else { return 'nave' } }
   if ($t -match '(?i)chat') { return 'chats' }
@@ -376,7 +377,7 @@ function Pintar-Globo($k, $noticia) {
   $barra.Fill = $col; $franja.Fill = $col; $chip.Background = $col; $datoCaja.BorderBrush = $bc.ConvertFromString($st[3])
   $claro = [System.Windows.Media.Brushes]::White
   $dato.Foreground = $(if ($osc) { $bc.ConvertFromString('#C7D2FE') } else { $col }); $pie.Foreground = $(if ($osc) { $bc.ConvertFromString('#A5B4FC') } else { $col })
-  $texto.Foreground = $(if ($osc) { $claro } else { $bc.ConvertFromString('#1F1530') }); $parr.Foreground = $(if ($osc) { $bc.ConvertFromString('#DAD8FF') } else { $bc.ConvertFromString('#3D3350') })
+  $texto.Foreground = $(if ($osc) { $claro } else { $bc.ConvertFromString('#1F1530') }); $script:colFila = $(if ($osc) { $bc.ConvertFromString('#DAD8FF') } else { $bc.ConvertFromString('#3D3350') })
   $unidad.Foreground = $(if ($osc) { $bc.ConvertFromString('#C7D2FE') } else { $bc.ConvertFromString('#6B6478') }); $cnt.Foreground = $unidad.Foreground
   $chipTxt.Text = $(if ($noticia) { 'NOTICIA DEL EQUIPO' } else { $c[1] })
   $diceGTxt.Text = $DICEN[$en]
@@ -386,6 +387,15 @@ function Pintar-Globo($k, $noticia) {
 function Partir($t) {
   $t = [regex]::Replace([string]$t, '[\uD800-\uDFFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]', '')
   $uno = ($t -match '^\D*1(\D|$)'); $t = $t -replace '\(s\)', $(if ($uno) { '' } else { 's' }); $t = ($t -replace '\s{2,}', ' ').Trim()
+  # tiempo relativo: nunca «el día 12»; ayer, hoy o tu último día
+  if ($t -match '(?i)\bel d[ií]a (\d{1,2})\b') {
+    $dn = [int]$Matches[1]; $rel = 'Tu último día'
+    if ($dn -eq (Get-Date).Day) { $rel = 'Hoy' } elseif ($dn -eq (Get-Date).AddDays(-1).Day) { $rel = 'Ayer' }
+    $t = [regex]::Replace($t, '(?i)\bel d[ií]a \d{1,2}\b', $rel)
+  }
+  $t = $t -replace 'máx\.', 'máximo'
+  $t = [regex]::Replace($t, '\),\s+', '); ')                                  # lista «a (x), b (y)» = una fila por elemento
+  $t = [regex]::Replace($t, '^([^:(]*?)\s*\(([^()]{4,})\)', '$1; $2')          # un solo paréntesis = su propia fila
   $r = @{ d = ''; u = ''; h = ''; f = @() }
   if ($t -match '^\D{0,3}?(\d+(?:[.,]\d+)?\s?%?)\s+([^.!?:]{3,40})[.!?:]\s*(.*)$') { $r.d = $Matches[1]; $r.u = $Matches[2]; $resto = $Matches[3] } else { $resto = $t }
   # una idea por fila: corta en cada oración, en «: » y en « y » cuando lo que sigue empieza con número
@@ -417,13 +427,24 @@ function Poner-Texto($t, $caso) {
   if ($caso -and $TITULOS[$caso]) { $x.f = @(@($x.h) + @($x.f) | Where-Object { $_ }); $x.h = $TITULOS[$caso] }
   $dato.Text = $x.d; $unidad.Text = $x.u; $datoCaja.Visibility = $(if ($x.d) { 'Visible' } else { 'Collapsed' })
   $texto.Inlines.Clear(); [void]$texto.Inlines.Add((New-Object System.Windows.Documents.Run(([string]$x.h -replace '[.]$', ''))))
-  $parr.Inlines.Clear(); $n = 0
+  $parr.Children.Clear(); $n = 0
   foreach ($fila in @($x.f)) {
     if (-not $fila) { continue }
-    if ($n -gt 0) { [void]$parr.Inlines.Add((New-Object System.Windows.Documents.LineBreak)) }
-    $pt = New-Object System.Windows.Documents.Run('●  '); $pt.Foreground = $dato.Foreground; $pt.FontSize = 8; [void]$parr.Inlines.Add($pt)
     $fila = ([string]$fila -replace '[.]$', '').Trim(); if ($fila -match '^¡' -and $fila -notmatch '!') { $fila = $fila + '!' }; if ($fila -match '^[^¡¿].*!$' ) { $fila = '¡' + $fila }; $fila = $fila.Substring(0, 1).ToUpper() + $fila.Substring(1)
-    Poner-Runs $parr $fila $dato.Foreground; $n++
+    if ($fila -match '^\d+([.,]\d+)?\s?% del equipo$') { $fila = 'Es el ' + $fila }
+    # fila larga: se parte en dos líneas parejas (nunca queda una palabra suelta abajo)
+    if ($fila.Length -gt 42 -and $fila.Length -le 84) {
+      $mid = [int]($fila.Length / 2); $corte = -1
+      for ($d = 0; $d -lt $mid; $d++) { if ($fila[$mid + $d] -eq ' ') { $corte = $mid + $d; break }; if ($fila[$mid - $d] -eq ' ') { $corte = $mid - $d; break } }
+      if ($corte -gt 0) { $fila = $fila.Substring(0, $corte) + "`n" + $fila.Substring($corte + 1) }
+    }
+    $dp = New-Object System.Windows.Controls.DockPanel; $dp.Margin = '0,1,0,2'
+    $pt = New-Object System.Windows.Controls.TextBlock; $pt.Text = [string][char]0x25CF; $pt.FontSize = 7; $pt.Foreground = $dato.Foreground; $pt.Margin = '1,6,8,0'; $pt.VerticalAlignment = 'Top'
+    [System.Windows.Controls.DockPanel]::SetDock($pt, [System.Windows.Controls.Dock]::Left); [void]$dp.Children.Add($pt)
+    $tb = New-Object System.Windows.Controls.TextBlock; $tb.TextWrapping = 'Wrap'; $tb.FontFamily = 'Segoe UI'; $tb.FontSize = 13; $tb.LineHeight = 19
+    if ($script:colFila) { $tb.Foreground = $script:colFila }
+    Poner-Runs $tb $fila $dato.Foreground; [void]$dp.Children.Add($tb)
+    [void]$parr.Children.Add($dp); $n++
   }
   $parr.Visibility = $(if ($n) { 'Visible' } else { 'Collapsed' })
 }
