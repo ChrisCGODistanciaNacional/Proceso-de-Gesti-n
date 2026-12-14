@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.22'
+$VER = '3.23'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -224,9 +224,9 @@ function Get-Avisos {
     } catch { Log ('alertas: ' + $_.Exception.Message) }
   }
   $h = (Get-Date).ToString('HH:mm')
-  foreach ($cc in '08:18','09:18','11:18','12:18','15:10','17:10','19:10') {
+  foreach ($cc in '08:13','09:13','11:13','12:13','15:05','17:05','19:05') {
     $fin = ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(20).ToString('HH:mm')
-    if ($h -ge $cc -and $h -lt $fin) { [void]$m.Add(@{ t = ('¡Bases actualizadas a las ' + ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(-10).ToString('HH:mm') + '! Revisa tu New Lead y tu SOS.'); e = 'bases' }) }
+    if ($h -ge $cc -and $h -lt $fin) { [void]$m.Add(@{ t = ('¡Bases actualizadas a las ' + ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(-5).ToString('HH:mm') + '! Revisa tu New Lead y tu SOS.'); e = 'bases' }) }
   }
   if ($racha -ge 3) { [void]$m.Add(@{ t = "¡$racha días seguidos con $meta+ llamadas, $nombre! Esa racha construye la matrícula 🔥"; e = 'celebra' }) }
   if ($pre -ge $debe) { [void]$m.Add(@{ t = "Llevas $pre preinscritos en el mes. Vas al día con tu ritmo."; e = 'celebra' }) }
