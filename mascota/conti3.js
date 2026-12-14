@@ -3,7 +3,7 @@
 (function (g) {
   var R = (function () { var s = document.currentScript && document.currentScript.src || ''; return s.replace(/conti3\.js.*$/, ''); })();
   var F = R + 'v3/';
-  var POSE = { chats: 'alerta', to: 'alerta', fdc: 'alerta', ritmo: 'animo', cero: 'animo', mes: 'animo', seguimiento: 'piensa', bases: 'saludo', info: 'saludo', nave: 'animo', naveroja: 'apenado', noche: 'parpadeo', topdia: 'celebra', topsemana: 'celebra', primerpre: 'celebra', racha: 'celebra', logro: 'celebra' };
+  var POSE = { chats: 'alerta', to: 'alerta', fdc: 'alerta', ritmo: 'animo', cero: 'animo', mes: 'animo', seguimiento: 'piensa', bases: 'saludo', info: 'saludo', nave: 'animo', naveroja: 'apenado', noche: 'cierre', topdia: 'celebra', topsemana: 'celebra', primerpre: 'celebra', racha: 'celebra', logro: 'celebra' };
   var DICE = { alerta: '¡Ojo aquí!', aviso: '¡Tú puedes!', fiesta: '¡Bravo! 🎉', noche: '¡Descansa!', nave: '¡Buen vuelo!', clasico: '¡Hola!' };
   var COL = { alerta: '#D92D20', aviso: '#D97706', clasico: '#6B3FA0', fiesta: '#B8860B', nave: '#0B7FB8', noche: '#6366F1' };
   var halo = function (a, b) { return '<circle cx="455" cy="130" r="120" fill="' + a + '"/><circle cx="455" cy="130" r="82" fill="' + b + '" opacity=".75"/>'; };

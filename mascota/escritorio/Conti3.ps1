@@ -259,7 +259,7 @@ function Pintar-Globo($k) {
 
 # ---------- Tigre vivo (v3): cuadros base / parpadeo / habla + gesto por tipo ----------
 $V3 = @{ feliz='base'; urgente='alerta'; alerta='alerta'; cola='alerta'; esfuerzo='animo'; really='animo'; ayuda='piensa'; bases='saludo'
-         celebra='celebra'; listo='celebra'; golpe='apenado'; noche='parpadeo'; triste='apenado' }
+         celebra='celebra'; listo='celebra'; golpe='apenado'; noche='cierre'; triste='apenado' }
 $DICEN = @{ alerta='¡Ojo aquí!'; aviso='¡Tú puedes!'; fiesta='¡Bravo!'; noche='¡Descansa!'; nave='¡Buen vuelo!'; clasico='¡Hola!' }
 $imgs = @{}
 function Cuadro($n) {
