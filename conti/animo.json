@@ -1,18 +1,16 @@
 {
- "id": "prueba-20261213-2231",
- "hasta": "2026-12-13T23:20:00",
+ "id": "prueba-20261213-2242",
+ "hasta": "2026-12-13T23:45:00",
  "para": "judith-rocio-vila-ingaroca",
- "cada": 30,
+ "cada": 40,
  "serie": [
-  "¡Hola, Rocío! Soy Conti. Estoy aquí contigo.",
-  "¡Tú puedes! Una llamada más.",
-  "¡Vamos! El próximo PRE está cerca.",
-  "Respira, sonríe y marca.",
-  "¿Un vaso de agua y seguimos?",
-  "Cada llamada cuenta. ¡Dale!",
-  "Revisa tus seguimientos de hoy.",
-  "Un chat rápido vale oro. ¡Responde ya!",
-  "Hoy puede ser tu mejor día.",
-  "¡Gran trabajo! Así se cierra un día."
+  "Hola, Rocío. Detrás de cada llamada hay alguien que quiere estudiar y no sabe cómo empezar. Hoy tú puedes ser quien le abra esa puerta.",
+  "Alguien va a ser el primer profesional de su familia porque un día tú le contestaste con paciencia.",
+  "Un «no» no habla de ti: habla del momento de esa persona. Respira, suéltalo y ve por la siguiente conversación.",
+  "Piensa en por quién haces esto. Esa persona estaría orgullosa de verte seguir, incluso en un día difícil.",
+  "Hoy escuchas y preguntas mejor que hace un mes. Ese crecimiento ya es tuyo y nadie te lo quita.",
+  "No estás sola en esto. A tu lado hay un equipo que rema contigo; pide ayuda cuando la necesites.",
+  "Haz una pausa corta: estira, toma agua, respira hondo tres veces. Cuidarte también es parte del trabajo.",
+  "Recuerda a alguien a quien ayudaste a matricularse. Hoy está estudiando gracias, en parte, a ti."
  ]
 }
