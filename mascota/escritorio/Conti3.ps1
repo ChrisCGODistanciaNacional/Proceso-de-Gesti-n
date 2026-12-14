@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.24'
+$VER = '3.25'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -338,9 +338,9 @@ function Anim($desde, $hasta, $ms, $rep, $auto) {
 
 # ---------- Casos: mismo catálogo que mascota/casos.js (páginas, app, Sheets y correo) ----------
 $CASOS = @{
-  chats=@('alerta','ATIENDE PRIMERO','urgente'); to=@('alerta','CUIDA EL TIMBRE','alerta'); fdc=@('alerta','VUELVE A LA COLA','cola')
+  chats=@('alerta','ATIENDE PRIMERO','urgente'); to=@('alerta','TIPIFICA A TIEMPO','alerta'); fdc=@('alerta','VUELVE A LA COLA','cola')
   ritmo=@('aviso','SUBE EL RITMO','esfuerzo'); cero=@('aviso','ARRANCA LA SEMANA','really')
-  seguimiento=@('clasico','TUS SEGUIMIENTOS','ayuda'); bases=@('clasico','BASES NUEVAS','bases'); mes=@('clasico','TU MES','esfuerzo')
+  seguimiento=@('clasico','TUS SEGUIMIENTOS','ayuda'); bases=@('clasico','BASES NUEVAS','bases'); mes=@('clasico','TUS POSTULANTES','esfuerzo'); positivos=@('fiesta','TUS POSITIVOS','celebra'); pocospos=@('aviso','TUS POSITIVOS','esfuerzo'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','celebra'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','esfuerzo'); rachalogro=@('fiesta','RACHA DE LOGRO','celebra'); avsemana=@('clasico','AVANCE DE LA SEMANA','esfuerzo')
   topdia=@('fiesta','TOP DEL DÍA','celebra'); topsemana=@('fiesta','TOP DE LA SEMANA','celebra'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
   racha=@('fiesta','RACHA','celebra'); logro=@('fiesta','LOGRO','celebra'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
   noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz'); semana=@('aviso','TU SEMANA','esfuerzo'); semanaok=@('clasico','TU SEMANA','listo') }
@@ -352,6 +352,10 @@ function Get-Caso($t, $e) {
   if ($t -match '^(Semana del |Resultado de (esta semana|la semana pasada))') { if ($e -eq 'listo') { return 'semanaok' } else { return 'semana' } }
   $tipo = if ($e -in 'celebra','listo') { 'logro' } elseif ($e -in 'alerta','urgente','golpe','cola') { 'alerta' } else { 'tarea' }
   if ($t -match '(?i)nave') { if ($t -match '(?i)rasgu|revisi|rojo') { return 'naveroja' } else { return 'nave' } }
+  if ($t -match '(?i)positivos') { $sem = ($t -match '(?i)semana'); if ($tipo -eq 'logro' -or $t -match '(?i)^\D*tienes \d') { if ($t -notmatch '(?i)pocos|no tenemos muchos') { if ($sem) { return 'possemana' } else { return 'positivos' } } }; if ($sem) { return 'possemanabaja' } else { return 'pocospos' } }
+  if ($t -match '(?i)racha de logro|logro del d[ií]a.*seguidos') { return 'rachalogro' }
+  if ($t -match '(?i)avance de (tu|la) semana') { return 'avsemana' }
+  if ($t -match '(?i)postulantes') { return 'mes' }
   if ($t -match '(?i)chat') { return 'chats' }
   if ($t -match '(?i)time ?out') { return 'to' }
   if ($t -match '(?i)fuera de cola') { return 'fdc' }
@@ -418,8 +422,8 @@ function Poner-Runs($tb, $txt, $col) {
     [void]$tb.Inlines.Add($run)
   }
 }
-$TITULOS = @{ chats='Clientes esperando tu respuesta'; to='Cuida el timbre'; fdc='Vuelve a la cola'; ritmo='Sube el ritmo de llamadas'; cero='Arranquemos la semana'
-  seguimiento='Tus seguimientos'; bases='Llegaron bases nuevas'; mes='Así va tu mes'; topdia='¡Felicitaciones! Lideras el día'; topsemana='¡Felicitaciones! Lideras la semana'
+$TITULOS = @{ chats='Clientes esperando en Chattigo'; to='Se nos pasan tipificaciones'; fdc='Vuelve a la cola'; ritmo='Sube el ritmo de llamadas'; cero='Arranquemos la semana'
+  seguimiento='Tus seguimientos de PROG y BIDI'; positivos='¡Buen día de positivos!'; pocospos='No tenemos muchos positivos'; possemana='Buena semana de positivos'; possemanabaja='Semana con pocos positivos'; rachalogro='¡Racha de logro del día!'; avsemana='Avance de tu semana'; bases='Llegaron bases nuevas'; mes='Así van tus postulantes'; topdia='¡Felicitaciones! Lideras el día'; topsemana='¡Felicitaciones! Lideras la semana'
   primerpre='¡Felicitaciones! Primer PRE del día'; racha='¡Felicitaciones! Estás en racha'; logro='¡Felicitaciones!'; nave='Tu nave está impecable'; naveroja='Tu nave necesita ajustes'
   noche='Buen cierre de día'; info='Para ti'; noticia='Así va el equipo'; semana='Así va tu semana: hay algo por ajustar'; semanaok='Así va tu semana: todo en meta' }
 function Poner-Texto($t, $caso) {
