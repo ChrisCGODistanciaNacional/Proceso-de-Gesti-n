@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.26'
+$VER = '3.27'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -339,7 +339,7 @@ function Anim($desde, $hasta, $ms, $rep, $auto) {
 $CASOS = @{
   chats=@('alerta','ATIENDE PRIMERO','urgente'); to=@('alerta','TIPIFICA A TIEMPO','alerta'); fdc=@('alerta','VUELVE A LA COLA','cola')
   ritmo=@('aviso','SUBE EL RITMO','esfuerzo'); cero=@('aviso','ARRANCA LA SEMANA','really')
-  seguimiento=@('clasico','TUS SEGUIMIENTOS','ayuda'); bases=@('clasico','BASES NUEVAS','bases'); mes=@('clasico','TUS POSTULANTES','esfuerzo'); positivos=@('fiesta','TUS POSITIVOS','celebra'); pocospos=@('aviso','TUS POSITIVOS','esfuerzo'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','celebra'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','esfuerzo'); rachalogro=@('fiesta','RACHA DE LOGRO','celebra'); avsemana=@('clasico','AVANCE DE LA SEMANA','esfuerzo')
+  seguimiento=@('clasico','TUS SEGUIMIENTOS','ayuda'); bases=@('clasico','BASES NUEVAS','bases'); mes=@('clasico','TUS POSTULANTES','bases'); positivos=@('fiesta','TUS POSITIVOS','celebra'); pocospos=@('aviso','TUS POSITIVOS','esfuerzo'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','celebra'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','esfuerzo'); rachalogro=@('fiesta','RACHA DE LOGRO','celebra'); avsemana=@('clasico','AVANCE DE LA SEMANA','bases')
   topdia=@('fiesta','TOP DEL DÍA','celebra'); topsemana=@('fiesta','TOP DE LA SEMANA','celebra'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
   racha=@('fiesta','RACHA','celebra'); logro=@('fiesta','LOGRO','celebra'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
   noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz'); semana=@('aviso','TU SEMANA','esfuerzo'); semanaok=@('clasico','TU SEMANA','listo') }
@@ -433,6 +433,7 @@ function Poner-Texto($t, $caso) {
   $parr.Children.Clear(); $n = 0
   foreach ($fila in @($x.f)) {
     if (-not $fila) { continue }
+    if ($caso -and $TITULOS[$caso] -and (([string]$fila -replace '[¡!.¿?]', '').Trim() -eq ([string]$TITULOS[$caso] -replace '[¡!.¿?]', '').Trim())) { continue }   # no repetir el título
     $fila = ([string]$fila -replace '[.]$', '').Trim(); if ($fila -match '^¡' -and $fila -notmatch '!') { $fila = $fila + '!' }; if ($fila -match '^[^¡¿].*!$' ) { $fila = '¡' + $fila }; $fila = $fila.Substring(0, 1).ToUpper() + $fila.Substring(1)
     if ($fila -match '^\d+([.,]\d+)?\s?% del equipo$') { $fila = 'Es el ' + $fila }
     # fila larga: se parte en dos líneas parejas (nunca queda una palabra suelta abajo)
