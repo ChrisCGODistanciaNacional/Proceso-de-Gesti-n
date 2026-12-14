@@ -15,6 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
+$VER = '3.5'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -174,9 +175,7 @@ function Get-Avisos {
       <Polygon Name='Cola' Points='0,0 11,8 0,16' Visibility='Collapsed'/>
       <Grid Name='Globo' Visibility='Collapsed' Width='430' MinHeight='188' VerticalAlignment='Center' Margin='34,34,4,34' Cursor='Hand' Opacity='0'>
         <Grid.Effect><DropShadowEffect BlurRadius='14' ShadowDepth='2' Opacity='0.3'/></Grid.Effect>
-        <Border Name='Mask' Background='White' CornerRadius='20'/>
-        <Grid>
-          <Grid.OpacityMask><VisualBrush Visual='{Binding ElementName=Mask}'/></Grid.OpacityMask>
+        <Grid Name='Dentro'>
           <Border Name='Fondo' Background='White'/>
           <Ellipse Name='Halo1' Width='250' Height='250' HorizontalAlignment='Right' VerticalAlignment='Bottom' Margin='0,0,-46,-70' Fill='#F3E8FF'/>
           <Ellipse Name='Halo2' Width='170' Height='170' HorizontalAlignment='Right' VerticalAlignment='Bottom' Margin='0,0,-6,-30' Fill='#E9D5FF' Opacity='0.8'/>
@@ -228,6 +227,8 @@ $cola = $win.FindName('Cola'); $chip = $win.FindName('Chip'); $chipTxt = $win.Fi
 $cerrar = $win.FindName('Cerrar'); $badge = $win.FindName('Badge'); $badgeTxt = $win.FindName('BadgeTxt')
 $dice = $win.FindName('Dice'); $diceTxt = $win.FindName('DiceTxt'); $sombra = $globo.Effect
 $bola = $win.FindName('Bola'); $sticker = $win.FindName('Sticker')
+$dentro = $win.FindName('Dentro')
+$dentro.add_SizeChanged({ $dentro.Clip = New-Object System.Windows.Media.RectangleGeometry((New-Object System.Windows.Rect(0, 0, $dentro.ActualWidth, $dentro.ActualHeight)), 20, 20) })
 $fondo = $win.FindName('Fondo'); $halo1 = $win.FindName('Halo1'); $halo2 = $win.FindName('Halo2'); $barra = $win.FindName('Barra'); $franja = $win.FindName('Franja')
 $datoCaja = $win.FindName('DatoCaja'); $dato = $win.FindName('Dato'); $unidad = $win.FindName('Unidad'); $parr = $win.FindName('Parr'); $pie = $win.FindName('Pie'); $diceG = $win.FindName('DiceG'); $diceGTxt = $win.FindName('DiceGTxt')
 
@@ -447,8 +448,7 @@ function Mostrar {
   $noticia = ($est -eq 'fiesta') -and (Es-Noticia $a.t)
   $pose = Pintar-Globo $kc $noticia; Poner-Texto $a.t
   Pegatina $pose; $stT.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, (Anim 0 -12 220 2 $true))
-  $script:animo = $false; $finAnimo.Stop(); $esFiesta = ($est -eq 'fiesta') -and -not $noticia; Modo $esFiesta
-  if ($esFiesta) { $diceTxt.Text = $DICEN[$est]; $dice.Visibility = 'Visible'; $diceG.Visibility = 'Collapsed' } else { $diceG.Visibility = 'Visible' }
+  $script:animo = $false; $finAnimo.Stop(); $esFiesta = ($est -eq 'fiesta') -and -not $noticia; Modo $false; $diceG.Visibility = 'Visible'
   $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
   if ($esFiesta) {
     $sombra.Color = [System.Windows.Media.Colors]::Gold; $sombra.BlurRadius = 26; $sombra.ShadowDepth = 0; $sombra.Opacity = 0.9
@@ -460,7 +460,7 @@ function Mostrar {
   $cnt.Text = $(if ($n -gt 1) { "$(($script:i % $n) + 1) de $n · clic = siguiente" } else { '' })
   $globo.Visibility = 'Visible'; $globo.Opacity = 1; Anclar     # opacidad base 1: así no desaparece al terminar el fundido
   $globo.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 250 1 $false))
-  Set-Estado $pose $esFiesta
+  Set-Estado 'feliz' $false
   $badge.Visibility = 'Collapsed'
   $ocultar.Stop(); $ocultar.Start()
 }
@@ -483,7 +483,8 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('Mostrar / ocultar el tigre', $null, { if ($win.IsVisible) { $win.Hide() } else { $win.Show(); Anclar } })
 [void]$menu.Items.Add('Volver a la esquina', $null, { $cfg.x = -1; $cfg.y = -1; Save-Cfg; Anclar })
 [void]$menu.Items.Add('-')
-[void]$menu.Items.Add('Actualizar ahora', $null, { Actualizar $true })
+[void]$menu.Items.Add('Actualizar ahora', $null, { Auto-Actualizar; Actualizar $true })
+[void]$menu.Items.Add(('Versión ' + $VER), $null, { })
 [void]$menu.Items.Add('Cambiar de asesor', $null, { $r = Elegir-Asesor $cfg; if ($r) { $cfg.slug = $r.slug; $cfg.k = $r.k; Save-Cfg; $script:vistos = @{}; $script:ultHora = ''; Log ('cambio de asesor · ' + $r.slug); Actualizar $true } })
 [void]$menu.Items.Add('Salir', $null, { $ni.Visible = $false; $win.Close() })
 $ni.ContextMenuStrip = $menu
@@ -506,6 +507,35 @@ function Actualizar($forzar) {
   } elseif ($forzar) { Mostrar }
   Log ('avisos: ' + $nuevos.Count + ' · nuevos: ' + $pend.Count)
 }
+
+# ---------- Actualización automática: si hay versión nueva, la baja, se cierra y se abre sola ----------
+function Auto-Actualizar {
+  try {
+    if (-not $PSCommandPath) { return }
+    $t = [DateTimeOffset]::Now.ToUnixTimeSeconds()
+    $rem = ([string](Invoke-RestMethod -Uri ($GH + 'mascota/escritorio/version.txt?t=' + $t) -TimeoutSec 8)).Trim()
+    if (-not $rem -or $rem -eq $VER -or $rem.Length -gt 12) { return }
+    $marca = Join-Path $DIR 'actualizado.txt'
+    if ((Test-Path $marca) -and ((Get-Content $marca -Raw).Trim() -eq $rem)) { return }   # ya lo intentó con esta versión: no repetir
+    Set-Content -Path $marca -Value $rem -Encoding ASCII
+    $tmp = Join-Path $env:TEMP 'conti-nuevo.ps1'
+    Invoke-WebRequest -Uri ($GH + 'mascota/escritorio/Conti3.ps1?t=' + $t) -OutFile $tmp -UseBasicParsing -TimeoutSec 20
+    $txt = Get-Content $tmp -Raw -Encoding UTF8
+    if ($txt.Length -lt 15000 -or $txt -notmatch [regex]::Escape("`$VER = '" + $rem + "'") -or $txt -notmatch 'app\.Run') { Log ('actualización descartada: archivo incompleto (' + $rem + ')'); return }
+    Copy-Item $PSCommandPath ($PSCommandPath + '.anterior') -Force
+    Copy-Item $tmp $PSCommandPath -Force
+    Log ('actualizado de ' + $VER + ' a ' + $rem)
+    $vbs = Join-Path (Split-Path $PSCommandPath) 'Conti.vbs'
+    if (Test-Path $vbs) {
+      $ni.Visible = $false
+      try { $script:mtx.ReleaseMutex() } catch {}
+      Start-Process -FilePath (Join-Path $env:WINDIR 'System32\wscript.exe') -ArgumentList ('"' + $vbs + '"')
+      $win.Close()
+    }
+  } catch { Log ('auto-actualizar: ' + $_.Exception.Message) }
+}
+$cadaVer = New-Object System.Windows.Threading.DispatcherTimer; $cadaVer.Interval = [TimeSpan]::FromMinutes(20)
+$cadaVer.add_Tick({ if ($globo.Visibility -ne 'Visible') { Auto-Actualizar } }); $cadaVer.Start()
 
 # ---------- 5) Interacción ----------
 $script:pz = $null; $script:arr = $false
@@ -553,6 +583,7 @@ Set-Estado 'feliz' $false; Pegatina 'feliz'
 $globo.Visibility = 'Visible'; $globo.Opacity = 1
 $win.Show(); Anclar; $ocultar.Start()
 Actualizar $false
+Auto-Actualizar
 $app = New-Object System.Windows.Application
 [void]$app.Run($win)
 $ni.Dispose()
