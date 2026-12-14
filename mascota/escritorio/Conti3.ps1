@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.5'
+$VER = '3.6'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -534,7 +534,7 @@ function Auto-Actualizar {
     }
   } catch { Log ('auto-actualizar: ' + $_.Exception.Message) }
 }
-$cadaVer = New-Object System.Windows.Threading.DispatcherTimer; $cadaVer.Interval = [TimeSpan]::FromMinutes(20)
+$cadaVer = New-Object System.Windows.Threading.DispatcherTimer; $cadaVer.Interval = [TimeSpan]::FromMinutes(5)
 $cadaVer.add_Tick({ if ($globo.Visibility -ne 'Visible') { Auto-Actualizar } }); $cadaVer.Start()
 
 # ---------- 5) Interacción ----------
