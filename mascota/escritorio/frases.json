@@ -1,5 +1,5 @@
 {
- "v": 3,
+ "v": 4,
  "frases": [
   "Detrás de cada llamada hay alguien que quiere estudiar. Haz una pregunta más y descubre qué lo frena.",
   "Hoy alguien puede dar su primer paso a ser profesional. Que tu próxima llamada sea la que lo logre.",
@@ -26,5 +26,32 @@
   "Hoy es un buen día para sorprenderte. Intenta algo que ayer no te animaste a hacer.",
   "Gracias por estar aquí y dar la cara cada día. El equipo es mejor contigo.",
   "Piensa en algo bueno que te espera al salir. Cierra bien tu día para disfrutarlo tranquilo."
+ ],
+ "tipos": [
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "gestion",
+  "personal",
+  "personal",
+  "personal",
+  "personal",
+  "personal",
+  "personal",
+  "personal",
+  "personal",
+  "personal",
+  "personal"
  ]
 }

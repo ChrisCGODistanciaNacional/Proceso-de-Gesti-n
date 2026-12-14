@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.19'
+$VER = '3.20'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -257,7 +257,7 @@ function Get-Avisos {
       <Border Name='Burbuja' Visibility='Collapsed' Width='262' Background='White' CornerRadius='18,18,5,18' Padding='14,10,14,12' VerticalAlignment='Center' Margin='34,34,2,46' Cursor='Hand'>
         <Border.Effect><DropShadowEffect BlurRadius='16' ShadowDepth='2' Opacity='0.32'/></Border.Effect>
         <StackPanel>
-          <TextBlock Text='CONTI · PARA TI' FontFamily='Segoe UI' FontSize='10' FontWeight='Bold' Foreground='#6B3FA0'/>
+          <TextBlock Name='BurbTit' Text='CONTI · PARA TI' FontFamily='Segoe UI' FontSize='10' FontWeight='Bold' Foreground='#6B3FA0'/>
           <TextBlock Name='BurbTxt' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='13.5' LineHeight='19' Foreground='#2A1B45' Margin='0,5,0,0'/>
         </StackPanel>
       </Border>
@@ -317,7 +317,7 @@ $cola = $win.FindName('Cola'); $chip = $win.FindName('Chip'); $chipTxt = $win.Fi
 $cerrar = $win.FindName('Cerrar'); $badge = $win.FindName('Badge'); $badgeTxt = $win.FindName('BadgeTxt')
 $dice = $win.FindName('Dice'); $diceTxt = $win.FindName('DiceTxt'); $sombra = $globo.Effect
 $bola = $win.FindName('Bola'); $sticker = $win.FindName('Sticker')
-$burbuja = $win.FindName('Burbuja'); $burbTxt = $win.FindName('BurbTxt'); $zona = $win.FindName('Zona'); $dentro = $win.FindName('Dentro')
+$burbuja = $win.FindName('Burbuja'); $burbTxt = $win.FindName('BurbTxt'); $burbTit = $win.FindName('BurbTit'); $zona = $win.FindName('Zona'); $dentro = $win.FindName('Dentro')
 $dentro.add_SizeChanged({ $dentro.Clip = New-Object System.Windows.Media.RectangleGeometry((New-Object System.Windows.Rect(0, 0, $dentro.ActualWidth, $dentro.ActualHeight)), 20, 20) })
 $fondo = $win.FindName('Fondo'); $halo1 = $win.FindName('Halo1'); $halo2 = $win.FindName('Halo2'); $barra = $win.FindName('Barra'); $franja = $win.FindName('Franja')
 $datoCaja = $win.FindName('DatoCaja'); $dato = $win.FindName('Dato'); $unidad = $win.FindName('Unidad'); $parr = $win.FindName('Parr'); $pie = $win.FindName('Pie'); $diceG = $win.FindName('DiceG'); $diceGTxt = $win.FindName('DiceGTxt')
@@ -530,14 +530,24 @@ $FRASES = @(
   'Exígete con atención: ritmo firme, voz clara y una meta pequeña para esta hora. ¿Cuántas conversaciones buenas vas a lograr?',
   'Tu energía se contagia al cliente y al equipo. Párate un momento, respira y vuelve a marcar con ganas.')
 # las frases se leen de un archivo publicado (se pueden renovar sin instalar nada) y salen sin repetirse hasta agotar todas
-function Cargar-Frases { try { $j = Get-Json 'mascota/escritorio/frases.json'; if ($j -and @($j.frases).Count -ge 5) { $script:FRASES = @($j.frases | ForEach-Object { [string]$_ }) } } catch {} }
+function Cargar-Frases { try { $j = Get-Json 'mascota/escritorio/frases.json'; if ($j -and @($j.frases).Count -ge 5) { $script:FRASES = @($j.frases | ForEach-Object { [string]$_ }); $script:TIPOSF = @(); if ($j.tipos) { $script:TIPOSF = @($j.tipos | ForEach-Object { [string]$_ }) } } } catch {} }
+# Ajustes que el supervisor cambia desde el Tablero (conti/ajustes.json, rama datos): avisos apagados, ánimo apagado por tipo, cada cuántos minutos
+$script:AJ = @{ off = @(); animoOff = @(); cada = 40 }
+function Cargar-Ajustes {
+  try {
+    $r = Invoke-RestMethod -Uri ('https://raw.githubusercontent.com/ChrisCGODistanciaNacional/Proceso-de-Gesti-n/datos/conti/ajustes.json?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' }
+    if ($r) { $c = 40; if ($null -ne $r.cada) { $c = [int]$r.cada }; $script:AJ = @{ off = @($r.off | Where-Object { $_ }); animoOff = @($r.animoOff | Where-Object { $_ }); cada = $c } }
+  } catch {}
+}
 $script:FRASES = $FRASES; Cargar-Frases
 $MAZO = Join-Path $DIR 'frases-vistas.txt'
 function Otra-Frase {
   $n = $script:FRASES.Count; $vistas = @()
   try { if (Test-Path $MAZO) { $vistas = @((Get-Content $MAZO -Raw) -split ',' | Where-Object { $_ -match '^\d+$' } | ForEach-Object { [int]$_ } | Where-Object { $_ -lt $n }) } } catch {}
-  $libres = @(0..($n - 1) | Where-Object { $vistas -notcontains $_ })
-  if ($libres.Count -eq 0) { $vistas = @(); $libres = @(0..($n - 1)) }
+  $permitidas = @(0..($n - 1) | Where-Object { -not ($script:TIPOSF.Count -gt $_ -and $script:AJ.animoOff -contains $script:TIPOSF[$_]) })
+  if ($permitidas.Count -eq 0) { return $null }
+  $libres = @($permitidas | Where-Object { $vistas -notcontains $_ })
+  if ($libres.Count -eq 0) { $vistas = @(); $libres = $permitidas }
   $i = $libres[(Get-Random -Maximum $libres.Count)]
   try { Set-Content -Path $MAZO -Value ((@($vistas) + $i) -join ',') -Encoding ASCII } catch {}
   return $script:FRASES[$i]
@@ -552,22 +562,36 @@ $finAnimo.add_Tick({ Fin-Animo })
 function Fin-Animo {
   $finAnimo.Stop(); $bailaT.Stop(); $script:animo = $false; $burbuja.Visibility = 'Collapsed'; if ($globo.Visibility -ne 'Visible') { Modo $false; Anclar }
   if ($script:tras -and $script:serie.Count -gt 0) { $serieT.Stop(); $serieT.Interval = [TimeSpan]::FromSeconds($script:tras); $serieT.Start() }
+  elseif ($script:serie.Count -eq 0) { $script:etiqueta = '' }
 }
 function Animar($frase) {
   if ($globo.Visibility -eq 'Visible') { if ($frase) { Esconder-Globo } else { return } }
-  $script:animo = $true; Modo $true
   $msj = $(if ($frase) { [string]$frase } else { Otra-Frase })
+  if (-not $msj) { return }
+  $script:animo = $true; Modo $true
+  $burbTit.Text = $(if ($script:etiqueta) { $script:etiqueta } else { 'CONTI · PARA TI' })
   $conFuegos = $false; if ($msj -match '^\[fuegos\]\s*') { $msj = $msj -replace '^\[fuegos\]\s*', ''; $conFuegos = $true }
   $nm = [string]$script:miNombre; $msj = $msj -replace ',?\s*\{nombre\}', $(if ($nm) { ', ' + $nm } else { '' })
   $burbTxt.Text = $msj; $burbuja.Visibility = 'Visible'; $dice.Visibility = 'Collapsed'; Anclar
   $burbuja.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 350 1 $false))
   Set-Estado 'bases' $true; $script:pa = Get-Random -Maximum 4; $bailaT.Stop(); $bailaT.Start()
-  $finAnimo.Interval = [TimeSpan]::FromSeconds([math]::Min(15, 6 + [int]($msj.Length / 18)))
+  $finAnimo.Interval = [TimeSpan]::FromSeconds($(if ($script:etiqueta) { [math]::Min(22, 8 + [int]($msj.Length / 14)) } else { [math]::Min(15, 6 + [int]($msj.Length / 18)) }))
   $finAnimo.Stop(); $finAnimo.Start()
   if ($conFuegos) { Fuegos 10 }
 }
-$cadaAnimo = New-Object System.Windows.Threading.DispatcherTimer; $cadaAnimo.Interval = [TimeSpan]::FromMinutes(40)
-$cadaAnimo.add_Tick({ $hh = (Get-Date).Hour; if ($hh -ge 9 -and $hh -lt 19 -and -not (Silenciado)) { Animar } }); $cadaAnimo.Start()
+$ULTANIMO = Join-Path $DIR 'ultimo-animo.txt'
+$script:ultAnimo = $null; try { if (Test-Path $ULTANIMO) { $script:ultAnimo = [datetime]::Parse((Get-Content $ULTANIMO -Raw).Trim()) } } catch {}
+if (-not $script:ultAnimo) { $script:ultAnimo = (Get-Date).AddMinutes(-30) }   # primera vez: el primer ánimo llega a los ~10 min
+$script:tickAj = 0; Cargar-Ajustes
+$cadaAnimo = New-Object System.Windows.Threading.DispatcherTimer; $cadaAnimo.Interval = [TimeSpan]::FromMinutes(1)
+$cadaAnimo.add_Tick({
+  $script:tickAj++; if ($script:tickAj % 10 -eq 0) { Cargar-Ajustes }
+  $cada = [int]$script:AJ.cada; if ($cada -le 0) { return }
+  $hh = (Get-Date).Hour; if ($hh -lt 9 -or $hh -ge 19 -or (Silenciado) -or $script:animo -or $script:serie.Count -gt 0 -or $globo.Visibility -eq 'Visible') { return }
+  if (((Get-Date) - $script:ultAnimo).TotalMinutes -lt $cada) { return }
+  $script:ultAnimo = Get-Date; try { Set-Content -Path $ULTANIMO -Value ($script:ultAnimo.ToString('s')) -Encoding ASCII } catch {}
+  Log 'ánimo automático'; Animar
+}); $cadaAnimo.Start()
 
 # fuegos artificiales sobre toda la pantalla (~5 s); no bloquea clics
 $script:fw = $null
@@ -707,6 +731,8 @@ function Limpiar-Avisos($lista) {
 function Actualizar($forzar) {
   $crudos = Get-Avisos
   if ($crudos.Count -eq 0) { Log 'sin avisos (¿sin internet?)'; return }
+  if ($script:AJ.off.Count) { $crudos = @($crudos | Where-Object { $kc0 = $(if ($_.c) { $_.c } else { Get-Caso $_.t $_.e }); $script:AJ.off -notcontains $kc0 }) }
+  if ($crudos.Count -eq 0) { $script:avisos = @(); $badge.Visibility = 'Collapsed'; return }
   $nuevos = Limpiar-Avisos $crudos
   if ($nuevos.Count -eq 0) { $script:avisos = $nuevos; $badge.Visibility = 'Collapsed'; Log ('sin avisos vigentes (de ' + $crudos.Count + ')'); return }
   $hoy = (Get-Date).ToString('yyyy-MM-dd')
@@ -801,7 +827,8 @@ function Animo-Remoto {
     if ((Test-Path $marca) -and ((Get-Content $marca -Raw).Trim() -eq [string]$r.id)) { return }
     Set-Content -Path $marca -Value ([string]$r.id) -Encoding ASCII
     if ($r.hasta -and (Get-Date) -gt [datetime]::Parse($r.hasta)) { return }
-    if ($r.para -and $r.para -ne 'todos' -and $r.para -ne $cfg.slug) { return }
+    if ($r.para -and -not (@($r.para) -contains 'todos') -and -not (@($r.para) -contains $cfg.slug)) { return }
+    $script:etiqueta = $(if ($r.tipo -eq 'comunicado') { 'COMUNICADO DEL SUPERVISOR' } else { '' })
     $script:serie.Clear(); foreach ($f in @($r.serie)) { if ($f) { [void]$script:serie.Add([string]$f) } }
     if ($script:serie.Count -eq 0) { return }
     if ($r.fuegos -and ([string]$script:serie[0]) -notmatch '^\[fuegos\]') { $script:serie[0] = '[fuegos] ' + [string]$script:serie[0] }
