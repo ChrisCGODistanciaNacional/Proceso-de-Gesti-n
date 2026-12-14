@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.7'
+$VER = '3.8'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -30,11 +30,18 @@ function Get-Json($ruta) {
   try { return Invoke-RestMethod -Uri ($GH + $ruta + '?t=' + [DateTimeOffset]::Now.ToUnixTimeSeconds()) -TimeoutSec 20 }
   catch { Log ('sin datos ' + $ruta + ': ' + $_.Exception.Message); return $null }
 }
-function Save-Cfg { $script:cfg | ConvertTo-Json | Set-Content $CFG -Encoding UTF8 }
+function Save-Cfg {
+  foreach ($q in 'x','y') { $v = 0.0; if (-not [double]::TryParse([string]$script:cfg.$q, [ref]$v) -or [double]::IsNaN($v) -or [double]::IsInfinity($v)) { $script:cfg.$q = -1 } }
+  $script:cfg | ConvertTo-Json | Set-Content $CFG -Encoding UTF8
+  if ($script:cfg.slug) { Set-Content -Path ($CFG + '.nombre') -Value ([string]$script:cfg.slug + '|' + [string]$script:cfg.k) -Encoding UTF8 }   # copia simple del asesor
+}
 
 # ---------- 1) Quién soy (una sola vez) ----------
 $cfg = $null
-if (Test-Path $CFG) { try { $cfg = Get-Content $CFG -Raw | ConvertFrom-Json } catch { $cfg = $null } }
+if (Test-Path $CFG) { try { $cfg = Get-Content $CFG -Raw -Encoding UTF8 | ConvertFrom-Json } catch { Log ('config ilegible: ' + $_.Exception.Message); $cfg = $null } }
+if ((-not $cfg -or -not $cfg.slug) -and (Test-Path ($CFG + '.nombre'))) {   # si el archivo se dañó, recupera el asesor de la copia
+  try { $nn = ((Get-Content ($CFG + '.nombre') -Raw -Encoding UTF8).Trim() -split '\|'); if ($nn[0]) { $cfg = [pscustomobject]@{ slug = $nn[0]; k = [string]$nn[1]; x = -1; y = -1; silencio = '' }; Log ('asesor recuperado de la copia · ' + $nn[0]) } } catch {}
+}
 if ($Asesor) { $cfg = [pscustomobject]@{ slug = $Asesor; k = $Codigo; x = -1; y = -1; silencio = '' }; $cfg | ConvertTo-Json | Set-Content $CFG -Encoding UTF8 }
 # Selector amable: tarjeta con el tigre, nombres por sede y código opcional (se puede pegar el enlace completo)
 function Elegir-Asesor($actual) {
@@ -109,7 +116,8 @@ if (-not $cfg -or -not $cfg.slug) {
   Save-Cfg
 }
 foreach ($p in 'x','y','silencio','k') { if (-not ($cfg.PSObject.Properties.Name -contains $p)) { $cfg | Add-Member -NotePropertyName $p -NotePropertyValue $(if ($p -in 'x','y') { -1 } else { '' }) } }
-Log ('inicio · ' + $cfg.slug)
+Save-Cfg
+Log ('inicio · ' + $cfg.slug + ' · v' + $VER)
 
 # ---------- 2) Avisos desde la ficha publicada ----------
 $RAW = 'https://raw.githubusercontent.com/ChrisCGODistanciaNacional/Proceso-de-Gesti-n/datos/conti/alertas.json'
@@ -173,16 +181,25 @@ function Get-Avisos {
     <StackPanel Orientation='Horizontal' VerticalAlignment='Bottom'>
       <Grid Name='GloboCaja' VerticalAlignment='Bottom' Margin='0,0,2,0'>
       <Polygon Name='Cola' Points='0,0 11,8 0,16' Visibility='Collapsed'/>
+      <Border Name='Burbuja' Visibility='Collapsed' Width='330' Background='White' CornerRadius='20,20,5,20' Padding='18,14,18,16' VerticalAlignment='Center' Margin='34,34,4,60' Cursor='Hand'>
+        <Border.Effect><DropShadowEffect BlurRadius='16' ShadowDepth='2' Opacity='0.32'/></Border.Effect>
+        <StackPanel>
+          <TextBlock Text='CONTI · PARA TI' FontFamily='Segoe UI' FontSize='10' FontWeight='Bold' Foreground='#6B3FA0'/>
+          <TextBlock Name='BurbTxt' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='15.5' LineHeight='23' Foreground='#2A1B45' Margin='0,6,0,0'/>
+        </StackPanel>
+      </Border>
       <Grid Name='Globo' Visibility='Collapsed' Width='450' MinHeight='150' VerticalAlignment='Center' Margin='34,34,10,34' Cursor='Hand' Opacity='0'>
         <Grid.Effect><DropShadowEffect BlurRadius='14' ShadowDepth='2' Opacity='0.3'/></Grid.Effect>
         <Grid Name='Dentro'>
           <Border Name='Fondo' Background='White'/>
-          <Ellipse Name='Halo1' Width='210' Height='210' HorizontalAlignment='Right' VerticalAlignment='Center' Margin='0,0,-34,0' Fill='#F3E8FF'/>
-          <Ellipse Name='Halo2' Width='146' Height='146' HorizontalAlignment='Right' VerticalAlignment='Center' Margin='0,0,-2,0' Fill='#E9D5FF' Opacity='0.8'/>
+          <Grid Name='Arte' Width='176' HorizontalAlignment='Right'>
+            <Ellipse Name='Halo1' Width='200' Height='200' HorizontalAlignment='Center' VerticalAlignment='Center' Margin='-12,-30,-12,-30' Fill='#F3E8FF'/>
+            <Ellipse Name='Halo2' Width='148' Height='148' HorizontalAlignment='Center' VerticalAlignment='Center' Fill='#E9D5FF' Opacity='0.8'/>
+            <Image Name='Sticker' Width='132' Height='132' HorizontalAlignment='Center' VerticalAlignment='Center' Stretch='Uniform' RenderTransformOrigin='0.5,1'/>
+          </Grid>
           <Rectangle Name='Franja' Height='5' VerticalAlignment='Top' Fill='#6B3FA0' Opacity='0.55'/>
           <Rectangle Name='Barra' Width='7' HorizontalAlignment='Left' Fill='#6B3FA0'/>
-          <Image Name='Sticker' Width='142' Height='142' HorizontalAlignment='Right' VerticalAlignment='Bottom' Margin='0,0,16,0' RenderTransformOrigin='0.5,1'/>
-          <Border Name='DiceG' Background='White' CornerRadius='12,12,3,12' Padding='9,4,9,4' HorizontalAlignment='Right' VerticalAlignment='Top' Margin='0,10,150,0'>
+          <Border Name='DiceG' Background='White' CornerRadius='12,12,3,12' Padding='9,4,9,4' HorizontalAlignment='Right' VerticalAlignment='Top' Margin='0,8,146,0'>
             <Border.Effect><DropShadowEffect BlurRadius='8' ShadowDepth='1' Opacity='0.3'/></Border.Effect>
             <TextBlock Name='DiceGTxt' FontFamily='Segoe UI' FontSize='12' FontWeight='Bold' Foreground='#2A1B45'/>
           </Border>
@@ -197,8 +214,8 @@ function Get-Avisos {
                 <TextBlock Name='Unidad' FontFamily='Segoe UI' FontSize='13' FontWeight='Bold' Foreground='#6B6478' VerticalAlignment='Bottom' Margin='7,0,0,6' TextWrapping='Wrap' MaxWidth='150'/>
               </StackPanel>
             </Border>
-            <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='16.5' FontWeight='Bold' LineHeight='22' Foreground='#1F1530' Margin='0,8,0,0'/>
-            <TextBlock Name='Parr' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='13.5' LineHeight='19' Foreground='#3D3350' Margin='0,3,0,0'/>
+            <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='16' FontWeight='Normal' LineHeight='22' Foreground='#1F1530' Margin='0,8,0,0'/>
+            <TextBlock Name='Parr' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='13' LineHeight='18' Foreground='#5B5470' Margin='0,5,0,0'/>
             <TextBlock Name='Pie' Text='CONTI · CGO DISTANCIA' FontFamily='Segoe UI' FontSize='10' FontWeight='Bold' Foreground='#6B3FA0' Margin='0,10,0,0'/>
             <TextBlock Name='Cnt' FontFamily='Segoe UI' FontSize='10.5' Foreground='#6B7280' Margin='0,3,0,0'/>
           </StackPanel>
@@ -227,7 +244,7 @@ $cola = $win.FindName('Cola'); $chip = $win.FindName('Chip'); $chipTxt = $win.Fi
 $cerrar = $win.FindName('Cerrar'); $badge = $win.FindName('Badge'); $badgeTxt = $win.FindName('BadgeTxt')
 $dice = $win.FindName('Dice'); $diceTxt = $win.FindName('DiceTxt'); $sombra = $globo.Effect
 $bola = $win.FindName('Bola'); $sticker = $win.FindName('Sticker')
-$zona = $win.FindName('Zona'); $dentro = $win.FindName('Dentro')
+$burbuja = $win.FindName('Burbuja'); $burbTxt = $win.FindName('BurbTxt'); $zona = $win.FindName('Zona'); $dentro = $win.FindName('Dentro')
 $dentro.add_SizeChanged({ $dentro.Clip = New-Object System.Windows.Media.RectangleGeometry((New-Object System.Windows.Rect(0, 0, $dentro.ActualWidth, $dentro.ActualHeight)), 20, 20) })
 $fondo = $win.FindName('Fondo'); $halo1 = $win.FindName('Halo1'); $halo2 = $win.FindName('Halo2'); $barra = $win.FindName('Barra'); $franja = $win.FindName('Franja')
 $datoCaja = $win.FindName('DatoCaja'); $dato = $win.FindName('Dato'); $unidad = $win.FindName('Unidad'); $parr = $win.FindName('Parr'); $pie = $win.FindName('Pie'); $diceG = $win.FindName('DiceG'); $diceGTxt = $win.FindName('DiceGTxt')
@@ -299,6 +316,7 @@ function Partir($t) {
   else { $resto = $t }
   if ($resto -match '^(.{12,}?[.!?])\s+(.+)$') { $r.h = $Matches[1]; $r.p = $Matches[2] } elseif ($resto) { $r.h = $resto } else { $r.h = ''; }
   if (-not $r.h -and $r.d) { $r.h = $r.u; $r.u = '' }
+  if ($r.p -and $r.p -notmatch '[\p{L}\d]') { $r.h = $r.h + ' ' + $r.p; $r.p = '' }
   return $r
 }
 
@@ -329,7 +347,7 @@ $parpa.add_Tick({ if (-not $script:ocupado -and $script:cara -eq 'base') { Ver '
 
 # hablar (1,3 s) -> gesto (3 s) -> reposo
 $reposo = New-Object System.Windows.Threading.DispatcherTimer; $reposo.Interval = [TimeSpan]::FromMilliseconds(3000)
-$reposo.add_Tick({ $reposo.Stop(); $script:ocupado = $false; if (-not $script:animo) { $dice.Visibility = 'Collapsed' }; Ver 'base' })
+$reposo.add_Tick({ $reposo.Stop(); $script:ocupado = $false; $dice.Visibility = 'Collapsed'; Ver 'base' })
 function Gesto {
   $e = $script:pose; Ver $e
   if ($e -eq 'celebra') { $mov.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, (Anim 0 -18 220 3 $true)) }
@@ -366,14 +384,35 @@ try { $bb = New-Object System.Windows.Media.Imaging.BitmapImage; $bb.BeginInit()
 $stT = New-Object System.Windows.Media.TranslateTransform(0, 0); $sticker.RenderTransform = $stT
 
 # ánimo en momentos muertos: el avatar sale, habla y suelta una frase (7 s)
-$FRASES = '¡Tú puedes! Una llamada más.', '¡Vamos! El próximo PRE está cerca.', 'Respira, sonríe y marca.', '¿Un vaso de agua y seguimos?', 'Cada llamada cuenta. ¡Dale!', 'Hoy puede ser tu mejor día.'
+$FRASES = @(
+  'Detrás de cada llamada hay alguien que quiere estudiar y no sabe cómo empezar. Hoy tú puedes ser quien le abra esa puerta.',
+  'Alguien va a ser el primer profesional de su familia porque un día tú le contestaste con paciencia.',
+  'Un «no» no habla de ti: habla del momento de esa persona. Respira, suéltalo y ve por la siguiente conversación.',
+  'No vendes una carrera: acompañas una decisión que le puede cambiar la vida a alguien. Eso merece hacerse bien.',
+  'Piensa en por quién haces esto. Esa persona estaría orgullosa de verte seguir, incluso en un día difícil.',
+  'Hoy escuchas y preguntas mejor que hace un mes. Ese crecimiento ya es tuyo y nadie te lo quita.',
+  'No estás solo en esto. A tu lado hay un equipo que rema contigo; pide ayuda cuando la necesites.',
+  'Haz una pausa corta: estira, toma agua, respira hondo tres veces. Cuidarte también es parte del trabajo.',
+  'La próxima persona no sabe cómo te fue en la llamada anterior. Merece tu mejor voz, y tú mereces empezar de cero.',
+  'Para muchos que trabajan o cuidan a su familia, estudiar a distancia es la única forma. Tú les muestras que sí se puede.',
+  'Los días grandes se construyen con cosas pequeñas bien hechas. Una buena conversación a la vez.',
+  'Recuerda a alguien a quien ayudaste a matricularse. Hoy está estudiando gracias, en parte, a ti.',
+  'Escuchar de verdad es un regalo poco común. Cuando lo haces, la gente lo siente, y por eso confía en ti.',
+  'Lo que hoy cuesta, mañana será tu experiencia. Sigue: vas dejando huella.')
+$script:posesA = 'esfuerzo','ayuda','celebra','bases'; $script:pa = 0
+$bailaT = New-Object System.Windows.Threading.DispatcherTimer; $bailaT.Interval = [TimeSpan]::FromMilliseconds(4600)
+$bailaT.add_Tick({ if (-not $script:animo) { $bailaT.Stop(); return }; Set-Estado $script:posesA[$script:pa % 4] $true; $script:pa++ })
 $finAnimo = New-Object System.Windows.Threading.DispatcherTimer; $finAnimo.Interval = [TimeSpan]::FromSeconds(9)
-$finAnimo.add_Tick({ $finAnimo.Stop(); $script:animo = $false; if ($globo.Visibility -ne 'Visible') { Modo $false; Anclar } })
+$finAnimo.add_Tick({ Fin-Animo })
+function Fin-Animo { $finAnimo.Stop(); $bailaT.Stop(); $script:animo = $false; $burbuja.Visibility = 'Collapsed'; if ($globo.Visibility -ne 'Visible') { Modo $false; Anclar } }
 function Animar($frase) {
   if ($globo.Visibility -eq 'Visible') { if ($frase) { Esconder-Globo } else { return } }
   $script:animo = $true; Modo $true
-  $diceTxt.Text = $(if ($frase) { [string]$frase } else { $FRASES[(Get-Random -Maximum $FRASES.Count)] }); $dice.Visibility = 'Visible'; Anclar
-  Set-Estado (@('esfuerzo','bases','celebra')[(Get-Random -Maximum 3)]) $true
+  $msj = $(if ($frase) { [string]$frase } else { $FRASES[(Get-Random -Maximum $FRASES.Count)] })
+  $burbTxt.Text = $msj; $burbuja.Visibility = 'Visible'; $dice.Visibility = 'Collapsed'; Anclar
+  $burbuja.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 350 1 $false))
+  Set-Estado 'bases' $true; $script:pa = Get-Random -Maximum 4; $bailaT.Stop(); $bailaT.Start()
+  $finAnimo.Interval = [TimeSpan]::FromSeconds([math]::Min(28, 11 + [int]($msj.Length / 12)))
   $finAnimo.Stop(); $finAnimo.Start()
 }
 $cadaAnimo = New-Object System.Windows.Threading.DispatcherTimer; $cadaAnimo.Interval = [TimeSpan]::FromMinutes(40)
@@ -439,7 +478,14 @@ $ocultar.add_Tick({ Esconder-Globo })
 function Poner-Texto($t) {
   $x = Partir $t
   $dato.Text = $x.d; $unidad.Text = $x.u; $datoCaja.Visibility = $(if ($x.d) { 'Visible' } else { 'Collapsed' })
-  $texto.Text = $x.h; $parr.Text = $x.p; $parr.Visibility = $(if ($x.p) { 'Visible' } else { 'Collapsed' })
+  $texto.Inlines.Clear()
+  foreach ($parte in [regex]::Split([string]$x.h, '(\d[\d.,]*\s?%?\+?)')) {
+    if (-not $parte) { continue }
+    $run = New-Object System.Windows.Documents.Run($parte)
+    if ($parte -match '^\d') { $run.FontWeight = [System.Windows.FontWeights]::Bold; $run.Foreground = $dato.Foreground }
+    [void]$texto.Inlines.Add($run)
+  }
+  $parr.Text = $x.p; $parr.Visibility = $(if ($x.p) { 'Visible' } else { 'Collapsed' })
 }
 function Mostrar {
   if ($script:avisos.Count -eq 0) { return }
@@ -448,7 +494,7 @@ function Mostrar {
   $noticia = ($est -eq 'fiesta') -and (Es-Noticia $a.t)
   $pose = Pintar-Globo $kc $noticia; Poner-Texto $a.t
   Pegatina $pose; $stT.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, (Anim 0 -12 220 2 $true))
-  $script:animo = $false; $finAnimo.Stop(); $esFiesta = ($est -eq 'fiesta') -and -not $noticia; Modo $false; $diceG.Visibility = 'Visible'; $zona.Visibility = 'Collapsed'
+  if ($script:animo) { Fin-Animo }; $esFiesta = ($est -eq 'fiesta') -and -not $noticia; Modo $false; $diceG.Visibility = 'Visible'; $zona.Visibility = 'Collapsed'
   $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
   if ($esFiesta) {
     $sombra.Color = [System.Windows.Media.Colors]::Gold; $sombra.BlurRadius = 26; $sombra.ShadowDepth = 0; $sombra.Opacity = 0.9
@@ -565,6 +611,7 @@ $bola.add_MouseEnter({ $bola.Opacity = 1 }); $bola.add_MouseLeave({ $bola.Opacit
 $globo.add_MouseEnter({ $ocultar.Stop() }); $globo.add_MouseLeave({ $ocultar.Start() })
 $cerrar.add_MouseLeftButtonUp({ param($s, $ev) $ev.Handled = $true; Esconder-Globo })
 $globo.add_MouseLeftButtonUp({ $script:i++; Mostrar })
+$burbuja.add_MouseLeftButtonUp({ Fin-Animo })
 
 $timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMinutes(10)
 $timer.add_Tick({ Actualizar $false }); $timer.Start()
@@ -604,7 +651,7 @@ $rapido.add_Tick({
 
 Set-Estado 'feliz' $false; Pegatina 'feliz'
 [void](Pintar-Globo 'info' $false); Poner-Texto '¡Hola! Soy Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
-$globo.Visibility = 'Visible'; $globo.Opacity = 1
+$globo.Visibility = 'Visible'; $globo.Opacity = 1; $zona.Visibility = 'Collapsed'
 $win.Show(); Anclar; $ocultar.Start()
 Actualizar $false
 Auto-Actualizar
