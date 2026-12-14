@@ -46,12 +46,18 @@
   var GN={A:['🦅','Halcones'],B:['🐺','Lobos'],C:['🦁','Leones'],D:['🐲','Dragones'],E:['🦈','Tiburones']};
   function gremio(slug){
     var G='https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/', box=document.getElementById('fxGremio'); if(!box)return;
-    Promise.all([fetch(G+'juego/gremios.json?t='+Date.now()).then(function(x){return x.json()}),fetch(G+'sim/datos.json?t='+Date.now()).then(function(x){return x.json()})]).then(function(r){
-      var g=r[0].gremios||{}, a=r[1].a||{}, mio='', T=Object.keys(g).map(function(k){ var ms=g[k]||[], pre=0; ms.forEach(function(s){ var p=(a[s]||{}).pre||{}; Object.keys(p).forEach(function(d){pre+=+p[d]||0}); if(s===slug)mio=k; }); return {k:k,n:ms.length,pre:pre,x:ms.length?pre/ms.length:0}; });
+    var J=function(u){return fetch(G+u+'?t='+Date.now()).then(function(x){return x.json()})};
+    Promise.all([J('juego/gremios.json'),J('sim/datos.json'),J('fichas/index.json')]).then(function(r){
+      var g=r[0].gremios||{}, ref=r[0].ref||{}, a=r[1].a||{}, nom={}; (r[2].asesores||[]).forEach(function(x){nom[x.s]=x.d});
+      var pre=function(s){var p=(a[s]||{}).pre||{}, t=0; Object.keys(p).forEach(function(d){t+=+p[d]||0}); return t};
+      var mio='', T=Object.keys(g).map(function(k){var ms=g[k]||[], t=0; ms.forEach(function(s){t+=pre(s); if(s===slug)mio=k}); return {k:k,x:ms.length?t/ms.length:0}});
       if(!mio){box.innerHTML='';return}
-      T.sort(function(p,q){return q.x-p.x}); var mx=Math.max.apply(null,T.map(function(t){return t.x}))||1, pos=T.map(function(t){return t.k}).indexOf(mio)+1;
-      box.innerHTML='<h3>Carrera de tu gremio</h3><div class="fx-b"><div class="s" style="margin:0 0 6px">Preinscritos del mes por integrante · tu gremio va <b>'+pos+'.º de '+T.length+'</b></div>'+
-        T.map(function(t){var n=GN[t.k]||['🛡️',t.k], yo=t.k===mio; return '<div class="fx-g'+(yo?' yo':'')+'"><span>'+n[0]+' '+n[1]+(yo?' · tú':'')+'</span><b>'+(Math.round(t.x*10)/10)+'</b><i><u style="width:'+Math.max(4,Math.round(100*t.x/mx))+'%"></u></i></div>'}).join('')+'</div>';
+      T.sort(function(p,q){return q.x-p.x}); var pos=T.map(function(t){return t.k}).indexOf(mio)+1, n=GN[mio]||['🛡️','Gremio '+mio];
+      var M=(g[mio]||[]).map(function(s){return {s:s,n:nom[s]||s.split('-')[0],p:pre(s)}}).sort(function(p,q){return q.p-p.p}), mx=Math.max.apply(null,M.map(function(m){return m.p}))||1, yo=M.filter(function(m){return m.s===slug})[0], lider=M[0];
+      var falta=yo&&lider&&lider.s!==slug?(lider.p-yo.p):0;
+      box.innerHTML='<h3>Carrera de tu gremio · '+n[0]+' '+n[1]+'</h3><div class="fx-b"><div class="s" style="margin:0 0 6px">Preinscritos del mes de cada integrante</div>'+
+        M.map(function(m,i){var soy=m.s===slug, esRef=ref[mio]===m.s; return '<div class="fx-g'+(soy?' yo':'')+'"><span>'+(i+1)+'. '+esc(m.n)+(soy?' · tú':'')+(esRef?' ⭐':'')+'</span><b>'+m.p+'</b><i><u style="width:'+Math.max(4,Math.round(100*m.p/mx))+'%"></u></i></div>'}).join('')+
+        '<div class="s" style="margin-top:7px">'+(falta>0?'Estás a <b>'+falta+'</b> preinscrito'+(falta===1?'':'s')+' de '+esc(lider.n)+'. ':(yo?'Vas primero en tu gremio. ':''))+'Tu gremio va <b>'+pos+'.º de '+T.length+'</b> (por integrante).</div></div>';
     }).catch(function(){box.innerHTML=''});
   }
   var listo=false;
