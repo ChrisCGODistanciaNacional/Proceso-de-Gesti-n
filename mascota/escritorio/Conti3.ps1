@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.15'
+$VER = '3.16'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -774,24 +774,27 @@ Set-Estado 'feliz' $false; Pegatina 'feliz'
 [void](Pintar-Globo 'info' $false); Poner-Texto 'Hola, soy tu Asistente Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
 $globo.Visibility = 'Visible'; $globo.Opacity = 1; $zona.Visibility = 'Collapsed'
 $win.Show(); Anclar; $ocultar.Start()
-# Presentación de Conti la primera vez (una sola vez por PC): 4 globos y fuegos de buena suerte
+# Presentación de Conti la primera vez (o al reinstalar): primero el tigre con sus globos y fuegos; los avisos llegan después
 $bienArch = Join-Path $DIR 'bienvenida.txt'
 if (-not (Test-Path $bienArch)) {
-  try { Set-Content -Path $bienArch -Value $VER -Encoding ASCII } catch {}
-  $bienT = New-Object System.Windows.Threading.DispatcherTimer; $bienT.Interval = [TimeSpan]::FromSeconds(17)
+  try { Esconder-Globo } catch {}
+  $trasBien = New-Object System.Windows.Threading.DispatcherTimer; $trasBien.Interval = [TimeSpan]::FromSeconds(70)
+  $trasBien.add_Tick({ $trasBien.Stop(); try { Actualizar $false } catch {} })
+  $bienT = New-Object System.Windows.Threading.DispatcherTimer; $bienT.Interval = [TimeSpan]::FromSeconds(2)
   $bienT.add_Tick({
     $bienT.Stop()
     try {
-      if ($script:serie.Count -eq 0 -and -not $script:animo) {
-        foreach ($f in @('Te avisaré aquí, junto al reloj, cuando tengas clientes esperando, seguimientos pendientes o un logro.', 'Cada cierto tiempo te dejaré un mensaje de ánimo en un globo como este.', 'Si quieres verme, haz clic derecho en mi ícono: ahí están tus avisos y Anímame ahora.', '[fuegos] ¡Mucho éxito hoy, {nombre}! Vamos por un gran día.')) { [void]$script:serie.Add($f) }
-        $script:tras = 3; Log 'bienvenida'
-        Animar '¡Hola, {nombre}! Soy Conti, tu asistente. Te voy a acompañar durante tu gestión.'
-      }
-    } catch { Log ('bienvenida: ' + $_.Exception.Message) }
+      if ($script:serie.Count -gt 0 -or $script:animo) { $bienT.Interval = [TimeSpan]::FromSeconds(20); $bienT.Start(); return }
+      try { Set-Content -Path $bienArch -Value $VER -Encoding ASCII } catch {}
+      if (-not $script:miNombre) { try { $ix = Get-Json 'fichas/index.json'; foreach ($a in @($ix.asesores)) { if ($a.s -eq $cfg.slug) { $script:miNombre = ([string]$a.d -split ' ')[0] } } } catch {} }
+      foreach ($f in @('Te avisaré aquí, junto al reloj, cuando tengas clientes esperando, seguimientos pendientes o un logro.', 'Cada cierto tiempo te dejaré un mensaje de ánimo en un globo como este.', 'Con clic derecho en mi ícono puedes ver tus avisos o pedirme que te anime.', '[fuegos] ¡Mucho éxito hoy, {nombre}! Vamos por un gran día.')) { [void]$script:serie.Add($f) }
+      $script:tras = 3; Log 'bienvenida'
+      Animar '¡Hola, {nombre}! Soy Conti, tu asistente. Te voy a acompañar durante tu gestión.'
+      $trasBien.Start()
+    } catch { Log ('bienvenida: ' + $_.Exception.Message); try { Actualizar $false } catch {} }
   })
   $bienT.Start()
-}
-Actualizar $false
+} else { Actualizar $false }
 Auto-Actualizar
 $app = New-Object System.Windows.Application
 [void]$app.Run($win)

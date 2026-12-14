@@ -22,7 +22,8 @@ try {
   $q = [char]34
   $vbs = 'CreateObject(' + $q + 'WScript.Shell' + $q + ').Run ' + $q + 'conhost.exe --headless powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + $q + $q + (Join-Path $APP 'Conti.ps1') + $q + $q + $q + ', 0, False'
   Set-Content -Path (Join-Path $APP 'Conti.vbs') -Value $vbs -Encoding ASCII
-  if ($Elegir -and -not $Asesor) { Remove-Item (Join-Path $CFG 'config.json') -ErrorAction SilentlyContinue }   # instalador general: que elija su nombre al abrir
+  # instalar a mano = empezar de cero: vuelve a elegir su nombre y Conti se presenta de nuevo (las actualizaciones automáticas no pasan por aquí y conservan el nombre)
+  if (-not $Asesor) { foreach ($viejo in 'config.json', 'config.json.nombre', 'bienvenida.txt') { Remove-Item (Join-Path $CFG $viejo) -ErrorAction SilentlyContinue } }
   if ($Asesor) {
     $c = [ordered]@{ slug = $Asesor; k = $Codigo; x = -1; y = -1; silencio = '' }
     $c | ConvertTo-Json | Set-Content (Join-Path $CFG 'config.json') -Encoding UTF8
