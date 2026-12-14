@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.23'
+$VER = '3.24'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -224,9 +224,9 @@ function Get-Avisos {
     } catch { Log ('alertas: ' + $_.Exception.Message) }
   }
   $h = (Get-Date).ToString('HH:mm')
-  foreach ($cc in '08:13','09:13','11:13','12:13','15:05','17:05','19:05') {
+  foreach ($cc in '08:12','09:12','11:12','12:12','15:04','17:04','19:04') {
     $fin = ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(20).ToString('HH:mm')
-    if ($h -ge $cc -and $h -lt $fin) { [void]$m.Add(@{ t = ('¡Bases actualizadas a las ' + ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(-5).ToString('HH:mm') + '! Revisa tu New Lead y tu SOS.'); e = 'bases' }) }
+    if ($h -ge $cc -and $h -lt $fin) { [void]$m.Add(@{ t = ('¡Bases actualizadas a las ' + ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(-4).ToString('HH:mm') + '! Revisa tu New Lead y tu SOS.'); e = 'bases' }) }
   }
   if ($racha -ge 3) { [void]$m.Add(@{ t = "¡$racha días seguidos con $meta+ llamadas, $nombre! Esa racha construye la matrícula 🔥"; e = 'celebra' }) }
   if ($pre -ge $debe) { [void]$m.Add(@{ t = "Llevas $pre preinscritos en el mes. Vas al día con tu ritmo."; e = 'celebra' }) }
@@ -845,6 +845,8 @@ function Animo-Remoto {
 $rapido.add_Tick({
   Animo-Remoto
   $hh = (Get-Date).Hour; if ($hh -lt 7 -or $hh -ge 21) { return }
+  # base nueva: apenas entra la ventana del corte se avisa (sin esperar la vuelta de 10 min)
+  $hmB = (Get-Date).ToString('HH:mm'); foreach ($cb in '08:12','09:12','11:12','12:12','15:04','17:04','19:04') { $kb = (Get-Date).ToString('yyyyMMdd') + $cb; if ($hmB -ge $cb -and $hmB -lt ([datetime]::ParseExact($cb, 'HH:mm', $null)).AddMinutes(20).ToString('HH:mm') -and $script:baseVista -ne $kb) { $script:baseVista = $kb; Log 'base nueva'; Actualizar $false } }
   $al = Get-Alertas; if (-not $al) { return }
   $firma = ((Mis-Alertas $al) | ConvertTo-Json -Compress -Depth 4)
   if ($firma -and $firma -ne $script:ultHora) { $primera = ($script:ultHora -eq ''); $script:ultHora = $firma; if (-not $primera) { Log 'alerta nueva publicada'; Actualizar $false } }
