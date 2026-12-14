@@ -124,6 +124,7 @@ function Get-Avisos {
   if (-not $sim) { return ,$m }
   $yo = $idx.asesores | Where-Object { $_.s -eq $cfg.slug } | Select-Object -First 1
   $nombre = if ($yo) { $yo.d } else { $cfg.slug }
+  $script:miNombre = ([string]$nombre -split ' ')[0]
   $a = $sim.a.($cfg.slug); $meta = 130; if ($sem -and $sem.reglas -and $sem.reglas.ll) { $meta = [int]$sem.reglas.ll }
   $ll = @{}; if ($a -and $a.ll) { $a.ll.PSObject.Properties | ForEach-Object { $ll[$_.Name] = [int]$_.Value } }
   $pre = 0; if ($a -and $a.pre) { $a.pre.PSObject.Properties | ForEach-Object { $pre += [int]$_.Value } }
@@ -169,11 +170,11 @@ function Get-Avisos {
         Background='Transparent' Topmost='True' ShowInTaskbar='False' SizeToContent='WidthAndHeight' ResizeMode='NoResize'>
   <Grid>
     <StackPanel Orientation='Horizontal' VerticalAlignment='Bottom'>
-      <Grid Name='GloboCaja' VerticalAlignment='Bottom' Margin='0,0,2,8'>
+      <Grid Name='GloboCaja' VerticalAlignment='Bottom' Margin='0,0,2,0'>
       <Polygon Name='Cola' Points='0,0 11,8 0,16' HorizontalAlignment='Right' VerticalAlignment='Center' Margin='0,0,-9,0'
                Fill='White' Stroke='#5B2A86' StrokeThickness='2' Visibility='{Binding Visibility, ElementName=Globo}' Opacity='{Binding Opacity, ElementName=Globo}'/>
       <Border Name='Globo' Visibility='Collapsed' Background='White' BorderBrush='#5B2A86' BorderThickness='3' CornerRadius='18'
-              Padding='16,12,12,12' Width='360' VerticalAlignment='Center' Margin='0,0,0,0' Cursor='Hand' Opacity='0'>
+              Padding='16,12,12,12' Width='360' VerticalAlignment='Center' Margin='34,34,0,34' Cursor='Hand' Opacity='0'>
         <Border.Effect><DropShadowEffect BlurRadius='14' ShadowDepth='2' Opacity='0.3'/></Border.Effect>
         <StackPanel>
           <Border Name='Chip' HorizontalAlignment='Left' CornerRadius='11' Padding='10,3,10,3' Margin='0,0,0,8' Background='#F3E8FF'>
@@ -339,9 +340,14 @@ $cadaAnimo.add_Tick({ $hh = (Get-Date).Hour; if ($hh -ge 9 -and $hh -lt 19 -and 
 $script:fw = $null
 $apagaFw = New-Object System.Windows.Threading.DispatcherTimer; $apagaFw.Interval = [TimeSpan]::FromMilliseconds(5600)
 $apagaFw.add_Tick({ $apagaFw.Stop(); try { if ($script:fw) { $script:fw.Close(); $script:fw = $null } } catch {} })
-function Fuegos {
+function Es-Noticia($t) {
+  if ($t -cmatch '([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+) (lidera|abrió|logró|cierra|lleva|puso|alcanzó|ganó)') { return ($Matches[1] -ne $script:miNombre) }
+  return $false
+}
+function Fuegos($n) {
   try {
     if ($script:fw) { return }
+    if (-not $n) { $n = 18 }
     $wa = [System.Windows.SystemParameters]::WorkArea
     $fw = New-Object System.Windows.Window
     $fw.WindowStyle = 'None'; $fw.AllowsTransparency = $true; $fw.Background = [System.Windows.Media.Brushes]::Transparent
@@ -350,14 +356,14 @@ function Fuegos {
     $cv = New-Object System.Windows.Controls.Canvas; $cv.IsHitTestVisible = $false; $fw.Content = $cv
     $rnd = New-Object System.Random; $cols = '#FFC21A','#FF5A5F','#A46BFF','#27B4E8','#3CCB6B','#FF8A00'
     $LP = [System.Windows.Controls.Canvas]::LeftProperty; $TP = [System.Windows.Controls.Canvas]::TopProperty; $OP = [System.Windows.UIElement]::OpacityProperty
-    for ($b = 0; $b -lt 10; $b++) {
+    for ($b = 0; $b -lt $n; $b++) {
       $cx = $wa.Width * (0.12 + 0.76 * $rnd.NextDouble()); $cy = $wa.Height * (0.10 + 0.42 * $rnd.NextDouble())
-      $t0 = [TimeSpan]::FromMilliseconds($b * 380); $br = $bc.ConvertFromString($cols[$b % 6])
-      for ($k = 0; $k -lt 34; $k++) {
-        $ang = 2 * [math]::PI * $k / 34; $dist = 90 + 170 * $rnd.NextDouble(); $sz = 6 + 5 * $rnd.NextDouble()
+      $t0 = [TimeSpan]::FromMilliseconds($b * 330); $br = $bc.ConvertFromString($cols[$b % 6])
+      for ($k = 0; $k -lt 44; $k++) {
+        $ang = 2 * [math]::PI * $k / 44; $dist = 110 + 230 * $rnd.NextDouble(); $sz = 7 + 7 * $rnd.NextDouble()
         $el = New-Object System.Windows.Shapes.Ellipse; $el.Width = $sz; $el.Height = $sz; $el.Fill = $br; $el.Opacity = 0
         [System.Windows.Controls.Canvas]::SetLeft($el, $cx); [System.Windows.Controls.Canvas]::SetTop($el, $cy); [void]$cv.Children.Add($el)
-        $dur = [System.Windows.Duration][TimeSpan]::FromMilliseconds(1300 + 400 * $rnd.NextDouble())
+        $dur = [System.Windows.Duration][TimeSpan]::FromMilliseconds(1500 + 500 * $rnd.NextDouble())
         $ax = New-Object System.Windows.Media.Animation.DoubleAnimation([double]$cx, [double]($cx + [math]::Cos($ang) * $dist), $dur)
         $ay = New-Object System.Windows.Media.Animation.DoubleAnimation([double]$cy, [double]($cy + [math]::Sin($ang) * $dist + 70), $dur)
         $ao = New-Object System.Windows.Media.Animation.DoubleAnimation([double]1, [double]0, $dur)
@@ -366,7 +372,7 @@ function Fuegos {
         $el.BeginAnimation($LP, $ax); $el.BeginAnimation($TP, $ay); $el.BeginAnimation($OP, $ao)
       }
     }
-    $script:fw = $fw; $fw.Show(); $apagaFw.Stop(); $apagaFw.Start()
+    $script:fw = $fw; $fw.Show(); $apagaFw.Stop(); $apagaFw.Interval = [TimeSpan]::FromMilliseconds($n * 330 + 2600); $apagaFw.Start()
   } catch { Log ('fuegos: ' + $_.Exception.Message) }
 }
 
@@ -393,12 +399,20 @@ function Mostrar {
   $texto.Text = $a.t
   $kc = Get-Caso $a.t $a.e; $pose = Pintar-Globo $kc; $est = $CASOS[$kc][0]
   Pegatina $pose; $stT.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, (Anim 0 -10 220 2 $true))
-  $script:animo = $false; $finAnimo.Stop(); $esFiesta = ($est -eq 'fiesta'); Modo $esFiesta
+  $noticia = ($est -eq 'fiesta') -and (Es-Noticia $a.t)
+  $script:animo = $false; $finAnimo.Stop(); $esFiesta = ($est -eq 'fiesta') -and -not $noticia; Modo $esFiesta
+  $sticker.Visibility = $(if ($esFiesta) { 'Collapsed' } else { 'Visible' })
   if ($esFiesta) { $diceTxt.Text = $DICEN[$est]; $dice.Visibility = 'Visible' }
-  if ($est -eq 'fiesta') {
-    $sombra.Color = [System.Windows.Media.Colors]::Gold; $sombra.BlurRadius = 34; $sombra.ShadowDepth = 0; $sombra.Opacity = 0.95
+  if ($noticia) {
+    $chipTxt.Text = '📣 NOTICIA DEL EQUIPO'; $azul = $bc.ConvertFromString('#0B7FB8'); $cla = $bc.ConvertFromString('#EFF8FF')
+    $globo.Background = $cla; $globo.BorderBrush = $azul; $cola.Fill = $cla; $cola.Stroke = $azul; $chip.Background = $azul; $chipTxt.Foreground = [System.Windows.Media.Brushes]::White
+    $sombra.Color = [System.Windows.Media.Colors]::Black; $sombra.BlurRadius = 14; $sombra.ShadowDepth = 2; $sombra.Opacity = 0.3
     $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
-    if (-not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos }
+    if (-not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 4 }
+  } elseif ($est -eq 'fiesta') {
+    $sombra.Color = [System.Windows.Media.Colors]::Gold; $sombra.BlurRadius = 26; $sombra.ShadowDepth = 0; $sombra.Opacity = 0.9
+    $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
+    if (-not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 18 }
   } else { $sombra.Color = [System.Windows.Media.Colors]::Black; $sombra.BlurRadius = 14; $sombra.ShadowDepth = 2; $sombra.Opacity = 0.3 }
   $cnt.Text = $(if ($n -gt 1) { "$(($script:i % $n) + 1) de $n · clic = siguiente" } else { '' })
   $globo.Visibility = 'Visible'; Anclar
@@ -452,14 +466,28 @@ function Actualizar($forzar) {
 }
 
 # ---------- 5) Interacción ----------
-$clic = {
-  $p0 = [System.Windows.Forms.Cursor]::Position
-  try { $win.DragMove() } catch {}
-  $p1 = [System.Windows.Forms.Cursor]::Position
-  if ([math]::Abs($p1.X - $p0.X) + [math]::Abs($p1.Y - $p0.Y) -gt 6) { $cfg.x = $win.Left + $win.ActualWidth; $cfg.y = $win.Top + $win.ActualHeight; Save-Cfg }
-  elseif ($globo.Visibility -eq 'Visible') { Esconder-Globo } else { Mostrar }
+$script:pz = $null; $script:arr = $false
+$baja = { param($o, $ev)
+  $script:pz = [System.Windows.Forms.Cursor]::Position; $script:arr = $false
+  try { [void]$o.CaptureMouse() } catch {}
 }
-$tigre.add_MouseLeftButtonDown($clic); $bola.add_MouseLeftButtonDown($clic)
+$mueve = { param($o, $ev)
+  if (-not $script:pz -or $script:arr) { return }
+  $p1 = [System.Windows.Forms.Cursor]::Position
+  if ([math]::Abs($p1.X - $script:pz.X) + [math]::Abs($p1.Y - $script:pz.Y) -gt 6) {
+    $script:arr = $true; try { $o.ReleaseMouseCapture() } catch {}
+    try { $win.DragMove() } catch {}
+    $cfg.x = $win.Left + $win.ActualWidth; $cfg.y = $win.Top + $win.ActualHeight; Save-Cfg; $script:pz = $null
+  }
+}
+$sube = { param($o, $ev)
+  try { $o.ReleaseMouseCapture() } catch {}
+  if ($script:pz -and -not $script:arr) {
+    try { if ($globo.Visibility -eq 'Visible') { Esconder-Globo } else { $script:animo = $false; Mostrar } } catch { Log ('clic: ' + $_.Exception.Message) }
+  }
+  $script:pz = $null
+}
+foreach ($el in $tigre, $bola) { $el.add_MouseLeftButtonDown($baja); $el.add_MouseMove($mueve); $el.add_MouseLeftButtonUp($sube) }
 $tigre.add_MouseEnter({ $tigre.Opacity = 1 }); $tigre.add_MouseLeave({ $tigre.Opacity = 0.9 })
 $globo.add_MouseEnter({ $ocultar.Stop() }); $globo.add_MouseLeave({ $ocultar.Start() })
 $cerrar.add_MouseLeftButtonUp({ param($s, $ev) $ev.Handled = $true; Esconder-Globo })

@@ -4,7 +4,7 @@
 <base target="_top">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/casos.js"></script>
-<script src="https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/conti3.js?v=5"></script>
+<script src="https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/conti3.js?v=6"></script>
 <style>
   /* Mismo diseño que la app Conti y el kit (13/12) */
   :root{--uc:#5B2A86;--tx:#1F2937;--mu:#6B7280;--ln:#E5E7EB;--ok:#16A34A;--amb:#D97706}
@@ -67,7 +67,7 @@
     document.getElementById('sub').textContent=al?('Tienes '+al+' cosa'+(al>1?'s':'')+' para atender primero.'):'Todo en orden. ¡Sigue así!';
     document.getElementById('hora').textContent=(p?p.sede+' · ':'')+'Actualizado '+(r.hora||'');
     var t=document.getElementById('tigre'), c0=m[0]?caso(m[0]):null;
-    var V=window.Conti3, k0=m[0]&&window.contiCaso?contiCaso(m[0]):'';
+    var V=window.Conti3; if(V&&p)V.yo(p.corto); var k0=m[0]&&window.contiCaso?contiCaso(m[0]):'';
     if(V){t.innerHTML=V.tigre((V.POSE[k0])||'saludo','');V.vida(t);}else{t.innerHTML='<img alt="Conti" src="'+R+(c0?c0.pose:'feliz')+'.webp">';}
     if(m[0]&&m[0].tipo==='logro'){t.style.animation='salta .9s cubic-bezier(.3,.7,.4,1) 2';setTimeout(function(){t.style.animation=''},1900);}
     document.getElementById('lista').innerHTML = m.length ? m.map(function(x,i){var c=caso(x);

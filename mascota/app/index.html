@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icono-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="../casos.js"></script>
-<script src="../conti3.js?v=5"></script>
+<script src="../conti3.js?v=6"></script>
 <style>
   :root{--uc:#5B2A86;--uc2:#7C3AED;--tx:#1F2937;--mu:#6B7280;--ln:#E5E7EB;--ok:#16A34A;--mal:#DC2626;--amb:#D97706;--bg:#F6F5FA}
   *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,Segoe UI,Arial,sans-serif}
@@ -103,7 +103,7 @@ function tarjeta(m,i){return Conti3.card(m,i)}
 
 function pintar(r){
   ultimo=r; const p=r.persona||{}, f=r.ficha||{}, ms=r.mensajes||[], h=new Date().getHours();
-  ls.set('cgo_nombre',p.corto||'');
+  ls.set('cgo_nombre',p.corto||''); Conti3.yo(p.corto);
   $('hola').textContent=(h<12?'¡Buenos días':h<19?'¡Vamos':'¡Buen cierre')+(p.corto?', '+p.corto:'')+'!';
   const alertas=ms.filter(m=>m.tipo==='alerta').length;
   $('sub').textContent=alertas?`Tienes ${alertas} cosa${alertas>1?'s':''} para atender primero.`:'Todo en orden. ¡Sigue así!';
