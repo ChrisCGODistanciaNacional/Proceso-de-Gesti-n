@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.8'
+$VER = '3.9'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -181,54 +181,54 @@ function Get-Avisos {
     <StackPanel Orientation='Horizontal' VerticalAlignment='Bottom'>
       <Grid Name='GloboCaja' VerticalAlignment='Bottom' Margin='0,0,2,0'>
       <Polygon Name='Cola' Points='0,0 11,8 0,16' Visibility='Collapsed'/>
-      <Border Name='Burbuja' Visibility='Collapsed' Width='330' Background='White' CornerRadius='20,20,5,20' Padding='18,14,18,16' VerticalAlignment='Center' Margin='34,34,4,60' Cursor='Hand'>
+      <Border Name='Burbuja' Visibility='Collapsed' Width='262' Background='White' CornerRadius='18,18,5,18' Padding='14,10,14,12' VerticalAlignment='Center' Margin='34,34,2,46' Cursor='Hand'>
         <Border.Effect><DropShadowEffect BlurRadius='16' ShadowDepth='2' Opacity='0.32'/></Border.Effect>
         <StackPanel>
           <TextBlock Text='CONTI · PARA TI' FontFamily='Segoe UI' FontSize='10' FontWeight='Bold' Foreground='#6B3FA0'/>
-          <TextBlock Name='BurbTxt' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='15.5' LineHeight='23' Foreground='#2A1B45' Margin='0,6,0,0'/>
+          <TextBlock Name='BurbTxt' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='13.5' LineHeight='19' Foreground='#2A1B45' Margin='0,5,0,0'/>
         </StackPanel>
       </Border>
-      <Grid Name='Globo' Visibility='Collapsed' Width='450' MinHeight='150' VerticalAlignment='Center' Margin='34,34,10,34' Cursor='Hand' Opacity='0'>
+      <Grid Name='Globo' Visibility='Collapsed' Width='400' MinHeight='128' VerticalAlignment='Center' Margin='34,34,10,34' Cursor='Hand' Opacity='0'>
         <Grid.Effect><DropShadowEffect BlurRadius='14' ShadowDepth='2' Opacity='0.3'/></Grid.Effect>
         <Grid Name='Dentro'>
           <Border Name='Fondo' Background='White'/>
-          <Grid Name='Arte' Width='176' HorizontalAlignment='Right'>
-            <Ellipse Name='Halo1' Width='200' Height='200' HorizontalAlignment='Center' VerticalAlignment='Center' Margin='-12,-30,-12,-30' Fill='#F3E8FF'/>
-            <Ellipse Name='Halo2' Width='148' Height='148' HorizontalAlignment='Center' VerticalAlignment='Center' Fill='#E9D5FF' Opacity='0.8'/>
-            <Image Name='Sticker' Width='132' Height='132' HorizontalAlignment='Center' VerticalAlignment='Center' Stretch='Uniform' RenderTransformOrigin='0.5,1'/>
+          <Grid Name='Arte' Width='148' HorizontalAlignment='Right'>
+            <Ellipse Name='Halo1' Width='168' Height='168' HorizontalAlignment='Center' VerticalAlignment='Center' Margin='-10,-26,-10,-26' Fill='#F3E8FF'/>
+            <Ellipse Name='Halo2' Width='122' Height='122' HorizontalAlignment='Center' VerticalAlignment='Center' Fill='#E9D5FF' Opacity='0.8'/>
+            <Image Name='Sticker' Width='108' Height='108' HorizontalAlignment='Center' VerticalAlignment='Center' Stretch='Uniform' RenderTransformOrigin='0.5,1'/>
           </Grid>
           <Rectangle Name='Franja' Height='5' VerticalAlignment='Top' Fill='#6B3FA0' Opacity='0.55'/>
           <Rectangle Name='Barra' Width='7' HorizontalAlignment='Left' Fill='#6B3FA0'/>
-          <Border Name='DiceG' Background='White' CornerRadius='12,12,3,12' Padding='9,4,9,4' HorizontalAlignment='Right' VerticalAlignment='Top' Margin='0,8,146,0'>
+          <Border Name='DiceG' Background='White' CornerRadius='12,12,3,12' Padding='9,4,9,4' HorizontalAlignment='Right' VerticalAlignment='Top' Margin='0,6,122,0'>
             <Border.Effect><DropShadowEffect BlurRadius='8' ShadowDepth='1' Opacity='0.3'/></Border.Effect>
-            <TextBlock Name='DiceGTxt' FontFamily='Segoe UI' FontSize='12' FontWeight='Bold' Foreground='#2A1B45'/>
+            <TextBlock Name='DiceGTxt' FontFamily='Segoe UI' FontSize='11' FontWeight='Bold' Foreground='#2A1B45'/>
           </Border>
           <TextBlock Name='Cerrar' Text='✕' Foreground='#9CA3AF' FontSize='13' Margin='0,10,12,0' Cursor='Hand' HorizontalAlignment='Right' VerticalAlignment='Top'/>
-          <StackPanel Margin='24,16,188,12' VerticalAlignment='Center'>
+          <StackPanel Margin='22,13,158,10' VerticalAlignment='Center'>
             <Border Name='Chip' HorizontalAlignment='Left' CornerRadius='12' Padding='11,3,11,4' Background='#6B3FA0'>
-              <TextBlock Name='ChipTxt' FontFamily='Segoe UI' FontSize='11.5' FontWeight='Bold' Foreground='White'/>
+              <TextBlock Name='ChipTxt' FontFamily='Segoe UI' FontSize='10.5' FontWeight='Bold' Foreground='White'/>
             </Border>
             <Border Name='DatoCaja' HorizontalAlignment='Left' BorderThickness='0,0,0,3' BorderBrush='#E9D5FF' Margin='0,8,0,0' Padding='0,0,0,2'>
               <StackPanel Orientation='Horizontal'>
-                <TextBlock Name='Dato' FontFamily='Segoe UI' FontSize='42' FontWeight='Black' Foreground='#6B3FA0' LineHeight='44' LineStackingStrategy='BlockLineHeight'/>
+                <TextBlock Name='Dato' FontFamily='Segoe UI' FontSize='34' FontWeight='Black' Foreground='#6B3FA0' LineHeight='36' LineStackingStrategy='BlockLineHeight'/>
                 <TextBlock Name='Unidad' FontFamily='Segoe UI' FontSize='13' FontWeight='Bold' Foreground='#6B6478' VerticalAlignment='Bottom' Margin='7,0,0,6' TextWrapping='Wrap' MaxWidth='150'/>
               </StackPanel>
             </Border>
-            <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='16' FontWeight='Normal' LineHeight='22' Foreground='#1F1530' Margin='0,8,0,0'/>
-            <TextBlock Name='Parr' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='13' LineHeight='18' Foreground='#5B5470' Margin='0,5,0,0'/>
+            <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='15' FontWeight='SemiBold' LineHeight='20' Foreground='#1F1530' Margin='0,7,0,0'/>
+            <TextBlock Name='Parr' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='12.5' LineHeight='19' Foreground='#4B4560' Margin='0,5,0,0'/>
             <TextBlock Name='Pie' Text='CONTI · CGO DISTANCIA' FontFamily='Segoe UI' FontSize='10' FontWeight='Bold' Foreground='#6B3FA0' Margin='0,10,0,0'/>
             <TextBlock Name='Cnt' FontFamily='Segoe UI' FontSize='10.5' Foreground='#6B7280' Margin='0,3,0,0'/>
           </StackPanel>
         </Grid>
       </Grid>
       </Grid>
-      <Grid Name='Zona' Width='170' Height='190' Margin='6,0,0,0'>
+      <Grid Name='Zona' Width='126' Height='140' Margin='4,0,0,0'>
         <Border Name='Dice' Visibility='Collapsed' Background='White' CornerRadius='12,12,12,3' Padding='9,4,9,4' HorizontalAlignment='Left' VerticalAlignment='Top' Margin='0,2,0,0'>
           <Border.Effect><DropShadowEffect BlurRadius='8' ShadowDepth='1' Opacity='0.3'/></Border.Effect>
           <TextBlock Name='DiceTxt' FontFamily='Segoe UI' FontSize='12' FontWeight='Bold' Foreground='#2A1B45' TextWrapping='Wrap' MaxWidth='150'/>
         </Border>
         <Image Name='Bola' Width='46' Height='46' HorizontalAlignment='Right' VerticalAlignment='Bottom' Margin='0,0,4,4' Cursor='Hand' Opacity='0.55'/>
-        <Image Name='Tigre' Visibility='Collapsed' Width='150' Height='150' Margin='0,0,0,0' VerticalAlignment='Bottom' Cursor='Hand' RenderTransformOrigin='0.5,1' Opacity='0.9'/>
+        <Image Name='Tigre' Visibility='Collapsed' Width='120' Height='120' Margin='0,0,0,0' VerticalAlignment='Bottom' Cursor='Hand' RenderTransformOrigin='0.5,1' Opacity='0.9'/>
         <Border Name='Badge' Visibility='Collapsed' Background='#DC2626' CornerRadius='9' MinWidth='18' Height='18'
                 HorizontalAlignment='Right' VerticalAlignment='Bottom' Margin='0,0,0,54' Padding='5,0'>
           <TextBlock Name='BadgeTxt' Foreground='White' FontSize='11' FontWeight='Bold' HorizontalAlignment='Center' VerticalAlignment='Center'/>
@@ -311,13 +311,40 @@ function Pintar-Globo($k, $noticia) {
 }
 # número grande + título + detalle a partir de la frase del aviso
 function Partir($t) {
-  $t = ([string]$t).Trim(); $r = @{ d = ''; u = ''; h = $t; p = '' }
-  if ($t -match '^\D{0,3}?(\d+(?:[.,]\d+)?\s?%?)\s+([^.!?:]{3,40})[.!?:]\s*(.*)$') { $r.d = $Matches[1]; $r.u = $Matches[2]; $resto = $Matches[3] }
-  else { $resto = $t }
-  if ($resto -match '^(.{12,}?[.!?])\s+(.+)$') { $r.h = $Matches[1]; $r.p = $Matches[2] } elseif ($resto) { $r.h = $resto } else { $r.h = ''; }
+  $t = ([string]$t).Trim(); $r = @{ d = ''; u = ''; h = ''; f = @() }
+  if ($t -match '^\D{0,3}?(\d+(?:[.,]\d+)?\s?%?)\s+([^.!?:]{3,40})[.!?:]\s*(.*)$') { $r.d = $Matches[1]; $r.u = $Matches[2]; $resto = $Matches[3] } else { $resto = $t }
+  # una idea por fila: corta en cada oración, en «: » y en « y » cuando lo que sigue empieza con número
+  $partes = New-Object System.Collections.ArrayList
+  foreach ($o in [regex]::Split([string]$resto, '(?<=[.!?])\s+')) {
+    foreach ($q in [regex]::Split($o, '(?::\s+(?=\D{0,2}\d))|(?:\s+y\s+(?=\d))|(?:;\s+)')) {
+      $q = $q.Trim(); if ($q -match '[\p{L}\d]') { [void]$partes.Add($q) } elseif ($q -and $partes.Count) { $partes[$partes.Count - 1] = $partes[$partes.Count - 1] + ' ' + $q }
+    }
+  }
+  if ($partes.Count) { $r.h = $partes[0]; if ($partes.Count -gt 1) { $r.f = @($partes[1..([math]::Min(3, $partes.Count - 1))]) } }
   if (-not $r.h -and $r.d) { $r.h = $r.u; $r.u = '' }
-  if ($r.p -and $r.p -notmatch '[\p{L}\d]') { $r.h = $r.h + ' ' + $r.p; $r.p = '' }
   return $r
+}
+function Poner-Runs($tb, $txt, $col) {
+  foreach ($parte in [regex]::Split([string]$txt, '(\d[\d.,]*\s?%?\+?)')) {
+    if (-not $parte) { continue }
+    $run = New-Object System.Windows.Documents.Run($parte)
+    if ($parte -match '^\d') { $run.FontWeight = [System.Windows.FontWeights]::Bold; $run.Foreground = $col }
+    [void]$tb.Inlines.Add($run)
+  }
+}
+function Poner-Texto($t) {
+  $x = Partir $t
+  $dato.Text = $x.d; $unidad.Text = $x.u; $datoCaja.Visibility = $(if ($x.d) { 'Visible' } else { 'Collapsed' })
+  $texto.Inlines.Clear(); Poner-Runs $texto ($x.h -replace '[.]$', '') $dato.Foreground
+  $parr.Inlines.Clear(); $n = 0
+  foreach ($fila in @($x.f)) {
+    if (-not $fila) { continue }
+    if ($n -gt 0) { [void]$parr.Inlines.Add((New-Object System.Windows.Documents.LineBreak)) }
+    $pt = New-Object System.Windows.Documents.Run('●  '); $pt.Foreground = $dato.Foreground; $pt.FontSize = 8; [void]$parr.Inlines.Add($pt)
+    $fila = ([string]$fila -replace '[.]$', ''); $fila = $fila.Substring(0, 1).ToUpper() + $fila.Substring(1)
+    Poner-Runs $parr $fila $dato.Foreground; $n++
+  }
+  $parr.Visibility = $(if ($n) { 'Visible' } else { 'Collapsed' })
 }
 
 # ---------- Tigre vivo (v3): cuadros base / parpadeo / habla + gesto por tipo ----------
@@ -385,22 +412,23 @@ $stT = New-Object System.Windows.Media.TranslateTransform(0, 0); $sticker.Render
 
 # ánimo en momentos muertos: el avatar sale, habla y suelta una frase (7 s)
 $FRASES = @(
-  'Detrás de cada llamada hay alguien que quiere estudiar y no sabe cómo empezar. Hoy tú puedes ser quien le abra esa puerta.',
-  'Alguien va a ser el primer profesional de su familia porque un día tú le contestaste con paciencia.',
-  'Un «no» no habla de ti: habla del momento de esa persona. Respira, suéltalo y ve por la siguiente conversación.',
-  'No vendes una carrera: acompañas una decisión que le puede cambiar la vida a alguien. Eso merece hacerse bien.',
-  'Piensa en por quién haces esto. Esa persona estaría orgullosa de verte seguir, incluso en un día difícil.',
-  'Hoy escuchas y preguntas mejor que hace un mes. Ese crecimiento ya es tuyo y nadie te lo quita.',
-  'No estás solo en esto. A tu lado hay un equipo que rema contigo; pide ayuda cuando la necesites.',
-  'Haz una pausa corta: estira, toma agua, respira hondo tres veces. Cuidarte también es parte del trabajo.',
-  'La próxima persona no sabe cómo te fue en la llamada anterior. Merece tu mejor voz, y tú mereces empezar de cero.',
-  'Para muchos que trabajan o cuidan a su familia, estudiar a distancia es la única forma. Tú les muestras que sí se puede.',
-  'Los días grandes se construyen con cosas pequeñas bien hechas. Una buena conversación a la vez.',
-  'Recuerda a alguien a quien ayudaste a matricularse. Hoy está estudiando gracias, en parte, a ti.',
-  'Escuchar de verdad es un regalo poco común. Cuando lo haces, la gente lo siente, y por eso confía en ti.',
-  'Lo que hoy cuesta, mañana será tu experiencia. Sigue: vas dejando huella.')
+  'Detrás de cada llamada hay alguien que quiere estudiar y no sabe cómo empezar. Pregúntale qué lo frena y ayúdalo a dar el primer paso.',
+  'Alguien va a ser el primer profesional de su familia porque hoy le contestaste con paciencia. Esa llamada puede ser la siguiente.',
+  'Para quien trabaja o cuida a su familia, estudiar a distancia es su oportunidad. Muéstrale cómo encaja en su semana.',
+  'Recuerda a alguien a quien ayudaste a matricularse: hoy está estudiando. Hay otra persona esperando esa misma ayuda en tu lista.',
+  'Un «no» habla del momento de esa persona, no de ti. Anota cuándo volver a llamar y pasa a la siguiente con la misma energía.',
+  'La próxima persona no sabe cómo te fue en la llamada anterior. Sonríe antes de marcar: se nota en la voz.',
+  'Quienes más logran no reciben menos rechazos: hacen más intentos. El siguiente puede ser el «sí».',
+  'Piensa en por quién haces esto. Dedícale la próxima hora: una conversación bien hecha a la vez.',
+  'Tus metas de este mes empiezan en la llamada que viene. Hazla como si fuera la que define tu día.',
+  'Hoy escuchas y preguntas mejor que hace un mes. Prueba una pregunta nueva en tu próxima llamada y mira qué pasa.',
+  'Los mejores no nacieron sabiendo: repitieron hasta hacerlo bien. Elige una cosa para mejorar hoy y practícala.',
+  'Escuchar de verdad es poco común. Deja que termine de hablar, repite lo que entendiste y verás cómo confía en ti.',
+  'Los días grandes se hacen con bloques cortos bien enfocados. Pon toda tu atención en los próximos 30 minutos.',
+  'Exígete con atención: ritmo firme, voz clara y una meta pequeña para esta hora. ¿Cuántas conversaciones buenas vas a lograr?',
+  'Tu energía se contagia al cliente y al equipo. Párate un momento, respira y vuelve a marcar con ganas.')
 $script:posesA = 'esfuerzo','ayuda','celebra','bases'; $script:pa = 0
-$bailaT = New-Object System.Windows.Threading.DispatcherTimer; $bailaT.Interval = [TimeSpan]::FromMilliseconds(4600)
+$bailaT = New-Object System.Windows.Threading.DispatcherTimer; $bailaT.Interval = [TimeSpan]::FromMilliseconds(4200)
 $bailaT.add_Tick({ if (-not $script:animo) { $bailaT.Stop(); return }; Set-Estado $script:posesA[$script:pa % 4] $true; $script:pa++ })
 $finAnimo = New-Object System.Windows.Threading.DispatcherTimer; $finAnimo.Interval = [TimeSpan]::FromSeconds(9)
 $finAnimo.add_Tick({ Fin-Animo })
@@ -412,7 +440,7 @@ function Animar($frase) {
   $burbTxt.Text = $msj; $burbuja.Visibility = 'Visible'; $dice.Visibility = 'Collapsed'; Anclar
   $burbuja.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 350 1 $false))
   Set-Estado 'bases' $true; $script:pa = Get-Random -Maximum 4; $bailaT.Stop(); $bailaT.Start()
-  $finAnimo.Interval = [TimeSpan]::FromSeconds([math]::Min(28, 11 + [int]($msj.Length / 12)))
+  $finAnimo.Interval = [TimeSpan]::FromSeconds([math]::Min(15, 6 + [int]($msj.Length / 18)))
   $finAnimo.Stop(); $finAnimo.Start()
 }
 $cadaAnimo = New-Object System.Windows.Threading.DispatcherTimer; $cadaAnimo.Interval = [TimeSpan]::FromMinutes(40)
@@ -475,18 +503,6 @@ function Esconder-Globo {
   $globo.Opacity = 0; $globo.Visibility = 'Collapsed'; $zona.Visibility = 'Visible'; Set-Estado 'feliz' $false; if (-not $script:animo) { Modo $false }; Anclar
 }
 $ocultar.add_Tick({ Esconder-Globo })
-function Poner-Texto($t) {
-  $x = Partir $t
-  $dato.Text = $x.d; $unidad.Text = $x.u; $datoCaja.Visibility = $(if ($x.d) { 'Visible' } else { 'Collapsed' })
-  $texto.Inlines.Clear()
-  foreach ($parte in [regex]::Split([string]$x.h, '(\d[\d.,]*\s?%?\+?)')) {
-    if (-not $parte) { continue }
-    $run = New-Object System.Windows.Documents.Run($parte)
-    if ($parte -match '^\d') { $run.FontWeight = [System.Windows.FontWeights]::Bold; $run.Foreground = $dato.Foreground }
-    [void]$texto.Inlines.Add($run)
-  }
-  $parr.Text = $x.p; $parr.Visibility = $(if ($x.p) { 'Visible' } else { 'Collapsed' })
-}
 function Mostrar {
   if ($script:avisos.Count -eq 0) { return }
   $n = $script:avisos.Count; $a = $script:avisos[$script:i % $n]
