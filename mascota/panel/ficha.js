@@ -7,7 +7,8 @@
   function fichaNueva(r){
     var f=r.ficha, box=document.getElementById('fichaX'); if(!f||!f.slug){box.innerHTML='';return}
     var G='https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/';
-    fetch(G+'fichas/'+f.slug+'.html?t='+Date.now()).then(function(x){if(!x.ok)throw 0;return x.text()}).then(function(h){
+    Promise.all([fetch(G+'fichas/'+f.slug+'.html?t='+Date.now()).then(function(x){if(!x.ok)throw 0;return x.text()}),fetch(G+'sim/datos.json?t='+Date.now()).then(function(x){return x.json()}).catch(function(){return {}})]).then(function(rr){
+      var h=rr[0], META=+rr[1].meta||0;
       var d=new DOMParser().parseFromString(h,'text/html'), q=function(s){return d.querySelector(s)}, qa=function(s){return [].slice.call(d.querySelectorAll(s))};
       var rk=q('.v2bdg>div:first-child'), nv=q('.v2bdg .v2nv'), T={};
       qa('.v2k .v2t').forEach(function(t){var l=tx(t.querySelector('span')), b=t.querySelector('b'), c=b&&b.querySelector('.chip'); if(c)c.remove(); var sm=t.querySelectorAll(':scope>small'); T[l.replace(/^[^A-Za-zÁÉÍÓÚ]+/,'')]={v:tx(b),s:tx(sm[sm.length-1])}});
@@ -15,11 +16,11 @@
         if(!k||!lv)return; R[k]={n:b&&b.firstChild?b.firstChild.textContent.trim():k, v:tx(lv.querySelector('b')), m:tx(lv.querySelector('small')), e:em?(em.className.match(/ok|warn|bad/)||['warn'])[0]:'warn', w:bar?parseFloat(bar.style.width)||0:0}});
       var mat=T['Matrículas'], cal=T['Calidad de llamada'], cie=T['PRE → MAT'], out='';
       if(!rk&&!mat){box.innerHTML='';return}
-      var pm=mat?mat.v.match(/([\d.]+)\s*\/\s*([\d.]+)/):null, pct=pm?Math.min(100,Math.round(100*pm[1]/Math.max(1,pm[2]))):0;
+      var pm=mat?mat.v.match(/([\d.]+)\s*\/\s*([\d.]+)/):null, mMeta=pm?(META||+pm[2]):0, pct=pm?Math.min(100,Math.round(100*pm[1]/Math.max(1,mMeta))):0, pry=mat?(mat.s.match(/proyecci[oó]n\s*([\d.]+)/i)||[])[1]:'';
       out+='<h3>Tu posición</h3><div class="fx-pos">'+
         '<div class="fx-b"><div class="l">Ranking</div><div class="v">'+esc(tx(rk&&rk.querySelector('b')))+' <small>'+esc(tx(rk&&rk.querySelector('small')))+'</small></div></div>'+
         '<div class="fx-b"><div class="l">Nivel</div><div class="v">'+esc(tx(nv&&nv.querySelector('b')))+' <small>'+esc(tx(nv&&nv.querySelector('small')))+'</small></div></div>'+
-        (mat?'<div class="fx-b fx-mat"><div class="l">🎓 Matrículas del mes</div><div class="v">'+esc(mat.v.replace(/\s*\/\s*/,' / '))+'</div><div class="fx-bar"><i style="width:'+pct+'%;background:'+(pct>=100?'var(--ok)':'var(--uc)')+'"></i></div><div class="s">'+esc(mat.s)+'</div></div>':'')+'</div>';
+        (mat?'<div class="fx-b fx-mat"><div class="l">🎓 Matrículas del mes</div><div class="v">'+(pm?esc(pm[1])+' / '+mMeta:esc(mat.v))+'</div><div class="fx-bar"><i style="width:'+pct+'%;background:'+(pct>=100?'var(--ok)':'var(--uc)')+'"></i></div><div class="s">'+(pm?pct+'% de tu meta'+(pry?' · proyección '+esc(pry):''):esc(mat.s))+'</div></div>':'')+'</div>';
       var N=[['VOL','Llamadas'],['DIS','Time out'],['FDC','Fuera de cola']].filter(function(x){return R[x[0]]});
       if(N.length){ out+='<h3>Tu nave</h3><div class="fx-nave"><div class="t"><span>🚀 Indicadores clave</span><small id="fxSem"></small></div><div class="fx-n3">'+
         N.map(function(x){var o=R[x[0]];return '<div class="'+o.e+'">'+x[1]+'<b>'+esc(o.v)+'</b><small>meta '+esc(o.m.replace(/^\/\s*/,''))+'</small></div>'}).join('')+'</div><div class="p" id="fxPuesto">'+N.filter(function(x){return R[x[0]].e==='ok'}).length+' de '+N.length+' en verde.</div></div>'; }
@@ -31,7 +32,7 @@
       var F=qa('.v3f').slice(0,3);
       if(F.length){ out+='<h3>Tu foco esta semana</h3>'+F.map(function(x,i){return '<div class="fx-foco"><div class="h"><span>'+(i+1)+'</span><b>'+esc(tx(x.querySelector('.v3fh b')))+'</b></div><em>'+esc(tx(x.querySelector('.v3fh em')))+'</em>'+(x.querySelector('li')?'<div class="q">'+esc(tx(x.querySelector('li')))+'</div>':'')+'</div>'}).join(''); }
       out+='<a class="btn" href="'+esc(f.enlace||(G+'?ficha='+f.slug+'#cabina'))+'" target="_blank">🚀 Ver mi ficha completa</a>';
-      box.innerHTML=out; document.getElementById('ficha').innerHTML=''; gremio(f.slug);
+      box.innerHTML=out; document.getElementById('ficha').innerHTML=''; gremio(f.slug,META);
       /* puesto de la nave frente al equipo (sin nombres) */
       fetch(G+'juego/semanas.json?t='+Date.now()).then(function(x){return x.json()}).then(function(s){
         var ws=(s.sem||[]).filter(function(w){return w.a&&w.a[f.slug]}), w=ws[ws.length-1]; if(!w)return;
@@ -45,20 +46,28 @@
   /* el panel del Sheet ya no muestra avisos (van por el escritorio): no se dibujan tarjetas ni fuegos aquí */
   if(window.Conti3){ window.Conti3.card=function(){return ''}; window.Conti3.celebraNuevos=function(){return false}; }
   var GN={A:['🦅','Halcones'],B:['🐺','Lobos'],C:['🦁','Leones'],D:['🐲','Dragones'],E:['🦈','Tiburones']};
-  function gremio(slug){
+  function gremio(slug,META){
     var G='https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/', box=document.getElementById('fxGremio'); if(!box)return;
     var J=function(u){return fetch(G+u+'?t='+Date.now()).then(function(x){return x.json()})};
-    Promise.all([J('juego/gremios.json'),J('sim/datos.json'),J('fichas/index.json')]).then(function(r){
-      var g=r[0].gremios||{}, ref=r[0].ref||{}, a=r[1].a||{}, nom={}; (r[2].asesores||[]).forEach(function(x){nom[x.s]=x.d});
-      var pre=function(s){var p=(a[s]||{}).pre||{}, t=0; Object.keys(p).forEach(function(d){t+=+p[d]||0}); return t};
-      var mio='', T=Object.keys(g).map(function(k){var ms=g[k]||[], t=0; ms.forEach(function(s){t+=pre(s); if(s===slug)mio=k}); return {k:k,x:ms.length?t/ms.length:0}});
+    /* matrículas del mes de un asesor: se leen de su ficha publicada (misma cifra que ve en «Matrículas del mes») */
+    var matDe=function(s){return fetch(G+'fichas/'+s+'.html?t='+Date.now()).then(function(x){return x.ok?x.text():''}).then(function(h){var m=h.match(/Matr[ií]culas<\/span>\s*<b>\s*([\d.]+)\s*<small>\s*\/\s*([\d.]+)/); return m?{m:+m[1],meta:META||+m[2]}:null}).catch(function(){return null})};
+    Promise.all([J('juego/gremios.json'),J('fichas/index.json')]).then(function(r){
+      var g=r[0].gremios||{}, ref=r[0].ref||{}, nom={}; (r[1].asesores||[]).forEach(function(x){nom[x.s]=x.d});
+      var mio=''; Object.keys(g).forEach(function(k){if((g[k]||[]).indexOf(slug)>=0)mio=k});
       if(!mio){box.innerHTML='';return}
-      T.sort(function(p,q){return q.x-p.x}); var pos=T.map(function(t){return t.k}).indexOf(mio)+1, n=GN[mio]||['🛡️','Gremio '+mio];
-      var M=(g[mio]||[]).map(function(s){return {s:s,n:nom[s]||s.split('-')[0],p:pre(s)}}).sort(function(p,q){return q.p-p.p}), mx=Math.max.apply(null,M.map(function(m){return m.p}))||1, yo=M.filter(function(m){return m.s===slug})[0], lider=M[0];
-      var falta=yo&&lider&&lider.s!==slug?(lider.p-yo.p):0;
-      box.innerHTML='<h3>Carrera de tu gremio · '+n[0]+' '+n[1]+'</h3><div class="fx-b"><div class="s" style="margin:0 0 6px">Preinscritos del mes de cada integrante</div>'+
-        M.map(function(m,i){var soy=m.s===slug, esRef=ref[mio]===m.s; return '<div class="fx-g'+(soy?' yo':'')+'"><span>'+(i+1)+'. '+esc(m.n)+(soy?' · tú':'')+(esRef?' ⭐':'')+'</span><b>'+m.p+'</b><i><u style="width:'+Math.max(4,Math.round(100*m.p/mx))+'%"></u></i></div>'}).join('')+
-        '<div class="s" style="margin-top:7px">'+(falta>0?'Estás a <b>'+falta+'</b> preinscrito'+(falta===1?'':'s')+' de '+esc(lider.n)+'. ':(yo?'Vas primero en tu gremio. ':''))+'Tu gremio va <b>'+pos+'.º de '+T.length+'</b> (por integrante).</div></div>';
+      var todos=[]; Object.keys(g).forEach(function(k){(g[k]||[]).forEach(function(s){todos.push([k,s])})});
+      return Promise.all(todos.map(function(t){return matDe(t[1])})).then(function(V){
+        var D={}; todos.forEach(function(t,i){D[t[1]]=V[i]});
+        var pc=function(s){var d=D[s]; return d&&d.meta?100*d.m/d.meta:0};
+        var T=Object.keys(g).map(function(k){var ms=(g[k]||[]).filter(function(s){return D[s]}), t=0; ms.forEach(function(s){t+=pc(s)}); return {k:k,x:ms.length?t/ms.length:0}}).sort(function(p,q){return q.x-p.x});
+        var pos=T.map(function(t){return t.k}).indexOf(mio)+1, n=GN[mio]||['🛡️','Gremio '+mio];
+        var M=(g[mio]||[]).filter(function(s){return D[s]}).map(function(s){return {s:s,n:nom[s]||s.split('-')[0],m:D[s].m,meta:D[s].meta,p:pc(s)}}).sort(function(p,q){return q.p-p.p||q.m-p.m});
+        if(!M.length){box.innerHTML='';return}
+        var mx=Math.max(100,M[0].p), yo=M.filter(function(m){return m.s===slug})[0], lider=M[0], falta=yo&&lider.s!==slug?(lider.m-yo.m):0;
+        box.innerHTML='<h3>Carrera de tu gremio · '+n[0]+' '+n[1]+'</h3><div class="fx-b"><div class="s" style="margin:0 0 6px">Avance del mes: matrículas contra la meta</div>'+
+          M.map(function(m,i){var soy=m.s===slug, esRef=ref[mio]===m.s; return '<div class="fx-g'+(soy?' yo':'')+'"><span>'+(i+1)+'. '+esc(m.n)+(soy?' · tú':'')+(esRef?' ⭐':'')+'</span><b>'+Math.round(m.p)+'% <small style="font:400 10.5px Inter,Arial;color:var(--mu)">'+m.m+' de '+m.meta+'</small></b><i><u style="width:'+Math.max(3,Math.round(100*m.p/mx))+'%"></u></i></div>'}).join('')+
+          '<div class="s" style="margin-top:7px">'+(falta>0?'Estás a <b>'+falta+'</b> matrícula'+(falta===1?'':'s')+' de '+esc(lider.n)+'. ':(yo&&lider.s===slug?'Vas primero en tu gremio. ':(yo?'Vas igualado con el primero. ':'')))+'Tu gremio va <b>'+pos+'.º de '+T.length+'</b> (avance promedio '+Math.round(T[pos-1].x)+'%).</div></div>';
+      });
     }).catch(function(){box.innerHTML=''});
   }
   var listo=false;

@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.13'
+$VER = '3.14'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -196,12 +196,12 @@ function Get-Avisos {
           </Grid>
           <Rectangle Name='Franja' Height='5' VerticalAlignment='Top' Fill='#6B3FA0' Opacity='0.55'/>
           <Rectangle Name='Barra' Width='7' HorizontalAlignment='Left' Fill='#6B3FA0'/>
-          <Border Name='DiceG' Background='White' CornerRadius='12,12,3,12' Padding='9,4,9,4' HorizontalAlignment='Right' VerticalAlignment='Top' Margin='0,6,122,0'>
+          <Border Name='DiceG' Background='White' CornerRadius='12,12,3,12' Padding='9,4,9,4' HorizontalAlignment='Right' VerticalAlignment='Center' Margin='0,0,86,72'>
             <Border.Effect><DropShadowEffect BlurRadius='8' ShadowDepth='1' Opacity='0.3'/></Border.Effect>
-            <TextBlock Name='DiceGTxt' FontFamily='Segoe UI' FontSize='11' FontWeight='Bold' Foreground='#2A1B45'/>
+            <TextBlock Name='DiceGTxt' FontFamily='Segoe UI' FontSize='10.5' FontWeight='Bold' Foreground='#2A1B45'/>
           </Border>
           <TextBlock Name='Cerrar' Text='✕' Foreground='#9CA3AF' FontSize='13' Margin='0,10,12,0' Cursor='Hand' HorizontalAlignment='Right' VerticalAlignment='Top'/>
-          <StackPanel Margin='22,13,152,10' VerticalAlignment='Center'>
+          <StackPanel Margin='22,13,158,10' VerticalAlignment='Center'>
             <Border Name='Chip' HorizontalAlignment='Left' CornerRadius='12' Padding='11,3,11,4' Background='#6B3FA0'>
               <TextBlock Name='ChipTxt' FontFamily='Segoe UI' FontSize='10.5' FontWeight='Bold' Foreground='White'/>
             </Border>
@@ -316,7 +316,7 @@ function Partir($t) {
   # una idea por fila: corta en cada oración, en «: » y en « y » cuando lo que sigue empieza con número
   $partes = New-Object System.Collections.ArrayList
   foreach ($o in [regex]::Split([string]$resto, '(?<=[.!?])\s+')) {
-    foreach ($q in [regex]::Split($o, '(?::\s+(?=\D{0,2}\d))|(?:\s+y\s+(?=\d))|(?:;\s+)')) {
+    foreach ($q in [regex]::Split($o, '(?::\s+)|(?:\s+y\s+(?=\d))|(?:;\s+)')) {
       $q = $q.Trim(); if ($q -match '[\p{L}\d]') { [void]$partes.Add($q) } elseif ($q -and $partes.Count) { $partes[$partes.Count - 1] = $partes[$partes.Count - 1] + ' ' + $q }
     }
   }
