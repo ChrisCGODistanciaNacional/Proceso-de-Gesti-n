@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.33'
+$VER = '3.34'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -342,7 +342,7 @@ $CASOS = @{
   seguimiento=@('clasico','TUS SEGUIMIENTOS','seguimiento'); bases=@('clasico','BASES NUEVAS','bases2'); mes=@('clasico','TUS POSTULANTES','bases2'); positivos=@('fiesta','TUS POSITIVOS','trofeo'); pocospos=@('aviso','TUS POSITIVOS','animo'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','trofeo'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','animo'); rachalogro=@('fiesta','RACHA DE LOGRO','racha'); avsemana=@('clasico','AVANCE DE LA SEMANA','bases2'); tardanza=@('aviso','CUIDA TU HORA','puntual')
   topdia=@('fiesta','TOP DEL DÍA','trofeo'); topsemana=@('fiesta','TOP DE LA SEMANA','trofeo'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
   racha=@('fiesta','RACHA','racha'); logro=@('fiesta','LOGRO','trofeo'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
-  noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz'); semana=@('aviso','TU SEMANA','animo'); semanaok=@('clasico','TU SEMANA','listo') }
+  noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz'); semana=@('aviso','TU SEMANA','semana'); semanaok=@('clasico','TU SEMANA','semana-ok') }
 # color, fondo claro, halo 1, halo 2, oscuro
 $ESTILOS = @{ alerta=@('#D92D20','#FDE3E1','#FEE2E2','#FECACA',0); aviso=@('#D97706','#FBEBD0','#FEF3C7','#FDE68A',0)
   clasico=@('#6B3FA0','#EDE4F7','#F3E8FF','#E9D5FF',0); fiesta=@('#B8860B','#FCE9A8','#FDE68A','#FCD34D',0)
