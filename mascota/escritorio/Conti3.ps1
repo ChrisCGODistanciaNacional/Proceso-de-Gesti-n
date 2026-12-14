@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.12'
+$VER = '3.13'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -154,22 +154,19 @@ function Get-Avisos {
     if ($h -ge $cc -and $h -lt $fin) { [void]$m.Add(@{ t = '¡Bases actualizadas! Revisa tu New Lead y tu SOS 🔥'; e = 'bases' }) }
   }
   if ($racha -ge 3) { [void]$m.Add(@{ t = "¡$racha días seguidos con $meta+ llamadas, $nombre! Esa racha construye la matrícula 🔥"; e = 'celebra' }) }
-  if ($ult) {
-    if ($ll[$ult] -lt $meta) { [void]$m.Add(@{ t = "El día $ult cerraste con $($ll[$ult]) llamadas: faltaron $($meta - $ll[$ult]) para la meta."; e = 'alerta' }) }
-    else { [void]$m.Add(@{ t = "El día $ult hiciste $($ll[$ult]) llamadas ✅"; e = 'listo' }) }
-  }
-  if ($pre -ge $debe) { [void]$m.Add(@{ t = "Llevas $pre preinscritos en el mes: vas al día 💪"; e = 'celebra' }) }
+  if ($pre -ge $debe) { [void]$m.Add(@{ t = "Llevas $pre preinscritos en el mes. Vas al día con tu ritmo."; e = 'celebra' }) }
   else { [void]$m.Add(@{ t = "Llevas $pre preinscritos; a tu ritmo deberías llevar $debe. Te faltan $($debe - $pre)."; e = 'esfuerzo' }) }
+  # Una sola línea base: cómo va la SEMANA en llamadas, time out y fuera de cola (última semana con datos)
   $w = $null; if ($sem) { $w = $sem.sem | Where-Object { $_.a.($cfg.slug) } | Select-Object -Last 1 }
   if ($w) {
-    $q = $w.a.($cfg.slug); $malos = @()
-    if ($q.VOL -and -not $q.VOL[0]) { $malos += "llamadas ($($q.VOL[1])/día)" }
-    if ($q.DIS -and -not $q.DIS[0]) { $malos += "time out ($($q.DIS[1])%)" }
-    if ($q.FDC -and -not $q.FDC[0]) { $malos += "fuera de cola ($($q.FDC[1])%)" }
-    if ($malos.Count) { [void]$m.Add(@{ t = 'Tu nave tiene rasguños en: ' + ($malos -join ', ') + '.'; e = 'golpe' }) }
-    else { [void]$m.Add(@{ t = 'Nave impecable esta semana ✨'; e = 'celebra' }) }
+    $q = $w.a.($cfg.slug); $mTo = 5; $mFc = 20; if ($sem.reglas) { if ($sem.reglas.to) { $mTo = $sem.reglas.to }; if ($sem.reglas.fc) { $mFc = $sem.reglas.fc } }
+    $f1 = ''; try { $f1 = ([datetime]$w.ini).ToString('dd/MM') + ' al ' + ([datetime]$w.fin).ToString('dd/MM') } catch {}
+    $tx = 'Semana del ' + $f1 + '.'; $bien = 0; $tot = 0
+    if ($q.VOL) { $tot++; if ($q.VOL[0]) { $bien++ }; $tx += ' Llamadas por día ' + $q.VOL[1] + ', meta ' + $meta + '.' }
+    if ($q.DIS) { $tot++; if ($q.DIS[0]) { $bien++ }; $tx += ' Time out ' + $q.DIS[1] + ' %, máximo ' + $mTo + ' %.' }
+    if ($q.FDC) { $tot++; if ($q.FDC[0]) { $bien++ }; $tx += ' Fuera de cola ' + $q.FDC[1] + ' %, máximo ' + $mFc + ' %.' }
+    if ($tot) { [void]$m.Add(@{ t = $tx; e = $(if ($bien -eq $tot) { 'listo' } else { 'esfuerzo' }); c = $(if ($bien -eq $tot) { 'semanaok' } else { 'semana' }) }) }
   }
-  [void]$m.Add(@{ t = "Este mes: $verdes de $($dias.Count) días con $meta+ llamadas."; e = 'ayuda' })
   return ,$m
 }
 
@@ -188,7 +185,7 @@ function Get-Avisos {
           <TextBlock Name='BurbTxt' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='13.5' LineHeight='19' Foreground='#2A1B45' Margin='0,5,0,0'/>
         </StackPanel>
       </Border>
-      <Grid Name='Globo' Visibility='Collapsed' Width='400' MinHeight='128' VerticalAlignment='Center' Margin='34,34,10,34' Cursor='Hand' Opacity='0'>
+      <Grid Name='Globo' Visibility='Collapsed' Width='440' MinHeight='128' VerticalAlignment='Center' Margin='34,34,10,34' Cursor='Hand' Opacity='0'>
         <Grid.Effect><DropShadowEffect BlurRadius='14' ShadowDepth='2' Opacity='0.3'/></Grid.Effect>
         <Grid Name='Dentro'>
           <Border Name='Fondo' Background='White'/>
@@ -204,18 +201,18 @@ function Get-Avisos {
             <TextBlock Name='DiceGTxt' FontFamily='Segoe UI' FontSize='11' FontWeight='Bold' Foreground='#2A1B45'/>
           </Border>
           <TextBlock Name='Cerrar' Text='✕' Foreground='#9CA3AF' FontSize='13' Margin='0,10,12,0' Cursor='Hand' HorizontalAlignment='Right' VerticalAlignment='Top'/>
-          <StackPanel Margin='22,13,158,10' VerticalAlignment='Center'>
+          <StackPanel Margin='22,13,152,10' VerticalAlignment='Center'>
             <Border Name='Chip' HorizontalAlignment='Left' CornerRadius='12' Padding='11,3,11,4' Background='#6B3FA0'>
               <TextBlock Name='ChipTxt' FontFamily='Segoe UI' FontSize='10.5' FontWeight='Bold' Foreground='White'/>
             </Border>
             <Border Name='DatoCaja' HorizontalAlignment='Left' BorderThickness='0,0,0,3' BorderBrush='#E9D5FF' Margin='0,8,0,0' Padding='0,0,0,2'>
               <StackPanel Orientation='Horizontal'>
-                <TextBlock Name='Dato' FontFamily='Segoe UI' FontSize='34' FontWeight='Black' Foreground='#6B3FA0' LineHeight='36' LineStackingStrategy='BlockLineHeight'/>
-                <TextBlock Name='Unidad' FontFamily='Segoe UI' FontSize='13' FontWeight='Bold' Foreground='#6B6478' VerticalAlignment='Bottom' Margin='7,0,0,6' TextWrapping='Wrap' MaxWidth='150'/>
+                <TextBlock Name='Dato' FontFamily='Segoe UI' FontSize='30' FontWeight='Black' Foreground='#6B3FA0' LineHeight='32' LineStackingStrategy='BlockLineHeight'/>
+                <TextBlock Name='Unidad' FontFamily='Segoe UI' FontSize='13' FontWeight='Bold' Foreground='#6B6478' VerticalAlignment='Bottom' Margin='7,0,0,5' TextWrapping='NoWrap' TextTrimming='CharacterEllipsis' MaxWidth='205'/>
               </StackPanel>
             </Border>
-            <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='15' FontWeight='SemiBold' LineHeight='20' Foreground='#1F1530' Margin='0,7,0,0'/>
-            <TextBlock Name='Parr' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='12.5' LineHeight='19' Foreground='#4B4560' Margin='0,5,0,0'/>
+            <TextBlock Name='Texto' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='15' FontWeight='Bold' LineHeight='20' Foreground='#1F1530' Margin='0,7,0,0'/>
+            <TextBlock Name='Parr' TextWrapping='Wrap' FontFamily='Segoe UI' FontSize='13' FontWeight='Normal' LineHeight='19' Foreground='#3D3350' Margin='0,5,0,0'/>
             <TextBlock Name='Pie' Text='CONTI · CGO DISTANCIA' FontFamily='Segoe UI' FontSize='10' FontWeight='Bold' Foreground='#6B3FA0' Margin='0,10,0,0'/>
             <TextBlock Name='Cnt' FontFamily='Segoe UI' FontSize='10.5' Foreground='#6B7280' Margin='0,3,0,0'/>
           </StackPanel>
@@ -270,12 +267,13 @@ $CASOS = @{
   seguimiento=@('clasico','TUS SEGUIMIENTOS','ayuda'); bases=@('clasico','BASES NUEVAS','bases'); mes=@('clasico','TU MES','esfuerzo')
   topdia=@('fiesta','TOP DEL DÍA','celebra'); topsemana=@('fiesta','TOP DE LA SEMANA','celebra'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
   racha=@('fiesta','RACHA','celebra'); logro=@('fiesta','LOGRO','celebra'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
-  noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz') }
+  noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz'); semana=@('aviso','TU SEMANA','esfuerzo'); semanaok=@('clasico','TU SEMANA','listo') }
 # color, fondo claro, halo 1, halo 2, oscuro
 $ESTILOS = @{ alerta=@('#D92D20','#FDE3E1','#FEE2E2','#FECACA',0); aviso=@('#D97706','#FBEBD0','#FEF3C7','#FDE68A',0)
   clasico=@('#6B3FA0','#EDE4F7','#F3E8FF','#E9D5FF',0); fiesta=@('#B8860B','#FCE9A8','#FDE68A','#FCD34D',0)
   nave=@('#0B7FB8','#CDEBFA','#CDEBFA','#BAE6FD',0); noticia=@('#0B7FB8','#CDEBFA','#CDEBFA','#BAE6FD',0); noche=@('#6366F1','#3730A3','#4338CA','#6366F1',1) }
 function Get-Caso($t, $e) {
+  if ($t -match '^Semana del ') { if ($e -eq 'listo') { return 'semanaok' } else { return 'semana' } }
   $tipo = if ($e -in 'celebra','listo') { 'logro' } elseif ($e -in 'alerta','urgente','golpe','cola') { 'alerta' } else { 'tarea' }
   if ($t -match '(?i)nave') { if ($t -match '(?i)rasgu|revisi|rojo') { return 'naveroja' } else { return 'nave' } }
   if ($t -match '(?i)chat') { return 'chats' }
@@ -311,7 +309,9 @@ function Pintar-Globo($k, $noticia) {
 }
 # número grande + título + detalle a partir de la frase del aviso
 function Partir($t) {
-  $t = ([string]$t).Trim(); $r = @{ d = ''; u = ''; h = ''; f = @() }
+  $t = [regex]::Replace([string]$t, '[\uD800-\uDFFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]', '')
+  $uno = ($t -match '^\D*1(\D|$)'); $t = $t -replace '\(s\)', $(if ($uno) { '' } else { 's' }); $t = ($t -replace '\s{2,}', ' ').Trim()
+  $r = @{ d = ''; u = ''; h = ''; f = @() }
   if ($t -match '^\D{0,3}?(\d+(?:[.,]\d+)?\s?%?)\s+([^.!?:]{3,40})[.!?:]\s*(.*)$') { $r.d = $Matches[1]; $r.u = $Matches[2]; $resto = $Matches[3] } else { $resto = $t }
   # una idea por fila: corta en cada oración, en «: » y en « y » cuando lo que sigue empieza con número
   $partes = New-Object System.Collections.ArrayList
@@ -320,6 +320,7 @@ function Partir($t) {
       $q = $q.Trim(); if ($q -match '[\p{L}\d]') { [void]$partes.Add($q) } elseif ($q -and $partes.Count) { $partes[$partes.Count - 1] = $partes[$partes.Count - 1] + ' ' + $q }
     }
   }
+  for ($z = 0; $z -lt $partes.Count - 1; $z++) { if (([string]$partes[$z]).Length -lt 10) { $partes[$z + 1] = [string]$partes[$z] + ' ' + [string]$partes[$z + 1]; $partes.RemoveAt($z); $z-- } }
   if ($partes.Count) { $r.h = $partes[0]; if ($partes.Count -gt 1) { $r.f = @($partes[1..([math]::Min(4, $partes.Count - 1))]) } }
   if (-not $r.h -and $r.d) { $r.h = $r.u; $r.u = '' }
   return $r
@@ -335,12 +336,12 @@ function Poner-Runs($tb, $txt, $col) {
 $TITULOS = @{ chats='Clientes esperando tu respuesta'; to='Cuida el timbre'; fdc='Vuelve a la cola'; ritmo='Sube el ritmo de llamadas'; cero='Arranquemos la semana'
   seguimiento='Tus seguimientos'; bases='Llegaron bases nuevas'; mes='Así va tu mes'; topdia='¡Felicitaciones! Lideras el día'; topsemana='¡Felicitaciones! Lideras la semana'
   primerpre='¡Felicitaciones! Primer PRE del día'; racha='¡Felicitaciones! Estás en racha'; logro='¡Felicitaciones!'; nave='Tu nave está impecable'; naveroja='Tu nave necesita ajustes'
-  noche='Buen cierre de día'; info='Para ti'; noticia='Así va el equipo' }
+  noche='Buen cierre de día'; info='Para ti'; noticia='Así va el equipo'; semana='Así va tu semana: hay algo por ajustar'; semanaok='Así va tu semana: todo en meta' }
 function Poner-Texto($t, $caso) {
   $x = Partir $t
   if ($caso -and $TITULOS[$caso]) { $x.f = @(@($x.h) + @($x.f) | Where-Object { $_ }); $x.h = $TITULOS[$caso] }
   $dato.Text = $x.d; $unidad.Text = $x.u; $datoCaja.Visibility = $(if ($x.d) { 'Visible' } else { 'Collapsed' })
-  $texto.Inlines.Clear(); Poner-Runs $texto ($x.h -replace '[.]$', '') $dato.Foreground
+  $texto.Inlines.Clear(); [void]$texto.Inlines.Add((New-Object System.Windows.Documents.Run(([string]$x.h -replace '[.]$', ''))))
   $parr.Inlines.Clear(); $n = 0
   foreach ($fila in @($x.f)) {
     if (-not $fila) { continue }
@@ -529,7 +530,7 @@ $ocultar.add_Tick({ Esconder-Globo })
 function Mostrar {
   if ($script:avisos.Count -eq 0) { return }
   $n = $script:avisos.Count; $a = $script:avisos[$script:i % $n]
-  $kc = Get-Caso $a.t $a.e; $est = $CASOS[$kc][0]
+  $kc = $(if ($a.c -and $CASOS[$a.c]) { $a.c } else { Get-Caso $a.t $a.e }); $est = $CASOS[$kc][0]
   $noticia = ($est -eq 'fiesta') -and (Es-Noticia $a.t)
   $pose = Pintar-Globo $kc $noticia; Poner-Texto $a.t $(if ($noticia) { 'noticia' } else { $kc })
   Pegatina $pose; $stT.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, (Anim 0 -12 220 2 $true))

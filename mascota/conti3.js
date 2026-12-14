@@ -59,11 +59,13 @@
   /* una idea por fila: corta en cada oración, en «: » y en « y » cuando sigue un número */
   function filas(t) {
     var out = [];
-    String(t || '').split(/(?<=[.!?])\s+/).forEach(function (o) {
+    t = String(t || '').replace(/[\uD800-\uDFFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200D]/g, ''); t = t.replace(/\(s\)/g, /^\D*1(\D|$)/.test(t) ? '' : 's').replace(/\s{2,}/g, ' ').trim();
+    t.split(/(?<=[.!?])\s+/).forEach(function (o) {
       o.split(/(?::\s+(?=\D{0,2}\d))|(?:\s+y\s+(?=\d))|(?:;\s+)/).forEach(function (q) {
         q = (q || '').trim(); if (/[A-Za-zÁÉÍÓÚÑáéíóúñ\d]/.test(q)) out.push(q); else if (q && out.length) out[out.length - 1] += ' ' + q;
       });
     });
+    for (var z = 0; z < out.length - 1; z++) if (out[z].length < 10) { out[z + 1] = out[z] + ' ' + out[z + 1]; out.splice(z, 1); z--; }
     return out.slice(0, 5).map(function (f) { f = f.replace(/\.$/, ''); if (/^¡/.test(f) && !/!/.test(f)) f += '!'; if (/^[^¡¿].*!$/.test(f)) f = '¡' + f; return f.charAt(0).toUpperCase() + f.slice(1); });
   }
   function negr(t) { return esc(t).replace(/(\d[\d.,]*\s?%?\+?)/g, '<b>$1</b>'); }
