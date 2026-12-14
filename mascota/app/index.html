@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icono-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="../casos.js"></script>
+<script src="../conti3.js?v=3"></script>
 <style>
   :root{--uc:#5B2A86;--uc2:#7C3AED;--tx:#1F2937;--mu:#6B7280;--ln:#E5E7EB;--ok:#16A34A;--mal:#DC2626;--amb:#D97706;--bg:#F6F5FA}
   *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,Segoe UI,Arial,sans-serif}
@@ -50,6 +51,7 @@
   .btn span{font-size:20px}.btn.pri{background:var(--uc);color:#fff;border-color:var(--uc)}
   .vacio{text-align:center;color:var(--mu);padding:24px 10px;font:400 14px/1.5 Inter}.vacio img{width:120px;display:block;margin:0 auto 8px}
   .leg{font:400 12px Inter;color:var(--mu);margin-top:6px}
+  header .tigre .c3-t{position:absolute;inset:0;width:100%;height:100%;right:auto;animation:none}
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -60,7 +62,7 @@
     <div class="hola" id="hola">¡Hola!</div>
     <div class="sub" id="sub">Soy Conti, tu asistente de gestión.</div>
     <div class="hora" id="hora"></div>
-    <div class="tigre" id="tigre"><img alt="Conti" src="../feliz.webp"><img alt="" src="../feliz.webp" style="opacity:0"></div>
+    <div class="tigre" id="tigre"></div>
   </header>
   <main>
     <section id="s-hoy" class="on"><h3>Para ti hoy</h3><div id="hoy"></div></section>
@@ -90,17 +92,14 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   scrollTo(0,0);
 });
 
-/* tigre con fundido y salto */
+/* tigre vivo (v3): habla, hace su gesto y parpadea */
 function pose(p,saltar){
-  const t=$('tigre'),[a,b]=t.querySelectorAll('img'),vis=a.style.opacity==='0'?b:a,oc=vis===a?b:a,src=R+p+'.webp';
-  if(!vis.src.endsWith(src.slice(2))){oc.onload=()=>{oc.style.opacity='1';vis.style.opacity='0'};oc.src=src}
+  const M={feliz:'saludo',ayuda:'piensa',really:'apenado'}, t=$('tigre'), q=M[p]||p;
+  if(t.dataset.p!==q){t.dataset.p=q;t.innerHTML=Conti3.tigre(q,'');Conti3.vida(t)}
   if(saltar){t.style.animation='salta .9s cubic-bezier(.3,.7,.4,1) 2';setTimeout(()=>t.style.animation='',1900)}
 }
 
-function tarjeta(m,i){
-  const k=contiCaso(m),c=CONTI_CASOS[k];
-  return `<div class="card ${c.estilo}" style="animation-delay:${i*60}ms"><div class="b"><span class="chip">${c.icono} ${c.tag}</span><div class="t">${esc(m.texto)}</div></div><img src="${R}busto/${c.pose}.webp" alt=""></div>`;
-}
+function tarjeta(m,i){return Conti3.card(m,i)}
 
 function pintar(r){
   ultimo=r; const p=r.persona||{}, f=r.ficha||{}, ms=r.mensajes||[], h=new Date().getHours();
@@ -109,13 +108,14 @@ function pintar(r){
   const alertas=ms.filter(m=>m.tipo==='alerta').length;
   $('sub').textContent=alertas?`Tienes ${alertas} cosa${alertas>1?'s':''} para atender primero.`:'Todo en orden. ¡Sigue así!';
   $('hora').textContent='Actualizado '+(r.hora||'')+(f.corte?' · '+f.corte:'');
-  const top=ms[0]; pose(top?CONTI_CASOS[contiCaso(top)].pose:'feliz', top&&top.tipo==='logro');
+  const top=ms[0]; pose(top?(Conti3.POSE[contiCaso(top)]||'saludo'):'feliz', top&&top.tipo==='logro');
   $('hoy').innerHTML=ms.length?ms.map(tarjeta).join(''):`<div class="vacio"><img src="${R}busto/feliz.webp" alt="">No tienes pendientes ahora. ¡Buen trabajo!</div>`;
   /* logros: guarda los de hoy en este equipo */
   const hist=JSON.parse(ls.get('cgo_logros','[]')), hoy=new Date().toLocaleDateString('es-PE');
   ms.filter(m=>m.tipo==='logro').forEach(m=>{if(!hist.some(x=>x.t===m.texto&&x.d===hoy))hist.unshift({d:hoy,t:m.texto})});
   ls.set('cgo_logros',JSON.stringify(hist.slice(0,40)));
-  $('logros').innerHTML=hist.length?hist.map((x,i)=>tarjeta({tipo:'logro',texto:x.t},i).replace('<div class="t">',`<div class="leg">${x.d}</div><div class="t">`)).join(''):`<div class="vacio"><img src="${R}busto/esfuerzo.webp" alt="">Aquí se juntan tus logros: rachas, TOP del día, primer PRE…</div>`;
+  $('logros').innerHTML=hist.length?hist.slice(0,12).map((x,i)=>Conti3.card({tipo:'logro',texto:x.t,leyenda:x.d},i,{sinDice:1})).join(''):`<div class="vacio"><img src="${R}busto/esfuerzo.webp" alt="">Aquí se juntan tus logros: rachas, TOP del día, primer PRE…</div>`;
+  Conti3.vida($('hoy')); Conti3.vida($('logros')); Conti3.celebraNuevos(ms);
   pintarMes(f); notificar(r);
 }
 

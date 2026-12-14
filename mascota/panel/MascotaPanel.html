@@ -4,6 +4,7 @@
 <base target="_top">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/casos.js"></script>
+<script src="https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/conti3.js?v=3"></script>
 <style>
   /* Mismo diseño que la app Conti y el kit (13/12) */
   :root{--uc:#5B2A86;--tx:#1F2937;--mu:#6B7280;--ln:#E5E7EB;--ok:#16A34A;--amb:#D97706}
@@ -37,6 +38,7 @@
   a.btn,button{display:block;width:100%;margin-top:9px;padding:10px;border:0;border-radius:12px;background:var(--uc);color:#fff;font:700 13px Inter,Arial;cursor:pointer;text-align:center;text-decoration:none}
   button.sec{background:#fff;color:var(--uc);border:1px solid var(--ln)}
   .vacio{text-align:center;color:var(--mu);padding:16px;font-size:13px}
+  header .tigre .c3-t{position:absolute;inset:0;width:100%;height:100%;right:auto;animation:none}
   @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -44,7 +46,7 @@
   <header>
     <svg viewBox="0 0 300 130" preserveAspectRatio="none"><circle cx="260" cy="30" r="70" fill="#fff"/><circle cx="30" cy="125" r="45" fill="#fff"/></svg>
     <div id="hola" class="hola">Cargando…</div><div id="sub" class="sub">Soy Conti, tu asistente de gestión.</div><div id="hora" class="hora"></div>
-    <div class="tigre" id="tigre"><img alt="Conti" src="https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/mascota/feliz.webp"></div>
+    <div class="tigre" id="tigre"></div>
   </header>
   <main>
     <h3>Para ti hoy</h3><div id="lista"></div>
@@ -65,11 +67,13 @@
     document.getElementById('sub').textContent=al?('Tienes '+al+' cosa'+(al>1?'s':'')+' para atender primero.'):'Todo en orden. ¡Sigue así!';
     document.getElementById('hora').textContent=(p?p.sede+' · ':'')+'Actualizado '+(r.hora||'');
     var t=document.getElementById('tigre'), c0=m[0]?caso(m[0]):null;
-    t.innerHTML='<img alt="Conti" src="'+R+(c0?c0.pose:'feliz')+'.webp">';
+    var V=window.Conti3, k0=m[0]&&window.contiCaso?contiCaso(m[0]):'';
+    if(V){t.innerHTML=V.tigre((V.POSE[k0])||'saludo','');V.vida(t);}else{t.innerHTML='<img alt="Conti" src="'+R+(c0?c0.pose:'feliz')+'.webp">';}
     if(m[0]&&m[0].tipo==='logro'){t.style.animation='salta .9s cubic-bezier(.3,.7,.4,1) 2';setTimeout(function(){t.style.animation=''},1900);}
     document.getElementById('lista').innerHTML = m.length ? m.map(function(x,i){var c=caso(x);
-      return '<div class="card '+c.estilo+'" style="animation-delay:'+(i*60)+'ms"><div class="b"><span class="chip">'+c.icono+' '+c.tag+'</span><div class="t">'+esc(x.texto)+'</div></div><img src="'+R+'busto/'+c.pose+'.webp" alt=""></div>';
+      return V ? V.card(x,i) : '<div class="card '+c.estilo+'" style="animation-delay:'+(i*60)+'ms"><div class="b"><span class="chip">'+c.icono+' '+c.tag+'</span><div class="t">'+esc(x.texto)+'</div></div><img src="'+R+'busto/'+c.pose+'.webp" alt=""></div>';
     }).join('') : '<div class="vacio">No tienes pendientes ahora. ¡Buen trabajo!</div>';
+    if(V){V.vida(document.getElementById('lista'));V.celebraNuevos(m);}
     var f=r.ficha, el=document.getElementById('ficha');
     if(!f){el.innerHTML='';return;}
     var pct=Math.min(100,Math.round(100*f.preMes/Math.max(1,f.debePre))), n=f.nave||{};
