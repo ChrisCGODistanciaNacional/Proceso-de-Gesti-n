@@ -15,13 +15,13 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.11'
+$VER = '3.12'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
 $DIR = Join-Path $env:APPDATA 'ContiCGO'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
-$CFG = Join-Path $DIR 'config.json'
+$RUTACFG = Join-Path $DIR 'config.json'
 $LOG = Join-Path $DIR 'log.txt'
 function Log($t) { try { Add-Content -Path $LOG -Value ((Get-Date).ToString('dd/MM HH:mm:ss') + '  ' + $t) -Encoding UTF8 } catch {} }
 trap { Log ('ERROR: ' + $_.Exception.Message + ' @ ' + $_.InvocationInfo.ScriptLineNumber); continue }
@@ -32,17 +32,17 @@ function Get-Json($ruta) {
 }
 function Save-Cfg {
   foreach ($q in 'x','y') { $v = 0.0; if (-not [double]::TryParse([string]$script:cfg.$q, [ref]$v) -or [double]::IsNaN($v) -or [double]::IsInfinity($v)) { $script:cfg.$q = -1 } }
-  $script:cfg | ConvertTo-Json | Set-Content $CFG -Encoding UTF8
-  if ($script:cfg.slug) { Set-Content -Path ($CFG + '.nombre') -Value ([string]$script:cfg.slug + '|' + [string]$script:cfg.k) -Encoding UTF8 }   # copia simple del asesor
+  $script:cfg | ConvertTo-Json | Set-Content $RUTACFG -Encoding UTF8
+  if ($script:cfg.slug) { Set-Content -Path ($RUTACFG + '.nombre') -Value ([string]$script:cfg.slug + '|' + [string]$script:cfg.k) -Encoding UTF8 }   # copia simple del asesor
 }
 
 # ---------- 1) Quién soy (una sola vez) ----------
 $cfg = $null
-if (Test-Path $CFG) { try { $cfg = Get-Content $CFG -Raw -Encoding UTF8 | ConvertFrom-Json } catch { Log ('config ilegible: ' + $_.Exception.Message); $cfg = $null } }
-if ((-not $cfg -or -not $cfg.slug) -and (Test-Path ($CFG + '.nombre'))) {   # si el archivo se dañó, recupera el asesor de la copia
-  try { $nn = ((Get-Content ($CFG + '.nombre') -Raw -Encoding UTF8).Trim() -split '\|'); if ($nn[0]) { $cfg = [pscustomobject]@{ slug = $nn[0]; k = [string]$nn[1]; x = -1; y = -1; silencio = '' }; Log ('asesor recuperado de la copia · ' + $nn[0]) } } catch {}
+if (Test-Path $RUTACFG) { try { $cfg = Get-Content $RUTACFG -Raw -Encoding UTF8 | ConvertFrom-Json } catch { Log ('config ilegible: ' + $_.Exception.Message); $cfg = $null } }
+if ((-not $cfg -or -not $cfg.slug) -and (Test-Path ($RUTACFG + '.nombre'))) {   # si el archivo se dañó, recupera el asesor de la copia
+  try { $nn = ((Get-Content ($RUTACFG + '.nombre') -Raw -Encoding UTF8).Trim() -split '\|'); if ($nn[0]) { $cfg = [pscustomobject]@{ slug = $nn[0]; k = [string]$nn[1]; x = -1; y = -1; silencio = '' }; Log ('asesor recuperado de la copia · ' + $nn[0]) } } catch {}
 }
-if ($Asesor) { $cfg = [pscustomobject]@{ slug = $Asesor; k = $Codigo; x = -1; y = -1; silencio = '' }; $cfg | ConvertTo-Json | Set-Content $CFG -Encoding UTF8 }
+if ($Asesor) { $cfg = [pscustomobject]@{ slug = $Asesor; k = $Codigo; x = -1; y = -1; silencio = '' }; $cfg | ConvertTo-Json | Set-Content $RUTACFG -Encoding UTF8 }
 # Selector amable: tarjeta con el tigre, nombres por sede y código opcional (se puede pegar el enlace completo)
 function Elegir-Asesor($actual) {
   $idx = Get-Json 'fichas/index.json'
@@ -361,7 +361,7 @@ function Cuadro($n) {
   if (-not $imgs[$n]) {
     try {
       $bi = New-Object System.Windows.Media.Imaging.BitmapImage
-      $bi.BeginInit(); $bi.UriSource = [Uri]($IMG3 + $n + '.png'); $bi.DecodePixelWidth = 300; $bi.CacheOption = 'OnLoad'; $bi.EndInit(); $bi.Freeze()
+      $bi.BeginInit(); $bi.UriSource = [Uri]($IMG3 + $n + '.png'); $bi.DecodePixelWidth = 300; $bi.CacheOption = 'OnLoad'; $bi.EndInit()
       $imgs[$n] = $bi
     } catch { Log ('imagen ' + $n + ': ' + $_.Exception.Message); return $null }
   }
@@ -452,7 +452,10 @@ $bailaT = New-Object System.Windows.Threading.DispatcherTimer; $bailaT.Interval 
 $bailaT.add_Tick({ if (-not $script:animo) { $bailaT.Stop(); return }; Set-Estado $script:posesA[$script:pa % 4] $true; $script:pa++ })
 $finAnimo = New-Object System.Windows.Threading.DispatcherTimer; $finAnimo.Interval = [TimeSpan]::FromSeconds(9)
 $finAnimo.add_Tick({ Fin-Animo })
-function Fin-Animo { $finAnimo.Stop(); $bailaT.Stop(); $script:animo = $false; $burbuja.Visibility = 'Collapsed'; if ($globo.Visibility -ne 'Visible') { Modo $false; Anclar } }
+function Fin-Animo {
+  $finAnimo.Stop(); $bailaT.Stop(); $script:animo = $false; $burbuja.Visibility = 'Collapsed'; if ($globo.Visibility -ne 'Visible') { Modo $false; Anclar }
+  if ($script:tras -and $script:serie.Count -gt 0) { $serieT.Stop(); $serieT.Interval = [TimeSpan]::FromSeconds($script:tras); $serieT.Start() }
+}
 function Animar($frase) {
   if ($globo.Visibility -eq 'Visible') { if ($frase) { Esconder-Globo } else { return } }
   $script:animo = $true; Modo $true
@@ -659,7 +662,8 @@ $rapido = New-Object System.Windows.Threading.DispatcherTimer; $rapido.Interval 
 $RAWANIMO = 'https://raw.githubusercontent.com/ChrisCGODistanciaNacional/Proceso-de-Gesti-n/datos/conti/animo.json'
 $script:serie = New-Object System.Collections.ArrayList
 $serieT = New-Object System.Windows.Threading.DispatcherTimer; $serieT.Interval = [TimeSpan]::FromSeconds(30)
-$serieT.add_Tick({ if ($script:serie.Count -eq 0) { $serieT.Stop(); return }; $f = $script:serie[0]; $script:serie.RemoveAt(0); Animar $f })
+$script:tras = 0
+$serieT.add_Tick({ if ($script:serie.Count -eq 0) { $serieT.Stop(); return }; if ($script:tras) { $serieT.Stop() }; $f = $script:serie[0]; $script:serie.RemoveAt(0); Animar $f })
 function Animo-Remoto {
   try {
     $r = Invoke-RestMethod -Uri ($RAWANIMO + '?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 6 -Headers @{ 'Cache-Control' = 'no-cache' }
@@ -673,8 +677,9 @@ function Animo-Remoto {
     if ($script:serie.Count -eq 0) { return }
     $cada = 30; if ($r.cada) { $cada = [math]::Max(10, [int]$r.cada) }
     $serieT.Stop(); $serieT.Interval = [TimeSpan]::FromSeconds($cada)
-    $f = $script:serie[0]; $script:serie.RemoveAt(0); Log ('ánimo del supervisor: ' + $r.id); Animar $f
-    if ($script:serie.Count -gt 0) { $serieT.Start() }
+    $script:tras = 0; if ($r.tras) { $script:tras = [math]::Max(2, [int]$r.tras) }
+    $f = $script:serie[0]; $script:serie.RemoveAt(0); Log ('ánimo del supervisor: ' + $r.id + ' · ' + ($script:serie.Count + 1) + ' mensajes'); Animar $f
+    if ($script:serie.Count -gt 0 -and -not $script:tras) { $serieT.Start() }
   } catch {}
 }
 $rapido.add_Tick({
