@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.17'
+$VER = '3.18'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -226,7 +226,7 @@ function Get-Avisos {
   $h = (Get-Date).ToString('HH:mm')
   foreach ($cc in '08:18','09:18','11:18','12:18','15:10','17:10','19:10') {
     $fin = ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(20).ToString('HH:mm')
-    if ($h -ge $cc -and $h -lt $fin) { [void]$m.Add(@{ t = '¡Bases actualizadas! Revisa tu New Lead y tu SOS 🔥'; e = 'bases' }) }
+    if ($h -ge $cc -and $h -lt $fin) { [void]$m.Add(@{ t = ('¡Bases actualizadas a las ' + ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(-10).ToString('HH:mm') + '! Revisa tu New Lead y tu SOS.'); e = 'bases' }) }
   }
   if ($racha -ge 3) { [void]$m.Add(@{ t = "¡$racha días seguidos con $meta+ llamadas, $nombre! Esa racha construye la matrícula 🔥"; e = 'celebra' }) }
   if ($pre -ge $debe) { [void]$m.Add(@{ t = "Llevas $pre preinscritos en el mes. Vas al día con tu ritmo."; e = 'celebra' }) }
@@ -641,6 +641,7 @@ function Mostrar {
   } else {
     $sombra.Color = [System.Windows.Media.Colors]::Black; $sombra.BlurRadius = 14; $sombra.ShadowDepth = 2; $sombra.Opacity = 0.3
     if ($noticia -and -not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 4 }
+    elseif ($kc -eq 'bases' -and -not $script:fiestas[$hoyF + (Get-Date).ToString('HH')]) { $script:fiestas[$hoyF + (Get-Date).ToString('HH')] = 1; Fuegos 3 }   # bases nuevas: 3 fuegos cortos para jalar la vista
   }
   $cnt.Text = $(if ($n -gt 1) { "$(($script:i % $n) + 1) de $n · clic = siguiente" } else { '' })
   $globo.Visibility = 'Visible'; $globo.Opacity = 1; Anclar     # opacidad base 1: así no desaparece al terminar el fundido
@@ -677,9 +678,37 @@ $ni.add_DoubleClick({ $win.Show(); Mostrar })
 
 $script:vistos = @{}
 function Silenciado { if (-not $cfg.silencio) { return $false }; try { return (Get-Date) -lt [datetime]::Parse($cfg.silencio) } catch { return $false } }
+# Bandeja limpia: solo avisos de las últimas 5 horas y uno por tipo (el más nuevo reemplaza al anterior del mismo tipo)
+$HIST = Join-Path $DIR 'avisos-vistos.txt'
+function Clave-Aviso($t) { $cl = ([string]$t -replace '[\d.,%]+', '#'); if ($cl.Length -gt 30) { $cl = $cl.Substring(0, 30) }; return $cl }
+function Limpiar-Avisos($lista) {
+  $out = New-Object System.Collections.ArrayList
+  try {
+    $ahora = Get-Date; $h = @{}
+    if (Test-Path $HIST) {
+      foreach ($ln in @(Get-Content $HIST -Encoding UTF8)) {
+        $k = ([string]$ln).IndexOf('|')
+        if ($k -gt 0) { try { $f = [datetime]::Parse(([string]$ln).Substring(0, $k)); if (($ahora - $f).TotalHours -lt 24) { $h[([string]$ln).Substring($k + 1)] = $f } } catch {} }
+      }
+    }
+    $ult = @{}; $n = 0
+    foreach ($a in @($lista)) {
+      $t = [string]$a.t; if (-not $h.ContainsKey($t)) { $h[$t] = $ahora }
+      if (($ahora - $h[$t]).TotalHours -le 5) { $ult[(Clave-Aviso $t)] = $n }
+      $n++
+    }
+    $n = 0
+    foreach ($a in @($lista)) { $cl = Clave-Aviso $a.t; if ($ult.ContainsKey($cl) -and $ult[$cl] -eq $n) { [void]$out.Add($a) }; $n++ }
+    $lineas = @($h.Keys | ForEach-Object { $h[$_].ToString('s') + '|' + $_ })
+    Set-Content -Path $HIST -Value $lineas -Encoding UTF8
+  } catch { Log ('limpiar avisos: ' + $_.Exception.Message); return ,$lista }
+  return ,$out
+}
 function Actualizar($forzar) {
-  $nuevos = Get-Avisos
-  if ($nuevos.Count -eq 0) { Log 'sin avisos (¿sin internet?)'; return }
+  $crudos = Get-Avisos
+  if ($crudos.Count -eq 0) { Log 'sin avisos (¿sin internet?)'; return }
+  $nuevos = Limpiar-Avisos $crudos
+  if ($nuevos.Count -eq 0) { $script:avisos = $nuevos; $badge.Visibility = 'Collapsed'; Log ('sin avisos vigentes (de ' + $crudos.Count + ')'); return }
   $hoy = (Get-Date).ToString('yyyy-MM-dd')
   $pend = @($nuevos | Where-Object { -not $script:vistos[$hoy + $_.t] })
   $script:avisos = $nuevos; $script:i = 0
