@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.20'
+$VER = '3.21'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -532,11 +532,11 @@ $FRASES = @(
 # las frases se leen de un archivo publicado (se pueden renovar sin instalar nada) y salen sin repetirse hasta agotar todas
 function Cargar-Frases { try { $j = Get-Json 'mascota/escritorio/frases.json'; if ($j -and @($j.frases).Count -ge 5) { $script:FRASES = @($j.frases | ForEach-Object { [string]$_ }); $script:TIPOSF = @(); if ($j.tipos) { $script:TIPOSF = @($j.tipos | ForEach-Object { [string]$_ }) } } } catch {} }
 # Ajustes que el supervisor cambia desde el Tablero (conti/ajustes.json, rama datos): avisos apagados, ánimo apagado por tipo, cada cuántos minutos
-$script:AJ = @{ off = @(); animoOff = @(); cada = 40 }
+$script:AJ = @{ off = @(); animoOff = @(); cada = 15 }
 function Cargar-Ajustes {
   try {
     $r = Invoke-RestMethod -Uri ('https://raw.githubusercontent.com/ChrisCGODistanciaNacional/Proceso-de-Gesti-n/datos/conti/ajustes.json?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' }
-    if ($r) { $c = 40; if ($null -ne $r.cada) { $c = [int]$r.cada }; $script:AJ = @{ off = @($r.off | Where-Object { $_ }); animoOff = @($r.animoOff | Where-Object { $_ }); cada = $c } }
+    if ($r) { $c = 15; if ($null -ne $r.cada) { $c = [int]$r.cada }; $script:AJ = @{ off = @($r.off | Where-Object { $_ }); animoOff = @($r.animoOff | Where-Object { $_ }); cada = $c } }
   } catch {}
 }
 $script:FRASES = $FRASES; Cargar-Frases
@@ -581,14 +581,16 @@ function Animar($frase) {
 }
 $ULTANIMO = Join-Path $DIR 'ultimo-animo.txt'
 $script:ultAnimo = $null; try { if (Test-Path $ULTANIMO) { $script:ultAnimo = [datetime]::Parse((Get-Content $ULTANIMO -Raw).Trim()) } } catch {}
-if (-not $script:ultAnimo) { $script:ultAnimo = (Get-Date).AddMinutes(-30) }   # primera vez: el primer ánimo llega a los ~10 min
-$script:tickAj = 0; Cargar-Ajustes
+$script:esperaAnimo = 8   # primera vez: el primer ánimo llega a los ~10 min
+$script:tickAj = 0; $script:arranque = Get-Date; Cargar-Ajustes
 $cadaAnimo = New-Object System.Windows.Threading.DispatcherTimer; $cadaAnimo.Interval = [TimeSpan]::FromMinutes(1)
 $cadaAnimo.add_Tick({
   $script:tickAj++; if ($script:tickAj % 10 -eq 0) { Cargar-Ajustes }
   $cada = [int]$script:AJ.cada; if ($cada -le 0) { return }
   $hh = (Get-Date).Hour; if ($hh -lt 9 -or $hh -ge 19 -or (Silenciado) -or $script:animo -or $script:serie.Count -gt 0 -or $globo.Visibility -eq 'Visible') { return }
-  if (((Get-Date) - $script:ultAnimo).TotalMinutes -lt $cada) { return }
+  if ($script:ultAnimo -and ((Get-Date) - $script:ultAnimo).TotalMinutes -lt $script:esperaAnimo) { return }
+  if (-not $script:ultAnimo -and ((Get-Date) - $script:arranque).TotalMinutes -lt 5) { return }
+  $script:esperaAnimo = Get-Random -Minimum ([int][math]::Max(3, $cada * 0.5)) -Maximum ([int]($cada * 1.35) + 1)   # con 15: entre 7 y 20 min
   $script:ultAnimo = Get-Date; try { Set-Content -Path $ULTANIMO -Value ($script:ultAnimo.ToString('s')) -Encoding ASCII } catch {}
   Log 'ánimo automático'; Animar
 }); $cadaAnimo.Start()
@@ -705,6 +707,7 @@ function Silenciado { if (-not $cfg.silencio) { return $false }; try { return (G
 # Bandeja limpia: solo avisos de las últimas 5 horas y uno por tipo (el más nuevo reemplaza al anterior del mismo tipo)
 $HIST = Join-Path $DIR 'avisos-vistos.txt'
 function Clave-Aviso($t) { $cl = ([string]$t -replace '[\d.,%]+', '#'); if ($cl.Length -gt 30) { $cl = $cl.Substring(0, 30) }; return $cl }
+$script:recien = @{}
 function Limpiar-Avisos($lista) {
   $out = New-Object System.Collections.ArrayList
   try {
@@ -717,7 +720,7 @@ function Limpiar-Avisos($lista) {
     }
     $ult = @{}; $n = 0
     foreach ($a in @($lista)) {
-      $t = [string]$a.t; if (-not $h.ContainsKey($t)) { $h[$t] = $ahora }
+      $t = [string]$a.t; if (-not $h.ContainsKey($t)) { $h[$t] = $ahora; $script:recien[$t] = 1 }
       if (($ahora - $h[$t]).TotalHours -le 5) { $ult[(Clave-Aviso $t)] = $n }
       $n++
     }
@@ -736,7 +739,7 @@ function Actualizar($forzar) {
   $nuevos = Limpiar-Avisos $crudos
   if ($nuevos.Count -eq 0) { $script:avisos = $nuevos; $badge.Visibility = 'Collapsed'; Log ('sin avisos vigentes (de ' + $crudos.Count + ')'); return }
   $hoy = (Get-Date).ToString('yyyy-MM-dd')
-  $pend = @($nuevos | Where-Object { -not $script:vistos[$hoy + $_.t] })
+  $pend = @($nuevos | Where-Object { $script:recien[[string]$_.t] -and -not $script:vistos[$hoy + $_.t] }); $script:recien = @{}
   $script:avisos = $nuevos; $script:i = 0
   foreach ($p in $pend) { $script:vistos[$hoy + $p.t] = 1 }
   if ($pend.Count -gt 0 -and -not (Silenciado)) {
