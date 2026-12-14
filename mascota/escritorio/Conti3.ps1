@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.30'
+$VER = '3.31'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -339,7 +339,7 @@ function Anim($desde, $hasta, $ms, $rep, $auto) {
 $CASOS = @{
   chats=@('alerta','ATIENDE PRIMERO','urgente'); to=@('alerta','TIPIFICA A TIEMPO','alerta'); fdc=@('alerta','VUELVE A LA COLA','cola')
   ritmo=@('aviso','SUBE EL RITMO','esfuerzo'); cero=@('aviso','ARRANCA LA SEMANA','really')
-  seguimiento=@('clasico','TUS SEGUIMIENTOS','ayuda'); bases=@('clasico','BASES NUEVAS','bases'); mes=@('clasico','TUS POSTULANTES','bases'); positivos=@('fiesta','TUS POSITIVOS','celebra'); pocospos=@('aviso','TUS POSITIVOS','esfuerzo'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','celebra'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','esfuerzo'); rachalogro=@('fiesta','RACHA DE LOGRO','celebra'); avsemana=@('clasico','AVANCE DE LA SEMANA','bases'); tardanza=@('aviso','CUIDA TU HORA','esfuerzo')
+  seguimiento=@('clasico','TUS SEGUIMIENTOS','ayuda'); bases=@('clasico','BASES NUEVAS','bases'); mes=@('clasico','TUS POSTULANTES','bases'); positivos=@('fiesta','TUS POSITIVOS','celebra'); pocospos=@('aviso','TUS POSITIVOS','ayuda'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','celebra'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','ayuda'); rachalogro=@('fiesta','RACHA DE LOGRO','celebra'); avsemana=@('clasico','AVANCE DE LA SEMANA','bases'); tardanza=@('aviso','CUIDA TU HORA','ayuda')
   topdia=@('fiesta','TOP DEL DÍA','celebra'); topsemana=@('fiesta','TOP DE LA SEMANA','celebra'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
   racha=@('fiesta','RACHA','celebra'); logro=@('fiesta','LOGRO','celebra'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
   noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz'); semana=@('aviso','TU SEMANA','esfuerzo'); semanaok=@('clasico','TU SEMANA','listo') }
