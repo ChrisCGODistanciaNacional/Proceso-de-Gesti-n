@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.25'
+$VER = '3.26'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -220,7 +220,7 @@ function Get-Avisos {
     try {
       $al = Get-Alertas
       $mios = Mis-Alertas $al
-      if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos|Nave impecable|rasguños') { [void]$m.Add(@{ t = $x.t; e = $x.e }) } } }
+      if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos con \d+\+ llamadas|Nave impecable|rasguños') { [void]$m.Add(@{ t = $x.t; e = $x.e }) } } }
     } catch { Log ('alertas: ' + $_.Exception.Message) }
   }
   $h = (Get-Date).ToString('HH:mm')
@@ -229,8 +229,7 @@ function Get-Avisos {
     if ($h -ge $cc -and $h -lt $fin) { [void]$m.Add(@{ t = ('¡Bases actualizadas a las ' + ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(-4).ToString('HH:mm') + '! Revisa tu New Lead y tu SOS.'); e = 'bases' }) }
   }
   if ($racha -ge 3) { [void]$m.Add(@{ t = "¡$racha días seguidos con $meta+ llamadas, $nombre! Esa racha construye la matrícula 🔥"; e = 'celebra' }) }
-  if ($pre -ge $debe) { [void]$m.Add(@{ t = "Llevas $pre preinscritos en el mes. Vas al día con tu ritmo."; e = 'celebra' }) }
-  else { [void]$m.Add(@{ t = "Llevas $pre preinscritos; a tu ritmo deberías llevar $debe. Te faltan $($debe - $pre)."; e = 'esfuerzo' }) }
+  # 14/12: el aviso del mes ahora es de postulantes y lo calcula el script (Mascota.gs)
   # Una sola línea base: cómo va la SEMANA en llamadas, time out y fuera de cola (última semana con datos)
   $w = $null; if ($sem) { $w = $sem.sem | Where-Object { $_.a.($cfg.slug) } | Select-Object -Last 1 }
   if ($w) {
