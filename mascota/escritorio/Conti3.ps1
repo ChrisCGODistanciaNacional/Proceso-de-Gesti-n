@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.31'
+$VER = '3.32'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -337,11 +337,11 @@ function Anim($desde, $hasta, $ms, $rep, $auto) {
 
 # ---------- Casos: mismo catálogo que mascota/casos.js (páginas, app, Sheets y correo) ----------
 $CASOS = @{
-  chats=@('alerta','ATIENDE PRIMERO','urgente'); to=@('alerta','TIPIFICA A TIEMPO','alerta'); fdc=@('alerta','VUELVE A LA COLA','cola')
-  ritmo=@('aviso','SUBE EL RITMO','esfuerzo'); cero=@('aviso','ARRANCA LA SEMANA','really')
-  seguimiento=@('clasico','TUS SEGUIMIENTOS','ayuda'); bases=@('clasico','BASES NUEVAS','bases'); mes=@('clasico','TUS POSTULANTES','bases'); positivos=@('fiesta','TUS POSITIVOS','celebra'); pocospos=@('aviso','TUS POSITIVOS','ayuda'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','celebra'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','ayuda'); rachalogro=@('fiesta','RACHA DE LOGRO','celebra'); avsemana=@('clasico','AVANCE DE LA SEMANA','bases'); tardanza=@('aviso','CUIDA TU HORA','ayuda')
-  topdia=@('fiesta','TOP DEL DÍA','celebra'); topsemana=@('fiesta','TOP DE LA SEMANA','celebra'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
-  racha=@('fiesta','RACHA','celebra'); logro=@('fiesta','LOGRO','celebra'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
+  chats=@('alerta','ATIENDE PRIMERO','chat'); to=@('alerta','TIPIFICA A TIEMPO','tipifica'); fdc=@('alerta','VUELVE A LA COLA','regreso')
+  ritmo=@('aviso','SUBE EL RITMO','llamando'); cero=@('aviso','ARRANCA LA SEMANA','animo')
+  seguimiento=@('clasico','TUS SEGUIMIENTOS','seguimiento'); bases=@('clasico','BASES NUEVAS','bases2'); mes=@('clasico','TUS POSTULANTES','bases2'); positivos=@('fiesta','TUS POSITIVOS','trofeo'); pocospos=@('aviso','TUS POSITIVOS','animo'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','trofeo'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','animo'); rachalogro=@('fiesta','RACHA DE LOGRO','racha'); avsemana=@('clasico','AVANCE DE LA SEMANA','bases2'); tardanza=@('aviso','CUIDA TU HORA','puntual')
+  topdia=@('fiesta','TOP DEL DÍA','trofeo'); topsemana=@('fiesta','TOP DE LA SEMANA','trofeo'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
+  racha=@('fiesta','RACHA','racha'); logro=@('fiesta','LOGRO','trofeo'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
   noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz'); semana=@('aviso','TU SEMANA','esfuerzo'); semanaok=@('clasico','TU SEMANA','listo') }
 # color, fondo claro, halo 1, halo 2, oscuro
 $ESTILOS = @{ alerta=@('#D92D20','#FDE3E1','#FEE2E2','#FECACA',0); aviso=@('#D97706','#FBEBD0','#FEF3C7','#FDE68A',0)
@@ -703,7 +703,7 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('Actualizar ahora', $null, { Auto-Actualizar; Actualizar $true })
 [void]$menu.Items.Add(('Versión ' + $VER), $null, { })
 [void]$menu.Items.Add('Cambiar de asesor', $null, { $r = Elegir-Asesor $cfg; if ($r) { $cfg.slug = $r.slug; $cfg.k = $r.k; Save-Cfg; $script:vistos = @{}; $script:ultHora = ''; Log ('cambio de asesor · ' + $r.slug); Actualizar $true } })
-[void]$menu.Items.Add('Salir', $null, { $ni.Visible = $false; $win.Close() })
+[void]$menu.Items.Add('Salir', $null, { $script:salir = $true; Log 'salir (pedido del asesor)'; $ni.Visible = $false; $win.Close() })
 $ni.ContextMenuStrip = $menu
 $ni.add_DoubleClick({ $win.Show(); Mostrar })
 
@@ -741,7 +741,8 @@ function Limpiar-Avisos($lista) {
   } catch { Log ('limpiar avisos: ' + $_.Exception.Message); return ,$lista }
   return ,$out
 }
-function Actualizar($forzar) {
+function Actualizar($forzar) { try { Actualizar0 $forzar } catch { Log ('actualizar: ' + $_.Exception.Message + ' @ ' + $_.InvocationInfo.ScriptLineNumber) } }
+function Actualizar0($forzar) {
   $crudos = Get-Avisos
   if ($crudos.Count -eq 0) { Log 'sin avisos (¿sin internet?)'; return }
   if ($script:AJ.off.Count) { $crudos = @($crudos | Where-Object { $kc0 = $(if ($_.c) { $_.c } else { Get-Caso $_.t $_.e }); $script:AJ.off -notcontains $kc0 }) }
@@ -769,7 +770,8 @@ function Actualizar($forzar) {
   foreach ($p in $pend) { $script:vistos[$hoy + $p.t] = 1 }
   if ($pend.Count -gt 0 -and -not (Silenciado)) {
     $badgeTxt.Text = [string]$pend.Count; $badge.Visibility = 'Visible'
-    $ni.ShowBalloonTip(7000, ('Conti · ' + $CASOS[(Get-Caso $pend[0].t $pend[0].e)][1]), $pend[0].t, [System.Windows.Forms.ToolTipIcon]::Info)
+    $k0 = $(if ($pend[0].c -and $CASOS[$pend[0].c]) { $pend[0].c } else { Get-Caso $pend[0].t $pend[0].e }); $tt0 = 'Conti'; if ($CASOS[$k0]) { $tt0 = 'Conti · ' + $CASOS[$k0][1] }
+    $ni.ShowBalloonTip(7000, $tt0, [string]$pend[0].t, [System.Windows.Forms.ToolTipIcon]::Info)
     for ($j = 0; $j -lt $nuevos.Count; $j++) { if ($nuevos[$j].t -eq $pend[0].t) { $script:i = $j; break } }
     Mostrar
   } elseif ($forzar) { Mostrar }
@@ -796,6 +798,7 @@ function Auto-Actualizar {
     $vbs = Join-Path (Split-Path $PSCommandPath) 'Conti.vbs'
     if (Test-Path $vbs) {
       $ni.Visible = $false
+      $script:salir = $true
       try { $script:mtx.ReleaseMutex() } catch {}
       Start-Process -FilePath (Join-Path $env:WINDIR 'System32\wscript.exe') -ArgumentList ('"' + $vbs + '"')
       $win.Close()
@@ -867,7 +870,7 @@ function Animo-Remoto {
     if ($script:serie.Count -gt 0 -and -not $script:tras) { $serieT.Start() }
   } catch {}
 }
-$rapido.add_Tick({
+$rapido.add_Tick({ try {
   Animo-Remoto
   $hh = (Get-Date).Hour; if ($hh -lt 7 -or $hh -ge 21) { return }
   # base nueva: apenas entra la ventana del corte se avisa (sin esperar la vuelta de 10 min)
@@ -875,7 +878,7 @@ $rapido.add_Tick({
   $al = Get-Alertas; if (-not $al) { return }
   $firma = ((Mis-Alertas $al) | ConvertTo-Json -Compress -Depth 4)
   if ($firma -and $firma -ne $script:ultHora) { $primera = ($script:ultHora -eq ''); $script:ultHora = $firma; if (-not $primera) { Log 'alerta nueva publicada'; Actualizar $false } }
-}); $rapido.Start()
+} catch { Log ('rápido: ' + $_.Exception.Message + ' @ ' + $_.InvocationInfo.ScriptLineNumber) } }); $rapido.Start()
 
 Set-Estado 'feliz' $false; Pegatina 'feliz'
 [void](Pintar-Globo 'info' $false); Poner-Texto 'Hola, soy tu Asistente Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
@@ -904,5 +907,14 @@ if (-not (Test-Path $bienArch)) {
 } else { Actualizar $false }
 Auto-Actualizar
 $app = New-Object System.Windows.Application
-[void]$app.Run($win)
+$app.ShutdownMode = 'OnExplicitShutdown'
+$app.add_DispatcherUnhandledException({ param($o, $ev) try { $ln = ''; try { $ln = ' @ ' + $ev.Exception.ErrorRecord.InvocationInfo.ScriptLineNumber } catch {}; Log ('ERROR ventana (sigue abierto): ' + $ev.Exception.Message + $ln) } catch {}; $ev.Handled = $true })
+$win.add_Closed({ try { $app.Shutdown() } catch {} })
+try { [void]$app.Run($win) } catch { Log ('ERROR Run: ' + $_.Exception.Message) }
 $ni.Dispose()
+if (-not $script:salir) {
+  Log 'se cerró sin «Salir»: vuelvo a abrir'
+  try { $script:mtx.ReleaseMutex() } catch {}
+  $vbs = Join-Path (Split-Path $PSCommandPath) 'Conti.vbs'
+  if (Test-Path $vbs) { Start-Process -FilePath (Join-Path $env:WINDIR 'System32\wscript.exe') -ArgumentList ('"' + $vbs + '"') }
+}
