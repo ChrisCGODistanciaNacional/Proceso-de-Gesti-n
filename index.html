@@ -1551,6 +1551,12 @@
 .c25-rk em{font-style:normal;text-align:center;font-size:13px;color:#8f9ab3}.c25-rk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c25-rk small{font-size:11.5px;color:#aab5d0;white-space:nowrap}.c25-rk small.ok{color:#3ecf8e;font-weight:700}.c25-rk b{text-align:right;font-weight:800;color:#3ecf8e}.c25-rk .cero b{color:#6f7b96}.c25-rk .cero span{color:#aab5d0}.c25-rk .yo{background:rgba(255,201,74,.16);outline:1px solid rgba(255,201,74,.5)}
 .c25-sd{font-style:normal;font-size:9px;font-weight:800;border-radius:6px;padding:1px 5px;margin-left:3px;vertical-align:middle}.c25-sd.HYO{background:#f6d36b;color:#14203a}.c25-sd.MIR{background:#2f6fd6;color:#fff}
 .c25-ft{margin:10px 0 0;font-size:11px;color:#8f9ab3;text-align:center}
+.c28-mes{display:flex;gap:6px;justify-content:center;margin:-2px 0 10px;flex-wrap:wrap}.c28-mes button{border:1px solid rgba(255,255,255,.16);background:none;color:#cfd6ea;border-radius:99px;padding:4px 12px;font:600 12px Lexend,sans-serif;cursor:pointer;text-transform:capitalize}.c28-mes button.on{background:#ffc94a;border-color:#ffc94a;color:#14203a}
+.c28-yo{display:grid;gap:4px;margin-bottom:10px}.c28-yo>div{display:grid;grid-template-columns:minmax(0,1fr) auto 62px;gap:8px;align-items:center;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-size:12.5px;border-left:3px solid #6f7b96}.c28-yo>div.ok{border-color:#3ecf8e}.c28-yo>div.no{border-color:#ef5350}.c28-yo>div.pen{border-color:#ffc94a}.c28-yo>div.dup{border-color:#ef8a3a;opacity:.75}.c28-yo em{font-style:normal;font-size:11.5px;color:#cfd6ea;white-space:nowrap}.c28-yo b{text-align:right;color:#3ecf8e}.c28-yo small{grid-column:1/-1;font-size:11px;color:#ffc94a}
+.c28-vac{text-align:center;font-size:12.5px;color:#aab5d0;margin:0 0 10px}.c28-eq{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:#aab5d0;margin:4px 2px 6px}.c28-eq b{color:#e6eaf5}
+.c25-rk.c28-rk>div{grid-template-columns:24px minmax(0,1fr) 50px 54px 64px}.c28-rk small{text-align:center}.c28-rk small.pe{color:#ffc94a;font-weight:700}.c28-rk b i{font-style:normal;font-size:10.5px;color:#ffc94a;margin-left:3px}.c28-rk>div.h{background:none;font:700 10px "IBM Plex Mono",monospace;letter-spacing:1px;color:#8f9ab3;padding-top:0;padding-bottom:0}.c28-rk>div.h b,.c28-rk>div.h span{color:#8f9ab3;font-weight:700}.c28-ob{font-style:normal;font-size:11px}.c25-ft a{color:#ffc94a}
+@media (max-width:560px){.c25-hero.c28-h{grid-template-columns:1fr 1fr}.c28-h>div{padding:10px 8px}.c28-h>div>b,.c28-h .c26-big{font-size:26px!important}.c28-h small{font-size:9px!important;letter-spacing:.6px!important}.c25-rk.c28-rk>div{grid-template-columns:20px minmax(0,1fr) 40px 46px 58px;gap:5px;padding:6px 8px}}
+
 .c25-ac{border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);margin-bottom:8px}.c25-ac .t{display:flex;align-items:center;gap:9px}.c25-ac .t>span{font-size:22px}.c25-ac .t>div{flex:1;min-width:0}.c25-ac .t b{display:block;font-size:14px}.c25-ac .t small{display:block;font-size:11px;color:#aab5d0}.c25-ac .t strong{font-size:20px;font-weight:800}.c25-ac .t em{font-style:normal;font-weight:800;font-size:15px;border-radius:99px;padding:3px 10px;background:rgba(255,255,255,.08);color:#8f9ab3}.c25-ac .t em.ok{background:#3ecf8e;color:#06221a}.c25-ac p{margin:6px 0 0;font-size:12px;color:#cfd6ea;text-align:right}.c25-ac p b{color:#ffc94a}
 .c25-bar{position:relative;height:22px;margin-top:8px;border-radius:99px;overflow:visible}.c25-bar u{position:absolute;top:0;height:100%;text-decoration:none;display:grid;place-items:center}.c25-bar u i{font-style:normal;font-size:10.5px;font-weight:700}.c25-bar u.z0{background:rgba(255,255,255,.08);border-radius:99px 0 0 99px;color:#8f9ab3}.c25-bar u.z1{background:rgba(62,207,142,.3);color:#bff5dc}.c25-bar u.z2{background:#3ecf8e;border-radius:0 99px 99px 0;color:#06221a}.c25-bar>b{position:absolute;top:-4px;width:4px;height:30px;margin-left:-2px;border-radius:3px;background:#ffc94a;box-shadow:0 0 0 2px #14203a}
 .c25-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;z-index:100000;background:#14203a;color:#fff;border:1px solid rgba(255,201,74,.5);border-radius:99px;padding:10px 18px;font:600 13px Lexend,sans-serif;transition:.25s;pointer-events:none}.c25-toast.on{opacity:1;transform:translate(-50%,0)}
@@ -5189,7 +5195,7 @@ window.CJ={init,ORIG};
     }
     // ---- incentivos adicionales (juego/incentivos.json) ----
     window.CAB_INC = window.CAB_INC || null;
-    async function incJ() { if (window.CAB_INC) return; try { const r = await fetch('juego/incentivos.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_INC = r.ok ? await r.json() : { lista: [] }; window.CAB_INC.lista = [];  /* 14/12 21:05 (Christopher): sin incentivos en dinero por ahora; solo aceleradores 5 y 10 % */ } catch (e) { window.CAB_INC = { lista: [] }; } try { const q = await fetch('juego/pagos.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_PAG = q.ok ? await q.json() : null; } catch (e) { window.CAB_PAG = null; } }
+    async function incJ() { if (window.CAB_INC) return; try { const r = await fetch('juego/incentivos.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_INC = r.ok ? await r.json() : { lista: [] }; window.CAB_INC.lista = [];  /* 14/12 21:05 (Christopher): sin incentivos en dinero por ahora; solo aceleradores 5 y 10 % */ } catch (e) { window.CAB_INC = { lista: [] }; } try { const q = await fetch('juego/pagos.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_PAG = q.ok ? await q.json() : null; } catch (e) { window.CAB_PAG = null; } try { const t = await fetch('juego/turnos.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_TUR = t.ok ? await t.json() : null; } catch (e) { window.CAB_TUR = null; } }
     const incPago = (I, n) => { let t = 0; (I.tramos || []).forEach(x => { if (n >= x[0]) t = x[1]; }); return n * t; };
     function incDias(I) { const out = [], iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), p = I.desde.split('-').map(Number), hoy = new Date(), fin = I.hasta && I.hasta < iso(hoy) ? I.hasta : iso(hoy);
         for (let d = new Date(p[0], p[1] - 1, p[2]); iso(d) <= fin && out.length < 62; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) out.push(iso(d)); return out; }
@@ -5226,6 +5232,34 @@ window.CJ={init,ORIG};
           <p class="c25-ft">${esc(A.fase || '')} · bajo ${A.calidad.tramos[0][0]} % de calidad o ${A.conversion.tramos[0][0]} % de conversión no suma ni resta</p>`;
     }
 
+
+    // v28 (15/12 09:40, Christopher): «Turnos adicionales» dentro de Aceleradores. Registros del Drive de Gerencia (feriados y fines de semana), solo sede DISTANCIA.
+    //   Paso 1 registro · Paso 2 validación de asistencia (1.ª–2.ª semana del mes siguiente) · Paso 3 planilla. juego/turnos.json → reg[{s,n,sd,f,t,d,p,a,m,e,o,dup}]
+    const MESN = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], DSN = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    function turOk() { const T = window.CAB_TUR; return !!(T && T.reg && T.reg.length); }
+    function turMeses() { return [...new Set(window.CAB_TUR.reg.map(r => r.f.slice(0, 7)))].sort().reverse(); }
+    function turMes() { const M = turMeses(); if (!window.TUR_MES || !M.includes(window.TUR_MES)) window.TUR_MES = M[0]; return window.TUR_MES; }
+    const turEst = r => r.dup ? 'dup' : r.a === 'OK' ? 'ok' : r.a === 'NO' ? 'no' : 'pen';
+    const TUREST = { ok: '✅ Validado', no: '❌ Sin asistencia', pen: '⏳ Por validar', dup: '⚠️ Repetido' };
+    function turFilas(mes) {
+        const G = {}; window.CAB_TUR.reg.filter(r => r.f.slice(0, 7) === mes).forEach(r => { const k = r.s || r.n; const g = G[k] || (G[k] = { s: r.s, n: r.n, sd: r.sd, tu: 0, ok: 0, no: 0, pen: 0, pago: 0, esp: 0, obs: 0 }); if (r.dup) { g.obs++; return; } g.tu++; const e = turEst(r); g[e]++; if (e === 'ok') g.pago += r.m; if (e === 'pen') g.esp += r.e; if (r.o) g.obs++; });
+        const nom = g => { const a = ((idx && idx.asesores) || []).find(x => x.s === g.s); return a ? a.n : g.n; };
+        return Object.values(G).map(g => Object.assign(g, { n: nom(g) })).sort((a, b) => (b.pago + b.esp) - (a.pago + a.esp) || b.tu - a.tu || a.n.localeCompare(b.n));
+    }
+    function turBody() {
+        const T = window.CAB_TUR, mes = turMes(), M = turMeses(), L = T.reg.filter(r => r.f.slice(0, 7) === mes), yo = L.filter(r => r.s === slug), F = turFilas(mes), mn = k => MESN[+k.slice(5, 7) - 1];
+        const fdd = k => { const d = new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, +k.slice(8)); return DSN[d.getDay()] + ' ' + k.slice(8) + '/' + k.slice(5, 7); };
+        const sum = (A, e) => A.filter(r => !r.dup && turEst(r) === e).length, pago = yo.filter(r => turEst(r) === 'ok').reduce((a, r) => a + r.m, 0), esp = yo.filter(r => turEst(r) === 'pen').reduce((a, r) => a + r.e, 0);
+        const tot = F.reduce((a, g) => ({ tu: a.tu + g.tu, ok: a.ok + g.ok, pen: a.pen + g.pen, pago: a.pago + g.pago, esp: a.esp + g.esp }), { tu: 0, ok: 0, pen: 0, pago: 0, esp: 0 });
+        const chips = `<div class="c28-mes">${M.slice(0, 4).map(k => `<button type="button" class="${k === mes ? 'on' : ''}" onclick="window.TUR_MES='${k}';cabIncent('tur')">${mn(k)}</button>`).join('')}</div>`;
+        const mio = yo.length ? `<div class="c28-yo">${yo.map(r => `<div class="${turEst(r)}"><span>${fdd(r.f)} · ${r.t === 'T' ? 'Tarde' : 'Mañana'}${r.d === 'F' ? ' · Feriado' : ''}${r.p === 'T' ? ' · Comp. tiempo' : ''}</span><em>${TUREST[turEst(r)]}</em><b>${turEst(r) === 'ok' ? 'S/ ' + r.m : turEst(r) === 'pen' && r.e ? '≈ S/ ' + r.e : '—'}</b>${r.o ? `<small>⚠️ ${esc(r.o)}</small>` : ''}</div>`).join('')}</div>` : `<p class="c28-vac">No tienes turnos registrados en ${mn(mes)}. Si trabajaste uno, avisa a tu supervisor.</p>`;
+        return `${chips}<div class="c25-hero c28-h"><div><small>TUS TURNOS · ${mn(mes).toUpperCase()}</small><b>${yo.filter(r => !r.dup).length}</b><span>✅ ${sum(yo, 'ok')} · ❌ ${sum(yo, 'no')} · ⏳ ${sum(yo, 'pen')}</span></div><div class="c25-hoy"><small>VALIDADO · VA A PLANILLA</small><b class="c26-big">S/ ${pago}</b><span>${esp ? `⏳ por validar ≈ <b>S/ ${esp}</b>` : 'Nada pendiente'}</span></div></div>
+          ${mio}
+          <div class="c28-eq"><b>Equipo Distancia</b><span>${F.length} registrados · ${tot.tu} turnos · S/ ${tot.pago}${tot.esp ? ' + ≈ S/ ' + tot.esp + ' por validar' : ''}</span></div>
+          <div class="c25-rk c28-rk"><div class="h"><em>#</em><span>ASESOR</span><small>TURNOS</small><small>✅/⏳</small><b>S/</b></div>${F.map((g, i) => `<div class="${g.s && g.s === slug ? 'yo' : ''} ${g.pago || g.esp ? '' : 'cero'}"><em>${i + 1}</em><span>${esc(g.n)} ${g.sd ? sedeTag(g.sd) : ''}${g.obs ? ' <i class="c28-ob" title="Revisar observación">⚠️</i>' : ''}</span><small>${g.tu}</small><small class="${g.pen ? 'pe' : 'ok'}">${g.ok} / ${g.pen}</small><b>${g.pago}${g.esp ? `<i>+${g.esp}</i>` : ''}</b></div>`).join('')}</div>
+          <p class="c25-ft">1️⃣ Registro en el Drive de Gerencia · 2️⃣ Validación de asistencia 1.ª–2.ª semana del mes siguiente · 3️⃣ Planilla<br>${T.link ? `<a href="${esc(T.link)}" target="_blank" rel="noopener">Drive de Gerencia</a> · ` : ''}datos ${esc(T.upd || '')}</p>`;
+    }
+
     // v27 (11/12 14:29, Christopher): los concursos viven dentro de «Incentivos adicionales» con un selector; cada uno con sus fechas (juego/incentivos.json → lista).
     //   tipo 'pre_dia' = preinscritos del día · tipo 'pagos_tramo' = pagos de admisión (sin convenio) sumados en las fechas del concurso, pagados según el tramo alcanzado.
     const isoD = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -5248,15 +5282,15 @@ window.CJ={init,ORIG};
     }
     function incDefecto(LI) { const o = { vig: 0, prox: 1, fin: 2 }; return LI.slice().sort((a, b) => o[incEstado(a)] - o[incEstado(b)] || (a.tipo === 'pagos_tramo' ? -1 : 1) - (b.tipo === 'pagos_tramo' ? -1 : 1) || (b.desde > a.desde ? 1 : -1))[0]; }
     window.cabIncent = function (id) {
-        const LI = (window.CAB_INC || {}).lista || []; if (!LI.length && !acelCfg()) return;
-        const tab = (id === 'acel' && acelCfg()) || !LI.length ? 'acel' : 'inc', I = LI.find(x => x.id === id) || incDefecto(LI);
+        const LI = (window.CAB_INC || {}).lista || []; if (!LI.length && !acelCfg() && !turOk()) return;
+        const tab = id === 'tur' && turOk() ? 'tur' : (id === 'acel' && acelCfg()) || !LI.length ? (acelCfg() ? 'acel' : 'tur') : 'inc', I = LI.find(x => x.id === id) || incDefecto(LI);
         let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
         const sel = tab === 'inc' ? `<div class="c27-sel"><label>CONCURSO</label><select onchange="cabIncent(this.value)">${LI.slice().sort((a, b) => b.desde.localeCompare(a.desde)).map(x => `<option value="${esc(x.id)}" ${x.id === I.id ? 'selected' : ''}>${x.ic || '💰'} ${esc(x.n)} · ${fdc(x.desde)}${x.hasta ? ' al ' + fdc(x.hasta) : ' en adelante'} · ${EST[incEstado(x)]}</option>`).join('')}</select></div>
             <div class="c27-vg"><span class="${incEstado(I)}">${EST[incEstado(I)]}</span><b>📅 ${fdc(I.desde)}${I.hasta ? ' al ' + fdc(I.hasta) : ' en adelante'}</b>${I.estado ? `<em>${esc(I.estado)}</em>` : ''}</div>` : '';
         m.innerHTML = `<div class="c5-card c11-card c16-inc c25" role="dialog" aria-label="Incentivos"><button class="c5-x" aria-label="Cerrar">✕</button>
             <header class="c25-top"><span class="c11-ic">🚀</span><h3>Aceleradores</h3><button type="button" class="c25-cam" onclick="cabIncShot('${tab}','${esc(I ? I.id : '')}')" title="Copiar la tabla como imagen para WhatsApp">📷</button></header>
-            <nav class="c25-tabs">${LI.length ? `<button type="button" class="${tab === 'inc' ? 'on' : ''}" onclick="cabIncent('${esc(I.id)}')">💰 Incentivos adicionales</button>` : ''}${acelCfg() ? `<button type="button" class="${tab === 'acel' ? 'on' : ''}" onclick="cabIncent('acel')">🚀 Aceleradores 5 y 10 %</button>` : ''}</nav>
-            ${tab === 'acel' ? acelBody() : sel + `<p class="c25-sub">${esc(I.txt || '')}</p>` + (I.tipo === 'pagos_tramo' ? conBody(I) : incBody(I))}</div>`;
+            <nav class="c25-tabs">${acelCfg() ? `<button type="button" class="${tab === 'acel' ? 'on' : ''}" onclick="cabIncent('acel')">🚀 Aceleradores</button>` : ''}${turOk() ? `<button type="button" class="${tab === 'tur' ? 'on' : ''}" onclick="cabIncent('tur')">🗓️ Turnos adicionales</button>` : ''}${LI.length ? `<button type="button" class="${tab === 'inc' ? 'on' : ''}" onclick="cabIncent('${esc(I.id)}')">💰 Incentivos</button>` : ''}</nav>
+            ${tab === 'tur' ? turBody() : tab === 'acel' ? acelBody() : sel + `<p class="c25-sub">${esc(I.txt || '')}</p>` + (I.tipo === 'pagos_tramo' ? conBody(I) : incBody(I))}</div>`;
         m.hidden = false;
     };
     // ---- 📷 imagen clara en HD para el grupo de WhatsApp ----
@@ -5273,6 +5307,11 @@ window.CJ={init,ORIG};
                 head = ['#', 'ASESOR', 'PAGOS', 'TRAMO', 'INCENTIVO'];
                 rows = conFilas(C).map((f, i) => ({ s: f.sede, c: [f.c.tot && i < 3 ? MED[i] : i + 1, esc(f.n), f.c.n, `<span class="t${f.c.i}">Tramo ${f.c.i + 1}</span>`, `<b class="${f.c.tot ? 'ok' : 'z'}">S/ ${f.c.tot}</b>`] }));
                 regla = C.tramos.map((t, k) => `Tramo ${k + 1}: ${k < C.tramos.length - 1 ? t[0] + ' a ' + (C.tramos[k + 1][0] - 1) : t[0] + ' o más'} pagos → ${k === 0 ? 'sin incentivo' : 'S/ ' + t[1] + ' c/u'}`).join(' · ') + ' · solo pagos de admisión sin convenio';
+            } else if (tab === 'tur') {
+                const mes = turMes(), T = window.CAB_TUR; tit = '🗓️ Turnos adicionales · ' + MESN[+mes.slice(5, 7) - 1]; sub = 'Equipo Distancia · registro en el Drive de Gerencia y validación de asistencia';
+                head = ['#', 'ASESOR', 'TURNOS', '✅ / ⏳', 'S/'];
+                rows = turFilas(mes).map((g, i) => ({ s: g.sd, c: [i + 1, esc(g.n) + (g.obs ? ' ⚠️' : ''), g.tu, `${g.ok} / ${g.pen}`, `<b class="${g.pago || g.esp ? 'ok' : 'z'}">${g.pago}${g.esp ? ' + ≈' + g.esp : ''}</b>`] }));
+                regla = '1️⃣ Registro en el Drive · 2️⃣ Validación de asistencia 1.ª–2.ª semana del mes siguiente · 3️⃣ Planilla · ≈ = monto por validar · datos ' + esc(T.upd || '');
             } else if (tab === 'acel') {
                 tit = '🚀 Aceleradores de 5 y 10 %'; sub = 'Extra sobre la comisión del mes · ' + (A.fase || '');
                 head = ['#', 'ASESOR', 'CALIDAD', 'CONVERSIÓN', 'EXTRA'];
@@ -5292,7 +5331,7 @@ window.CJ={init,ORIG};
             card.remove();
             const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
             try { if (!navigator.clipboard || !window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); toast('📋 Imagen copiada: pégala en el grupo de WhatsApp'); }
-            catch (e) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (tab === 'acel' ? 'Aceleradores' : I && I.tipo === 'pagos_tramo' ? I.n : 'Incentivos') + ' ' + fm(hoy).replace('/', '-') + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast('⬇️ Imagen descargada: envíala al grupo de WhatsApp'); }
+            catch (e) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (tab === 'tur' ? 'Turnos adicionales' : tab === 'acel' ? 'Aceleradores' : I && I.tipo === 'pagos_tramo' ? I.n : 'Incentivos') + ' ' + fm(hoy).replace('/', '-') + '.png'; document.body.appendChild(a); a.click(); a.remove(); toast('⬇️ Imagen descargada: envíala al grupo de WhatsApp'); }
         } catch (e) { toast('No se pudo crear la imagen. Revisa tu conexión e inténtalo otra vez.'); }
         finally { if (btn) { btn.disabled = false; btn.textContent = '📷'; } }
     };
