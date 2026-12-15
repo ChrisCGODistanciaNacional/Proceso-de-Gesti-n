@@ -2,7 +2,7 @@
 "upd": "15/12/2026",
 "fuente": "Drive «Trabajo de feriados y fines de semana 2026» (Gerencia) · solo sede DISTANCIA",
 "link": "https://docs.google.com/spreadsheets/d/1Bp_X2N9ypdsXcwiOgZi0Yit9pF7U-mpu-haj4X0cJG8/edit",
-"nota": "Paso 1 registro en el Drive · Paso 2 validación de asistencia la 1.ª–2.ª semana del mes siguiente · Paso 3 lo validado pasa a planilla. m = monto validado; e = monto esperado si se valida (normal S/ 50, feriado S/ 100 por turno; compensación de tiempo S/ 0).",
+"nota": "Paso 1 registro en el Drive · Paso 2 validación de asistencia la 1.ª–2.ª semana del mes siguiente (columna «Validación de Asistencia») · Paso 3 planilla. a: OK asistió · NO no asistió · vacío por validar.",
 "reg": [
 {
 "s": "ana-maria-padilla-parra",
@@ -12,9 +12,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "NO",
-"m": 0,
-"e": 100
+"a": "NO"
 },
 {
 "s": "",
@@ -24,9 +22,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "jimena-del-rosario-vera-osores",
@@ -36,9 +32,7 @@
 "t": "T",
 "d": "F",
 "p": "E",
-"a": "NO",
-"m": 0,
-"e": 100
+"a": "NO"
 },
 {
 "s": "judith-rocio-vila-ingaroca",
@@ -48,9 +42,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "NO",
-"m": 0,
-"e": 100
+"a": "NO"
 },
 {
 "s": "",
@@ -60,9 +52,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "NO",
-"m": 0,
-"e": 100
+"a": "NO"
 },
 {
 "s": "ana-maria-padilla-parra",
@@ -72,9 +62,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "",
@@ -84,9 +72,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "",
@@ -96,9 +82,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "",
@@ -108,9 +92,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "jimena-del-rosario-vera-osores",
@@ -120,9 +102,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "judith-rocio-vila-ingaroca",
@@ -132,9 +112,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "",
@@ -144,9 +122,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "orlando-jesus-pintado-sandoval",
@@ -156,9 +132,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "ana-maria-padilla-parra",
@@ -168,9 +142,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "betsabeth-alexandra-rojas-palacios",
@@ -180,9 +152,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "",
@@ -192,9 +162,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "patricia-roxana-mercado-zacarias",
@@ -204,9 +172,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "OK",
-"m": 100,
-"e": 100
+"a": "OK"
 },
 {
 "s": "ana-maria-padilla-parra",
@@ -216,10 +182,7 @@
 "t": "T",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100,
-"o": "Confirmar tipo de día: se registró como feriado y el calendario lo marca como día normal"
+"a": ""
 },
 {
 "s": "isai-yulino-mercado-bravo",
@@ -229,10 +192,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100,
-"o": "Confirmar tipo de día: se registró como feriado y el calendario lo marca como día normal"
+"a": ""
 },
 {
 "s": "jimena-del-rosario-vera-osores",
@@ -242,10 +202,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100,
-"o": "Confirmar tipo de día: se registró como feriado y el calendario lo marca como día normal"
+"a": ""
 },
 {
 "s": "jorge-luis-valencia-cardenas",
@@ -255,10 +212,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100,
-"o": "Confirmar tipo de día: se registró como feriado y el calendario lo marca como día normal"
+"a": ""
 },
 {
 "s": "judith-rocio-vila-ingaroca",
@@ -268,10 +222,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100,
-"o": "Confirmar tipo de día: se registró como feriado y el calendario lo marca como día normal"
+"a": ""
 },
 {
 "s": "patricia-roxana-mercado-zacarias",
@@ -281,10 +232,7 @@
 "t": "T",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100,
-"o": "Confirmar tipo de día: se registró como feriado y el calendario lo marca como día normal"
+"a": ""
 },
 {
 "s": "ana-maria-padilla-parra",
@@ -294,9 +242,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "betsabeth-alexandra-rojas-palacios",
@@ -306,9 +252,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "",
@@ -318,9 +262,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "diana-carol-taipe-rojas",
@@ -330,9 +272,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "edward-nelson-gonzales-villaneda",
@@ -342,9 +282,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "",
@@ -354,9 +292,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "",
@@ -366,9 +302,17 @@
 "t": "T",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
+},
+{
+"s": "isai-yulino-mercado-bravo",
+"n": "ISAI YULINO MERCADO BRAVO",
+"sd": "HYO",
+"f": "2026-12-08",
+"t": "M",
+"d": "F",
+"p": "E",
+"a": ""
 },
 {
 "s": "isai-yulino-mercado-bravo",
@@ -379,20 +323,6 @@
 "d": "F",
 "p": "E",
 "a": "",
-"m": 0,
-"e": 100
-},
-{
-"s": "isai-yulino-mercado-bravo",
-"n": "ISAI YULINO MERCADO BRAVO",
-"sd": "HYO",
-"f": "2026-12-08",
-"t": "M",
-"d": "F",
-"p": "E",
-"a": "",
-"m": 0,
-"e": 100,
 "dup": 1,
 "o": "Registro repetido del mismo turno"
 },
@@ -404,9 +334,7 @@
 "t": "T",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "jimena-del-rosario-vera-osores",
@@ -416,9 +344,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "jorge-luis-valencia-cardenas",
@@ -428,9 +354,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "jorge-luis-valencia-cardenas",
@@ -440,9 +364,7 @@
 "t": "T",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "jose-augusto-salles-gamarra",
@@ -452,9 +374,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "judith-rocio-vila-ingaroca",
@@ -464,9 +384,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "karla-ashley-benavides-ponce",
@@ -476,9 +394,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "maria-alejandra-pino-contreras",
@@ -488,9 +404,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "nicol-alisson-romero-espinoza",
@@ -500,9 +414,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "orlando-jesus-pintado-sandoval",
@@ -512,9 +424,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "ana-maria-padilla-parra",
@@ -524,9 +434,17 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
+},
+{
+"s": "",
+"n": "CARRANZA ORTEGA LUIS ALBERTO",
+"sd": "SUP",
+"f": "2026-12-09",
+"t": "M",
+"d": "F",
+"p": "E",
+"a": ""
 },
 {
 "s": "",
@@ -537,20 +455,6 @@
 "d": "F",
 "p": "E",
 "a": "",
-"m": 0,
-"e": 100
-},
-{
-"s": "",
-"n": "CARRANZA ORTEGA LUIS ALBERTO",
-"sd": "SUP",
-"f": "2026-12-09",
-"t": "M",
-"d": "F",
-"p": "E",
-"a": "",
-"m": 0,
-"e": 100,
 "dup": 1,
 "o": "Registro repetido del mismo turno"
 },
@@ -562,9 +466,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "diana-carol-taipe-rojas",
@@ -574,9 +476,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "",
@@ -586,9 +486,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "",
@@ -598,9 +496,7 @@
 "t": "T",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "isai-yulino-mercado-bravo",
@@ -610,9 +506,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "isai-yulino-mercado-bravo",
@@ -622,9 +516,7 @@
 "t": "T",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "jean-carlos-espinoza",
@@ -634,9 +526,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "jorge-luis-valencia-cardenas",
@@ -646,9 +536,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "jorge-luis-valencia-cardenas",
@@ -658,9 +546,7 @@
 "t": "T",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "karla-ashley-benavides-ponce",
@@ -670,9 +556,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "lisette-valeriana-blanco-chuco",
@@ -682,9 +566,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "nicol-alisson-romero-espinoza",
@@ -694,9 +576,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "orlando-jesus-pintado-sandoval",
@@ -706,9 +586,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "patricia-roxana-mercado-zacarias",
@@ -718,9 +596,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 },
 {
 "s": "ruth-alexandra-mauricio-verde",
@@ -730,9 +606,7 @@
 "t": "M",
 "d": "F",
 "p": "E",
-"a": "",
-"m": 0,
-"e": 100
+"a": ""
 }
 ]
 }
