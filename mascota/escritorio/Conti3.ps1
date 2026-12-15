@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.34'
+$VER = '3.35'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -424,7 +424,7 @@ function Poner-Runs($tb, $txt, $col) {
 }
 $TITULOS = @{ chats='Clientes esperando en Chattigo'; to='Se nos pasan tipificaciones'; fdc='Vuelve a la cola'; ritmo='Sube el ritmo de llamadas'; cero='Arranquemos la semana'
   seguimiento='Tus seguimientos de PROG y BIDI'; positivos='¡Buen día de positivos!'; pocospos='No tenemos muchos positivos'; possemana='Buena semana de positivos'; possemanabaja='Semana con pocos positivos'; rachalogro='¡Racha de logro del día!'; avsemana='Avance de tu semana'; tardanza='Cuida tus tardanzas'; bases='Llegaron bases nuevas'; mes='Así van tus postulantes'; topdia='¡Felicitaciones! Lideras el día'; topsemana='¡Felicitaciones! Lideras la semana'
-  primerpre='¡Felicitaciones! Primer PRE del día'; racha='¡Felicitaciones! Estás en racha'; logro='¡Felicitaciones!'; nave='Tu nave está impecable'; naveroja='Tu nave necesita ajustes'
+  primerpre='¡Felicitaciones! Primer preinscrito'; racha='¡Felicitaciones! Estás en racha'; logro='¡Felicitaciones!'; nave='Tu nave está impecable'; naveroja='Tu nave necesita ajustes'
   noche='Buen cierre de día'; info='Para ti'; noticia='Así va el equipo'; semana='Así va tu semana: hay algo por ajustar'; semanaok='Así va tu semana: todo en meta' }
 function Poner-Texto($t, $caso) {
   $x = Partir $t
@@ -582,7 +582,7 @@ function Animar($frase) {
   Set-Estado 'bases' $true; $script:pa = Get-Random -Maximum 4; $bailaT.Stop(); $bailaT.Start()
   $finAnimo.Interval = [TimeSpan]::FromSeconds($(if ($script:etiqueta) { [math]::Min(22, 8 + [int]($msj.Length / 14)) } else { [math]::Min(15, 6 + [int]($msj.Length / 18)) }))
   $finAnimo.Stop(); $finAnimo.Start()
-  if ($conFuegos) { Fuegos 10 }
+  if ($conFuegos) { Fuegos 10 } elseif ((Get-Random -Maximum 100) -lt 55) { $chispaT.Stop(); $chispaT.Start() }   # 3.35: chispas en algunos mensajes de ánimo
 }
 $ULTANIMO = Join-Path $DIR 'ultimo-animo.txt'
 $script:ultAnimo = $null; try { if (Test-Path $ULTANIMO) { $script:ultAnimo = [datetime]::Parse((Get-Content $ULTANIMO -Raw).Trim()) } } catch {}
@@ -639,6 +639,44 @@ function Fuegos($n) {
     $script:fw = $fw; $fw.Show(); $apagaFw.Stop(); $apagaFw.Interval = [TimeSpan]::FromMilliseconds($n * 330 + 2600); $apagaFw.Start()
   } catch { Log ('fuegos: ' + $_.Exception.Message) }
 }
+
+# 3.35 · chispas: fuegos pequeños alrededor del globo de ánimo (~2 s); no bloquea clics
+$script:cw = $null
+$apagaCw = New-Object System.Windows.Threading.DispatcherTimer; $apagaCw.Interval = [TimeSpan]::FromMilliseconds(2600)
+$apagaCw.add_Tick({ $apagaCw.Stop(); try { if ($script:cw) { $script:cw.Content = $null; $script:cw.Close(); $script:cw = $null } } catch {} })
+function Chispas {
+  try {
+    if ($script:cw -or $script:fw) { return }
+    $win.UpdateLayout(); $m = 150
+    $cw = New-Object System.Windows.Window
+    $cw.WindowStyle = 'None'; $cw.AllowsTransparency = $true; $cw.Background = [System.Windows.Media.Brushes]::Transparent
+    $cw.Topmost = $true; $cw.ShowInTaskbar = $false; $cw.ShowActivated = $false; $cw.IsHitTestVisible = $false; $cw.Focusable = $false
+    $cw.Left = $win.Left - $m; $cw.Top = $win.Top - $m; $cw.Width = $win.ActualWidth + 2 * $m; $cw.Height = $win.ActualHeight + 2 * $m
+    $cv = New-Object System.Windows.Controls.Canvas; $cv.IsHitTestVisible = $false; $cw.Content = $cv
+    $rnd = New-Object System.Random; $cols = '#FFC21A','#FF5A5F','#A46BFF','#27B4E8','#3CCB6B','#FF8A00'
+    $LP = [System.Windows.Controls.Canvas]::LeftProperty; $TP = [System.Windows.Controls.Canvas]::TopProperty; $OP = [System.Windows.UIElement]::OpacityProperty
+    $W = $win.ActualWidth; $H = $win.ActualHeight
+    $pts = @(@(($m + 10), ($m + 10)), @(($m + $W - 10), ($m + 6)), @(($m + $W * 0.5), ($m - 20)), @(($m - 15), ($m + $H * 0.5)))
+    for ($b = 0; $b -lt $pts.Count; $b++) {
+      $cx = [double]$pts[$b][0]; $cy = [double]$pts[$b][1]; $t0 = [TimeSpan]::FromMilliseconds($b * 260); $br = $bc.ConvertFromString($cols[($b + $rnd.Next(6)) % 6])
+      for ($k = 0; $k -lt 14; $k++) {
+        $ang = 2 * [math]::PI * $k / 14; $dist = 28 + 46 * $rnd.NextDouble(); $sz = 4 + 4 * $rnd.NextDouble()
+        $el = New-Object System.Windows.Shapes.Ellipse; $el.Width = $sz; $el.Height = $sz; $el.Fill = $br; $el.Opacity = 0
+        [System.Windows.Controls.Canvas]::SetLeft($el, $cx); [System.Windows.Controls.Canvas]::SetTop($el, $cy); [void]$cv.Children.Add($el)
+        $dur = [System.Windows.Duration][TimeSpan]::FromMilliseconds(900 + 400 * $rnd.NextDouble())
+        $ax = New-Object System.Windows.Media.Animation.DoubleAnimation($cx, [double]($cx + [math]::Cos($ang) * $dist), $dur)
+        $ay = New-Object System.Windows.Media.Animation.DoubleAnimation($cy, [double]($cy + [math]::Sin($ang) * $dist + 18), $dur)
+        $ao = New-Object System.Windows.Media.Animation.DoubleAnimation([double]1, [double]0, $dur)
+        $ease = New-Object System.Windows.Media.Animation.QuadraticEase; $ax.EasingFunction = $ease; $ay.EasingFunction = $ease
+        $ax.BeginTime = $t0; $ay.BeginTime = $t0; $ao.BeginTime = $t0
+        $el.BeginAnimation($LP, $ax); $el.BeginAnimation($TP, $ay); $el.BeginAnimation($OP, $ao)
+      }
+    }
+    $script:cw = $cw; $cw.Show(); $apagaCw.Stop(); $apagaCw.Start()
+  } catch { Log ('chispas: ' + $_.Exception.Message) }
+}
+$chispaT = New-Object System.Windows.Threading.DispatcherTimer; $chispaT.Interval = [TimeSpan]::FromMilliseconds(450)
+$chispaT.add_Tick({ $chispaT.Stop(); if ($script:animo) { Chispas } })
 
 # Mantener fija la esquina inferior derecha aunque el globo cambie el tamaño
 function Anclar {
