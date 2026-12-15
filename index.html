@@ -3103,6 +3103,7 @@ window.CJ={init,ORIG};
             opts = opts || {};
             if (VIEWS.indexOf(name) === -1 || name === 'lineamientos') name = VIEW_INICIAL;  // 26/11: Lineamientos oculto
             if (name === 'ficha') name = 'cabina';  // 14/12 (Christopher): la ficha antigua quedó como respaldo; todo enlace a #ficha abre «🚀 Ficha»
+            if (location.hash === '#ficha') { try { history.replaceState(null, '', location.pathname + location.search + '#cabina'); } catch (e) {} }  // 14/12 20:55: la URL queda en #cabina, así al recargar o «Actualizar» ya no vuelve a #ficha
             document.querySelectorAll('.view').forEach(function (s) { s.hidden = s.dataset.view !== name; });
             const fp = document.getElementById('fichaPage');
             if (fp) fp.hidden = name !== 'ficha';
@@ -3688,7 +3689,7 @@ window.CJ={init,ORIG};
         function actualizarAhora() {
             if (versionRemotaNueva) {
                 try { sessionStorage.setItem('mapa_auto_update', '1'); } catch (e) {}
-                location.replace(urlSinCache() + location.hash);
+                location.replace(urlSinCache() + (location.hash === '#ficha' ? '#cabina' : location.hash));
             } else {
                 applyUpdate();
             }
@@ -3928,7 +3929,7 @@ window.CJ={init,ORIG};
             cerrarAvisoFicha();
             fichaRenderIndice();
             if (fichaSlug) { const sel = fichaEl('fichaSel'); if (sel) sel.value = fichaSlug; fichaMostrar(fichaSlug); }
-            if (ir) showView('ficha');
+            if (ir) showView('cabina');  // 14/12 20:55: «Ver mi ficha al día» abre la 🚀 Ficha (cabina)
         }
         function mostrarAvisoFicha(j) {
             if (document.getElementById('fichaModal')) return;
