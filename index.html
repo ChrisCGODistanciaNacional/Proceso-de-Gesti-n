@@ -5243,7 +5243,11 @@ window.CJ={init,ORIG};
     const TUREST = { ok: '✅ Validado', no: '❌ Sin asistencia', pen: '⏳ Por validar', dup: '⚠️ Repetido' };
     function turFilas(mes) {
         const G = {}; window.CAB_TUR.reg.filter(r => r.f.slice(0, 7) === mes).forEach(r => { const k = r.s || r.n; const g = G[k] || (G[k] = { s: r.s, n: r.n, sd: r.sd, tu: 0, ok: 0, no: 0, pen: 0, obs: 0 }); if (r.dup) { g.obs++; return; } g.tu++; g[turEst(r)]++; if (r.o) g.obs++; });
-        const nom = g => { const a = ((idx && idx.asesores) || []).find(x => x.s === g.s); return a ? a.n : g.n; };
+        /* 15/12 11:55 (Christopher): nombre corto + sede, igual que Aceleradores (antes salía el nombre completo cortado) */
+        const NOMS = new Set(((idx && idx.asesores) || []).map(x => String(x.d || '').toUpperCase()).concat(['CHRISTOPHER', 'LUIS', 'EDUARDO', 'ANYHELA', 'ROSA', 'LUCERO', 'JULIANA', 'RAUL', 'AARON', 'KARLA', 'MARUZZELLA', 'DANIEL', 'JOSE', 'GABRIELA', 'DIEGO', 'ERIKA', 'EDGARD', 'ROCIO', 'JORGE']));
+        const tc = w => w ? w.charAt(0) + w.slice(1).toLowerCase() : '';
+        const nz = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().split(/\s+/).filter(Boolean); const porTok = g => { const t = new Set(nz(g.n)); let best = null, bs = 1; ((idx && idx.asesores) || []).forEach(x => { const c = nz(x.n).filter(w => t.has(w)).length; if (c > bs) { bs = c; best = x; } }); return best; };
+        const nom = g => { const a = ((idx && idx.asesores) || []).find(x => x.s === g.s) || porTok(g); if (a) { if (!g.sd && a.sede) g.sd = a.sede; return a.d || a.n; } const t = String(g.n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().split(/\s+/).filter(Boolean); const k = t.find(w => NOMS.has(w)); return tc(k || t[0] || g.n); };
         return Object.values(G).map(g => Object.assign(g, { n: nom(g) })).sort((a, b) => b.tu - a.tu || b.pen - a.pen || a.n.localeCompare(b.n));
     }
     function turBody() {
