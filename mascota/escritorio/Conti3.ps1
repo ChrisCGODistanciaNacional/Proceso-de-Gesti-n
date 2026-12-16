@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.36'
+$VER = '3.37'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -584,8 +584,8 @@ function Animar($frase) {
   $finAnimo.Stop(); $finAnimo.Start()
   if ($conFuegos) { Fuegos 10 } elseif ((Get-Random -Maximum 100) -lt 55) { $chispaT.Stop(); $chispaT.Start() }   # 3.35: chispas en algunos mensajes de ánimo
 }
-$ULTANIMO = Join-Path $DIR 'ultimo-animo.txt'
-$script:ultAnimo = $null; try { if (Test-Path $ULTANIMO) { $script:ultAnimo = [datetime]::Parse((Get-Content $ULTANIMO -Raw).Trim()) } } catch {}
+$ARCHANIMO = Join-Path $DIR 'ultimo-animo.txt'
+$script:ultAnimo = $null; try { if (Test-Path $ARCHANIMO) { $script:ultAnimo = [datetime]::Parse((Get-Content $ARCHANIMO -Raw).Trim()) } } catch {}
 $script:esperaAnimo = 8   # primera vez: el primer ánimo llega a los ~10 min
 $script:tickAj = 0; $script:arranque = Get-Date; Cargar-Ajustes
 $cadaAnimo = New-Object System.Windows.Threading.DispatcherTimer; $cadaAnimo.Interval = [TimeSpan]::FromMinutes(1)
@@ -596,7 +596,7 @@ $cadaAnimo.add_Tick({
   if ($script:ultAnimo -and ((Get-Date) - $script:ultAnimo).TotalMinutes -lt $script:esperaAnimo) { return }
   if (-not $script:ultAnimo -and ((Get-Date) - $script:arranque).TotalMinutes -lt 5) { return }
   $script:esperaAnimo = Get-Random -Minimum ([int][math]::Max(3, $cada * 0.5)) -Maximum ([int]($cada * 1.35) + 1)   # con 15: entre 7 y 20 min
-  $script:ultAnimo = Get-Date; try { Set-Content -Path $ULTANIMO -Value ($script:ultAnimo.ToString('s')) -Encoding ASCII } catch {}
+  $script:ultAnimo = Get-Date; try { Set-Content -Path $ARCHANIMO -Value ($script:ultAnimo.ToString('s')) -Encoding ASCII } catch {}
   Log 'ánimo automático'; Animar
 }); $cadaAnimo.Start()
 
@@ -806,10 +806,11 @@ function Actualizar0($forzar) {
   foreach ($q in @($nuevos)) { if ($script:dif[[string]$q.t] -and -not $ya[[string]$q.t]) { $pend += ,$q; $ya[[string]$q.t] = 1 } }
   $difN = @{}
   $pend = @($pend | Where-Object {
-    $kc = $(if ($_.c -and $CASOS[$_.c]) { $_.c } else { Get-Caso $_.t $_.e }); $cool = $COOL[$kc]; if ($null -eq $cool) { $cool = 240 }
-    $desde = $DESDE[$kc]; if ($desde -and $hd -lt $desde) { $difN[[string]$_.t] = 1; return $false }
+    # 16/12 v3.37: nombres propios ($minCool, $horaDesde): en PowerShell $cool = $COOL y $desde = $DESDE (no distingue mayúsculas) y pisaban las tablas
+    $kc = $(if ($_.c -and $CASOS[$_.c]) { $_.c } else { Get-Caso $_.t $_.e }); $minCool = $COOL[$kc]; if ($null -eq $minCool) { $minCool = 240 }
+    $horaDesde = $DESDE[$kc]; if ($horaDesde -and $hd -lt $horaDesde) { $difN[[string]$_.t] = 1; return $false }
     if ($usados[$kc]) { return $false }
-    if ($cad.ContainsKey($kc) -and ($ahoraC - $cad[$kc]).TotalMinutes -lt $cool) { return $false }
+    if ($cad.ContainsKey($kc) -and ($ahoraC - $cad[$kc]).TotalMinutes -lt $minCool) { return $false }
     $usados[$kc] = 1; $cad[$kc] = $ahoraC; return $true })
   $script:dif = $difN
   try { Set-Content -Path $CADF -Value @($cad.Keys | ForEach-Object { $_ + '|' + $cad[$_].ToString('s') }) -Encoding UTF8 } catch {}
