@@ -1,6 +1,32 @@
 {
- "nota": "Incentivos adicionales y concursos. Cada uno con id, tipo (pre_dia | pagos_tramo), desde, hasta y sus tramos; la ficha los muestra en un selector. pagos_tramo suma juego/pagos.json (pagos de admisión por día) dentro de sus fechas.",
+ "nota": "Incentivos adicionales. tipo pre_dia = preinscritos del día (juego/predia.json); pagos_tramo = pagos de admisión (juego/pagos.json). La ficha muestra en la pestaña 💰 Incentivos solo los pre_dia.",
  "lista": [
+  {
+   "id": "pre-dia-1612",
+   "tipo": "pre_dia",
+   "ic": "📝",
+   "n": "Incentivo diario por preinscritos",
+   "sub": "Cada día que llegas a 3 preinscritos, cobras por cada uno",
+   "desde": "2026-12-16",
+   "hasta": "",
+   "estado": "",
+   "txt": "Cuentan tus preinscritos del día (Usuario de Preinscripción y fecha de registro APEC del CRM).",
+   "tramos": [
+    [
+     3,
+     10
+    ],
+    [
+     4,
+     15
+    ],
+    [
+     5,
+     20
+    ]
+   ],
+   "regla": "Fuente: CRM · Usuario de Preinscripción y fecha APEC"
+  },
   {
    "id": "cgo-1113",
    "tipo": "pagos_tramo",
