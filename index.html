@@ -3680,6 +3680,65 @@ window.CJ={init,ORIG};
         document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { revisarVersionPublicada(); fichaRevisar(); } });
 
         // ======================================================================
+        // AUTO-REFRESCO v1 (16/12/2026, Christopher): la página se pone al día sola, sin F5.
+        // Cada 3 min (y al volver a la pestaña) lee fichas/index.json; si hay un corte nuevo o una
+        // versión nueva publicada, recarga en silencio cuando nadie está escribiendo ni editando,
+        // conservando la sección (#hash) y la posición. Luego muestra un aviso corto «Datos al día».
+        // ======================================================================
+        (function () {
+            if (!/^https?:$/.test(location.protocol)) return;
+            const K = 'cgo_autoref', SCK = 'cgo_autoref_scroll';
+            let base = null, pendiente = false, ultimoToque = Date.now();
+            ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach(ev => document.addEventListener(ev, () => { ultimoToque = Date.now(); }, { passive: true, capture: true }));
+            function seguro() {
+                if (isEditing) return false;
+                const a = document.activeElement;
+                if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return false;
+                if (document.querySelector('.vm-overlay:not(#versionModal):not(#fichaModal)')) return false;
+                return Date.now() - ultimoToque > 20000 || document.visibilityState !== 'visible';
+            }
+            function recargar(ver) {
+                try { sessionStorage.setItem(SCK, JSON.stringify({ y: scrollY, h: location.hash, v: ver || '' })); if (versionRemotaNueva) sessionStorage.setItem('mapa_auto_update', '1'); } catch (e) {}
+                location.replace(urlSinCache() + location.hash);
+            }
+            async function revisar() {
+                if (document.visibilityState !== 'visible' && !pendiente) { /* revisa igual: la pestaña puede estar en una TV o 2.ª pantalla */ }
+                try {
+                    const r = await fetch('fichas/index.json?v=' + Date.now(), { cache: 'no-store' });
+                    if (!r.ok) return;
+                    const j = await r.json(); const v = String(j.version || '') + '|' + String(j.css || '');
+                    if (base === null) { base = v; return; }
+                    if (v !== base) pendiente = j.version || true;
+                } catch (e) {}
+                if (versionRemotaNueva) pendiente = pendiente || true;
+                if (pendiente && seguro()) recargar(typeof pendiente === 'string' ? pendiente : '');
+            }
+            // Si hay algo nuevo, no frenar con la ventana de aviso: recargar solo cuando sea seguro.
+            const _mav = mostrarAvisoVersion, _maf = mostrarAvisoFicha;
+            mostrarAvisoVersion = function () { pendiente = pendiente || true; if (seguro()) recargar(''); else _mav.apply(this, arguments); };
+            mostrarAvisoFicha = function (j) { pendiente = (j && j.version) || true; if (seguro()) recargar(j && j.version); else _maf.apply(this, arguments); };
+            // Volver a la misma posición y avisar.
+            try {
+                const g = JSON.parse(sessionStorage.getItem(SCK) || 'null');
+                if (g) {
+                    sessionStorage.removeItem(SCK);
+                    window.addEventListener('load', () => setTimeout(() => {
+                        try { scrollTo(0, g.y || 0); } catch (e) {}
+                        const t = document.createElement('div');
+                        t.textContent = '🔄 Datos al día' + (g.v ? ' · ' + String(g.v).replace('T', ' ').slice(0, 16) : '');
+                        t.style.cssText = 'position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:8px 16px;border-radius:999px;font:600 13px Inter,Segoe UI,Arial,sans-serif;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:.95';
+                        document.body.appendChild(t); setTimeout(() => t.remove(), 4000);
+                    }, 600));
+                }
+            } catch (e) {}
+            window.__AUTOREF = () => ({ base, pendiente, seguro: seguro(), idle: Math.round((Date.now() - ultimoToque) / 1000) });
+            setTimeout(revisar, 4000);
+            setInterval(revisar, 3 * 60 * 1000);
+            setInterval(() => { if (pendiente && seguro()) recargar(typeof pendiente === 'string' ? pendiente : ''); }, 30000);
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revisar(); });
+        })();
+
+        // ======================================================================
         // FICHA DE EVALUACIÓN
         // Cada ficha se publica en fichas/<asesor>.html con el mismo HTML y CSS del tablero del
         // supervisor (lo genera sync/build_fichas.py a partir del último corte). fichas/index.json
