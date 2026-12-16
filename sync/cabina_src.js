@@ -75,7 +75,9 @@
         // semana vs pasada
         D.sem = []; d.querySelectorAll('.v3tvt').forEach(t => { const n = txt(t.querySelector('.v3tvh b')); const bs = t.querySelectorAll('.v3tvg small, .v3tvg > b'); D.sem.push({ n, ant: num(txt(bs[0])), act: num(txt(bs[1])), est: txt(t.querySelector('.v3tvh span')) }); });
         // tiempo de mercado
-        const ttm = all.match(/Time to market[^0-9]*?(\d+)\s*d\s*[^·]*·?[^0-9]*Meta\s*(\d+)\s*d/i); D.ttm = ttm ? [+ttm[1], +ttm[2]] : null;
+        D.ttm = null; /* 16/12: leer del bloque .fq (decimales y «+N d sobre la meta») */
+        { const fq = Array.from(d.querySelectorAll('.fq')).find(q => /time to market/i.test(txt(q.querySelector('.fqn b'))));
+          if (fq) { const v = num(txt(fq.querySelector('.fqv'))), mm = txt(fq.querySelector('.fqr')).match(/Meta\s*([\d.,]+)/i), m = mm ? num(mm[1]) : null; if (v != null && m != null) D.ttm = [v, m]; } }
         // en qué uso mi tiempo (texto del svg)
         D.tiempo = [];
         const sv = Array.from(d.querySelectorAll('svg')).find(s => /Leads recientes/.test(s.textContent));

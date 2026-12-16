@@ -4101,7 +4101,12 @@ window.CJ={init,ORIG};
         // semana vs pasada
         D.sem = []; d.querySelectorAll('.v3tvt').forEach(t => { const n = txt(t.querySelector('.v3tvh b')); const bs = t.querySelectorAll('.v3tvg small, .v3tvg > b'); D.sem.push({ n, ant: num(txt(bs[0])), act: num(txt(bs[1])), est: txt(t.querySelector('.v3tvh span')) }); });
         // tiempo de mercado
-        const ttm = all.match(/Time to market[^0-9]*?(\d+)\s*d\s*[^·]*·?[^0-9]*Meta\s*(\d+)\s*d/i); D.ttm = ttm ? [+ttm[1], +ttm[2]] : null;
+        // 16/12 (Christopher): se lee del bloque «Time to market» (.fq). Antes una expresión sobre el texto fallaba con decimales
+        // («4,5 d», Ruth: no salía) y con «+9 d sobre la meta» tomaba el exceso en lugar de la mediana (Jimena salía 9 d en vez de 12 d).
+        D.ttm = null;
+        { const fq = Array.from(d.querySelectorAll('.fq')).find(q => /time to market/i.test(txt(q.querySelector('.fqn b'))));
+          if (fq) { const v = num(txt(fq.querySelector('.fqv'))), mm = txt(fq.querySelector('.fqr')).match(/Meta\s*([\d.,]+)/i), m = mm ? num(mm[1]) : null; if (v != null && m != null) D.ttm = [v, m]; }
+          if (!D.ttm) { const t2 = all.match(/Time to market.*?(\d+(?:[.,]\d+)?)\s*d\s*Meta\s*(\d+(?:[.,]\d+)?)\s*d/i); if (t2) D.ttm = [num(t2[1]), num(t2[2])]; } }
         // en qué uso mi tiempo (texto del svg)
         D.tiempo = [];
         const sv = Array.from(d.querySelectorAll('svg')).find(s => /Leads recientes/.test(s.textContent));
@@ -4149,7 +4154,7 @@ window.CJ={init,ORIG};
         F.A.forEach(x => L.push({ fr: 'Atención', n: x.n, v: x.v == null ? '—' : x.v + '%', m: '85%', e: x.e }));
         F.S.forEach(x => L.push({ fr: 'Seguimiento', n: x.n, v: x.v, m: x.m, e: x.e }));
         F.C.forEach(x => L.push({ fr: 'Seguimiento', n: x.n, v: x.v + '%', m: x.m + '%', e: x.e }));
-        if (F.ttm) L.push({ fr: 'Seguimiento', n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e });
+        if (F.ttm) L.push({ fr: 'Seguimiento', n: 'Time to market', v: String(F.ttm.v).replace('.', ',') + ' d', m: String(F.ttm.m).replace('.', ',') + ' d', e: F.ttm.e });
         return L.sort((a, b) => ORD[a.e] - ORD[b.e]);
     }
     // horizonte artificial: cabeceo = promedio vs meta 85 · alabeo = cierre/solución vs confianza/indagación
@@ -4286,7 +4291,7 @@ window.CJ={init,ORIG};
               <div class="ca-fuel n"><span>🔋 POSTULANTES</span><div><i style="width:${D.meta ? Math.min(100, J.embPos / (D.meta * 2) * 100) : 0}%"></i></div><b>${J.embPos} / ${D.meta ? D.meta * 2 : '—'}</b></div></div>
             <div class="ca-r"><h5>🔧 MOTOR · calidad</h5>${F.A.map(a => `<div class="ca-eng ${a.e}"><span>${esc(a.n)}</span><div><i style="width:${a.v || 0}%"></i><u style="left:85%"></u></div><b>${a.v == null ? '—' : a.v + '%'}</b></div>`).join('')}
               <button class="cb2-tbtn" onclick="var t=document.getElementById('cabTree');if(t){t.hidden=!t.hidden;if(!t.hidden)t.scrollIntoView({behavior:'smooth'})}">🧰 Mejoras del auto (técnicas) <b>${mio} de ${tot}</b></button></div></div>
-          <div class="ca-pits"><h5>🏁 BOXES · seguimiento</h5><div>${[...F.S, ...F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e })), ...(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e }] : [])].map(x => `<div class="ca-pit ${x.e}"><b>${esc(x.v)}</b><span>${esc(x.n)}</span><small>meta ${esc(x.m)}</small></div>`).join('')}</div>
+          <div class="ca-pits"><h5>🏁 BOXES · seguimiento</h5><div>${[...F.S, ...F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e })), ...(F.ttm ? [{ n: 'Time to market', v: String(F.ttm.v).replace('.', ',') + ' d', m: String(F.ttm.m).replace('.', ',') + ' d', e: F.ttm.e }] : [])].map(x => `<div class="ca-pit ${x.e}"><b>${esc(x.v)}</b><span>${esc(x.n)}</span><small>meta ${esc(x.m)}</small></div>`).join('')}</div>
             ${D.sem.length ? `<div class="ca-lap">${D.sem.map(s => `<span>${esc(s.n)}: <b class="${(s.act || 0) >= (s.ant || 0) ? 'ok' : 'bad'}">${s.act}</b> vs ${s.ant} la vuelta pasada</span>`).join('')}</div>` : ''}</div>
         </div>${arbol(D, F.A, T)}`;
     }
@@ -4306,7 +4311,7 @@ window.CJ={init,ORIG};
                 <div class="xp"><span>✨ Experiencia</span><div><i style="width:${xpIn / 5}%"></i></div><b>${xpIn}/500</b></div></div></div>
             <div class="cr-gold"><span>🪙</span><b>${J.xp.toLocaleString('es-PE')}</b><small>XP del mes</small><span>🏆</span><b>${esc(D.rank || '—')}</b><small>${esc(D.rankDe || '')}</small></div></div>
           <div class="cr-grid">
-            <div class="cr-box"><h5>📊 Atributos · gestión y seguimiento</h5><div class="cr-sts">${[...F.G, ...F.S].map(x => stat(ics[x.k] || '•', x.n, x)).join('')}${F.punt ? stat('⏰', 'Puntualidad', { v: F.punt.v, m: '100%', e: F.punt.e }) : ''}${F.ttm ? stat('⌛', 'Time to market', { v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e }) : ''}</div></div>
+            <div class="cr-box"><h5>📊 Atributos · gestión y seguimiento</h5><div class="cr-sts">${[...F.G, ...F.S].map(x => stat(ics[x.k] || '•', x.n, x)).join('')}${F.punt ? stat('⏰', 'Puntualidad', { v: F.punt.v, m: '100%', e: F.punt.e }) : ''}${F.ttm ? stat('⌛', 'Time to market', { v: String(F.ttm.v).replace('.', ',') + ' d', m: String(F.ttm.m).replace('.', ',') + ' d', e: F.ttm.e }) : ''}</div></div>
             <div class="cr-box"><h5>📜 Misiones de la semana</h5><ol class="cr-mis">${mis || '<li>Sin misiones en este corte.</li>'}</ol>
               <h5>🗺️ Mundos del embudo</h5><div class="cr-ws">${mundos}</div>
               <h5>🎯 Botín del mes</h5><div class="cr-loot"><div class="g"><span>💰</span><b>${D.mat == null ? '—' : D.mat}<small>/${D.meta || '—'}</small></b><em>matrículas</em></div><div class="b"><span>💎</span><b>${J.embPos}<small>/${D.meta ? D.meta * 2 : '—'}</small></b><em>postulantes</em></div></div></div>
@@ -4332,7 +4337,7 @@ window.CJ={init,ORIG};
             <div class="cn-box"><h5>⚡ REACTOR · calidad</h5><div class="cn-core ${D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad'}"><b>${D.cal == null ? '—' : D.cal + '%'}</b><small>meta 85 %</small></div>
               ${F.A.map(a => `<div class="cn-rod ${a.e}"><span>${esc(a.n)}</span><div><i style="width:${a.v || 0}%"></i></div><b>${a.v == null ? '—' : a.v}</b></div>`).join('')}
               <button class="cb2-tbtn" onclick="var t=document.getElementById('cabTree');if(t){t.hidden=!t.hidden;if(!t.hidden)t.scrollIntoView({behavior:'smooth'})}">🛰️ Módulos de la nave (técnicas) <b>${mio} de ${tot}</b></button></div>
-            <div class="cn-box"><h5>📡 RADAR · seguimiento</h5><div class="cn-rad">${[...F.S, ...F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e })), ...(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e }] : [])].map(x => `<div class="${x.e}"><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>/ ${esc(x.m)}</small></div>`).join('')}</div>
+            <div class="cn-box"><h5>📡 RADAR · seguimiento</h5><div class="cn-rad">${[...F.S, ...F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e })), ...(F.ttm ? [{ n: 'Time to market', v: String(F.ttm.v).replace('.', ',') + ' d', m: String(F.ttm.m).replace('.', ',') + ' d', e: F.ttm.e }] : [])].map(x => `<div class="${x.e}"><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>/ ${esc(x.m)}</small></div>`).join('')}</div>
               ${D.sem.length ? `<h5>🛰️ BITÁCORA · esta semana vs pasada</h5>${D.sem.map(s => `<div class="cn-log"><span>${esc(s.n)}</span><b class="${(s.act || 0) >= (s.ant || 0) ? 'ok' : 'bad'}">${s.act}</b><small>vs ${s.ant}</small></div>`).join('')}` : ''}</div></div>
         </div>${arbol(D, F.A, T)}`;
     }
@@ -4553,7 +4558,7 @@ window.CJ={init,ORIG};
         const bad = AL.filter(a => a.e === 'bad'), top3 = (bad.length ? bad : AL.filter(a => a.e === 'warn')).slice(0, 3);
         const cnt = { ok: 0, warn: 0, bad: 0 }; AL.forEach(a => { if (cnt[a.e] != null) cnt[a.e]++; });
         const hz = horizonte(F.A, D.cal), calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
-        const ttmG = F.ttm ? ins(dial({ s: 96, f: Math.min(1, F.ttm.v / Math.max(1, F.ttm.m * 4)), col: COL[F.ttm.e], big: F.ttm.v + ' d', ticks: 4, sw: 7, fs: 17, marker: 0.25, label: 'Time to market' }) + `<b>Time to market</b><small>meta ${F.ttm.m} d</small>`, 'mini ' + F.ttm.e) : '';
+        const ttmG = F.ttm ? ins(dial({ s: 96, f: Math.min(1, F.ttm.v / Math.max(1, F.ttm.m * 4)), col: COL[F.ttm.e], big: String(F.ttm.v).replace('.', ',') + ' d', ticks: 4, sw: 7, fs: 17, marker: 0.25, label: 'Time to market' }) + `<b>Time to market</b><small>meta ${F.ttm.m} d</small>`, 'mini ' + F.ttm.e) : '';
         const thr = F.C.map(c => `<div class="cb2-thr ${c.e}"><div class="cb2-thrt"><i style="height:${Math.max(3, Math.min(100, c.v))}%"></i><u style="bottom:${Math.min(100, c.m)}%"><em>${c.m}%</em></u></div><b>${c.v}%</b><span>${esc(c.n)}</span></div>`).join('');
         const semMax = Math.max(1, ...D.sem.map(s => Math.max(s.ant || 0, s.act || 0)));
         const sem = D.sem.length ? `<div class="cb2-mfd"><div class="cb2-mfh"><b>ESTA SEMANA vs PASADA</b></div>${D.sem.map(s => { const up = (s.act || 0) >= (s.ant || 0);
@@ -4785,7 +4790,7 @@ window.CJ={init,ORIG};
     function seguimientoLinea(F, J) {
         const it = [];
         F.S.forEach(x => it.push({ n: x.n, v: x.v, m: x.m, e: x.e }));
-        if (F.ttm) it.push({ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e });
+        if (F.ttm) it.push({ n: 'Time to market', v: String(F.ttm.v).replace('.', ',') + ' d', m: String(F.ttm.m).replace('.', ',') + ' d', e: F.ttm.e });
         F.C.forEach(x => it.push({ n: x.n, v: x.v + '%', m: x.m + '%', e: x.e }));
         return `<section class="c3-box c6-seg"><div class="c6-sh">🔁 SEGUIMIENTO <b>${Math.round(tanque(J, 'seg') * 20)}/20</b></div><div class="c6-sl2">${it.map(x => `<div class="${x.e}" data-info="${esc(x.n)}"><i></i><span>${esc(x.n)}</span><b>${esc(String(x.v))}</b><small>/ ${esc(String(x.m))}</small></div>`).join('')}</div></section>`;
     }
@@ -5480,7 +5485,7 @@ window.CJ={init,ORIG};
         const OG = ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios']; // 16/12 (Christopher): orden fijo; Puntualidad pasa a su piloto
         const RG = F.G.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e, f: x.f, o: OG.indexOf(x.n) }));
         const RA = F.A.map(a => ({ n: a.n, v: pc(a.v), m: '85%', e: a.e, f: (a.v || 0) / 85 })); // 11/12: sin «Calidad promedio» (ya está en la barra del frente)
-        const RS = F.S.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e, f: x.f })).concat(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e, f: F.ttm.v ? F.ttm.m / F.ttm.v : 1 }] : [], F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e, f: c.m ? c.v / c.m : 0 })));
+        const RS = F.S.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e, f: x.f })).concat(F.ttm ? [{ n: 'Time to market', v: String(F.ttm.v).replace('.', ',') + ' d', m: String(F.ttm.m).replace('.', ',') + ' d', e: F.ttm.e, f: F.ttm.v ? F.ttm.m / F.ttm.v : 1 }] : [], F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e, f: c.m ? c.v / c.m : 0 })));
         // 11/12 15:20 (Christopher): «Conversión de Pre a Mat» al final de Seguimiento, solo para medir (no cambia la ★). Mat del mes ÷ preinscritos del mes; meta 30 % (donde empieza el acelerador).
         { const pm = (D.emb.find(e => /PREINS/i.test(e.n)) || {}).v || 0; if (pm > 0) { const v = Math.round((D.mat || 0) / pm * 1000) / 10; RS.push({ n: 'Conversión de Pre a Mat', v: v + '%', m: '30%', e: v >= 30 ? 'ok' : v >= 25 ? 'warn' : 'bad', f: v / 30, fin: 1 }); } }
         RS.splice(0, RS.length, ...RS.filter(x => x.n !== 'PRE → POS')); // 16/12: se oculta Pre a Pos
@@ -5600,7 +5605,7 @@ window.CJ={init,ORIG};
         const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
         const tot = T && T.pasos ? T.pasos.reduce((a, p) => a + p.tec.length, 0) : (D.tec ? D.tec[1] : 0);
         const mio = T && T.asesores ? ((T.asesores[nz(D.full)] || T.asesores[nz(D.nombre)] || []).length) : (D.tec ? D.tec[0] : 0);
-        const ttmG = F.ttm ? ins(dial({ s: 112, f: Math.min(1, F.ttm.v / Math.max(1, F.ttm.m * 4)), col: COL[F.ttm.e], big: F.ttm.v + ' d', ticks: 4, sw: 8, fs: 19, marker: 0.25, label: 'Time to market' }) + `<b>Time to market</b><small>meta ${F.ttm.m} d · menos es mejor</small>`, 'mini ' + F.ttm.e) : '';
+        const ttmG = F.ttm ? ins(dial({ s: 112, f: Math.min(1, F.ttm.v / Math.max(1, F.ttm.m * 4)), col: COL[F.ttm.e], big: String(F.ttm.v).replace('.', ',') + ' d', ticks: 4, sw: 8, fs: 19, marker: 0.25, label: 'Time to market' }) + `<b>Time to market</b><small>meta ${F.ttm.m} d · menos es mejor</small>`, 'mini ' + F.ttm.e) : '';
         const thr = F.C.map(c => `<div class="cb2-thr ${c.e}"><div class="cb2-thrt"><i style="height:${Math.max(3, Math.min(100, c.v))}%"></i><u style="bottom:${Math.min(100, c.m)}%"><em>meta ${c.m}%</em></u></div><b>${c.v}%</b><span>${esc(c.n)}</span></div>`).join('');
         const semMax = Math.max(1, ...D.sem.map(s => Math.max(s.ant || 0, s.act || 0)));
         const sem = D.sem.length ? `<div class="cb2-mfd"><div class="cb2-mfh"><b>SEMANA ACTUAL vs PASADA</b><span><i class="a"></i>esta semana <i class="p"></i>pasada</span></div>${D.sem.map(s => {
