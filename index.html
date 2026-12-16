@@ -4070,9 +4070,9 @@ window.CJ={init,ORIG};
         const q = D.q, I = (k, n, extra) => q[k] ? Object.assign({ k, n: n || q[k].n, v: q[k].v, m: q[k].m, f: q[k].f, e: q[k].e }, extra || {}) : null;
         const pasoE = (v, m) => v == null ? 'na' : v >= m ? 'ok' : v >= m - 5 ? 'warn' : 'bad';
         const P = D.pasos;
-        const G = [I('VOL', 'Llamadas por día'), I('RIT', 'Preinscritos diarios'), I('DIS', 'Time out'), I('FDC', 'Fuera de cola'), I('CHT', 'Chats que preinscribe')].filter(Boolean);
+        const G = [I('VOL', 'Llamadas por día'), I('FRE', 'Leads recientes'), I('RIT', 'Preinscritos diarios'), I('DIS', 'Time out'), I('FDC', 'Fuera de cola'), I('CHT', 'Chats que preinscribe')].filter(Boolean);
         const A = D.et.map(e => ({ n: e.n, v: e.v, m: 85, e: e.v == null ? 'na' : e.v >= 85 ? 'ok' : e.v >= 75 ? 'warn' : 'bad' }));
-        const S = [I('PRG', 'Programa'), I('FRE', 'Leads recientes')].filter(Boolean); // 11/12 (Christopher): se quita Cierre de PRE (repite PRE → POS)
+        const S = [I('PRG', 'Programa')].filter(Boolean); // 16/12 (Christopher): «Llamadas a leads nuevos» pasa a Gestión // 11/12 (Christopher): se quita Cierre de PRE (repite PRE → POS)
         // v8 (10/12): fecha de seguimiento (📅SEG): cuántos positivos salen con fecha futura y cuántos seguimientos se cumplen (meta 80 %)
         const sg = ((window.CAB_SEG || {}).a || {})[D._s || slug];
         if (sg && sg.tot) { const pf = Math.round(sg.fecha / sg.tot * 100), due = sg.cum + sg.tar + sg.ven, pc = due ? Math.round((sg.cum + sg.tar) / due * 100) : 0;
@@ -4938,8 +4938,8 @@ window.CJ={init,ORIG};
     }
 
     // v22 (11/12 09:45): nombres claros de los indicadores en toda la pantalla (las claves internas no cambian).
-    const NOMX = { 'Programa': 'Programados por llamada', 'Cerrar': 'Cerrar la venta' };
-    const NOMS = [['PRE → POS', 'Conversión de Pre a Pos'], ['Time to market', 'Días de PRE a matrícula'], ['Leads recientes', 'Llamadas a leads nuevos'], ['Chats que preinscribe', 'Conversión de Chats a Pre'], ['Agenda con fecha', 'Seguimiento con fecha']];
+    const NOMX = { 'Programa': 'Programados por llamada', 'Llamadas por día': 'Llamadas por día promedio', 'Preinscritos diarios': 'Preinscritos diarios promedio', 'Cerrar': 'Cerrar la venta' };
+    const NOMS = [['PRE → POS', 'Conversión de Pre a Pos'], ['Time to market', 'Time to Market'], ['Leads recientes', 'Llamadas a leads nuevos'], ['Chats que preinscribe', 'Conversión de Chats a Pre'], ['Agenda con fecha', 'Seguimiento con fecha']];
     function cabNombres(root) {
         const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const L = [];
         while ((n = w.nextNode())) L.push(n);
@@ -5417,7 +5417,7 @@ window.CJ={init,ORIG};
         const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;
         const pc = v => v == null ? '—' : v + '%';
         const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
-        const OG = ['Fuera de cola', 'Time out', 'Llamadas por día', 'Preinscritos diarios', 'Chats que preinscribe']; // 16/12 (Christopher): orden fijo; Puntualidad pasa a su piloto
+        const OG = ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios', 'Chats que preinscribe']; // 16/12 (Christopher): orden fijo; Puntualidad pasa a su piloto
         const RG = F.G.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e, f: x.f, o: OG.indexOf(x.n) }));
         const RA = F.A.map(a => ({ n: a.n, v: pc(a.v), m: '85%', e: a.e, f: (a.v || 0) / 85 })); // 11/12: sin «Calidad promedio» (ya está en la barra del frente)
         const RS = F.S.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e, f: x.f })).concat(F.ttm ? [{ n: 'Time to market', v: F.ttm.v + ' d', m: F.ttm.m + ' d', e: F.ttm.e, f: F.ttm.v ? F.ttm.m / F.ttm.v : 1 }] : [], F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e, f: c.m ? c.v / c.m : 0 })));
