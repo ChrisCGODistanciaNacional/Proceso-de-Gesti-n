@@ -7,7 +7,7 @@
    "ic": "📝",
    "n": "Incentivo diario por preinscritos",
    "sub": "Cada día que llegas a 3 preinscritos, cobras por cada uno",
-   "desde": "2026-12-16",
+   "desde": "2026-12-15",
    "hasta": "",
    "estado": "",
    "txt": "Cuentan tus preinscritos del día (Usuario de Preinscripción y fecha de registro APEC del CRM).",
@@ -25,7 +25,8 @@
      20
     ]
    ],
-   "regla": "Fuente: CRM · Usuario de Preinscripción y fecha APEC"
+   "regla": "Fuente: CRM · Usuario de Preinscripción y fecha APEC",
+   "nota_prueba": "PRUEBA 15/12: volver a 2026-12-16 el 16/12"
   },
   {
    "id": "cgo-1113",
