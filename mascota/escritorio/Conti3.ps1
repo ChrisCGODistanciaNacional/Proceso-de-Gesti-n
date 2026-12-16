@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.35'
+$VER = '3.36'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 $IMG3 = $GH + 'mascota/v3/png/'
@@ -679,10 +679,19 @@ $chispaT = New-Object System.Windows.Threading.DispatcherTimer; $chispaT.Interva
 $chispaT.add_Tick({ $chispaT.Stop(); if ($script:animo) { Chispas } })
 
 # Mantener fija la esquina inferior derecha aunque el globo cambie el tamaño
+function Dentro-Pantalla($x, $y) {
+  # 16/12 v3.36: ¿ese punto se ve en alguna pantalla? (tras dormir la PC o cambiar de monitor puede quedar fuera)
+  $vl = [System.Windows.SystemParameters]::VirtualScreenLeft; $vt = [System.Windows.SystemParameters]::VirtualScreenTop
+  $vw = [System.Windows.SystemParameters]::VirtualScreenWidth; $vh = [System.Windows.SystemParameters]::VirtualScreenHeight
+  return ($x -ge ($vl + 40) -and $x -le ($vl + $vw + 2) -and $y -ge ($vt + 40) -and $y -le ($vt + $vh + 2))
+}
 function Anclar {
   $win.UpdateLayout()
-  if ($cfg.x -ge 0 -and $cfg.y -ge 0) { $der = [double]$cfg.x; $abj = [double]$cfg.y }
-  else { $wa = [System.Windows.SystemParameters]::WorkArea; $der = $wa.Right - 12; $abj = $wa.Bottom - 6 }
+  if ($cfg.x -ge 0 -and $cfg.y -ge 0 -and (Dentro-Pantalla ([double]$cfg.x) ([double]$cfg.y))) { $der = [double]$cfg.x; $abj = [double]$cfg.y }
+  else {
+    if ($cfg.x -ge 0) { Log ('fuera de pantalla (' + [int]$cfg.x + ',' + [int]$cfg.y + '): vuelvo a la esquina'); $cfg.x = -1; $cfg.y = -1; try { Save-Cfg } catch {} }
+    $wa = [System.Windows.SystemParameters]::WorkArea; $der = $wa.Right - 12; $abj = $wa.Bottom - 6
+  }
   $win.Left = $der - $win.ActualWidth; $win.Top = $abj - $win.ActualHeight
 }
 
@@ -735,7 +744,7 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('Anímame ahora', $null, { $win.Show(); Animar })
 [void]$menu.Items.Add('-')
 [void]$menu.Items.Add('Silenciar 1 hora', $null, { $cfg.silencio = (Get-Date).AddHours(1).ToString('o'); Save-Cfg; Esconder-Globo })
-[void]$menu.Items.Add('Mostrar / ocultar el tigre', $null, { if ($win.IsVisible) { $win.Hide() } else { $win.Show(); Anclar } })
+[void]$menu.Items.Add('Mostrar / ocultar el tigre', $null, { if ($win.IsVisible) { $script:ocultoAsesor = $true; $win.Hide() } else { $script:ocultoAsesor = $false; $win.Show(); Anclar } })
 [void]$menu.Items.Add('Volver a la esquina', $null, { $cfg.x = -1; $cfg.y = -1; Save-Cfg; Anclar })
 [void]$menu.Items.Add('-')
 [void]$menu.Items.Add('Actualizar ahora', $null, { Auto-Actualizar; Actualizar $true })
@@ -743,7 +752,7 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('Cambiar de asesor', $null, { $r = Elegir-Asesor $cfg; if ($r) { $cfg.slug = $r.slug; $cfg.k = $r.k; Save-Cfg; $script:vistos = @{}; $script:ultHora = ''; Log ('cambio de asesor · ' + $r.slug); Actualizar $true } })
 [void]$menu.Items.Add('Salir', $null, { $script:salir = $true; Log 'salir (pedido del asesor)'; $ni.Visible = $false; $win.Close() })
 $ni.ContextMenuStrip = $menu
-$ni.add_DoubleClick({ $win.Show(); Mostrar })
+$ni.add_DoubleClick({ $script:ocultoAsesor = $false; $win.Show(); Mostrar })
 
 $script:vistos = @{}
 function Silenciado { if (-not $cfg.silencio) { return $false }; try { return (Get-Date) -lt [datetime]::Parse($cfg.silencio) } catch { return $false } }
@@ -922,6 +931,18 @@ Set-Estado 'feliz' $false; Pegatina 'feliz'
 [void](Pintar-Globo 'info' $false); Poner-Texto 'Hola, soy tu Asistente Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
 $globo.Visibility = 'Visible'; $globo.Opacity = 1; $zona.Visibility = 'Collapsed'
 $win.Show(); Anclar; $ocultar.Start()
+# 16/12 v3.36 vigía: cada 30 s, si el tigre no se ve (PC que despertó, otro monitor, otra ventana encima) lo vuelve a mostrar y a la esquina
+$script:ocultoAsesor = $false
+$vigia = New-Object System.Windows.Threading.DispatcherTimer; $vigia.Interval = [TimeSpan]::FromSeconds(30)
+$vigia.add_Tick({ try {
+  if ($script:salir -or $script:ocultoAsesor) { return }
+  if (-not $win.IsVisible) { Log 'vigía: el tigre no se veía, lo muestro'; $win.Show(); Anclar }
+  $cx = $win.Left + $win.ActualWidth; $cy = $win.Top + $win.ActualHeight
+  if (-not (Dentro-Pantalla $cx $cy)) { Anclar }
+  if ($win.WindowState -ne 'Normal') { $win.WindowState = 'Normal' }
+  $win.Topmost = $false; $win.Topmost = $true
+} catch { Log ('vigía: ' + $_.Exception.Message) } })
+$vigia.Start()
 # Presentación de Conti la primera vez (o al reinstalar): primero el tigre con sus globos y fuegos; los avisos llegan después
 $bienArch = Join-Path $DIR 'bienvenida.txt'
 if (-not (Test-Path $bienArch)) {
