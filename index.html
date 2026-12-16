@@ -1242,6 +1242,7 @@
 .c4-xpb .gx-tr{margin-top:0}.c4-xpb .gq-tip{margin:4px 0 0;font-size:12px}
 .c4-lz{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.c4-lz>div{position:relative;text-align:center;border-radius:12px;padding:7px 4px;background:rgba(255,255,255,.04);border:1px solid}.c4-lz .ok{border-color:rgba(47,208,143,.5)}.c4-lz .no{border-color:rgba(255,93,108,.6);background:rgba(255,93,108,.08)}
 .c4-lz em{font-style:normal;font-size:17px;display:block}.c4-lz b{font-size:13px;display:block}.c4-lz small{font-size:10px;color:var(--mut)}.c4-lz i{position:absolute;top:4px;right:6px;font-style:normal;font-size:11px;font-weight:700}.c4-lz .ok i{color:#5ff0b0}.c4-lz .no i{color:#ff8a95}
+.op-click{cursor:pointer;position:relative;transition:transform .12s,box-shadow .12s}.op-click:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.25)}.op-click .op-ver{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#8fdcf2;white-space:nowrap}.op-why{margin-top:10px;border-radius:12px;padding:9px 12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.op-why small{display:block;font:700 10.5px "IBM Plex Mono",monospace;letter-spacing:1.3px;color:#8fdcf2;margin-bottom:3px}.op-why p{margin:3px 0;font-size:13px;line-height:1.4;color:#dfe5f3}.op-steps{margin:4px 0 0;padding-left:20px}.op-steps li{font-size:14px;line-height:1.45;margin:4px 0}.op-ideal{margin:10px 0 0;font-size:12.5px;color:#aab5d0}
 .c4-px{display:grid;gap:6px}.c4-px>div{display:flex;gap:10px;align-items:center;border-radius:12px;padding:7px 10px;background:rgba(245,184,61,.08);border-left:4px solid #f5b83d}.c4-px>div.bad{background:rgba(255,93,108,.08);border-color:#ff5d6c}.c4-px em{font-style:normal;font-size:20px}.c4-px b{font-size:13px;display:block}.c4-px b span{color:#ffd23f;font-weight:600;margin-left:4px}.c4-px small{font-size:12px;color:#9fe0ff}
 .c4-at{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;align-items:stretch}.c4-eq{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#0f1428;border-radius:14px;padding:10px 6px;box-shadow:inset 0 0 0 2px #232c48}
 .c4-eq>div{text-align:center}.c4-eqt{position:relative;height:96px;width:24px;margin:0 auto 5px;background:#1b2240;border-radius:7px;overflow:hidden}.c4-eqt i{position:absolute;left:0;right:0;bottom:0;border-radius:7px}.c4-eq .ok i{background:#2fd08f}.c4-eq .warn i{background:#f5b83d}.c4-eq .bad i{background:#ff5d6c}.c4-eq .na i{background:#6b7690}
@@ -4675,8 +4676,37 @@ window.CJ={init,ORIG};
         if (D.nec != null && D.ritmo != null && D.ritmo < D.nec) L.push({ s: 'warn', ic: '📝', n: 'Preinscritos', v: D.ritmo + ' / día', a: 'sube a ' + D.nec + ' por día' });
         const peor = F.A.filter(a => a.v != null).sort((a, b) => a.v - b.v)[0]; if (peor && peor.v < 85) L.push({ s: peor.v < 75 ? 'bad' : 'warn', ic: '🎧', n: peor.n, v: peor.v + '%', a: 'practica esta etapa' });
         L.sort((a, b) => (a.s === 'bad' ? 0 : 1) - (b.s === 'bad' ? 0 : 1));
-        return L.length ? `<div class="c4-px">${L.slice(0, 4).map(x => `<div class="${x.s}"><em>${x.ic}</em><div><b>${esc(x.n)} <span>${esc(x.v)}</span></b><small>➜ ${esc(x.a)}</small></div></div>`).join('')}</div>` : '<p class="c3-okp">✅ Todo en regla. ¡Sigue así!</p>';
+        window.__CAB_OPS = { L: L.slice(0, 4), D };  // 16/12 (Christopher): cada oportunidad se abre en una ventana con el detalle y cómo mejorarla
+        return L.length ? `<div class="c4-px">${L.slice(0, 4).map((x, i) => `<div class="${x.s} c5-click op-click" role="button" tabindex="0" onclick="cabOp(${i})" onkeydown="if(event.key==='Enter')cabOp(${i})"><em>${x.ic}</em><div><b>${esc(x.n)} <span>${esc(x.v)}</span></b><small>➜ ${esc(x.a)}</small></div><i class="op-ver">Ver cómo ›</i></div>`).join('')}</div>` : '<p class="c3-okp">✅ Todo en regla. ¡Sigue así!</p>';
     }
+    // ---- 16/12 (Christopher): ventana de cada OPORTUNIDAD · qué es, por qué importa, 3 pasos tácticos y una frase lista para usar ----
+    const OPK = { 'Llamadas': 'Llamadas por día', 'Time out': 'Time out', 'Fuera de cola': 'Fuera de cola', 'Matrículas': 'MATRÍCULAS', 'Preinscritos': 'PREINSCRITOS' };
+    const OPPASOS = {
+        'Llamadas por día': { p: ['Arranca fuerte: 30 llamadas en tu primera hora y media de turno.', 'Trabaja en bloques de 50 min en cola y 10 min de pausa avisada.', 'Al mediodía revisa tu conteo: deberías ir por la mitad de tu meta.'], g: '«Hola, [nombre], te saluda [tu nombre] de la Universidad Continental. Te llamo por tu interés en [carrera], ¿tienes 2 minutos?»' },
+        'Time out': { p: ['Tipifica apenas cuelgas, en menos de 10 segundos.', 'Si necesitas una pausa, cambia tu estado antes; no dejes la llamada abierta.', 'Al cerrar cada bloque mira tu time out en Genesys y corrige al momento.'], g: '' },
+        'Fuera de cola': { p: ['Usa «Ocupado» y «Reunión» solo con aviso al supervisor.', 'Atiende chats y WhatsApp dentro de la cola o en un bloque fijo de 30 min.', 'Almuerzo exacto de 1 hora y vuelve a la cola apenas regresas.'], g: '' },
+        'MATRÍCULAS': { p: ['Haz la lista de tus postulantes con pago pendiente y llámalos hoy.', 'Usa el gancho vigente (beneficio o beca) con fecha límite clara.', 'Deja agendado en el CRM el día y la hora del pago.'], g: '«Te reservo tu vacante: ¿te parece si hoy dejamos listo el pago para que no pierdas el beneficio?»' },
+        'PREINSCRITOS': { p: ['Empieza por los leads de hoy y de ayer: son los más dispuestos.', 'Cierra la preinscripción en la misma llamada: envía el enlace y quédate en línea.', 'Ponte la meta de 2 preinscritos antes de la mitad del turno.'], g: '«Te envío el enlace ahora mismo y lo llenamos juntos; toma 3 minutos y ya quedas registrado.»' }
+    };
+    window.cabOp = function (i) {
+        const O = window.__CAB_OPS || {}, x = (O.L || [])[i]; if (!x) return;
+        const D = O.D || {}, k = OPK[x.n] || x.n, I = INFO[k] && INFO[k].alias ? INFO[INFO[k].alias] : (INFO[k] || {});
+        const P = OPPASOS[k] || { p: [I.a, 'Escucha 1 llamada tuya evaluada y ubica el momento exacto en que falló esta etapa.', 'Aplícalo en tus próximas 5 llamadas y pide feedback a tu supervisor.'].filter(Boolean), g: I.ej || '' };
+        const pl = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        const fo = (D.foco || []).find(f => pl(f.t).split(/\W+/).some(w => w.length > 4 && pl(x.n + ' ' + k).includes(w)));
+        const corto = t => String(t || '').split(/(?<=\.)\s/)[0];
+        let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
+        const st = x.s === 'bad' ? ['🚨', 'Hoy te frena'] : ['🟡', 'Estás cerca'];
+        m.innerHTML = `<div class="c5-card c11-card ${x.s} op-card" role="dialog" aria-label="${esc(x.n)}"><button class="c5-x" aria-label="Cerrar">✕</button>
+            <header><span class="c11-ic">${x.ic}</span><div><h3>${esc(x.n)}</h3><p>${esc(corto(I.q) || 'Tu oportunidad de esta semana.')}</p></div></header>
+            <div class="c11-st"><em>${st[0]}</em><div><b>${st[1]}</b><small style="display:block;color:#aab5d0">➜ ${esc(x.a)}</small></div><strong>${esc(x.v)}</strong></div>
+            ${I.b || I.m ? `<div class="op-why"><small>💡 POR QUÉ IMPORTA</small>${I.b ? `<p>✅ ${esc(corto(I.b))}</p>` : ''}${I.m ? `<p>⚠️ ${esc(corto(I.m))}</p>` : ''}</div>` : ''}
+            <div class="c11-go"><small>⚡ QUÉ HACER HOY · 3 PASOS</small><ol class="op-steps">${P.p.slice(0, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
+            ${P.g ? `<div class="c16-row"><small>🗣️ DILO ASÍ</small><blockquote>${esc(P.g)}</blockquote></div>` : ''}
+            ${fo && (fo.dato || fo.pasos.length || fo.meta) ? `<div class="c16-row"><small>🎯 DE TU FICHA · ${esc(fo.t)}</small>${fo.dato ? `<span>${esc(fo.dato)}</span>` : ''}${fo.meta ? `<span style="display:block;margin-top:4px">Meta de la semana: <b>${esc(fo.meta)}</b></span>` : ''}${fo.guion ? `<blockquote>${esc(fo.guion)}</blockquote>` : ''}</div>` : ''}
+            ${I.ideal ? `<p class="op-ideal">🏁 <b>Ideal:</b> ${esc(I.ideal)}</p>` : ''}</div>`;
+        m.hidden = false;
+    };
     function atencionBarras(F, D) {
         const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
         return `<div class="c4-at"><div class="c4-eq">${F.A.map(a => `<div class="${a.e}"><div class="c4-eqt"><i style="height:${Math.max(3, Math.min(100, a.v || 0))}%"></i><u></u></div><b>${a.v == null ? '—' : a.v + '%'}</b><small>${esc(a.n)}</small></div>`).join('')}</div>
