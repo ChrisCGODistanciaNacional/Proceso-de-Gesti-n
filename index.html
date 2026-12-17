@@ -1296,6 +1296,9 @@
 .c7-row.ok{border-color:#1f5a3f}.c7-row.ok small{color:#5ff0b0}.c7-row.bad{border-color:#6a2730}.c7-row.bad small{color:#ff6b78}.c7-row.warn{border-color:#5f4b1c}.c7-row.warn small{color:#ffd23f}.c7-row.go{background:#14203a;border-color:#2c4a80}.c7-row.go small{color:#7fb2ff}.c7-row.go b{font-weight:600}
 .c7-card .c5-hist{margin-top:4px}
 /* ---- Cabina v8 (10/12/2026): juego en 3 frentes, una sola vista ---- */
+.c41-sep{grid-column:1/-1;display:flex;align-items:center;gap:12px;margin:26px 4px 2px}.c41-sep::before,.c41-sep::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,201,74,.55),transparent)}.c41-sep span{font:800 15px Lexend,sans-serif;color:#ffc94a;letter-spacing:.4px;white-space:nowrap}.c41-sep small{font-size:12px;color:#8f9ab3;white-space:nowrap}
+.c41-low{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px;border-radius:20px;background:rgba(0,0,0,.28);border:1px dashed rgba(255,201,74,.25)}
+@media (max-width:900px){.c41-low{grid-template-columns:1fr;padding:8px}.c41-sep small{display:none}}
 .gq.c8{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px;--gold:#f0b93e}
 .c8-box{background:rgba(255,255,255,.05);border:1px solid rgba(130,160,255,.18);border-radius:16px;padding:12px 14px;min-width:0;color:#e9edf7;font-family:Lexend,system-ui,sans-serif}
 .c8-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;letter-spacing:1.4px;font-weight:700;color:#cfd6ea;margin:0 0 10px}.c8-h span{font-weight:600;letter-spacing:.2px;color:#93a0c0;font-size:11.5px}
@@ -5593,7 +5596,7 @@ window.CJ={init,ORIG};
         if (!A) todos().then(() => { if (slug && cache[slug]) pintar(cache[slug]); });
         const sk = getSkin(), SK = SKINS.find(x => x[0] === sk);
         const tabs = `<div class="c10-mode"><span>🚀 CARRERA A LA META</span><small>Toca cualquier indicador para ver cómo vas y qué hacer</small></div>`;
-        return `${tabs}<div class="gq c8 sk-${sk}"><section class="c9-strip c19">${hero}${c16Carrera(D, J, A, gg)}</section>${fr}${mfdEl ? mfdEl.outerHTML : ''}${resH}${rk}${c14Informe([['Gestión', RG, '⚙️'], ['Atención', RA, '🎧'], ['Seguimiento', RS, '🔁']], proximo(D, F, J, st))}</div>`;
+        return `${tabs}<div class="gq c8 sk-${sk}"><section class="c9-strip c19">${hero}${c16Carrera(D, J, A, gg)}</section>${fr}${mfdEl ? mfdEl.outerHTML : ''}<div class="c41-sep"><span>🏆 Tu juego del mes</span><small>puntos · ranking · fortalezas</small></div><div class="c41-low">${resH}${rk}${c14Informe([['Gestión', RG, '⚙️'], ['Atención', RA, '🎧'], ['Seguimiento', RS, '🔁']], proximo(D, F, J, st))}</div></div>`;
     }
     // ======== 16/12/2026 (Christopher): Puntualidad como piloto propio (4.ª tarjeta) + calendario del mes · Mi semana baja a la Bitácora ========
     function puntSem(v) { return v == null ? ['na', 'sin dato'] : v >= 95 ? ['verde', 'muy bien'] : v >= 90 ? ['amarillo', 'bien'] : v >= 80 ? ['naranja', 'más o menos'] : ['rojo', 'crítico']; }
