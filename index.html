@@ -1430,6 +1430,16 @@
 .c13-ev svg{display:block;width:100%;height:auto;margin-top:4px}.c13-ev .vl{font:700 12px Lexend,sans-serif;fill:#fff}.c13-ev .fc{font:500 10px Lexend,sans-serif;fill:#93a0c0}.c13-ev .mt{font:700 8.5px "IBM Plex Mono",monospace;fill:#ffc94a;letter-spacing:.6px}.c13-ev .ln{stroke-dasharray:1;stroke-dashoffset:1;animation:c13d 1s ease-out .15s forwards}
 @keyframes c13d{to{stroke-dashoffset:0}}
 .c13-pr{max-width:460px!important}.c13-sec{font:700 10.5px "IBM Plex Mono",monospace;letter-spacing:1.3px;color:#8fdcf2;margin:14px 0 6px}
+.c13-pr.c40{max-width:720px;width:calc(100vw - 24px)}.c40-3{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}.c40-3>.g{grid-column:1/-1}.c40-3>div{border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}.c40-3>.v{border-top:3px solid #a98be6}.c40-3>.r{border-top:3px solid #3ecf8e}.c40-3>.g{border-top:3px solid #5fe0ff}
+.c40-3 h5{margin:0 0 6px;font-size:14px;color:#fff;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.c40-3 h5 em{font-style:normal}.c40-3 h5 small{flex-basis:100%;font-size:10.5px;color:#8f9ab3;font-weight:500}
+.c40-3 p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;padding:5px 0;border-top:1px solid rgba(255,255,255,.07);font-size:12.5px;color:#cfd6ea}.c40-3 p small{display:block;font-size:10px;color:#8f9ab3;line-height:1.3}.c40-3 p b{flex:none;font-size:13.5px;font-weight:800;color:#14203a;background:#ffc94a;border-radius:99px;padding:2px 9px}
+.c40-n{display:block;font-style:normal;font-size:10.5px;color:#aab5d0;margin-top:6px;line-height:1.35}
+.c40-gb>div{position:relative;height:16px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.c40-gb i{display:block;height:100%;background:linear-gradient(90deg,#3aa7d8,#5fe0ff);border-radius:99px}.c40-gb u{position:absolute;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.55)}.c40-gb>b{display:block;text-align:center;font-size:12px;color:#e6eaf5;margin-top:4px}
+.c40-gt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.c40-gt span{border-radius:10px;padding:5px 4px;text-align:center;font-size:11px;color:#aab5d0;background:rgba(95,224,255,.06);border:1px solid rgba(95,224,255,.25)}.c40-gt span b{display:block;font-size:13px;color:#5fe0ff}.c40-gt span.on{background:rgba(95,224,255,.2);border-color:#5fe0ff;color:#fff}
+.c40-gw{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;align-items:center}.c40-gm{margin:6px 0 0;font-size:12px;color:#e6eaf5;text-align:center;line-height:1.35}.c40-gm b{color:#ffc94a}
+.c40-mp>div{display:flex;height:26px;border-radius:99px;overflow:hidden;font-size:11.5px;font-weight:700}.c40-mp i{font-style:normal;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}.c40-mp i.v{background:#a98be6;color:#1c1240}.c40-mp i.r{background:#3ecf8e;color:#06221a}.c40-mp p{margin:5px 0 0;font-size:11px;color:#aab5d0;text-align:center;line-height:1.35}
+.c40 .c13-pl strong small.okm{color:#6ff0b6}
+@media (max-width:640px){.c40-3,.c40-gw{grid-template-columns:1fr}}
 .c13-pl{display:grid;gap:5px}.c13-pl>div{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;border-radius:12px;padding:7px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}.c13-pl>div.ok{border-color:rgba(255,201,74,.6);background:rgba(255,201,74,.1)}
 .c13-pl em{font-style:normal;font-size:22px;text-align:center;filter:grayscale(1);opacity:.6}.c13-pl .ok em{filter:none;opacity:1}.c13-pl b{display:block;font-size:13px}.c13-pl span{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}.c13-pl span i{display:block;height:100%;background:linear-gradient(90deg,#ff7a3d,#ffc94a);border-radius:9px}
 .c13-pl strong{text-align:right;font-size:15px;color:#ffc94a}.c13-pl strong small{display:block;font-size:10.5px;color:#93a0c0;font-weight:500}.c13-pl .ok strong small{color:#6ff0b6}
@@ -4207,10 +4217,15 @@ window.CJ={init,ORIG};
     // XP de temporada (propuesta): se acumula y desbloquea premios.
     const NIV = [['Diamante', 70, 4, '💎', '#7fd8ff'], ['Oro', 60, 3, '🥇', '#ffd23f'], ['Plata', 50, 2, '🥈', '#d7dce8'], ['Bronce', 40, 0, '🥉', '#e09a5a'], ['Aprendiz', 0, 0, '🌱', '#8fd18a']];
     // v23 (11/12 09:50, Christopher): los premios se calculan según la meta del mes. «Puntos de meta» = meta de matrículas × 500 (lo que suma un mes en meta); cada premio pide un % de eso.
-    const PREM0 = [[.4, '🎬', 'Entrada al cine'], [.5, '🎟️', 'Entrada doble al cine'], [.6, '🍿', 'Entrada doble al cine + canchita'], [.8, '🎁', 'Premio sorpresa'], [1, '🏅', 'Medalla en LinkedIn + premio del mes']], PXM = 500, META0 = 22;
-    const premiosDe = meta => { const t = (meta || META0) * PXM; return PREM0.map(q => [Math.round(q[0] * t / 50) * 50, q[1], q[2], q[0]]); };
-    const PREMIOS = premiosDe(META0); // 11/12 (Christopher)
-    const XPW = { mat: 200, pos: 60, pre: 15, req: 100, dia: 20, estd: 10, cierre: 300 }; // v21 (11/12 09:10): estrella encendida +10 por día · estrella que llega encendida al cierre del domingo +300 // // 11/12: estrella 100 (antes 50) + 20 por cada día en verde del mes (constancia) // XP v2 (09/12 01:20): resultados + 50 por requisito cumplido cada semana
+    // v40 (17/12/2026, Christopher): puntos fijos; los premios crecen con la meta del mes. Mes perfecto = 370 × meta (ventas) + rendimiento perfecto (días en verde + estrellas + gremio).
+    const XPW = { mat: 200, pos: 60, pre: 15, req: 100, dia: 40, estd: 0, cierre: 150 };
+    const GB = [150, 75], GCUT = [.75, .5], TURNOS = 26, PXM = 370, META0 = 24; // gremio: barra ≥ 75 % = +150 c/u · ≥ 50 % = +75 c/u
+    const PREM0 = [[.40, .30, '🎬', 'Entrada al cine'], [.55, .45, '🎟️', 'Entrada doble al cine'], [.70, .60, '🍿', 'Entrada doble al cine + canchita'], [.85, .75, '🎁', 'Premio sorpresa'], [1, .90, '🏅', 'Medalla en LinkedIn + premio del mes']];
+    const semMes = () => { const h = new Date(), dm = new Date(h.getFullYear(), h.getMonth() + 1, 0).getDate(); let n = 0; for (let d = 1; d <= dm; d++) if (new Date(h.getFullYear(), h.getMonth(), d).getDay() === 0) n++; return n; };
+    const rendMax = () => XPW.dia * TURNOS + (3 * XPW.cierre + GB[0]) * semMes();
+    const mesPerfecto = meta => (meta || META0) * PXM + rendMax();
+    const premiosDe = meta => { const mt = meta || META0, t = mesPerfecto(mt); return PREM0.map(q => [Math.round(q[0] * t / 50) * 50, q[2], q[3], q[0], Math.ceil(q[1] * mt)]); };
+    const PREMIOS = premiosDe(META0);
     function juego(D, F, mio) {
         const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), dia = Math.max(1, hoy.getDate()), avance = dia / dm;
         const cl = x => Math.max(0, Math.min(1, x || 0));
@@ -4240,7 +4255,7 @@ window.CJ={init,ORIG};
         const RS = [['Matrículas', mat, pMat, XPW.mat, '🎓'], ['Postulantes', embPos, pPos, XPW.pos, '📨'], ['Preinscritos', embPre, pPre, XPW.pre, '📝']].map(r => ({ n: r[0], ic: r[4], c: r[1], pc: r[2], w: r[3], xp: r[1] * r[3], pxp: r[2] * r[3] }));
         // v8 (10/12): los puntos ya no restan. Suman resultados + 50 por estrella de la semana; las reglas van por tarjetas (amarilla → roja).
         const tq = k => { const c = comp.filter(x => x.k === k), mx = c.reduce((a, x) => a + x.max, 0); return mx ? c.reduce((a, x) => a + x.pts, 0) / mx : 0; };
-        const stV = (tq('ges') >= .75 ? '1' : '0') + (cand[3].ok ? '1' : '0') + (tq('seg') >= .75 ? '1' : '0'), stN = stV.split('1').length - 1;
+        const at85 = D.cal != null && D.cal >= 85, stV = (tq('ges') >= .75 ? '1' : '0') + (at85 ? '1' : '0') + (tq('seg') >= .75 ? '1' : '0'), stN = stV.split('1').length - 1;
         // v21: historial diario de estrellas (juego/estrellas.json). Cada día con la estrella encendida suma; la que llega encendida al cierre de la semana (último corte de lunes a domingo) da el bono grande.
         const EV = (() => { const E = ((window.CAB_EST || {}).dias) || {}, sl = D._s || slug, iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), hI = iso(hoy), ym = hI.slice(0, 7), n1 = v => String(v || '').split('1').length - 1;
             const lun = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (hoy.getDay() + 6) % 7), lI = iso(lun); let d = stN, cz = 0; const W = {};
@@ -4259,7 +4274,7 @@ window.CJ={init,ORIG};
         const xp = ganada;
         const prox = premiosDe(D.meta).find(p => p[0] > xp) || null;
         const piloto = [q.VOL && q.VOL.e === 'bad' ? 'llamadas bajo lo esperado' : '', q.DIS && q.DIS.e === 'bad' ? 'time out > 5 %' : '', q.FDC && q.FDC.e === 'bad' ? 'fuera de cola > 20 %' : ''].filter(Boolean);
-        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre, XG, TJ, tarj, stN, stV, diasV, estD: EV.d, estC: EV.cz };
+        return { pts, comp, cand, nc, niv, sig, falta, xp, xpL, prox, piloto, embPos, embPre, XG, TJ, tarj, stN, stV, diasV, estD: EV.d, estC: EV.cz, at85 };
     }
     function marcador(J) {
         const n = J.niv;
@@ -4608,7 +4623,7 @@ window.CJ={init,ORIG};
     const GXP = 20; // XP extra por cada punto que logra tu gremio en la semana (propuesta)
     function tanque(J, k) { const c = J.comp.filter(x => x.k === k), max = c.reduce((a, x) => a + x.max, 0); return max ? c.reduce((a, x) => a + x.pts, 0) / max : 0; }
     function estrellas(J) {
-        const st = FR5.map(f => { const v = tanque(J, f[0]); const ok = f[0] === 'ate' ? !!(J.cand[3] || {}).ok : v >= 0.75; return { k: f[0], ic: f[1], n: f[2], v, ok }; });
+        const st = FR5.map(f => { const v = tanque(J, f[0]); const ok = f[0] === 'ate' ? !!J.at85 : v >= 0.75; return { k: f[0], ic: f[1], n: f[2], v, ok }; });
         st.dia = tanque(J, 'mot') >= 0.75; return st;
     }
     function nivA(st) { const n = st.filter(s => s.ok).length; return n >= 3 ? (st.dia ? 4 : 3) : n; }
@@ -4628,7 +4643,7 @@ window.CJ={init,ORIG};
         const grem = GREM.map(g => {
             const m = rows.filter(r => r.g === g[0]), pts = {};
             FR5.forEach(f => { const n = m.filter(r => r.st.find(s => s.k === f[0]).ok).length; pts[f[0]] = { n, full: m.length && n === m.length }; });
-            const total = FR5.reduce((a, f) => a + pts[f[0]].n + (pts[f[0]].full ? 1 : 0), 0), max = FR5.length * (m.length + 1);
+            const total = FR5.reduce((a, f) => a + pts[f[0]].n, 0), max = FR5.length * m.length; // v40: barra del gremio
             return { g, m, pts, total, max, pct: max ? total / max : 0 };
         }).sort((a, b) => b.pct - a.pct);
         ALL = { rows, grem, fijo, ref: (G && G.ref) || {} };
@@ -5096,8 +5111,15 @@ window.CJ={init,ORIG};
               <div class="c11-rg" aria-label="Misiones de hoy">${M.map(x => `<span class="${x[1] >= 1 ? 'ok' : ''}" style="--p:${Math.round(x[1] * 100)}" title="${esc(x[2])}"><em>${x[1] >= 1 ? '✓' : x[0]}</em></span>`).join('')}<small>misiones de hoy</small></div></div></div>`;
     }
     // Gremio en celdas: cada celda es 1 punto y lleva el color de quien lo aportó
+    const gremBono = pct => pct >= GCUT[0] ? GB[0] : pct >= GCUT[1] ? GB[1] : 0;
+    function gremCerr(gg) { // semanas cerradas del mes: última foto de cada semana (juego/estrellas.json)
+        const E = ((window.CAB_EST || {}).dias) || {}, h = new Date(), iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), ym = iso(h).slice(0, 7), lun = iso(new Date(h.getFullYear(), h.getMonth(), h.getDate() - (h.getDay() + 6) % 7)), W = {}, n1 = v => String(v || '').split('1').length - 1;
+        Object.keys(E).sort().forEach(k => { if (k.slice(0, 7) !== ym || k >= lun) return; const p = k.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]); W[iso(new Date(p[0], p[1] - 1, p[2] - (dt.getDay() + 6) % 7))] = k; });
+        let b = 0, n = 0; Object.keys(W).forEach(w => { const day = E[W[w]] || {}, lit = gg.m.reduce((a, r) => a + n1(day[r.s]), 0), mx = gg.m.length * 3; if (mx) { b += gremBono(lit / mx); n++; } });
+        return { b, n };
+    }
     function gremCeldas(x, grande) {
-        const cel = [], bon = FR5.filter(f => x.pts[f[0]].full).length;
+        const cel = [], bon = 0;
         x.m.forEach((r, i) => { const n = r.st.filter(s => s.ok).length; for (let j = 0; j < n; j++) cel.push(`<i style="background:${GCOL[i % GCOL.length]}" title="${esc(r.D.nombre)}">${grande ? esc(r.D.nombre.slice(0, 1)) : ''}</i>`); });
         for (let j = 0; j < bon; j++) cel.push('<i class="bo" title="Bono: todo el gremio ganó la misma estrella">+</i>');
         for (let j = cel.length; j < x.max; j++) cel.push('<i class="va"></i>');
@@ -5107,7 +5129,7 @@ window.CJ={init,ORIG};
     function rankGremios(A) {
         if (!A) return '<p class="c3-okp">Calculando gremios…</p>';
         const me = A.rows.find(r => r.s === slug);
-        return `<div class="c11-grs">${A.grem.map((x, i) => `<div class="${me && x.g[0] === me.g ? 'yo' : ''}" style="--gc:${x.g[3]}"><header><em>${['🥇', '🥈', '🥉', '4', '5'][i]}</em><b>${x.g[1]} ${esc(x.g[2])}</b>${x.m[0] && x.m.every(r => r.sede === x.m[0].sede) ? `<u class="${esc(x.m[0].sede)}">${esc(x.m[0].sede)}</u>` : ''}<span>${x.total}<small> de ${x.max} puntos</small></span></header>${gremCeldas(x, true)}</div>`).join('')}</div>
+        return `<div class="c11-grs">${A.grem.map((x, i) => `<div class="${me && x.g[0] === me.g ? 'yo' : ''}" style="--gc:${x.g[3]}"><header><em>${['🥇', '🥈', '🥉', '4', '5'][i]}</em><b>${x.g[1]} ${esc(x.g[2])}</b>${x.m[0] && x.m.every(r => r.sede === x.m[0].sede) ? `<u class="${esc(x.m[0].sede)}">${esc(x.m[0].sede)}</u>` : ''}<span>${x.total}<small> de ${x.max} estrellas</small></span></header>${gremCeldas(x, true)}</div>`).join('')}</div>
           <p class="c3-sub">Cada celda es 1 punto del gremio y lleva el color de quien lo aportó. «+» es el bono cuando todos ganan la misma estrella. ${A.fijo ? 'Gremios fijos del mes.' : 'Gremios propuestos: repartidos para que queden parejos (HYO y MIR mezclados).'}</p>`;
     }
     // Bitácora de la semana: cada día como en el simulador (llamadas, fuera de cola, time out, piloto) + acumulado
@@ -5129,11 +5151,10 @@ window.CJ={init,ORIG};
                 <footer>✅ ${(x.p || 0) + (x.cp || 0)} con interés${x.pre ? ' · 📝 ' + x.pre : ''}</footer></div>`; });
         const aLl = nD ? sLl / nD : 0, aTo = sLl ? 100 * sTo / sLl : 0, aFc = nD ? sFc / nD : 0, F = { ll: nD && aLl < R.ll, fc: aFc > R.fc, to: aTo > R.to }, rojo = nD && (F.ll || F.fc || F.to);
         const kp = (ic, n, v, m, malo) => `<div class="${!nD ? 'na' : malo ? 'bad' : 'ok'}"><em>${ic}</em><b>${nD ? v : '—'}</b><span>${n}</span><small>${m}</small></div>`;
-        return `<div class="c11-bit"><div class="c11-bh"><b>📖 Bitácora de la semana</b><span>Cada día: 📞 llamadas (meta ${R.ll}, fin de semana ${R.llf}) · 🚶 fuera de cola (hasta ${R.fc} %) · ⏳ time out (hasta ${R.to} %). La raya blanca es el límite.</span></div>
+        return `<div class="c11-bit"><div class="c11-bh"><b>📖 Bitácora de la semana</b></div>
             <div class="c11-ds">${dias.join('')}</div>
             <div class="c11-ac ${!nD ? 'na' : rojo ? (((new Date().getDay() + 6) % 7) >= 4 ? 'rojo' : 'naranja') : 'verde'}"><div class="c11-pil"><span class="lz"></span><div><small>ACUMULADO DE LA SEMANA · ${nD} día${nD === 1 ? '' : 's'}</small><b>${!nD ? 'SIN DATOS AÚN' : rojo ? (((new Date().getDay() + 6) % 7) >= 4 ? 'PILOTO ROJO' : 'PILOTO NARANJA') : 'PILOTO VERDE'}</b><p>${!nD ? 'Se llena con el primer corte del día.' : rojo ? 'Falla: ' + [F.ll && 'llamadas', F.fc && 'fuera de cola', F.to && 'time out'].filter(Boolean).join(' y ') + '. Aún puedes compensar antes del domingo.' : 'Tus 3 reglas van en orden. Mantén el ritmo hasta el domingo.'}</p></div></div>
-              ${kp('📞', 'llamadas por día', Math.round(aLl), 'meta ' + R.ll, F.ll)}${kp('🚶', 'fuera de cola', r1(aFc) + '%', 'hasta ' + R.fc + ' %', F.fc)}${kp('⏳', 'time out', r1(aTo) + '%', 'hasta ' + R.to + ' %', F.to)}${kp('🟢', 'días en verde', (nD - mal) + ' de ' + nD, 'esta semana', mal > 0)}</div>
-            <p class="c8-nt">Datos del simulador de llamadas${P.corte ? ' · ' + esc(P.corte) : ''}. El día de hoy aparece después del siguiente corte.</p></div>`;
+              ${kp('📞', 'llamadas por día', Math.round(aLl), 'meta ' + R.ll, F.ll)}${kp('🚶', 'fuera de cola', r1(aFc) + '%', 'hasta ' + R.fc + ' %', F.fc)}${kp('⏳', 'time out', r1(aTo) + '%', 'hasta ' + R.to + ' %', F.to)}${kp('🟢', 'días en verde', (nD - mal) + ' de ' + nD, 'esta semana', mal > 0)}</div></div>`;
     }
     // ======== v12 (11/12/2026 07:20): estado de producción (bien · más o menos · mal) con la carrera del gremio, en lugar de la escena de la nave ========
     INFO['Preinscritos diarios'] = INFO['Ritmo de PRE']; QK['Preinscritos diarios'] = 'RIT'; ICN['Preinscritos diarios'] = '📝';
@@ -5172,18 +5193,36 @@ window.CJ={init,ORIG};
             ${P.length > 1 ? `<polyline points="${pts}" fill="none" stroke="#7fe3ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="ln" pathLength="1"/>` : ''}
             ${P.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${i === P.length - 1 ? 6 : 4.5}" fill="${col(p.v)}" stroke="#0b1226" stroke-width="2"/><text x="${X(i).toFixed(1)}" y="${(Y(p.v) - 10).toFixed(1)}" text-anchor="middle" class="vl">${p.v}</text><text x="${X(i).toFixed(1)}" y="${Hh - 6}" text-anchor="middle" class="fc">${fch(p.f)}</text>`).join('')}</svg></div>`;
     }
-    window.cabPremios = function () {
-        const D = cache[slug]; if (!D) return; const J = D._J8 || {}, pts = J.pts8 || 0, lv = J.lv8 || 0, fm = x => Math.round(x).toLocaleString('es-PE');
+    window.cabPremios = function () { // v40 (17/12): ventas + rendimiento + gremio; premios según el mes perfecto
+        const D = cache[slug]; if (!D) return; const J = D._J8 || {}, pts = J.pts8 || 0, fm = x => Math.round(x).toLocaleString('es-PE');
         let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
-        const PR = premiosDe(D.meta), top = PR[PR.length - 1][0], mt = D.meta || META0;
-        m.innerHTML = `<div class="c5-card c11-card c13-pr" role="dialog" aria-label="Premios"><button class="c5-x" aria-label="Cerrar">✕</button>
-            <header><span class="c11-ic">🎁</span><div><h3>Premios y puntos</h3><p>Tienes <b>${fm(pts)} puntos</b> este mes.</p></div></header>
-            <div class="c13-sec">➕ ¿CÓMO SUMO PUNTOS?</div>
-            <div class="c29-pts"><div><h5>🎯 Por lo que vendes</h5><p><span>🎓 Cada matrícula</span><b>+${XPW.mat}</b></p><p><span>📨 Cada postulante</span><b>+${XPW.pos}</b></p><p><span>📝 Cada preinscrito</span><b>+${XPW.pre}</b></p></div>
-              <div><h5>📅 Por tu constancia</h5><p><span>🟢 Día en verde <small>(llamadas, fuera de cola y time out)</small></span><b>+${XPW.dia}</b></p><p><span>⭐ Cada estrella encendida, por día</span><b>+${XPW.estd}</b></p><p><span>🏁 Estrella encendida al cierre del domingo</span><b>+${XPW.cierre}</b></p><p><span>🛡️ Cada punto de tu gremio</span><b>+${GXP}</b></p></div></div>
-            <div class="c13-sec">🏆 PREMIOS · según tu meta del mes</div>
-            <p class="c23-mt">Tu meta: <b>${mt} matrículas</b> = <b>${fm(top)} puntos</b> (500 por cada matrícula de meta). Cada premio pide una parte de esos puntos.</p>
-            <div class="c13-pl">${PR.map(q => { const ok = pts >= q[0]; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])} <small class="c23-pc">${Math.round(q[3] * 100)} %</small></b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small>${ok ? '✓ ganado' : 'te faltan ' + fm(q[0] - pts)}</small></strong></div>`; }).join('')}<div class="top"><em>🔥</em><div><b>Entrar a la Cola TOP</b><span style="background:none;height:auto;font-size:11px;color:#aab5d0;margin-top:2px">cada semana · la mejor base para llamar</span></div><strong>Top ${TOPN}<small>del ranking</small></strong></div></div>
+        const mt = D.meta || META0, mat = D.mat || 0, PR = premiosDe(mt), top = PR[PR.length - 1][0], vMax = mt * PXM, rMax = rendMax(), sm = semMes();
+        const A = ALL, me = A ? A.rows.find(r => r.s === slug) : null, gg = me ? A.grem.find(x => x.g[0] === me.g) : null;
+        const gP = gg ? Math.round(gg.pct * 100) : 0, gB = gg ? gremBono(gg.pct) : 0, need = p => gg ? Math.max(0, Math.ceil(p * gg.max) - gg.total) : 0;
+        const gMsg = !gg ? 'Calculando tu gremio…' : gB === GB[0] ? `¡Van por el bono grande! Cuiden sus ${gg.total} estrellas hasta el domingo.` : gB ? `Les falta${need(GCUT[0]) === 1 ? '' : 'n'} <b>${need(GCUT[0])} estrella${need(GCUT[0]) === 1 ? '' : 's'}</b> para +${GB[0]} cada uno.` : `Les falta${need(GCUT[1]) === 1 ? '' : 'n'} <b>${need(GCUT[1])} estrella${need(GCUT[1]) === 1 ? '' : 's'}</b> para +${GB[1]} cada uno.`;
+        m.innerHTML = `<div class="c5-card c11-card c13-pr c40" role="dialog" aria-label="Premios"><button class="c5-x" aria-label="Cerrar">✕</button>
+            <header><span class="c11-ic">🎁</span><div><h3>Premios y puntos</h3><p>Tienes <b>${fm(pts)} puntos</b> y <b>${mat} matrícula${mat === 1 ? '' : 's'}</b> este mes.</p></div></header>
+            <div class="c13-sec">➕ 3 FORMAS DE SUMAR PUNTOS</div>
+            <div class="c40-3">
+              <div class="v"><h5><em>🎯</em>Ventas<small>suman al momento</small></h5>
+                <p><span>🎓 Matrícula</span><b>+${XPW.mat}</b></p><p><span>📨 Postulante</span><b>+${XPW.pos}</b></p><p><span>📝 Preinscrito</span><b>+${XPW.pre}</b></p></div>
+              <div class="r"><h5><em>📅</em>Rendimiento<small>día y semana</small></h5>
+                <p><span>🟢 Día en verde<small>llamadas, fuera de cola y time out en meta</small></span><b>+${XPW.dia}</b></p>
+                <p><span>⚙️ Estrella Gestión<small>tanque ≥ 75 %</small></span><b>+${XPW.cierre}</b></p>
+                <p><span>🔁 Estrella Seguimiento<small>tanque ≥ 75 %</small></span><b>+${XPW.cierre}</b></p>
+                <p><span>🎧 Estrella Atención<small>calidad ≥ 85</small></span><b>+${XPW.cierre}</b></p>
+                <i class="c40-n">⭐ Las estrellas se cobran si llegan encendidas al cierre del domingo.</i></div>
+              <div class="g"><h5><em>${gg ? gg.g[1] : '🛡️'}</em>Gremio${gg ? ' ' + esc(gg.g[2]) : ''}<small>todos llenan una barra</small></h5>
+                <div class="c40-gw"><div><div class="c40-gb"><div><i style="width:${Math.min(100, gP)}%"></i><u style="left:50%"></u><u style="left:75%"></u></div><b>${gg ? gg.total + ' de ' + gg.max + ' ⭐ · ' + gP + ' %' : '—'}</b></div>
+                <div class="c40-gt"><span class="${gB === GB[1] ? 'on' : ''}">50 %<b>+${GB[1]} c/u</b></span><span class="${gB === GB[0] ? 'on' : ''}">75 %<b>+${GB[0]} c/u</b></span></div>
+                </div><div class="c40-gm">${gMsg}</div></div>
+                <i class="c40-n">🤝 Cada estrella que ayudas a prender a un compañero también te suma a ti.</i></div>
+            </div>
+            <div class="c13-sec">🎯 TU MES PERFECTO · ${fm(top)} PUNTOS</div>
+            <div class="c40-mp"><div><i class="v" style="flex:${vMax}">Ventas en meta · ${fm(vMax)}</i><i class="r" style="flex:${rMax}">Rendimiento · ${fm(rMax)}</i></div>
+              <p>${mt} matrículas de meta × ${PXM} + rendimiento perfecto (${TURNOS} días en verde y ${sm} semanas con 3 estrellas y el gremio al 75 %). Si la meta cambia, los premios se ajustan solos.</p></div>
+            <div class="c13-sec">🏆 PREMIOS · necesitas los puntos y las matrículas</div>
+            <div class="c13-pl">${PR.map(q => { const okP = pts >= q[0], okM = mat >= q[4], ok = okP && okM; return `<div class="${ok ? 'ok' : ''}"><em>${q[1]}</em><div><b>${esc(q[2])} <small class="c23-pc">${Math.round(q[3] * 100)} %</small></b><span><i style="width:${Math.min(100, pts / q[0] * 100)}%"></i></span></div><strong>${fm(q[0])}<small class="${okM ? 'okm' : ''}">y ${q[4]} matrículas${ok ? ' · ✓ ganado' : !okP ? ' · faltan ' + fm(q[0] - pts) + ' pts' : ' · faltan ' + (q[4] - mat) + ' MAT'}</small></strong></div>`; }).join('')}<div class="top"><em>🔥</em><div><b>Entrar a la Cola TOP</b><span style="background:none;height:auto;font-size:11px;color:#aab5d0;margin-top:2px">cada semana · la mejor base para llamar</span></div><strong>Top ${TOPN}<small>del ranking</small></strong></div></div>
             <a class="c8-btn" href="juego/cartilla.html" target="_blank" rel="noopener">🖨️ Cartilla para imprimir</a></div>`;
         m.hidden = false;
     };
@@ -5457,7 +5496,7 @@ window.CJ={init,ORIG};
         const M = x.m.map((r, i) => ({ r, i, n: r.st.filter(s => s.ok).length })).sort((a, b) => b.n - a.n || b.r.J.pts - a.r.J.pts), mx = Math.max(1, FR5.length);
         let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.c5-x')) m.hidden = true; }); }
         m.innerHTML = `<div class="c5-card c11-card c17-gr" role="dialog" aria-label="Gremio ${esc(x.g[2])}"><button class="c5-x" aria-label="Cerrar">✕</button>
-            <header><span class="c11-ic">${x.g[1]}</span><div><h3>Gremio ${esc(x.g[2])}</h3><p>Puesto #${pos} de ${ALL.grem.length} · <b>${x.total} de ${x.max} puntos</b> esta semana${x.m[0] && x.m.every(r => r.sede === x.m[0].sede) ? ' · ' + esc(x.m[0].sede) : ''}</p></div></header>
+            <header><span class="c11-ic">${x.g[1]}</span><div><h3>Gremio ${esc(x.g[2])}</h3><p>Puesto #${pos} de ${ALL.grem.length} · <b>${x.total} de ${x.max} estrellas</b> esta semana${x.m[0] && x.m.every(r => r.sede === x.m[0].sede) ? ' · ' + esc(x.m[0].sede) : ''}</p></div></header>
             <div class="c13-sec">🏅 QUIÉN APORTA MÁS · 1 estrella = 1 punto</div>
             <div class="c17-ml">${M.map((z, k) => `<div class="${z.r.s === slug ? 'yo' : ''}"><em>${z.n ? ['🥇', '🥈', '🥉'][k] || k + 1 : '·'}</em><span>${esc(z.r.D.nombre)}${(ALL.ref || {})[g] === z.r.s ? ' <small class="c23-ref">⭐ referente</small>' : ''}</span><div>${FR5.map(f => { const s = z.r.st.find(q => q.k === f[0]); return `<i class="${s.ok ? 'on' : ''}" title="${esc(f[2])}">${f[1]}</i>`; }).join('')}</div><b>+${z.n}</b></div>`).join('')}
               ${bon ? `<div class="bo"><em>➕</em><span>Bono: todos ganaron la misma estrella</span><div></div><b>+${bon}</b></div>` : ''}</div>
@@ -5490,7 +5529,7 @@ window.CJ={init,ORIG};
     function cabina8(D, F, J, T, mio, tot) {
         const A = ALL, st = estrellas(J), lv = nivA(st), NV = NIVS[lv], fm = x => Math.round(x).toLocaleString('es-PE');
         const me = A ? A.rows.find(r => r.s === slug) : null, gg = me ? A.grem.find(x => x.g[0] === me.g) : null;
-        const bono = gg ? gg.total * GXP : 0, pts = J.XG.ganada + bono, proy = J.XG.proy + bono;
+        const GC = gg ? gremCerr(gg) : { b: 0, n: 0 }, bono = GC.b, gEn = gg ? gremBono(gg.pct) : 0, pts = J.XG.ganada + bono, proy = J.XG.proy + bono + gEn * (1 + (J.XG.semRest || 0));
         const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), av = Math.max(1, hoy.getDate()) / dm;
         const nSt = st.filter(s => s.ok).length, cerca = st.filter(s => !s.ok).sort((a, b) => b.v - a.v)[0];
         const sig = lv >= 4 ? 'Nivel máximo: mantén tus 3 estrellas y tu meta al día.' : nSt === 3 ? 'Para 💎 Diamante: pon tus matrículas y postulantes al día.' : `Para ${NIVS[lv + 1][1]} ${NIVS[lv + 1][0]} te falta 1 estrella. La más cerca: ${cerca.ic} ${cerca.n}.`;
@@ -5500,13 +5539,12 @@ window.CJ={init,ORIG};
         D._J8 = { pts8: pts, lv8: lv }; const PL = c17Piloto(D), preHoy = (() => { const a = ((window.CAB_PIL || {}).a || {})[slug], h = new Date(), k = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); return Math.min(3, (a && a.d[k] && a.d[k].pre) || 0); })();
         const hero = `<div class="c19-niv">
             <div class="c8-me"><span class="c8-av" style="--c:${NV[2]}">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b><em>${esc(D.nombre)}${gg ? ` · ${gg.g[1]} Gremio ${gg.g[0]}` : ''}</em></div><div class="c13-stv" title="Estrellas ganadas esta semana">${st.map(s => `<span class="${s.ok ? 'ok' : ''}"><i>${s.ok ? '★' : '☆'}</i>${s.ic} ${esc(s.n)}</span>`).join('')}</div></div>
-            <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES · VIAJE</small><b>${fm(pts)}</b><span>${prox ? `próximo destino ${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span></div>
-              <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i><em class="c8-rk8" style="left:${p(pts)}%">🚀</em>${PR8.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div>
-              <div class="c8-xl"><span><i class="ga"></i>tienes</span><span><i class="pr"></i>a tu ritmo al cierre: ${fm(proy)}</span></div></div>
+            <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES</small><b>${fm(pts)}</b><span>${prox ? `${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span></div>
+              <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i><em class="c8-rk8" style="left:${p(pts)}%">🚀</em>${PR8.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div></div>
             <div class="c17-tiles">
-              <button type="button" class="c17-t pr" onclick="cabPremios()" title="Premios, niveles y reglas"><em>${prox ? prox[1] : '🏆'}</em><small>PREMIOS</small><b>${prox ? 'a ' + fm(prox[0] - pts) + ' pts' : '¡todos!'}</b><span>ver premios y reglas ▸</span></button>
-              ${acelCfg() || ((window.CAB_INC || {}).lista || []).length ? `<button type="button" class="c17-t in" onclick="cabIncent()" title="Incentivo diario, aceleradores y turnos adicionales"><small>💰 INCENTIVOS</small><b>${acelDe(D) ? '+' + acelDe(D).tot + ' %' : '+0 %'}<i class="c29-tm"> · S/ ${incTotal(slug)}</i></b><span>diario · aceleradores · turnos ▸</span></button>` : ''}
-              <button type="button" class="c17-t pl ${PL.e}" title="${esc(PL.t)}" onclick="cabIrBitacora()"><em></em><small>MI SEMANA</small><b>${PL.n}</b><span>${PL.e === 'verde' ? 'en orden' : PL.falla.length ? esc(PL.falla.join(' · ')) : 'sin datos'}</span><i class="c30-go">ver bitácora ▾</i></button>
+              <button type="button" class="c17-t pr" onclick="cabPremios()" title="Premios, niveles y reglas"><em>${prox ? prox[1] : '🏆'}</em><small>PREMIOS</small><b>${prox ? 'a ' + fm(prox[0] - pts) + ' pts' : '¡todos!'}</b></button>
+              ${acelCfg() || ((window.CAB_INC || {}).lista || []).length ? `<button type="button" class="c17-t in" onclick="cabIncent()" title="Incentivo diario, aceleradores y turnos adicionales"><small>💰 INCENTIVOS</small><b>${acelDe(D) ? '+' + acelDe(D).tot + ' %' : '+0 %'}<i class="c29-tm"> · S/ ${incTotal(slug)}</i></b></button>` : ''}
+              <button type="button" class="c17-t pl ${PL.e}" title="${esc(PL.t)}" onclick="cabIrBitacora()"><em></em><small>MI SEMANA</small><b>${PL.n}</b><span>${PL.e === 'verde' ? 'en orden' : PL.falla.length ? esc(PL.falla.join(' · ')) : 'sin datos'}</span></button>
               ${puntTile(D)}</div></div>`;
         // ---- 3 frentes ----
         const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;
@@ -5522,15 +5560,15 @@ window.CJ={init,ORIG};
         { const OS = ['Chats que preinscribe', 'Conversión de Pre a Mat', 'Leads recientes', 'Programa', 'Agenda con fecha', 'Time to market']; RS.forEach(x => { x.o = OS.indexOf(x.n); }); } // 16/12 (Christopher): orden fijo
         const ORD = { bad: 0, warn: 1, ok: 2, na: 3 }; const frente = (s, rows, sub) => { if (s.k !== 'ate') rows = rows.slice().sort((a, b) => (a.o == null || a.o < 0 ? 99 : a.o) - (b.o == null || b.o < 0 ? 99 : b.o)); const cnt = k => rows.filter(r => r.e === k).length; const val = s.k === 'ate' ? (D.cal == null ? 0 : D.cal) : Math.round(s.v * 100), g = rows.filter(r => r.e === 'ok').length, n = rows.filter(r => r.e !== 'na').length;
             return `<section class="c8-box c8-fr ${s.ok ? 'ok' : 'no'}"><header><em>${s.ic}</em><div><b>${esc(s.n.toUpperCase())}</b><small><b>${esc(sub.split('|')[0])}</b> · ${esc(sub.split('|')[1])}</small></div><span class="c13-ch">${cnt('bad') ? `<i class="b">${cnt('bad')} en rojo</i>` : ''}${cnt('warn') ? `<i class="w">${cnt('warn')} cerca</i>` : ''}${!cnt('bad') && !cnt('warn') ? '<i class="o">todo en verde</i>' : ''}</span><span class="c8-star">${s.ok ? '★' : '☆'}</span></header>
-              <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u></u></div><b>${val}${s.k === 'ate' ? '' : '%'}</b></div>
-              <p class="c8-tx">${s.ok ? '⭐ Estrella ganada' : `Te faltan ${Math.max(1, 75 - val)} pts para la ★`}</p>
+              <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u${s.k === 'ate' ? ' style="left:85%"' : ''}></u></div><b>${val}${s.k === 'ate' ? '' : '%'}</b></div>
+              <p class="c8-tx">${s.ok ? '⭐ Estrella ganada' : `Te faltan ${Math.max(1, (s.k === 'ate' ? 85 : 75) - val)} pts para la ★`}</p>
               <div class="c8-rows">${rows.map(row).join('')}</div>${s.k === 'ate' ? `<button class="c8-btn" onclick="cabTab('tec')">🎮 Técnicas de venta <b>${mio} de ${tot}</b> ▸</button>` : ''}
 </section>`; };
         const sx = k => st.find(s => s.k === k);
         const fr = frente(sx('ges'), RG, 'Motores|cómo usas tu tiempo') + frente(sx('ate'), RA, 'Comunicaciones|cómo atiendes la llamada') + frente(sx('seg'), RS, 'Navegación|cómo avanzan tus clientes');
         // ---- resultados ----
         const res = [['🎓', 'Matrículas', D.mat || 0, D.meta, XPW.mat, '#a98be6'], ['📨', 'Postulantes', J.embPos, D.meta ? D.meta * 2 : null, XPW.pos, '#3ecf8e'], ['📝', 'Preinscritos', J.embPre, null, XPW.pre, '#f5c542']];
-        const PT = J.XG.RS.map(r => [r.ic, r.n, r.c + ' × ' + r.w, r.xp, { 'Matrículas': '#a98be6', 'Postulantes': '#3ecf8e', 'Preinscritos': '#f5c542' }[r.n] || '#7fe3ff']).concat([['⭐', 'Estrellas encendidas', (J.estD || 0) + ' × ' + XPW.estd + ' por día', (J.estD || 0) * XPW.estd, '#ffc94a'], ['🏁', 'Estrellas al cierre de semana', (J.estC || 0) + ' × ' + XPW.cierre + ((J.stN || 0) ? ' · en juego +' + (J.stN * XPW.cierre) : ''), (J.estC || 0) * XPW.cierre, '#ff9f43'], ['🟢', 'Días en verde', (J.diasV || 0) + ' × ' + XPW.dia, (J.diasV || 0) * XPW.dia, '#6ff0b6'], ['🛡️', 'Puntos de tu gremio', (gg ? gg.total : 0) + ' × ' + GXP, bono, '#5fe0ff']]), ptMax = Math.max(1, ...PT.map(x => x[3]));
+        const PT = J.XG.RS.map(r => [r.ic, r.n, r.c + ' × ' + r.w, r.xp, { 'Matrículas': '#a98be6', 'Postulantes': '#3ecf8e', 'Preinscritos': '#f5c542' }[r.n] || '#7fe3ff']).concat([['🏁', 'Estrellas al cierre de semana', (J.estC || 0) + ' × ' + XPW.cierre + ((J.stN || 0) ? ' · en juego +' + (J.stN * XPW.cierre) : ''), (J.estC || 0) * XPW.cierre, '#ff9f43'], ['🟢', 'Días en verde', (J.diasV || 0) + ' × ' + XPW.dia, (J.diasV || 0) * XPW.dia, '#6ff0b6'], ['🛡️', 'Bono de tu gremio', GC.n + ' semana' + (GC.n === 1 ? '' : 's') + (gEn ? ' · en juego +' + gEn : ''), bono, '#5fe0ff']]), ptMax = Math.max(1, ...PT.map(x => x[3]));
         const resH = `<section class="c8-box c8-res"><div class="c8-h">🏆 TUS PUNTOS DEL MES <span>de dónde salen</span></div>
             <div class="c19-pt">${PT.map(x => `<div><span>${x[0]} ${esc(x[1])}<small>${esc(x[2])}</small></span><div><i style="--w:${Math.round(x[3] / ptMax * 100)}%;background:${x[4]}"></i></div><b>+${fm(x[3])}</b></div>`).join('')}</div>
             <div class="c19-tot"><span>Total del mes${prox ? ` · próximo premio ${prox[1]} a ${fm(prox[0] - pts)} pts` : ''}</span><b>${fm(pts)}</b></div></section>`;
@@ -5561,7 +5599,7 @@ window.CJ={init,ORIG};
     function puntTile(D) {
         if (D.punt == null) return '';
         const S = puntSem(D.punt);
-        return `<button type="button" class="c17-t c30-pu ${S[0]}" onclick="cabPunt()" title="Puntualidad del mes · 95 % o más = verde"><em></em><small>PUNTUALIDAD</small><b>${D.punt}%</b><span>${S[1]} · ver días ▸</span></button>`;
+        return `<button type="button" class="c17-t c30-pu ${S[0]}" onclick="cabPunt()" title="Puntualidad del mes · 95 % o más = verde"><em></em><small>PUNTUALIDAD</small><b>${D.punt}%</b><span>${S[1]}</span></button>`;
     }
     window.cabIrBitacora = function () {
         const b = document.querySelector('.c8 .c3-mfd'); if (!b) return;
