@@ -18,7 +18,7 @@ html, body { margin: 0; background: #dfe3ec; font-family: Lexend, "Segoe UI", sy
 .hd h1 span { color: #f0b93e; }
 .hd p { margin: 0 0 0 auto; font-size: 8.4pt; color: #c9d2e6; text-align: right; line-height: 1.35; }
 .hd p b { color: #f0b93e; display: block; font-size: 9.6pt; }
-.st { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 3mm; padding: 3.6mm 5.5mm 2.4mm; min-height: 0; }
+.st { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.12fr) minmax(0,.92fr) minmax(0,1.08fr); gap: 3mm; padding: 3.6mm 5.5mm 2.4mm; min-height: 0; }
 .bx { border-radius: 3.4mm; padding: 2.8mm 3mm; display: flex; flex-direction: column; gap: 1.6mm; border: .35mm solid; min-height: 0; }
 .bx h2 { margin: 0 0 .6mm; display: flex; align-items: center; gap: 1.8mm; font-size: 10.4pt; font-weight: 800; line-height: 1.05; }
 .bx h2 i { font-style: normal; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: #14203a; color: #f0b93e; display: grid; place-items: center; font-size: 8.6pt; flex: none; }
@@ -26,8 +26,8 @@ html, body { margin: 0; background: #dfe3ec; font-family: Lexend, "Segoe UI", sy
 .a { background: #fffaf0; border-color: #f3dfae; } .b { background: #f4f8ff; border-color: #cfdcf3; } .c { background: #faf5ff; border-color: #e0d2f3; } .d { background: #f5fbf7; border-color: #cfe6d6; }
 .k { flex: 1; max-height: 17mm; display: grid; grid-template-columns: 7mm minmax(0,1fr) auto; align-items: center; gap: 1.6mm; background: #fff; border-radius: 2.2mm; padding: 1.3mm 2mm; font-size: 9.4pt; font-weight: 600; line-height: 1.15; }
 .k em { font-style: normal; font-size: 14pt; text-align: center; }
-.k b { font-size: 12pt; font-weight: 800; white-space: nowrap; }
-.k small { display: block; font-size: 7pt; font-weight: 500; color: #5b6681; }
+.k b { font-size: 11.5pt; font-weight: 800; white-space: nowrap; }
+.c .k small { white-space: nowrap; } .k small { display: block; font-size: 7pt; font-weight: 500; color: #5b6681; }
 .a .k b { color: #a86a00; } .b .k b { color: #1d5fbf; } .c .k b { color: #7a3fc0; } .d .k b { color: #17502a; }
 .note { margin-top: 0; border-radius: 2.2mm; padding: 1.5mm 2mm; font-size: 7.2pt; line-height: 1.25; font-weight: 600; }
 .note b { font-weight: 800; }
@@ -47,6 +47,8 @@ html, body { margin: 0; background: #dfe3ec; font-family: Lexend, "Segoe UI", sy
 .tr span b { display: block; font-size: 9.4pt; color: #14203a; } .tr span u { display: block; text-decoration: none; color: #a86a00; font-weight: 800; font-size: 7.6pt; }
 .ft { background: #14203a; color: #c9d2e6; font-size: 7.6pt; padding: 2.2mm 6mm; display: flex; gap: 5mm; white-space: nowrap; }
 .ft b { color: #f0b93e; } .ft span:last-child { margin-left: auto; }
+.gb>div{position:relative;height:5mm;border-radius:99px;background:#fff;border:.3mm solid #eadcb6;overflow:hidden}.gb i{position:absolute;left:0;top:0;bottom:0;width:62%;background:linear-gradient(90deg,#f0b93e,#e08a1a)}.gb u{position:absolute;top:0;bottom:0;border-left:.5mm dashed #14203a}.gb small{display:block;font-size:6.6pt;color:#5b6681;text-align:center;margin-top:.8mm}
+.ln.p .sem{margin-left:auto;width:42mm;flex:none}
 @media print { html, body { background: #fff; } .bar { display: none; } .card { margin: 0; box-shadow: none; } }
 </style>
 </head>
@@ -58,45 +60,43 @@ html, body { margin: 0; background: #dfe3ec; font-family: Lexend, "Segoe UI", sy
     <p>Mírate cada día en<b>Proceso de Gestión → 🚀 Ficha</b></p>
   </header>
   <section class="st">
-    <article class="bx a">
-      <h2><i>1</i><span>ESTRELLAS<small>cada semana</small></span></h2>
-      <div class="k"><em>⚙️</em><span>Gestión<small>llamadas y cola</small></span><b>★</b></div>
-      <div class="k"><em>🎧</em><span>Atención<small>calidad 75 o más</small></span><b>★</b></div>
-      <div class="k"><em>🔁</em><span>Seguimiento<small>tus clientes avanzan</small></span><b>★</b></div>
-      <div class="lv"><span>🌱<b>0★</b></span><span>🥉<b>1★</b></span><span>🥈<b>2★</b></span><span>🥇<b>3★</b></span></div>
-      <div class="note n-y">Llega con tu <b>★ al domingo</b> y suma <b>+300</b></div>
-    </article>
     <article class="bx b">
-      <h2><i>2</i><span>PUNTOS<small>todo el mes</small></span></h2>
+      <h2><i>1</i><span>VENTAS<small>suman al momento</small></span></h2>
       <div class="k"><em>🎓</em><span>Matrícula</span><b>+200</b></div>
       <div class="k"><em>📨</em><span>Postulante</span><b>+60</b></div>
-      <div class="k"><em>🟢</em><span>Día en verde</span><b>+20</b></div>
       <div class="k"><em>📝</em><span>Preinscrito</span><b>+15</b></div>
-      <div class="k"><em>⭐</em><span>Estrella/día</span><b>+10</b></div>
-    </article>
-    <article class="bx c">
-      <h2><i>3</i><span>PREMIOS<small>según tu meta del mes</small></span></h2>
-      <div class="k"><em>🎬</em><span>Cine</span><b>40 %</b></div>
-      <div class="k"><em>🎟️</em><span>Cine doble</span><b>50 %</b></div>
-      <div class="k"><em>🍿</em><span>Doble + canchita</span><b>60 %</b></div>
-      <div class="k"><em>🎁</em><span>Sorpresa</span><b>80 %</b></div>
-      <div class="k"><em>🏅</em><span>Medalla LinkedIn</span><b>100 %</b></div>
+      <div class="note n-y">Vender es lo que <b>más puntos</b> da</div>
     </article>
     <article class="bx d">
-      <h2><i>4</i><span>TU SEMANA<small>el piloto, lun a dom</small></span></h2>
-      <div class="k"><em>📞</em><span>Llamadas<small>sáb y dom: 120</small></span><b>130+</b></div>
-      <div class="k"><em>🚶</em><span>Fuera de cola</span><b>≤ 20 %</b></div>
-      <div class="k"><em>⏳</em><span>Time out</span><b>≤ 5 %</b></div>
-      <div class="sem"><span class="sv">VERDE</span><span class="sn">NARANJA</span><span class="sr">ROJO</span></div>
-      <div class="note n-r">⚠️ <b>Domingo en rojo</b> = 2 días sin chats</div>
+      <h2><i>2</i><span>RENDIMIENTO<small>cada día y cada semana</small></span></h2>
+      <div class="k"><em>🟢</em><span>Día en verde<small>llamadas, cola<br>y time out</small></span><b>+40</b></div>
+      <div class="k"><em>⚙️</em><span>Gestión<small>tanque ≥ 75 %</small></span><b>+150</b></div>
+      <div class="k"><em>🔁</em><span>Seguimiento<small>tanque ≥ 75 %</small></span><b>+150</b></div>
+      <div class="k"><em>🎧</em><span>Atención<small>calidad ≥ 85</small></span><b>+150</b></div>
+      <div class="note n-y">La ★ se cobra si llega <b>encendida al domingo</b></div>
+    </article>
+    <article class="bx a">
+      <h2><i>3</i><span>GREMIO<small>una barra para todos</small></span></h2>
+      <div class="gb"><div><i></i><u style="left:50%"></u><u style="left:75%"></u></div><small>★ del equipo ÷ ★ posibles</small></div>
+      <div class="k"><em>🥈</em><span>Barra 50&nbsp;%</span><b>+75</b></div>
+      <div class="k"><em>🥇</em><span>Barra 75&nbsp;%</span><b>+150</b></div>
+      <div class="note n-y">🤝 Ayuda a un compañero a prender su ★: <b>sube todo el gremio</b></div>
+    </article>
+    <article class="bx c">
+      <h2><i>4</i><span>PREMIOS<small>con meta de 24 matrículas</small></span></h2>
+      <div class="k"><em>🎬</em><span>Cine<small>y 8 MAT</small></span><b>4 950</b></div>
+      <div class="k"><em>🎟️</em><span>Doble<small>y 11 MAT</small></span><b>6 800</b></div>
+      <div class="k"><em>🍿</em><span>Canchita<small>y 15 MAT</small></span><b>8 600</b></div>
+      <div class="k"><em>🎁</em><span>Sorpresa<small>y 18 MAT</small></span><b>10 450</b></div>
+      <div class="k"><em>🏅</em><span>Medalla<small>y 22 MAT</small></span><b>12 300</b></div>
     </article>
   </section>
   <section class="low">
-    <div class="ln g"><em>🛡️</em><span><b>Juega en gremio</b><small>Tu estrella suma a tu equipo y cada punto del gremio te da +20. Tu referente te guía.</small></span></div>
-    <div class="ln p"><em>💰</em><span><b>Concurso CGO</b><small>11–13 dic · pago de admisión S/100</small></span>
-      <div class="tr"><span><b>0–5</b><u>S/ 0</u></span><span><b>6–13</b><u>S/ 15 c/u</u></span><span><b>14+</b><u>S/ 25 c/u</u></span></div></div>
+    <div class="ln g"><em>🎯</em><span><b>Tu mes perfecto</b><small>Meta en matrículas + todos los días en verde + 3 ★ y gremio al 75 % cada semana. Si la meta cambia, los premios se ajustan solos.</small></span></div>
+    <div class="ln p"><em>🚦</em><span><b>Tu semana · piloto</b><small>⚠️ Si el domingo cierra en rojo: 2 días sin chats</small></span>
+      <div class="sem"><span class="sv">VERDE</span><span class="sn">NARANJA</span><span class="sr">ROJO</span></div></div>
   </section>
-  <footer class="ft"><span><b>Cada semana</b> estrellas desde cero</span><span><b>Puntos</b> se acumulan en el mes</span><span><b>+ Aceleradores 5 y 10 %</b> en 🚀 Ficha → Incentivos</span><span>CGO Distancia · dic 2026</span></footer>
+  <footer class="ft"><span><b>Estrellas</b> desde cero cada lunes</span><span><b>Puntos</b> se acumulan en el mes</span><span><b>Cola TOP</b> top 5 de la semana</span><span>CGO Distancia · dic 2026</span></footer>
 </main>
 </body>
 </html>
