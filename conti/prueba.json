@@ -1,5 +1,5 @@
 {
- "id": "prueba-20261220-1",
+ "id": "prueba-20261220-2",
  "hasta": "2026-12-20T21:00:00",
  "para": [
   "christopher-jordy-huaman-luna",
@@ -9,11 +9,6 @@
   {
    "t": "Tienes 2 cliente(s) esperando respuesta en Chattigo (máx. 19 min). Respóndeles primero.",
    "e": "alerta",
-   "c": "chats"
-  },
-  {
-   "t": "Tienes 3 chat(s) nuevo(s) sin responder en Chattigo. Salúdalos ya: el primer minuto decide.",
-   "e": "urgente",
    "c": "chats"
   },
   {
@@ -40,6 +35,11 @@
    "t": "Tienes 4 tardanzas este mes. Cuida tu hora de entrada: si llegas tarde ya no recibes base. Aprovecha bien el día.",
    "e": "esfuerzo",
    "c": "tardanza"
+  },
+  {
+   "t": "Hoy no recibiste base en el corte de 11:08 (Tardanza). Conéctate para el próximo.",
+   "e": "alerta",
+   "c": "sinbase"
   },
   {
    "t": "2 positivos hoy. No tenemos muchos positivos: cada día aseguremos interesados para cerrar en los próximos días.",
@@ -72,9 +72,19 @@
    "c": "semana"
   },
   {
+   "t": "Tu nave tiene rasguños en: time out (6.5%).",
+   "e": "golpe",
+   "c": "naveroja"
+  },
+  {
    "t": "¡Bases actualizadas! Recibiste 18 New Lead, 6 Asignación y 34 SOS. Empieza por New Lead.",
    "e": "bases",
    "c": "bases"
+  },
+  {
+   "t": "Nueva plantilla en la Biblioteca. Ya está el mensaje para las becas de Excel: úsalo en tus seguimientos de hoy.",
+   "e": "feliz",
+   "c": "info"
   },
   {
    "t": "¡Primer preinscrito del día! Vamos por el segundo.",
