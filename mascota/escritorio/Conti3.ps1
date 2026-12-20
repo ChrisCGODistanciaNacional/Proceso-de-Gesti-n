@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.40'
+$VER = '3.41'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -243,9 +243,11 @@ function Get-Avisos {
   $h = (Get-Date).ToString('HH:mm')
   foreach ($cc in '08:12','09:12','11:12','12:12','15:04','17:04','19:04') {
     $fin = ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(20).ToString('HH:mm')
-    if ($h -ge $cc -and $h -lt $fin) { [void]$m.Add(@{ t = ('¡Bases actualizadas a las ' + ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(-4).ToString('HH:mm') + '! Revisa tu New Lead y tu SOS.'); e = 'bases' }) }
+    if ($h -ge $cc -and $h -lt $fin) { $script:horaBase = ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(-4).ToString('HH:mm') }
+    # 20/12 v3.41: un solo aviso de base: si ya llegó el detallado (New Lead, Asignación, SOS), no sale el genérico
+    if ($h -ge $cc -and $h -lt $fin -and -not (@($m | Where-Object { [string]$_.t -match 'New Lead.*SOS|Recibiste \d' }).Count)) { [void]$m.Add(@{ t = ('¡Bases actualizadas a las ' + ([datetime]::ParseExact($cc, 'HH:mm', $null)).AddMinutes(-4).ToString('HH:mm') + '! Revisa tu New Lead y tu SOS.'); e = 'bases' }) }
   }
-  if ($racha -ge 3) { [void]$m.Add(@{ t = "¡$racha días seguidos con $meta+ llamadas, $nombre! Esa racha construye la matrícula 🔥"; e = 'celebra' }) }
+  if ($false -and $racha -ge 3) { [void]$m.Add(@{ t = "¡$racha días seguidos con $meta+ llamadas, $nombre! Esa racha construye la matrícula 🔥"; e = 'celebra' }) }
   # 14/12: el aviso del mes ahora es de postulantes y lo calcula el script (Mascota.gs)
   # Una sola línea base: cómo va la SEMANA en llamadas, time out y fuera de cola (última semana con datos)
   $w = $null; if ($sem) { $w = $sem.sem | Where-Object { $_.a.($cfg.slug) } | Select-Object -Last 1 }
@@ -356,7 +358,7 @@ function Anim($desde, $hasta, $ms, $rep, $auto) {
 $CASOS = @{
   chats=@('alerta','ATIENDE PRIMERO','chat'); to=@('alerta','TIPIFICA A TIEMPO','tipifica'); fdc=@('alerta','VUELVE A LA COLA','regreso')
   ritmo=@('aviso','SUBE EL RITMO','llamando'); cero=@('aviso','ARRANCA LA SEMANA','animo')
-  seguimiento=@('clasico','TUS SEGUIMIENTOS','seguimiento'); bases=@('clasico','BASES NUEVAS','bases2'); mes=@('clasico','TUS POSTULANTES','bases2'); positivos=@('fiesta','TUS POSITIVOS','trofeo'); pocospos=@('aviso','TUS POSITIVOS','animo'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','trofeo'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','animo'); rachalogro=@('fiesta','RACHA DE LOGRO','racha'); avsemana=@('clasico','AVANCE DE LA SEMANA','bases2'); tardanza=@('aviso','CUIDA TU HORA','puntual')
+  seguimiento=@('clasico','TUS SEGUIMIENTOS','seguimiento'); bases=@('clasico','BASE ACTUALIZADA','bases2'); mes=@('clasico','TUS POSTULANTES','bases2'); positivos=@('fiesta','TUS POSITIVOS','trofeo'); pocospos=@('aviso','TUS POSITIVOS','animo'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','trofeo'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','animo'); rachalogro=@('fiesta','RACHA DE LOGRO','racha'); avsemana=@('clasico','AVANCE DE LA SEMANA','bases2'); tardanza=@('aviso','CUIDA TU HORA','puntual')
   topdia=@('fiesta','TOP DEL DÍA','trofeo'); topsemana=@('fiesta','TOP DE LA SEMANA','trofeo'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
   racha=@('fiesta','RACHA','racha'); logro=@('fiesta','LOGRO','trofeo'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
   noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz'); sinbase=@('alerta','SIN BASE','puntual'); semana=@('aviso','TU SEMANA','semana'); semanaok=@('clasico','TU SEMANA','semana-ok') }
@@ -469,13 +471,13 @@ function Formato($t, $caso) {
       if ($t -match '(\d+) chats? nuevos? sin responder') { $r.n = $Matches[1]; $r.ti = $(if ($Matches[1] -eq '1') { 'chat nuevo sin saludar en Chattigo' } else { 'chats nuevos sin saludar en Chattigo' }); $r.d = 'Salúdalos ya, el primer minuto decide la conversación.'; break }
       if ($t -match '(\d+) clientes? esperando') {
         $nn = $Matches[1]; $mx = ''; if ($t -match 'máximo ([^)]+)\)') { $mx = $Matches[1].Trim() }
-        $r.n = $nn; $r.ti = $(if ($nn -eq '1') { 'cliente esperando en Chattigo' } else { 'clientes esperando en Chattigo' })
+        $r.n = $nn; $r.ti = $(if ($nn -eq '1') { 'chat esperando en tu Chattigo' } else { 'chats esperando en tu Chattigo' })
         $r.d = $(if ($mx) { 'El que más espera lleva ' + $mx + ', atiéndelo primero porque se enfría.' } else { 'Respóndeles primero, un cliente que espera se enfría.' })
       }
     }
     'to' {
-      if ($t -match '(\d+) de (\d+) llamadas') { $ta = [int]$Matches[1]; $tb2 = [int]$Matches[2]; if ($tb2 -gt 0) { $r.n = ([string][math]::Round(100 * $ta / $tb2)) + ' %'; $r.ti = 'de tipificaciones fuera de tiempo hoy'; $r.d = 'Se te pasaron ' + $ta + ' de ' + $tb2 + ', regístralas apenas cuelgues y lo bajamos juntos.' } }
-      elseif ($t -match '(\d+(?:[.,]\d+)?)\s?%') { $r.n = $Matches[1] + ' %'; $r.ti = 'de tipificaciones fuera de tiempo hoy'; $r.d = 'Regístralas apenas cuelgues y lo bajamos juntos.' }
+      if ($t -match '(\d+) de (\d+) llamadas') { $ta = [int]$Matches[1]; $tb2 = [int]$Matches[2]; if ($tb2 -gt 0) { $r.n = ([string][math]::Round(100 * $ta / $tb2)) + ' %'; $r.ti = 'de time out hoy'; $r.d = 'Se te pasaron ' + $ta + ' de ' + $tb2 + ' tipificaciones, regístralas apenas cuelgues y lo bajamos juntos.' } }
+      elseif ($t -match '(\d+(?:[.,]\d+)?)\s?%') { $r.n = $Matches[1] + ' %'; $r.ti = 'de time out hoy'; $r.d = 'Tipifica apenas cuelgues cada llamada y lo bajamos juntos.' }
     }
     'fdc' { if ($t -match '(\d+(?:[.,]\d+)?)\s?%') { $r.n = $Matches[1] + ' %'; $r.ti = 'fuera de cola hoy'; $r.d = 'Cada minuto en cola es una venta posible, vuelve ahora que están entrando leads.' } }
     'ritmo' {
@@ -495,11 +497,19 @@ function Formato($t, $caso) {
     }
     'primerpre' { if (-not (Es-Noticia $t)) { $r.n = '1.º'; $r.ti = 'PRE del día es tuyo'; $r.d = 'Abriste el marcador, vamos por el segundo.' } }
     'noche' {
-      if ($t -match 'Hoy:? (\d+) PRE y (\d+) llamadas') {
-        $r.n = $Matches[1]; $r.ti = 'PRE y ' + $Matches[2] + ' llamadas hoy'; $resto = ''
-        if ($t -match '\.\s+(.+)$') { $resto = $Matches[1] }
-        $r.d = Una-Oracion @('Buen cierre', $resto)
+      if ($t -match '(\d+) PRE') {
+        $r.n = $Matches[1]; $ti0 = 'PRE'; $po = ''; $ma = ''; $ll0 = ''
+        if ($t -match '(\d+) POS') { $po = Dos $Matches[1] }; if ($t -match '(\d+) MAT') { $ma = Dos $Matches[1] }; if ($t -match '(\d+) llamadas') { $ll0 = $Matches[1] }
+        if ($po -and $ma) { $ti0 += ', ' + $po + ' POS y ' + $ma + ' MAT' } elseif ($po) { $ti0 += ' y ' + $po + ' POS' } elseif ($ma) { $ti0 += ' y ' + $ma + ' MAT' }
+        $r.ti = $ti0 + ' hoy'
+        $r.d = $(if ($ll0) { 'Hoy realizaste ' + $ll0 + ' llamadas, buen cierre y mañana arrancamos mejor.' } else { 'Buen cierre de día, mañana arrancamos mejor.' })
       }
+    }
+    'pocospos' { if ($t -match '^(\d+) positivos? hoy') { $r.n = $Matches[1]; $r.ti = 'positivos hoy'; $r.d = 'Aún son pocos, asegura interesados hoy para cerrarlos en los próximos días.' } }
+    'possemanabaja' { if ($t -match '^(\d+) positivos? esta semana') { $r.n = $Matches[1]; $r.ti = 'positivos esta semana'; $r.d = 'Son menos de 3 por día, asegura interesados y agéndales su fecha de seguimiento.' } }
+    'cero' { if ($t -match '^(\d+) PRE esta semana') { $r.n = $Matches[1]; $r.ti = 'PRE esta semana'; $r.d = 'Aún no estrenas la semana, tus seguimientos de hoy son el camino al primero.' } }
+    'rachalogro' {
+      if ($t -match '(\d+) d[ií]as seguidos') { $nr = [int]$Matches[1]; $r.n = [string]$nr; $r.ti = 'días seguidos cumpliendo el logro del día'; $r.d = 'Vas en racha, cierra hoy tu logro y mañana sumas ' + ($nr + 1) + ' días seguidos.' }
     }
     'sinbase' {
       $r.ti = 'Hoy no recibiste base'; $hc = ''; $mo = ''
@@ -510,9 +520,9 @@ function Formato($t, $caso) {
       $it = @([regex]::Matches($t, '([\p{L} ]+?)\s*\(([^)]+)\)'))
       if ($it.Count) {
         $r.n = [string]$it.Count; $r.ti = $(if ($it.Count -eq 1) { 'rasguño en tu nave' } else { 'rasguños en tu nave' })
-        $li = @($it | ForEach-Object { $_.Groups[1].Value.Trim(' ', ',', ':') + ' (' + ($_.Groups[2].Value -replace '(\d)%', '$1 %') + ')' })
-        $txl = $(if ($li.Count -gt 1) { ($li[0..($li.Count - 2)] -join ', ') + ' y ' + $li[-1] } else { $li[0] })
-        $r.d = 'Revisa ' + $txl + ' para volver a verde.'
+        $r.d = @($it | ForEach-Object {
+          $nm = $_.Groups[1].Value.Trim(' ', ',', ':').ToLower(); if ($nm -eq 'llamadas') { $nm = 'cantidad de llamadas' }
+          'Cuida tu ' + $nm + ' (' + ($_.Groups[2].Value -replace '(\d)%', '$1 %') + ').' })   # una fila por indicador
       }
     }
     'info' { $x0 = Partir $t; if (-not $x0.d -and $x0.h) { $r.ti = [string]$x0.h; $r.d = Una-Oracion @($x0.f) } }
@@ -545,7 +555,8 @@ function Formato($t, $caso) {
         $tot = 0; $det = @(); foreach ($q in $nums) { $tot += [int]$q.Groups[1].Value; $det += ($q.Groups[1].Value + ' ' + $q.Groups[2].Value) }
         $r.n = [string]$tot; $r.ti = 'leads nuevos para ti'
         $lst = $(if ($det.Count -gt 1) { ($det[0..($det.Count - 2)] -join ', ') + ' y ' + $det[-1] } else { $det[0] })
-        $r.d = 'Llegaron ' + $lst + ', empieza por New Lead.'
+        $hb = $script:horaBase; if ($t -match '(?:corte de|a las) (\d{1,2}:\d{2})') { $hb = $Matches[1] }
+        $r.d = $(if ($hb) { @(('Llegaron ' + $lst + '.'), ('Tu base se actualizó a las ' + $hb + ', empieza por New Lead.')) } else { 'Llegaron ' + $lst + ', empieza por New Lead.' })
       } else {
         $r.ti = 'Bases actualizadas'; $hh = ''; if ($t -match 'a las (\d{1,2}:\d{2})') { $hh = ' a las ' + $Matches[1] }
         $r.d = 'Llegaron bases nuevas' + $hh + ', revisa tu New Lead y tu SOS.'
@@ -553,10 +564,10 @@ function Formato($t, $caso) {
     }
     { $_ -in 'semana', 'semanaok' } {
       if ($t -match 'Llamadas por d[ií]a (\d+)') {
-        $r.n = $Matches[1]; $r.ti = $(if ($t -match 'semana pasada') { 'llamadas por día la semana pasada' } else { 'llamadas por día esta semana' }); $pp = @()
-        if ($t -match 'Time out (\d+(?:[.,]\d+)?)\s?%') { $pp += ('tu time out va en ' + $Matches[1] + ' %') }
-        if ($t -match 'Fuera de cola (\d+(?:[.,]\d+)?)\s?%') { $pp += ('tu fuera de cola en ' + $Matches[1] + ' %') }
-        if ($pp.Count) { $d0 = ($pp -join ' y ') + '.'; $r.d = $d0.Substring(0, 1).ToUpper() + $d0.Substring(1) }
+        $r.n = $Matches[1]; $r.ti = $(if ($t -match 'semana pasada') { 'llamadas en promedio por día la semana pasada' } else { 'llamadas en promedio por día esta semana' }); $pp = @()
+        if ($t -match 'Time out (\d+(?:[.,]\d+)?)\s?%') { $pp += ('Tu time out va en ' + $Matches[1] + ' %.') }
+        if ($t -match 'Fuera de cola (\d+(?:[.,]\d+)?)\s?%') { $pp += ('Tu fuera de cola va en ' + $Matches[1] + ' %.') }
+        if ($pp.Count) { $r.d = @($pp) }   # una fila por indicador
       }
     }
   }
@@ -580,11 +591,18 @@ function Poner-Texto($t, $caso) {
   $ti = ([string]$x.ti -replace '[.]$', '').Trim(); if (-not $x.n -and $ti) { $ti = $ti.Substring(0, 1).ToUpper() + $ti.Substring(1) }
   [void]$texto.Inlines.Add((New-Object System.Windows.Documents.Run($ti)))
   $parr.Children.Clear()
-  if ($x.d) {
+  $filas = @(@($x.d) | Where-Object { $_ })
+  foreach ($fi in $filas) {
+    $dp = New-Object System.Windows.Controls.DockPanel; $dp.Margin = '0,1,0,3'
+    if ($filas.Count -gt 1) {   # varias filas: un punto por indicador
+      $pt = New-Object System.Windows.Controls.TextBlock; $pt.Text = [string][char]0x25CF; $pt.FontSize = 7; $pt.Foreground = $dato.Foreground; $pt.Margin = '1,7,8,0'; $pt.VerticalAlignment = 'Top'
+      [System.Windows.Controls.DockPanel]::SetDock($pt, [System.Windows.Controls.Dock]::Left); [void]$dp.Children.Add($pt)
+    }
     $tb = New-Object System.Windows.Controls.TextBlock; $tb.TextWrapping = 'Wrap'; $tb.FontFamily = 'Segoe UI'; $tb.FontSize = 13.5; $tb.LineHeight = 19.5
     if ($script:colFila) { $tb.Foreground = $script:colFila }
-    Poner-Runs $tb ([string]$x.d) $dato.Foreground; [void]$parr.Children.Add($tb); $parr.Visibility = 'Visible'
-  } else { $parr.Visibility = 'Collapsed' }
+    Poner-Runs $tb ([string]$fi) $dato.Foreground; [void]$dp.Children.Add($tb); [void]$parr.Children.Add($dp)
+  }
+  $parr.Visibility = $(if ($filas.Count) { 'Visible' } else { 'Collapsed' })
 }
 
 # ---------- Tigre vivo (v3): cuadros base / parpadeo / habla + gesto por tipo ----------
@@ -792,8 +810,8 @@ function Fuegos($n) {
     for ($b = 0; $b -lt $n; $b++) {
       $cx = $wa.Width * (0.12 + 0.76 * $rnd.NextDouble()); $cy = $wa.Height * (0.10 + 0.42 * $rnd.NextDouble())
       $t0 = [TimeSpan]::FromMilliseconds($b * 330); $br = $bc.ConvertFromString($cols[$b % 6])
-      for ($k = 0; $k -lt 36; $k++) {
-        $ang = 2 * [math]::PI * $k / 36; $dist = 110 + 230 * $rnd.NextDouble(); $sz = 7 + 7 * $rnd.NextDouble()
+      for ($k = 0; $k -lt 24; $k++) {
+        $ang = 2 * [math]::PI * $k / 24; $dist = 110 + 230 * $rnd.NextDouble(); $sz = 7 + 7 * $rnd.NextDouble()
         $el = New-Object System.Windows.Shapes.Ellipse; $el.Width = $sz; $el.Height = $sz; $el.Fill = $br; $el.Opacity = 0
         [System.Windows.Controls.Canvas]::SetLeft($el, $cx); [System.Windows.Controls.Canvas]::SetTop($el, $cy); [void]$cv.Children.Add($el)
         $dur = [System.Windows.Duration][TimeSpan]::FromMilliseconds(1500 + 500 * $rnd.NextDouble())
@@ -808,6 +826,12 @@ function Fuegos($n) {
     $script:fw = $fw; $fw.Show(); $apagaFw.Stop(); $apagaFw.Interval = [TimeSpan]::FromMilliseconds($n * 330 + 2600); $apagaFw.Start()
   } catch { Log ('fuegos: ' + $_.Exception.Message) }
 }
+
+# 20/12 v3.41: los fuegos se arman después de mostrar la tarjeta (antes la tarjeta esperaba y se sentía pegada)
+$script:fwN = 0
+$fwLuego = New-Object System.Windows.Threading.DispatcherTimer; $fwLuego.Interval = [TimeSpan]::FromMilliseconds(450)
+$fwLuego.add_Tick({ $fwLuego.Stop(); Fuegos $script:fwN })
+function Fuegos-Luego($n) { $script:fwN = $n; $fwLuego.Stop(); $fwLuego.Start() }
 
 # 3.35 · chispas: fuegos pequeños alrededor del globo de ánimo (~2 s); no bloquea clics
 $script:cw = $null
@@ -884,11 +908,11 @@ function Mostrar {
   $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
   if ($esFiesta) {
     $sombra.Color = [System.Windows.Media.Colors]::Gold; $sombra.BlurRadius = 26; $sombra.ShadowDepth = 0; $sombra.Opacity = 0.9
-    if ($a.prueba -or -not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 16 }   # 20/12: en pruebas, fuegos cada vez
+    if ($a.prueba -or -not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos-Luego 10 }   # 20/12: en pruebas, fuegos cada vez; salen después de pintar la tarjeta
   } else {
     $sombra.Color = [System.Windows.Media.Colors]::Black; $sombra.BlurRadius = 14; $sombra.ShadowDepth = 2; $sombra.Opacity = 0.3
-    if ($noticia -and -not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 4 }
-    elseif ($kc -eq 'bases' -and -not $script:fiestas[$hoyF + (Get-Date).ToString('HH')]) { $script:fiestas[$hoyF + (Get-Date).ToString('HH')] = 1; Fuegos 3 }   # bases nuevas: 3 fuegos cortos para jalar la vista
+    if ($noticia -and -not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos-Luego 4 }
+    elseif ($kc -eq 'bases' -and -not $script:fiestas[$hoyF + (Get-Date).ToString('HH')]) { $script:fiestas[$hoyF + (Get-Date).ToString('HH')] = 1; Fuegos-Luego 3 }   # bases nuevas: 3 fuegos cortos para jalar la vista
   }
   $cnt.Text = $(if ($n -gt 1) { "$(($script:i % $n) + 1) de $n · clic = siguiente" } else { '' })
   $globo.Visibility = 'Visible'; $globo.Opacity = 1; Anclar     # opacidad base 1: así no desaparece al terminar el fundido
@@ -929,9 +953,10 @@ function Silenciado { if (-not $cfg.silencio) { return $false }; try { return (G
 $HIST = Join-Path $DIR 'avisos-vistos.txt'
 $CADF = Join-Path $DIR 'cadencia.txt'
 # minutos mínimos entre dos avisos del mismo tipo · hora desde la que puede salir (datos frescos)
-$COOL = @{ sinbase=0; chats=15; to=120; fdc=120; ritmo=120; seguimiento=240; positivos=240; pocospos=240; topdia=240; logro=240; noticia=240; info=240; bases=0
+$COOL = @{ sinbase=0; chats=15; to=120; fdc=120; ritmo=240; seguimiento=240; positivos=240; pocospos=240; topdia=240; logro=240; noticia=240; info=240; bases=0
   cero=1440; mes=1440; avsemana=1440; possemana=1440; possemanabaja=1440; topsemana=1440; primerpre=1440; racha=1440; rachalogro=1440; tardanza=1440; nave=1440; naveroja=1440; semana=1440; semanaok=1440; noche=1440 }
-$DESDE = @{ seguimiento=8.5; mes=9.5; avsemana=9.5; possemana=9.5; possemanabaja=9.5; racha=9; rachalogro=9; semana=9; semanaok=9; nave=9; naveroja=9; ritmo=10; positivos=12; pocospos=12; tardanza=12; noche=18.5 }
+# 20/12 v3.41: lo de la semana sale a las 15:00 (vuelta del almuerzo); el avance del día (ritmo) a las 11:00 y 16:30
+$DESDE = @{ seguimiento=8.5; mes=9.5; avsemana=15; possemana=15; possemanabaja=15; topsemana=15; cero=15; racha=9; rachalogro=9; semana=15; semanaok=15; nave=9; naveroja=9; ritmo=11; positivos=12; pocospos=12; tardanza=12; noche=18.5 }
 function Clave-Aviso($t) { $cl = ([string]$t -replace '[\d.,%]+', '#'); if ($cl.Length -gt 30) { $cl = $cl.Substring(0, 30) }; return $cl }
 $script:recien = @{}
 function Limpiar-Avisos($lista) {
@@ -979,6 +1004,7 @@ function Actualizar0($forzar) {
     if ($_.prueba) { return $true }   # 20/12: los avisos de prueba salen todos, sin cadencia
     $kc = $(if ($_.c -and $CASOS[$_.c]) { $_.c } else { Get-Caso $_.t $_.e }); $minCool = $COOL[$kc]; if ($null -eq $minCool) { $minCool = 240 }
     $horaDesde = $DESDE[$kc]; if ($horaDesde -and $hd -lt $horaDesde) { $difN[[string]$_.t] = 1; return $false }
+    if ($kc -eq 'ritmo' -and -not (($hd -ge 11 -and $hd -lt 13) -or ($hd -ge 16.5 -and $hd -lt 18.5))) { $difN[[string]$_.t] = 1; return $false }   # avance del día: 11:00 y 16:30
     if ($usados[$kc]) { return $false }
     if ($cad.ContainsKey($kc) -and ($ahoraC - $cad[$kc]).TotalMinutes -lt $minCool) { return $false }
     $usados[$kc] = 1; $cad[$kc] = $ahoraC; return $true })
