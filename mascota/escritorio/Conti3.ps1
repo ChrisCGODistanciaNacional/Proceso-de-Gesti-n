@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.39'
+$VER = '3.40'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -951,7 +951,7 @@ function Limpiar-Avisos($lista) {
       $n++
     }
     $n = 0
-    foreach ($a in @($lista)) { $cl = Clave-Aviso $a.t; if ($ult.ContainsKey($cl) -and $ult[$cl] -eq $n) { [void]$out.Add($a) }; $n++ }
+    foreach ($a in @($lista)) { $cl = Clave-Aviso $a.t; if ($a.prueba -or ($ult.ContainsKey($cl) -and $ult[$cl] -eq $n)) { [void]$out.Add($a) }; $n++ }   # 20/12: los de prueba salen todos
     $lineas = @($h.Keys | ForEach-Object { $h[$_].ToString('s') + '|' + $_ })
     Set-Content -Path $HIST -Value $lineas -Encoding UTF8
   } catch { Log ('limpiar avisos: ' + $_.Exception.Message); return ,$lista }
@@ -961,7 +961,7 @@ function Actualizar($forzar) { try { Actualizar0 $forzar } catch { Log ('actuali
 function Actualizar0($forzar) {
   $crudos = Get-Avisos
   if ($crudos.Count -eq 0) { Log 'sin avisos (¿sin internet?)'; return }
-  if ($script:AJ.off.Count) { $crudos = @($crudos | Where-Object { $kc0 = $(if ($_.c) { $_.c } else { Get-Caso $_.t $_.e }); $script:AJ.off -notcontains $kc0 }) }
+  if ($script:AJ.off.Count) { $crudos = @($crudos | Where-Object { $kc0 = $(if ($_.c) { $_.c } else { Get-Caso $_.t $_.e }); $_.prueba -or $script:AJ.off -notcontains $kc0 }) }
   if ($crudos.Count -eq 0) { $script:avisos = @(); $badge.Visibility = 'Collapsed'; return }
   $nuevos = Limpiar-Avisos $crudos
   if ($nuevos.Count -eq 0) { $script:avisos = $nuevos; $badge.Visibility = 'Collapsed'; Log ('sin avisos vigentes (de ' + $crudos.Count + ')'); return }
