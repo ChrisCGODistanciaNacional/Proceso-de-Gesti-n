@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.38'
+$VER = '3.39'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -359,7 +359,7 @@ $CASOS = @{
   seguimiento=@('clasico','TUS SEGUIMIENTOS','seguimiento'); bases=@('clasico','BASES NUEVAS','bases2'); mes=@('clasico','TUS POSTULANTES','bases2'); positivos=@('fiesta','TUS POSITIVOS','trofeo'); pocospos=@('aviso','TUS POSITIVOS','animo'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','trofeo'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','animo'); rachalogro=@('fiesta','RACHA DE LOGRO','racha'); avsemana=@('clasico','AVANCE DE LA SEMANA','bases2'); tardanza=@('aviso','CUIDA TU HORA','puntual')
   topdia=@('fiesta','TOP DEL DÍA','trofeo'); topsemana=@('fiesta','TOP DE LA SEMANA','trofeo'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
   racha=@('fiesta','RACHA','racha'); logro=@('fiesta','LOGRO','trofeo'); nave=@('nave','TU NAVE','listo'); naveroja=@('nave','NAVE EN REVISIÓN','golpe')
-  noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz'); semana=@('aviso','TU SEMANA','semana'); semanaok=@('clasico','TU SEMANA','semana-ok') }
+  noche=@('noche','BUEN CIERRE','noche'); info=@('clasico','PARA TI','feliz'); sinbase=@('alerta','SIN BASE','puntual'); semana=@('aviso','TU SEMANA','semana'); semanaok=@('clasico','TU SEMANA','semana-ok') }
 # color, fondo claro, halo 1, halo 2, oscuro
 $ESTILOS = @{ alerta=@('#D92D20','#FDE3E1','#FEE2E2','#FECACA',0); aviso=@('#D97706','#FBEBD0','#FEF3C7','#FDE68A',0)
   clasico=@('#6B3FA0','#EDE4F7','#F3E8FF','#E9D5FF',0); fiesta=@('#B8860B','#FCE9A8','#FDE68A','#FCD34D',0)
@@ -380,6 +380,7 @@ function Get-Caso($t, $e) {
   if ($t -match '(?i)top|lidera') { if ($t -match '(?i)semana') { return 'topsemana' } else { return 'topdia' } }
   if ($t -match '(?i)racha|seguidos') { return 'racha' }
   if ($t -match '(?i)0 pre|ning[uú]n pre|sin pre') { return 'cero' }
+  if ($t -match '(?i)no recibiste base') { return 'sinbase' }
   if ($t -match '(?i)bases?|new lead') { return 'bases' }
   if ($t -match '(?i)seguimiento') { return 'seguimiento' }
   if ($t -match '(?i)llamadas' -and $tipo -ne 'logro') { return 'ritmo' }
@@ -442,7 +443,7 @@ function Poner-Runs($tb, $txt, $col) {
 $TITULOS = @{ chats='Clientes esperando en Chattigo'; to='Se nos pasan tipificaciones'; fdc='Vuelve a la cola'; ritmo='Sube el ritmo de llamadas'; cero='Arranquemos la semana'
   seguimiento='Tus seguimientos de PROG y BIDI'; positivos='¡Buen día de positivos!'; pocospos='No tenemos muchos positivos'; possemana='Buena semana de positivos'; possemanabaja='Semana con pocos positivos'; rachalogro='¡Racha de logro del día!'; avsemana='Avance de tu semana'; tardanza='Cuida tus tardanzas'; bases='Llegaron bases nuevas'; mes='Así van tus postulantes'; topdia='¡Felicitaciones! Lideras el día'; topsemana='¡Felicitaciones! Lideras la semana'
   primerpre='¡Felicitaciones! Primer preinscrito'; racha='¡Felicitaciones! Estás en racha'; logro='¡Felicitaciones!'; nave='Tu nave está impecable'; naveroja='Tu nave necesita ajustes'
-  noche='Buen cierre de día'; info='Para ti'; noticia='Así va el equipo'; semana='Así va tu semana: hay algo por ajustar'; semanaok='Así va tu semana: todo en meta' }
+  noche='Buen cierre de día'; info='Para ti'; sinbase='Hoy no recibiste base'; noticia='Así va el equipo'; semana='Así va tu semana: hay algo por ajustar'; semanaok='Así va tu semana: todo en meta' }
 # ---------- 20/12 v3.38: formato nuevo · número + título en una sola línea y una sola oración debajo ----------
 function Dos($n) { $n = [string]$n; if ($n -match '^\d$') { return '0' + $n }; return $n }
 function Una-Oracion($partes) {
@@ -500,6 +501,21 @@ function Formato($t, $caso) {
         $r.d = Una-Oracion @('Buen cierre', $resto)
       }
     }
+    'sinbase' {
+      $r.ti = 'Hoy no recibiste base'; $hc = ''; $mo = ''
+      if ($t -match 'corte de (\d{1,2}:\d{2})') { $hc = ' de ' + $Matches[1] }; if ($t -match '\(([^)]+)\)') { $mo = $Matches[1].ToLower() }
+      $r.d = 'En el corte' + $hc + ' quedaste fuera' + $(if ($mo) { ' por ' + $mo } else { '' }) + ', conéctate a tiempo para el próximo.'
+    }
+    'naveroja' {
+      $it = @([regex]::Matches($t, '([\p{L} ]+?)\s*\(([^)]+)\)'))
+      if ($it.Count) {
+        $r.n = [string]$it.Count; $r.ti = $(if ($it.Count -eq 1) { 'rasguño en tu nave' } else { 'rasguños en tu nave' })
+        $li = @($it | ForEach-Object { $_.Groups[1].Value.Trim(' ', ',', ':') + ' (' + ($_.Groups[2].Value -replace '(\d)%', '$1 %') + ')' })
+        $txl = $(if ($li.Count -gt 1) { ($li[0..($li.Count - 2)] -join ', ') + ' y ' + $li[-1] } else { $li[0] })
+        $r.d = 'Revisa ' + $txl + ' para volver a verde.'
+      }
+    }
+    'info' { $x0 = Partir $t; if (-not $x0.d -and $x0.h) { $r.ti = [string]$x0.h; $r.d = Una-Oracion @($x0.f) } }
     'tardanza' { if ($t -match '(\d+) tardanzas') { $r.n = $Matches[1]; $r.ti = 'tardanzas este mes'; $r.d = 'Si llegas tarde ya no recibes base, cuida tu hora de entrada y aprovecha el día.' } }
     { $_ -in 'positivos', 'possemana' } {
       if ($t -match '^(\d+) positivos (hoy|esta semana)') {
@@ -632,7 +648,43 @@ function Pegatina($p) {
   $sticker.Source = $pegs[$p]
 }
 try { $bb = New-Object System.Windows.Media.Imaging.BitmapImage; $bb.BeginInit(); $bb.UriSource = [Uri]($GH + 'mascota/escritorio/conti.png'); $bb.CacheOption = 'OnLoad'; $bb.EndInit(); $bola.Source = $bb } catch { $bola.Source = (Cuadro 'base') }
-$stT = New-Object System.Windows.Media.TranslateTransform(0, 0); $sticker.RenderTransform = $stT
+$stT = New-Object System.Windows.Media.TranslateTransform(0, 0)
+# 20/12 v3.39: animación como en la página de prueba: el tigre entra desde abajo, hace su gesto por tipo y queda flotando
+try {
+$stS = New-Object System.Windows.Media.ScaleTransform(1, 1); $stR0 = New-Object System.Windows.Media.RotateTransform(0); $stR1 = New-Object System.Windows.Media.RotateTransform(0)
+$stJ = New-Object System.Windows.Media.TranslateTransform(0, 0); $stF = New-Object System.Windows.Media.TranslateTransform(0, 0)
+$stG = New-Object System.Windows.Media.TransformGroup; foreach ($q in $stS, $stR0, $stR1, $stT, $stJ, $stF) { [void]$stG.Children.Add($q) }; $sticker.RenderTransform = $stG
+$gS = New-Object System.Windows.Media.ScaleTransform(1, 1); $gT = New-Object System.Windows.Media.TranslateTransform(0, 0)
+$gG = New-Object System.Windows.Media.TransformGroup; [void]$gG.Children.Add($gS); [void]$gG.Children.Add($gT); $globo.RenderTransform = $gG; $globo.RenderTransformOrigin = New-Object System.Windows.Point(0.5, 0.5)
+} catch { Log ('transformaciones: ' + $_.Exception.Message) }
+function KF($vals, $ms, $rep, $ini) {
+  $an = New-Object System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames; $nv = @($vals).Count
+  for ($iv = 0; $iv -lt $nv; $iv++) {
+    $kt = [System.Windows.Media.Animation.KeyTime]::FromTimeSpan([TimeSpan]::FromMilliseconds([double]$ms * $iv / ($nv - 1)))
+    $kf = New-Object System.Windows.Media.Animation.EasingDoubleKeyFrame([double]$vals[$iv], $kt); $kf.EasingFunction = New-Object System.Windows.Media.Animation.SineEase; [void]$an.KeyFrames.Add($kf)
+  }
+  $an.BeginTime = [TimeSpan]::FromMilliseconds([double]$ini)
+  if ($rep -eq 0) { $an.RepeatBehavior = [System.Windows.Media.Animation.RepeatBehavior]::Forever } else { $an.RepeatBehavior = New-Object System.Windows.Media.Animation.RepeatBehavior([double]$rep) }
+  return $an
+}
+function Animar-Pegatina($est) {
+  try {
+    $SP = [System.Windows.Media.ScaleTransform]; $RP = [System.Windows.Media.RotateTransform]; $TP = [System.Windows.Media.TranslateTransform]
+    foreach ($q in @(@($stS, $SP::ScaleXProperty), @($stS, $SP::ScaleYProperty), @($stR1, $RP::AngleProperty), @($stT, $TP::XProperty), @($stJ, $TP::YProperty), @($stF, $TP::YProperty))) { $q[0].BeginAnimation($q[1], $null) }
+    # tarjeta: aparece con un pequeño salto (escala 0,86 → 1 y sube 16 px)
+    $gS.BeginAnimation($SP::ScaleXProperty, (KF @(0.86, 1.02, 1) 500 1 0)); $gS.BeginAnimation($SP::ScaleYProperty, (KF @(0.86, 1.02, 1) 500 1 0)); $gT.BeginAnimation($TP::YProperty, (KF @(16, -2, 0) 500 1 0))
+    # entrada del tigre desde abajo
+    $stT.BeginAnimation($TP::YProperty, (KF @(120, -8, 0) 700 1 0)); $stR0.BeginAnimation($RP::AngleProperty, (KF @(-6, 2, 0) 700 1 0))
+    switch ($est) {
+      'alerta' { $stT.BeginAnimation($TP::XProperty, (KF @(0, -3, 3, -2, 2, 0) 700 3 700)); $stR1.BeginAnimation($RP::AngleProperty, (KF @(0, -2.5, 2.5, -1.5, 1, 0) 700 3 700)) }
+      'aviso' { $stR1.BeginAnimation($RP::AngleProperty, (KF @(0, -4, 4, 0) 1100 2 700)) }
+      'fiesta' { $stJ.BeginAnimation($TP::YProperty, (KF @(0, -14, 0, -5, 0) 900 3 700)); $stS.BeginAnimation($SP::ScaleXProperty, (KF @(1, 1.04, 0.97, 1, 1) 900 3 700)); $stS.BeginAnimation($SP::ScaleYProperty, (KF @(1, 0.97, 1.04, 1, 1) 900 3 700)) }
+      'noche' { $stR1.BeginAnimation($RP::AngleProperty, (KF @(0, 2.5, 0) 4000 0 700)) }
+      default { $stR1.BeginAnimation($RP::AngleProperty, (KF @(0, -3, 3, 0) 1100 1 700)) }
+    }
+    $stF.BeginAnimation($TP::YProperty, (KF @(0, -4, 0) 3200 0 1400))   # flota mientras el aviso está abierto
+  } catch { Log ('animar pegatina: ' + $_.Exception.Message) }
+}
 
 # ánimo en momentos muertos: el avatar sale, habla y suelta una frase (7 s)
 $FRASES = @(
@@ -827,12 +879,12 @@ function Mostrar {
   $kc = $(if ($a.c -and $CASOS[$a.c]) { $a.c } else { Get-Caso $a.t $a.e }); $est = $CASOS[$kc][0]
   $noticia = ($est -eq 'fiesta') -and (Es-Noticia $a.t)
   $pose = Pintar-Globo $kc $noticia; Poner-Texto $a.t $(if ($noticia) { 'noticia' } else { $kc })
-  Pegatina $pose; $stT.BeginAnimation([System.Windows.Media.TranslateTransform]::YProperty, (Anim 0 -12 220 2 $true))
+  Pegatina $pose; Animar-Pegatina $(if ($noticia) { 'noticia' } else { $est })
   if ($script:animo) { Fin-Animo }; $esFiesta = ($est -eq 'fiesta') -and -not $noticia; Modo $false; $diceG.Visibility = 'Collapsed'; $zona.Visibility = 'Collapsed'
   $hoyF = (Get-Date).ToString('yyyy-MM-dd') + $a.t
   if ($esFiesta) {
     $sombra.Color = [System.Windows.Media.Colors]::Gold; $sombra.BlurRadius = 26; $sombra.ShadowDepth = 0; $sombra.Opacity = 0.9
-    if (-not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 16 }
+    if ($a.prueba -or -not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 16 }   # 20/12: en pruebas, fuegos cada vez
   } else {
     $sombra.Color = [System.Windows.Media.Colors]::Black; $sombra.BlurRadius = 14; $sombra.ShadowDepth = 2; $sombra.Opacity = 0.3
     if ($noticia -and -not $script:fiestas[$hoyF]) { $script:fiestas[$hoyF] = 1; Fuegos 4 }
@@ -877,7 +929,7 @@ function Silenciado { if (-not $cfg.silencio) { return $false }; try { return (G
 $HIST = Join-Path $DIR 'avisos-vistos.txt'
 $CADF = Join-Path $DIR 'cadencia.txt'
 # minutos mínimos entre dos avisos del mismo tipo · hora desde la que puede salir (datos frescos)
-$COOL = @{ chats=15; to=120; fdc=120; ritmo=120; seguimiento=240; positivos=240; pocospos=240; topdia=240; logro=240; noticia=240; info=240; bases=0
+$COOL = @{ sinbase=0; chats=15; to=120; fdc=120; ritmo=120; seguimiento=240; positivos=240; pocospos=240; topdia=240; logro=240; noticia=240; info=240; bases=0
   cero=1440; mes=1440; avsemana=1440; possemana=1440; possemanabaja=1440; topsemana=1440; primerpre=1440; racha=1440; rachalogro=1440; tardanza=1440; nave=1440; naveroja=1440; semana=1440; semanaok=1440; noche=1440 }
 $DESDE = @{ seguimiento=8.5; mes=9.5; avsemana=9.5; possemana=9.5; possemanabaja=9.5; racha=9; rachalogro=9; semana=9; semanaok=9; nave=9; naveroja=9; ritmo=10; positivos=12; pocospos=12; tardanza=12; noche=18.5 }
 function Clave-Aviso($t) { $cl = ([string]$t -replace '[\d.,%]+', '#'); if ($cl.Length -gt 30) { $cl = $cl.Substring(0, 30) }; return $cl }
