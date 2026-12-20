@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.41'
+$VER = '3.42'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -955,8 +955,9 @@ $CADF = Join-Path $DIR 'cadencia.txt'
 # minutos mínimos entre dos avisos del mismo tipo · hora desde la que puede salir (datos frescos)
 $COOL = @{ sinbase=0; chats=15; to=120; fdc=120; ritmo=240; seguimiento=240; positivos=240; pocospos=240; topdia=240; logro=240; noticia=240; info=240; bases=0
   cero=1440; mes=1440; avsemana=1440; possemana=1440; possemanabaja=1440; topsemana=1440; primerpre=1440; racha=1440; rachalogro=1440; tardanza=1440; nave=1440; naveroja=1440; semana=1440; semanaok=1440; noche=1440 }
-# 20/12 v3.41: lo de la semana sale a las 15:00 (vuelta del almuerzo); el avance del día (ritmo) a las 11:00 y 16:30
-$DESDE = @{ seguimiento=8.5; mes=9.5; avsemana=15; possemana=15; possemanabaja=15; topsemana=15; cero=15; racha=9; rachalogro=9; semana=15; semanaok=15; nave=9; naveroja=9; ritmo=11; positivos=12; pocospos=12; tardanza=12; noche=18.5 }
+# 20/12 v3.42: avisos atados al Avance (datos frescos). Avance del día (ritmo): tras el Avance de 10:08 (~10:25) y el de 16:22 (~16:40).
+# Semana: con los datos del Avance de 13:22, a las 15:00 (vuelta del almuerzo). Una vez al día.
+$DESDE = @{ seguimiento=8.5; mes=9.5; avsemana=15; possemana=15; possemanabaja=15; topsemana=15; cero=15; racha=9; rachalogro=9; semana=15; semanaok=15; nave=9; naveroja=9; ritmo=10.4; positivos=12; pocospos=12; tardanza=12; noche=18.5 }
 function Clave-Aviso($t) { $cl = ([string]$t -replace '[\d.,%]+', '#'); if ($cl.Length -gt 30) { $cl = $cl.Substring(0, 30) }; return $cl }
 $script:recien = @{}
 function Limpiar-Avisos($lista) {
@@ -1004,7 +1005,7 @@ function Actualizar0($forzar) {
     if ($_.prueba) { return $true }   # 20/12: los avisos de prueba salen todos, sin cadencia
     $kc = $(if ($_.c -and $CASOS[$_.c]) { $_.c } else { Get-Caso $_.t $_.e }); $minCool = $COOL[$kc]; if ($null -eq $minCool) { $minCool = 240 }
     $horaDesde = $DESDE[$kc]; if ($horaDesde -and $hd -lt $horaDesde) { $difN[[string]$_.t] = 1; return $false }
-    if ($kc -eq 'ritmo' -and -not (($hd -ge 11 -and $hd -lt 13) -or ($hd -ge 16.5 -and $hd -lt 18.5))) { $difN[[string]$_.t] = 1; return $false }   # avance del día: 11:00 y 16:30
+    if ($kc -eq 'ritmo' -and -not (($hd -ge 10.4 -and $hd -lt 12.5) -or ($hd -ge 16.65 -and $hd -lt 18.5))) { $difN[[string]$_.t] = 1; return $false }   # avance del día: tras los Avance de 10:08 y 16:22
     if ($usados[$kc]) { return $false }
     if ($cad.ContainsKey($kc) -and ($ahoraC - $cad[$kc]).TotalMinutes -lt $minCool) { return $false }
     $usados[$kc] = 1; $cad[$kc] = $ahoraC; return $true })
