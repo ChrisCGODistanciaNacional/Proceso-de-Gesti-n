@@ -1,5 +1,5 @@
 {
- "id": "prueba-20261220-2",
+ "id": "prueba-20261220-3",
  "hasta": "2026-12-20T21:00:00",
  "para": [
   "christopher-jordy-huaman-luna",
@@ -72,12 +72,12 @@
    "c": "semana"
   },
   {
-   "t": "Tu nave tiene rasguños en: time out (6.5%).",
+   "t": "Tu nave tiene rasguños en: llamadas (118/día), time out (6.5%), fuera de cola (23%).",
    "e": "golpe",
    "c": "naveroja"
   },
   {
-   "t": "¡Bases actualizadas! Recibiste 18 New Lead, 6 Asignación y 34 SOS. Empieza por New Lead.",
+   "t": "¡Bases actualizadas en el corte de 11:08! Recibiste 18 New Lead, 6 Asignación y 34 SOS. Empieza por New Lead.",
    "e": "bases",
    "c": "bases"
   },
@@ -102,12 +102,7 @@
    "c": "topsemana"
   },
   {
-   "t": "¡4 días seguidos con 130+ llamadas! Esa racha construye la matrícula.",
-   "e": "celebra",
-   "c": "racha"
-  },
-  {
-   "t": "3 días seguidos con tu logro del día. Mañana pueden ser cuatro.",
+   "t": "3 días seguidos con tu logro del día.",
    "e": "celebra",
    "c": "rachalogro"
   },
@@ -127,7 +122,7 @@
    "c": "possemana"
   },
   {
-   "t": "Hoy: 2 PRE y 148 llamadas. Mañana arrancamos con tus 5 seguimientos.",
+   "t": "Hoy: 2 PRE, 3 POS y 5 MAT con 148 llamadas.",
    "e": "noche",
    "c": "noche"
   }
