@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.50'
+$VER = '3.51'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -250,7 +250,7 @@ function Resumen-Equipo($al, $idx, $sim, $pd) {
     foreach ($x in @($q.Value)) {
       $t = [string]$x.t
       if ($t -match '(\d+) chat\S* nuevo\S* sin responder') { $nu[$nb] = [int]$Matches[1] }
-      elseif ($t -match '(\d+) cliente\S* esperando') { $es[$nb] = [int]$Matches[1] }
+      elseif ($t -match '(\d+) cliente\S* esperando') { if ($ESPERANDO) { $es[$nb] = [int]$Matches[1] } }
       elseif ($t -match '(\d+) de (\d+) llamadas' -and [int]$Matches[2] -gt 0) { $to[$nb] = [int][math]::Round(100 * [int]$Matches[1] / [int]$Matches[2]) }
       elseif ($t -match '(\d+)\s?% de tiempo fuera de cola') { $fc[$nb] = [int]$Matches[1] }
       elseif ($t -match '^(\d+) seguimientos? vencidos?') { if ([int]$Matches[1] -ge 20) { $ve[$nb] = [int]$Matches[1] } }
@@ -267,7 +267,7 @@ function Resumen-Equipo($al, $idx, $sim, $pd) {
       $f += ($g[0] + '¬' + (Punteros $g[1] $g[2] $pv)); foreach ($k in $g[1].Keys) { $quien[$k] = 1 } }
   }
   # 22/12 v3.48 (pedido de Christopher): primero quien se repite en 2 o más de: chats (nuevos o esperando), time out y fuera de cola
-  $rep = @{}; foreach ($k in $quien.Keys) { $q = @(); if ($nu[$k] -or $es[$k]) { $q += 'chats' }; if ($to[$k]) { $q += 'time out' }; if ($fc[$k]) { $q += 'fuera de cola' }; if ($q.Count -ge 2) { $rep[$k] = $q } }
+  $rep = @{}; foreach ($k in $quien.Keys) { $q = @(); if ($nu[$k] -or $es[$k]) { $q += 'chats sin saludar' }; if ($to[$k]) { $q += 'time out' }; if ($fc[$k]) { $q += 'fuera de cola' }; if ($q.Count -ge 2) { $rep[$k] = $q } }
   if ($rep.Count) {
     $o = @($rep.GetEnumerator() | Sort-Object @{ Expression = { $_.Value.Count }; Descending = $true }, @{ Expression = { [int]$nu[$_.Key] + [int]$es[$_.Key] }; Descending = $true }, @{ Expression = { [int]$fc[$_.Key] + [int]$to[$_.Key] }; Descending = $true }, @{ Expression = { $_.Key } })
     $f = @('§' + (@($o | Select-Object -First 2 | ForEach-Object { '¬' + $_.Key + '¬' + ((($_.Value -join ', ') -replace ', ([^,]+)$', ' y $1')) }) -join '')) + $f
@@ -309,9 +309,12 @@ function Hora-Dato($a, $k) {
   return ''
 }
 # un chat nuevo sin saludar también cuenta como «esperando»: se deja un solo aviso por chat
+# 22/12 v3.51 (pedido de Christopher): sin «chats esperando» hasta tener la regla que reconozca despedidas («gracias», «ya me inscribí»…). Para volver a usarlos: $true
+$ESPERANDO = $false
 function Sin-Doble($mios) {
   $nv = 0; foreach ($x in @($mios)) { if ([string]$x.t -match '(\d+) chat\S* nuevo\S* sin responder') { $nv = [int]$Matches[1] } }
   foreach ($x in @($mios)) {
+    if (-not $ESPERANDO -and [string]$x.t -match '\d+ cliente\S* esperando') { continue }
     if ($nv -and [string]$x.t -match '(\d+) cliente\S* esperando') { $q = [int]$Matches[1] - $nv; if ($q -le 0) { continue }; $x.t = 'Tienes ' + $q + ' cliente(s) esperando respuesta en Chattigo. Respóndeles primero.' }
     $x
   }
