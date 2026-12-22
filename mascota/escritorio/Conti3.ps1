@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.44'
+$VER = '3.45'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -212,13 +212,69 @@ function Get-Alertas {
   catch { Log ('alertas: ' + $_.Exception.Message); return $null }
 }
 function Mis-Alertas($al) { if (-not $al) { return $null }; if ($cfg.k -and $al.a -and $al.a.($cfg.k)) { return $al.a.($cfg.k) }; if ($al.s) { return $al.s.($cfg.slug) }; return $null }
+# 22/12 v3.45 (pedido de Christopher): resúmenes del equipo para supervisores, armados con las alertas ya publicadas de cada asesor.
+# Formato del texto: número ¦ título ¦ fila ¦ fila… (Formato lo separa). supapoyo = a quién apoyar (cada ronda) · supganan = quién va ganando (solo Christopher, tras cada Avance)
+function Punteros($h, $suf) {   # @{nombre=valor} → «Ana 19, Isai 18, Luis 16 y 4 más»
+  $o = @($h.GetEnumerator() | Sort-Object @{ Expression = { [double]$_.Value }; Descending = $true }, @{ Expression = { $_.Key } })
+  $tx = (@($o | Select-Object -First 3 | ForEach-Object { $_.Key + ' ' + $_.Value + $suf }) -join ', ')
+  if ($o.Count -gt 3) { $tx += ' y ' + ($o.Count - 3) + ' más' }
+  return $tx
+}
+function Resumen-Equipo($al, $idx, $sim, $pd) {
+  $out = @(); if (-not $al -or -not $al.s) { return $out }
+  $nu = @{}; $es = @{}; $to = @{}; $fc = @{}; $ve = @{}; $ph = @{}; $ps = @{}; $po = @{}; $pr = @{}; $ll = @{}; $nom = @{}
+  foreach ($a in @($idx.asesores)) { $nom[[string]$a.s] = ([string]$a.d -split ' ')[0] }
+  foreach ($q in $al.s.PSObject.Properties) {
+    $nb = $nom[$q.Name]; if (-not $nb) { continue }
+    foreach ($x in @($q.Value)) {
+      $t = [string]$x.t
+      if ($t -match '(\d+) chat\S* nuevo\S* sin responder') { $nu[$nb] = [int]$Matches[1] }
+      elseif ($t -match '(\d+) cliente\S* esperando') { $es[$nb] = [int]$Matches[1] }
+      elseif ($t -match '(\d+) de (\d+) llamadas' -and [int]$Matches[2] -gt 0) { $to[$nb] = [int][math]::Round(100 * [int]$Matches[1] / [int]$Matches[2]) }
+      elseif ($t -match '(\d+)\s?% de tiempo fuera de cola') { $fc[$nb] = [int]$Matches[1] }
+      elseif ($t -match '^(\d+) seguimientos? vencidos?') { if ([int]$Matches[1] -ge 20) { $ve[$nb] = [int]$Matches[1] } }
+      elseif ($t -match '^(\d+) positivos? hoy' -and $x.e -eq 'celebra') { if ($t -match '^(\d+)') { $ph[$nb] = [int]$Matches[1] } }
+      elseif ($t -match '^(\d+) positivos? esta semana' -and $x.e -eq 'celebra') { if ($t -match '^(\d+)') { $ps[$nb] = [int]$Matches[1] } }
+      elseif ($t -match '^(\d+) postulantes en el mes') { $po[$nb] = [int]$Matches[1] }
+    }
+  }
+  $f = @(); $quien = @{}
+  foreach ($g in @(@('Chats nuevos sin saludar', $nu, ''), @('Chats esperando', $es, ''), @('Time out', $to, ' %'), @('Fuera de cola', $fc, ' %'), @('Programados vencidos', $ve, ''))) {
+    if ($g[1].Count) { $f += ($g[0] + ': ' + (Punteros $g[1] $g[2]) + '.'); foreach ($k in $g[1].Keys) { $quien[$k] = 1 } }
+  }
+  if (-not $to.Count -and -not $fc.Count -and (Get-Date).Hour -ge 10) { $f += 'Genesys: sin alertas en las últimas horas, revisa que esté leyendo.' }
+  if ($f.Count) { $n = $quien.Count; $out += @{ c = 'supapoyo'; e = 'alerta'; t = (@([string]$n, $(if ($n -eq 1) { 'asesor necesita tu apoyo' } else { 'asesores necesitan tu apoyo' })) + $f) -join ' ¦ ' } }
+  if ($cfg.slug -ne $SUPS[0].s) { return $out }
+  # quién va ganando
+  $hoyD = (Get-Date).Date; $lun = $hoyD.AddDays(-(([int]$hoyD.DayOfWeek + 6) % 7)); $ayer = $hoyD.AddDays(-1)
+  if ($pd -and $pd.a) {   # PRE de la semana, solo si el archivo trae datos de ayer u hoy
+    $mx = ''; foreach ($q in $pd.a.PSObject.Properties) { foreach ($z in $q.Value.PSObject.Properties) { if ($z.Name -gt $mx) { $mx = $z.Name } } }
+    if ($mx -ge $ayer.ToString('yyyy-MM-dd')) {
+      foreach ($q in $pd.a.PSObject.Properties) { $nb = $nom[$q.Name]; if (-not $nb) { continue }; $sm = 0; foreach ($z in $q.Value.PSObject.Properties) { if ($z.Name -ge $lun.ToString('yyyy-MM-dd')) { $sm += [int]$z.Value } }; if ($sm) { $pr[$nb] = $sm } }
+    }
+  }
+  if ($sim -and $sim.a -and $sim.mes -eq $ayer.ToString('yyyy-MM')) { foreach ($q in $sim.a.PSObject.Properties) { $nb = $nom[$q.Name]; $v = $null; if ($q.Value.ll) { $v = $q.Value.ll.($ayer.ToString('dd')) }; if ($nb -and $v) { $ll[$nb] = [int]$v } } }
+  $f = @(); $prim = @{}; $ni = 0
+  foreach ($g in @(@('PRE de la semana', $pr), @('Positivos de hoy', $ph), @('Positivos de la semana', $ps), @('Postulantes del mes', $po), @('Llamadas de ayer', $ll))) {
+    if (-not $g[1].Count) { continue }
+    $ni++; $tp = @($g[1].GetEnumerator() | Sort-Object @{ Expression = { [double]$_.Value }; Descending = $true }, @{ Expression = { $_.Key } } | Select-Object -First 3)
+    $f += ($g[0] + ': ' + (@($tp | ForEach-Object { $_.Key + ' ' + $_.Value }) -join ', ') + '.')
+    foreach ($k in $tp) { if ($k.Value -eq $tp[0].Value) { $prim[$k.Key] = 1 + [int]$prim[$k.Key] } }
+  }
+  if ($ni) {
+    $mj = @($prim.GetEnumerator() | Sort-Object Value -Descending); $ti = 'Así van los punteros de tu equipo'
+    if ($mj.Count -eq 1 -or [int]$mj[0].Value -gt [int]$mj[1].Value) { $ti = $mj[0].Key + ' va adelante en ' + $mj[0].Value + ' de ' + $ni + ' indicadores' }
+    $out += @{ c = 'supganan'; e = 'celebra'; t = (@('', $ti) + $f) -join ' ¦ ' }
+  }
+  return $out
+}
 function Get-Avisos {
   $sim = Get-Json 'sim/datos.json'; $sem = Get-Json 'juego/semanas.json'; $idx = Get-Json 'fichas/index.json'
   $m = New-Object System.Collections.ArrayList
   if (-not $sim) { return ,$m }
   $yo = $idx.asesores | Where-Object { $_.s -eq $cfg.slug } | Select-Object -First 1
   $nombre = if ($yo) { $yo.d } else { $su0 = $SUPS | Where-Object { $_.s -eq $cfg.slug } | Select-Object -First 1; if ($su0) { $su0.d } else { $cfg.slug } }
-  $script:miNombre = ([string]$nombre -split ' ')[0]
+  $script:miNombre = ([string]$nombre -split ' ')[0]; $esSup = @($SUPS | ForEach-Object { $_.s }) -contains $cfg.slug
   $a = $sim.a.($cfg.slug); $meta = 130; if ($sem -and $sem.reglas -and $sem.reglas.ll) { $meta = [int]$sem.reglas.ll }
   $ll = @{}; if ($a -and $a.ll) { $a.ll.PSObject.Properties | ForEach-Object { $ll[$_.Name] = [int]$_.Value } }
   $pre = 0; if ($a -and $a.pre) { $a.pre.PSObject.Properties | ForEach-Object { $pre += [int]$_.Value } }
@@ -230,7 +286,8 @@ function Get-Avisos {
     try {
       $al = Get-Alertas
       $mios = Mis-Alertas $al
-      if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos con \d+\+ llamadas|Nave impecable|rasguños') { [void]$m.Add(@{ t = $x.t; e = $x.e }) } } }
+      if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos con \d+\+ llamadas|Nave impecable|rasguños' -and -not ($esSup -and $x.t -match '^\d+ (positivos?|PRE esta semana|postulantes)')) { [void]$m.Add(@{ t = $x.t; e = $x.e }) } } }
+      if ($esSup) { foreach ($x in @(Resumen-Equipo $al $idx $sim (Get-Json 'juego/predia.json'))) { if ($x) { [void]$m.Add($x) } } }
     } catch { Log ('alertas: ' + $_.Exception.Message) }
   }
   # 20/12 v3.38: avisos de prueba (conti/prueba.json, rama datos) para revisar el diseño sin tocar a los asesores
@@ -357,6 +414,7 @@ function Anim($desde, $hasta, $ms, $rep, $auto) {
 # ---------- Casos: mismo catálogo que mascota/casos.js (páginas, app, Sheets y correo) ----------
 $CASOS = @{
   chats=@('alerta','ATIENDE PRIMERO','chat'); to=@('alerta','TIPIFICA A TIEMPO','tipifica'); fdc=@('alerta','VUELVE A LA COLA','regreso')
+  supapoyo=@('aviso','TU EQUIPO AHORA','animo'); supganan=@('fiesta','QUIÉN VA GANANDO','trofeo')
   ritmo=@('aviso','SUBE EL RITMO','llamando'); cero=@('aviso','ARRANCA LA SEMANA','animo')
   seguimiento=@('clasico','TUS SEGUIMIENTOS','seguimiento'); bases=@('clasico','BASE ACTUALIZADA','bases2'); mes=@('clasico','TUS POSTULANTES','bases2'); positivos=@('fiesta','TUS POSITIVOS','trofeo'); pocospos=@('aviso','TUS POSITIVOS','animo'); possemana=@('fiesta','POSITIVOS DE LA SEMANA','trofeo'); possemanabaja=@('aviso','POSITIVOS DE LA SEMANA','animo'); rachalogro=@('fiesta','RACHA DE LOGRO','racha'); avsemana=@('clasico','AVANCE DE LA SEMANA','bases2'); tardanza=@('aviso','CUIDA TU HORA','puntual')
   topdia=@('fiesta','TOP DEL DÍA','trofeo'); topsemana=@('fiesta','TOP DE LA SEMANA','trofeo'); primerpre=@('fiesta','¡PRIMER PRE!','listo')
@@ -467,6 +525,7 @@ function Formato($t, $caso) {
   $t = (($t -replace '\s{2,}', ' ').Trim()) -replace 'máx\.', 'máximo'
   $r = @{ n = ''; ti = ''; d = '' }
   switch ($caso) {
+    { $_ -in 'supapoyo', 'supganan' } { $pz = @($t -split '\s*¦\s*'); $r.n = $pz[0]; $r.ti = [string]$pz[1]; $r.d = @($pz | Select-Object -Skip 2) }
     'chats' {
       if ($t -match '(\d+) chats? nuevos? sin responder') { $r.n = $Matches[1]; $r.ti = $(if ($Matches[1] -eq '1') { 'chat nuevo sin saludar en Chattigo' } else { 'chats nuevos sin saludar en Chattigo' }); $r.d = 'Salúdalos ya, el primer minuto decide la conversación.'; break }
       if ($t -match '(\d+) clientes? esperando') {
@@ -927,7 +986,7 @@ function Mostrar {
   $globo.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 250 1 $false))
   Set-Estado 'feliz' $false
   $badge.Visibility = 'Collapsed'
-  $ocultar.Stop(); $ocultar.Start()
+  $ocultar.Stop(); $ocultar.Interval = [TimeSpan]::FromSeconds($(if ($kc -like 'sup*') { 28 } else { 14 })); $ocultar.Start()
 }
 
 # ---------- 4) Bandeja de Windows ----------
@@ -969,12 +1028,13 @@ $DESDE = @{ seguimiento=8.5; mes=9.5; avsemana=15; possemana=15; possemanabaja=1
 # 22/12 v3.44 (pedido de Christopher): ronda única cada hora con los tres: chats, time out y fuera de cola, a los :45 de 8:45 a 19:45
 # (Genesys se lee a los :35 y Chattigo cada 3 min, así los tres datos están frescos). Las tarjetas salen seguidas, primero los chats nuevos sin respuesta.
 # Entre rondas solo interrumpe un chat NUEVO sin respuesta (cuando aumentan), con 15 min como mínimo entre avisos.
-$CADAHORA = @('chats', 'to', 'fdc')
+$CADAHORA = @('chats', 'to', 'fdc', 'supapoyo', 'supganan')
+$HGANAN = @(10, 13, 16, 19)   # «quién va ganando»: rondas después de cada Avance
 $RONDAMIN = 45
 $script:colaR = New-Object System.Collections.ArrayList
 $script:nuevosAntes = 0
 function Num-Nuevos($t) { if ([string]$t -match '(\d+) chat\S* nuevo\S* sin responder') { return [int]$Matches[1] }; return 0 }
-function Orden-Ronda($a) { $kr = Caso-De $a; if ($kr -eq 'chats') { if (Num-Nuevos $a.t) { return 0 } else { return 1 } }; if ($kr -eq 'to') { return 2 }; return 3 }
+function Orden-Ronda($a) { $kr = Caso-De $a; if ($kr -eq 'chats') { if (Num-Nuevos $a.t) { return 0 } else { return 1 } }; if ($kr -eq 'to') { return 2 }; if ($kr -eq 'supapoyo') { return 4 }; if ($kr -eq 'supganan') { return 5 }; return 3 }
 function Toca-Ronda { $ar = Get-Date; if ($ar.Hour -lt 8 -or $ar.Hour -ge 20 -or $ar.Minute -lt $RONDAMIN) { return '' }; $kr = $ar.ToString('yyyyMMddHH'); if ($script:rondaHecha -eq $kr) { return '' }; return $kr }
 function Caso-De($a) { if ($a.c -and $CASOS[$a.c]) { return $a.c } else { return (Get-Caso $a.t $a.e) } }
 function Clave-Aviso($t) { $cl = ([string]$t -replace '[\d.,%]+', '#'); if ($cl.Length -gt 30) { $cl = $cl.Substring(0, 30) }; return $cl }
@@ -1033,7 +1093,7 @@ function Actualizar0($forzar) {
   $script:dif = $difN
   # ronda de cada hora
   $ronda = @(); $kRonda = Toca-Ronda; $calla = Silenciado
-  $tres = @($nuevos | Where-Object { -not $_.prueba -and $CADAHORA -contains (Caso-De $_) } | Sort-Object { Orden-Ronda $_ })
+  $tres = @($nuevos | Where-Object { -not $_.prueba -and $CADAHORA -contains (Caso-De $_) -and ((Caso-De $_) -ne 'supganan' -or $HGANAN -contains $ahoraC.Hour) } | Sort-Object { Orden-Ronda $_ })
   $nn = 0; foreach ($q in $tres) { $x = Num-Nuevos $q.t; if ($x -gt $nn) { $nn = $x } }
   if ($kRonda -and $tres.Count -and -not $calla) {
     $ronda = $tres; $script:rondaHecha = $kRonda; if ($nn) { $cad['chats'] = $ahoraC }; $script:nuevosAntes = $nn
@@ -1048,7 +1108,7 @@ function Actualizar0($forzar) {
   if ($pend.Count -gt 0 -and -not (Silenciado)) {
     $badgeTxt.Text = [string]$pend.Count; $badge.Visibility = 'Visible'
     $k0 = $(if ($pend[0].c -and $CASOS[$pend[0].c]) { $pend[0].c } else { Get-Caso $pend[0].t $pend[0].e }); $tt0 = 'Conti'; if ($CASOS[$k0]) { $tt0 = 'Conti · ' + $CASOS[$k0][1] }
-    $ni.ShowBalloonTip(7000, $tt0, [string]$pend[0].t, [System.Windows.Forms.ToolTipIcon]::Info)
+    $ni.ShowBalloonTip(7000, $tt0, ([string]$pend[0].t -replace '^\s*¦\s*', '' -replace '\s*¦\s*', ' · '), [System.Windows.Forms.ToolTipIcon]::Info)
     for ($j = 0; $j -lt $nuevos.Count; $j++) { if ($nuevos[$j].t -eq $pend[0].t) { $script:i = $j; break } }
     Mostrar
   } elseif ($forzar) { Mostrar }
