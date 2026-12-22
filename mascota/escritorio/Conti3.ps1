@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.42'
+$VER = '3.43'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -953,11 +953,14 @@ function Silenciado { if (-not $cfg.silencio) { return $false }; try { return (G
 $HIST = Join-Path $DIR 'avisos-vistos.txt'
 $CADF = Join-Path $DIR 'cadencia.txt'
 # minutos mínimos entre dos avisos del mismo tipo · hora desde la que puede salir (datos frescos)
-$COOL = @{ sinbase=0; chats=15; to=120; fdc=120; ritmo=240; seguimiento=240; positivos=240; pocospos=240; topdia=240; logro=240; noticia=240; info=240; bases=0
+$COOL = @{ sinbase=0; chats=15; to=55; fdc=55; ritmo=240; seguimiento=240; positivos=240; pocospos=240; topdia=240; logro=240; noticia=240; info=240; bases=0
   cero=1440; mes=1440; avsemana=1440; possemana=1440; possemanabaja=1440; topsemana=1440; primerpre=1440; racha=1440; rachalogro=1440; tardanza=1440; nave=1440; naveroja=1440; semana=1440; semanaok=1440; noche=1440 }
 # 20/12 v3.42: avisos atados al Avance (datos frescos). Avance del día (ritmo): tras el Avance de 10:08 (~10:25) y el de 16:22 (~16:40).
 # Semana: con los datos del Avance de 13:22, a las 15:00 (vuelta del almuerzo). Una vez al día.
 $DESDE = @{ seguimiento=8.5; mes=9.5; avsemana=15; possemana=15; possemanabaja=15; topsemana=15; cero=15; racha=9; rachalogro=9; semana=15; semanaok=15; nave=9; naveroja=9; ritmo=10.4; positivos=12; pocospos=12; tardanza=12; noche=18.5 }
+# 21/12 v3.43 (pedido de Christopher): time out y fuera de cola insisten cada hora mientras la alerta siga publicada, aunque el dato no haya cambiado
+$CADAHORA = @('to', 'fdc')
+function Caso-De($a) { if ($a.c -and $CASOS[$a.c]) { return $a.c } else { return (Get-Caso $a.t $a.e) } }
 function Clave-Aviso($t) { $cl = ([string]$t -replace '[\d.,%]+', '#'); if ($cl.Length -gt 30) { $cl = $cl.Substring(0, 30) }; return $cl }
 $script:recien = @{}
 function Limpiar-Avisos($lista) {
@@ -973,6 +976,7 @@ function Limpiar-Avisos($lista) {
     $ult = @{}; $n = 0
     foreach ($a in @($lista)) {
       $t = [string]$a.t; if (-not $h.ContainsKey($t)) { $h[$t] = $ahora; $script:recien[$t] = 1 }
+      if (($ahora - $h[$t]).TotalHours -gt 5 -and $CADAHORA -contains (Caso-De $a)) { $h[$t] = $ahora }   # mismo % que ayer o la mañana: sigue vigente
       if (($ahora - $h[$t]).TotalHours -le 5) { $ult[(Clave-Aviso $t)] = $n }
       $n++
     }
@@ -999,6 +1003,7 @@ function Actualizar0($forzar) {
   if (-not $script:dif) { $script:dif = @{} }
   $ya = @{}; foreach ($q in @($pend)) { $ya[[string]$q.t] = 1 }
   foreach ($q in @($nuevos)) { if ($script:dif[[string]$q.t] -and -not $ya[[string]$q.t]) { $pend += ,$q; $ya[[string]$q.t] = 1 } }
+  foreach ($q in @($nuevos)) { if (-not $q.prueba -and -not $ya[[string]$q.t] -and $CADAHORA -contains (Caso-De $q)) { $pend += ,$q; $ya[[string]$q.t] = 1 } }
   $difN = @{}
   $pend = @($pend | Where-Object {
     # 16/12 v3.37: nombres propios ($minCool, $horaDesde): en PowerShell $cool = $COOL y $desde = $DESDE (no distingue mayúsculas) y pisaban las tablas
@@ -1007,6 +1012,7 @@ function Actualizar0($forzar) {
     $horaDesde = $DESDE[$kc]; if ($horaDesde -and $hd -lt $horaDesde) { $difN[[string]$_.t] = 1; return $false }
     if ($kc -eq 'ritmo' -and -not (($hd -ge 10.4 -and $hd -lt 12.5) -or ($hd -ge 16.65 -and $hd -lt 18.5))) { $difN[[string]$_.t] = 1; return $false }   # avance del día: tras los Avance de 10:08 y 16:22
     if ($usados[$kc]) { return $false }
+    if ($CADAHORA -contains $kc -and ($hd -ge 20 -or $usados.Count)) { return $false }   # hasta las 20:00 y de a uno: el otro sale en la siguiente vuelta (~10 min)
     if ($cad.ContainsKey($kc) -and ($ahoraC - $cad[$kc]).TotalMinutes -lt $minCool) { return $false }
     $usados[$kc] = 1; $cad[$kc] = $ahoraC; return $true })
   $script:dif = $difN
