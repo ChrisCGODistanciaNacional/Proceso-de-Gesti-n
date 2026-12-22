@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.46'
+$VER = '3.47'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -249,8 +249,7 @@ function Resumen-Equipo($al, $idx, $sim, $pd) {
   # quién va ganando
   $hoyD = (Get-Date).Date; $lun = $hoyD.AddDays(-(([int]$hoyD.DayOfWeek + 6) % 7)); $ayer = $hoyD.AddDays(-1)
   if ($pd -and $pd.a) {   # PRE de la semana, solo si el archivo trae datos de ayer u hoy
-    $mx = ''; foreach ($q in $pd.a.PSObject.Properties) { foreach ($z in $q.Value.PSObject.Properties) { if ($z.Name -gt $mx) { $mx = $z.Name } } }
-    if ($mx -ge $ayer.ToString('yyyy-MM-dd')) {
+    if (Pre-Fresco $pd) {
       foreach ($q in $pd.a.PSObject.Properties) { $nb = $nom[$q.Name]; if (-not $nb) { continue }; $sm = 0; foreach ($z in $q.Value.PSObject.Properties) { if ($z.Name -ge $lun.ToString('yyyy-MM-dd')) { $sm += [int]$z.Value } }; if ($sm) { $pr[$nb] = $sm } }
     }
   }
@@ -288,6 +287,20 @@ function Sin-Doble($mios) {
     $x
   }
 }
+# 22/12 v3.47: los PRE de la semana salen de juego/predia.json (CRM). El texto que publica la hoja usa un archivo detenido el 08/12 y decía «0 PRE» a todos
+function Pre-Fresco($pd) { if (-not $pd -or -not $pd.a) { return $false }; $u = ([string]$pd.upd).Substring(0, [math]::Min(5, ([string]$pd.upd).Length)); return ($u -eq (Get-Date).ToString('dd/MM') -or $u -eq (Get-Date).AddDays(-1).ToString('dd/MM')) }
+function Corrige-Pre($x, $pd) {   # devuelve el aviso corregido, o nada si no hay dato confiable o la persona no preinscribe (DIV-POS / DIV-ING)
+  if ([string]$x.t -notmatch '^\d+ PRE esta semana') { return $x }
+  if (-not (Pre-Fresco $pd)) { return }
+  $yo0 = $pd.a.($cfg.slug); if (-not $yo0) { return }
+  $hoyD = (Get-Date).Date; $lun = $hoyD.AddDays(-(([int]$hoyD.DayOfWeek + 6) % 7)).ToString('yyyy-MM-dd'); $h14 = $hoyD.AddDays(-14).ToString('yyyy-MM-dd'); $n = 0; $act = $false
+  foreach ($z in $yo0.PSObject.Properties) { if ($z.Name -ge $h14) { $act = $true }; if ($z.Name -ge $lun) { $n += [int]$z.Value } }
+  if (-not $act) { return }   # sin PRE en 14 días: no es su tarea
+  $mt = 12; if ([string]$x.t -match 'meta semanal de (\d+)') { $mt = [int]$Matches[1] }
+  $x.t = "$n PRE esta semana: avance de tu semana. Vas $([int][math]::Round(100 * $n / $mt)) % de tu meta semanal de $mt." + $(if ($n -lt $mt) { " Te faltan $($mt - $n) para cerrar la semana." } else { '' })
+  $x | Add-Member -NotePropertyName h -NotePropertyValue ([string]$pd.upd) -Force
+  return $x
+}
 function Get-Avisos {
   $sim = Get-Json 'sim/datos.json'; $sem = Get-Json 'juego/semanas.json'; $idx = Get-Json 'fichas/index.json'
   $m = New-Object System.Collections.ArrayList
@@ -305,9 +318,9 @@ function Get-Avisos {
   if ($true) {
     try {
       $al = Get-Alertas
-      $mios = @(Sin-Doble (Mis-Alertas $al)); $script:horaAl = [string]$al.hora
-      if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos con \d+\+ llamadas|Nave impecable|rasguños' -and -not ($esSup -and $x.t -match '^\d+ (positivos?|PRE esta semana|postulantes)')) { [void]$m.Add(@{ t = $x.t; e = $x.e; h = $script:horaAl }) } } }
-      if ($esSup) { foreach ($x in @(Resumen-Equipo $al $idx $sim (Get-Json 'juego/predia.json'))) { if ($x) { $x.h = $script:horaAl; [void]$m.Add($x) } } }
+      $mios = @(Sin-Doble (Mis-Alertas $al)); $script:horaAl = [string]$al.hora; $pdj = Get-Json 'juego/predia.json'; $mios = @($mios | ForEach-Object { if ($_) { Corrige-Pre $_ $pdj } })
+      if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos con \d+\+ llamadas|Nave impecable|rasguños' -and -not ($esSup -and $x.t -match '^\d+ (positivos?|PRE esta semana|postulantes)')) { [void]$m.Add(@{ t = $x.t; e = $x.e; h = $(if ($x.h) { [string]$x.h } else { $script:horaAl }) }) } } }
+      if ($esSup) { foreach ($x in @(Resumen-Equipo $al $idx $sim $pdj)) { if ($x) { $x.h = $script:horaAl; [void]$m.Add($x) } } }
     } catch { Log ('alertas: ' + $_.Exception.Message) }
   }
   # 20/12 v3.38: avisos de prueba (conti/prueba.json, rama datos) para revisar el diseño sin tocar a los asesores
