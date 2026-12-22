@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.43'
+$VER = '3.44'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -891,12 +891,20 @@ function Anclar {
 # Globo: aparece con fundido y se esconde solo a los 12 s
 $script:avisos = New-Object System.Collections.ArrayList; $script:i = 0; $script:fiestas = @{}
 $ocultar = New-Object System.Windows.Threading.DispatcherTimer; $ocultar.Interval = [TimeSpan]::FromSeconds(14)
+# 22/12 v3.44: al terminar una tarjeta de la ronda sale la siguiente; si no queda ninguna, se oculta
+function Siguiente-Ronda {
+  while ($script:colaR.Count) {
+    $tq = [string]$script:colaR[0]; $script:colaR.RemoveAt(0)
+    for ($j = 0; $j -lt $script:avisos.Count; $j++) { if ([string]$script:avisos[$j].t -eq $tq) { $script:i = $j; Mostrar; return $true } }
+  }
+  return $false
+}
 function Esconder-Globo {
   $ocultar.Stop()
   $globo.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $null)
   $globo.Opacity = 0; $globo.Visibility = 'Collapsed'; $zona.Visibility = 'Visible'; Set-Estado 'feliz' $false; if (-not $script:animo) { Modo $false }; Anclar
 }
-$ocultar.add_Tick({ Esconder-Globo })
+$ocultar.add_Tick({ if (-not (Siguiente-Ronda)) { Esconder-Globo } })
 function Mostrar {
   if ($script:avisos.Count -eq 0) { return }
   $n = $script:avisos.Count; $a = $script:avisos[$script:i % $n]
@@ -936,7 +944,7 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('Ver mis avisos', $null, { $win.Show(); Mostrar })
 [void]$menu.Items.Add('Anímame ahora', $null, { $win.Show(); Animar })
 [void]$menu.Items.Add('-')
-[void]$menu.Items.Add('Silenciar 1 hora', $null, { $cfg.silencio = (Get-Date).AddHours(1).ToString('o'); Save-Cfg; Esconder-Globo })
+[void]$menu.Items.Add('Silenciar 1 hora', $null, { $cfg.silencio = (Get-Date).AddHours(1).ToString('o'); Save-Cfg; $script:colaR.Clear(); Esconder-Globo })
 [void]$menu.Items.Add('Mostrar / ocultar el tigre', $null, { if ($win.IsVisible) { $script:ocultoAsesor = $true; $win.Hide() } else { $script:ocultoAsesor = $false; $win.Show(); Anclar } })
 [void]$menu.Items.Add('Volver a la esquina', $null, { $cfg.x = -1; $cfg.y = -1; Save-Cfg; Anclar })
 [void]$menu.Items.Add('-')
@@ -953,13 +961,21 @@ function Silenciado { if (-not $cfg.silencio) { return $false }; try { return (G
 $HIST = Join-Path $DIR 'avisos-vistos.txt'
 $CADF = Join-Path $DIR 'cadencia.txt'
 # minutos mínimos entre dos avisos del mismo tipo · hora desde la que puede salir (datos frescos)
-$COOL = @{ sinbase=0; chats=15; to=55; fdc=55; ritmo=240; seguimiento=240; positivos=240; pocospos=240; topdia=240; logro=240; noticia=240; info=240; bases=0
+$COOL = @{ sinbase=0; chats=15; to=0; fdc=0; ritmo=240; seguimiento=240; positivos=240; pocospos=240; topdia=240; logro=240; noticia=240; info=240; bases=0
   cero=1440; mes=1440; avsemana=1440; possemana=1440; possemanabaja=1440; topsemana=1440; primerpre=1440; racha=1440; rachalogro=1440; tardanza=1440; nave=1440; naveroja=1440; semana=1440; semanaok=1440; noche=1440 }
 # 20/12 v3.42: avisos atados al Avance (datos frescos). Avance del día (ritmo): tras el Avance de 10:08 (~10:25) y el de 16:22 (~16:40).
 # Semana: con los datos del Avance de 13:22, a las 15:00 (vuelta del almuerzo). Una vez al día.
 $DESDE = @{ seguimiento=8.5; mes=9.5; avsemana=15; possemana=15; possemanabaja=15; topsemana=15; cero=15; racha=9; rachalogro=9; semana=15; semanaok=15; nave=9; naveroja=9; ritmo=10.4; positivos=12; pocospos=12; tardanza=12; noche=18.5 }
-# 21/12 v3.43 (pedido de Christopher): time out y fuera de cola insisten cada hora mientras la alerta siga publicada, aunque el dato no haya cambiado
-$CADAHORA = @('to', 'fdc')
+# 22/12 v3.44 (pedido de Christopher): ronda única cada hora con los tres: chats, time out y fuera de cola, a los :45 de 8:45 a 19:45
+# (Genesys se lee a los :35 y Chattigo cada 3 min, así los tres datos están frescos). Las tarjetas salen seguidas, primero los chats nuevos sin respuesta.
+# Entre rondas solo interrumpe un chat NUEVO sin respuesta (cuando aumentan), con 15 min como mínimo entre avisos.
+$CADAHORA = @('chats', 'to', 'fdc')
+$RONDAMIN = 45
+$script:colaR = New-Object System.Collections.ArrayList
+$script:nuevosAntes = 0
+function Num-Nuevos($t) { if ([string]$t -match '(\d+) chat\S* nuevo\S* sin responder') { return [int]$Matches[1] }; return 0 }
+function Orden-Ronda($a) { $kr = Caso-De $a; if ($kr -eq 'chats') { if (Num-Nuevos $a.t) { return 0 } else { return 1 } }; if ($kr -eq 'to') { return 2 }; return 3 }
+function Toca-Ronda { $ar = Get-Date; if ($ar.Hour -lt 8 -or $ar.Hour -ge 20 -or $ar.Minute -lt $RONDAMIN) { return '' }; $kr = $ar.ToString('yyyyMMddHH'); if ($script:rondaHecha -eq $kr) { return '' }; return $kr }
 function Caso-De($a) { if ($a.c -and $CASOS[$a.c]) { return $a.c } else { return (Get-Caso $a.t $a.e) } }
 function Clave-Aviso($t) { $cl = ([string]$t -replace '[\d.,%]+', '#'); if ($cl.Length -gt 30) { $cl = $cl.Substring(0, 30) }; return $cl }
 $script:recien = @{}
@@ -1003,19 +1019,29 @@ function Actualizar0($forzar) {
   if (-not $script:dif) { $script:dif = @{} }
   $ya = @{}; foreach ($q in @($pend)) { $ya[[string]$q.t] = 1 }
   foreach ($q in @($nuevos)) { if ($script:dif[[string]$q.t] -and -not $ya[[string]$q.t]) { $pend += ,$q; $ya[[string]$q.t] = 1 } }
-  foreach ($q in @($nuevos)) { if (-not $q.prueba -and -not $ya[[string]$q.t] -and $CADAHORA -contains (Caso-De $q)) { $pend += ,$q; $ya[[string]$q.t] = 1 } }
   $difN = @{}
   $pend = @($pend | Where-Object {
     # 16/12 v3.37: nombres propios ($minCool, $horaDesde): en PowerShell $cool = $COOL y $desde = $DESDE (no distingue mayúsculas) y pisaban las tablas
     if ($_.prueba) { return $true }   # 20/12: los avisos de prueba salen todos, sin cadencia
-    $kc = $(if ($_.c -and $CASOS[$_.c]) { $_.c } else { Get-Caso $_.t $_.e }); $minCool = $COOL[$kc]; if ($null -eq $minCool) { $minCool = 240 }
+    $kc = Caso-De $_; if ($CADAHORA -contains $kc) { return $false }   # estos tres van en la ronda de cada hora
+    $minCool = $COOL[$kc]; if ($null -eq $minCool) { $minCool = 240 }
     $horaDesde = $DESDE[$kc]; if ($horaDesde -and $hd -lt $horaDesde) { $difN[[string]$_.t] = 1; return $false }
     if ($kc -eq 'ritmo' -and -not (($hd -ge 10.4 -and $hd -lt 12.5) -or ($hd -ge 16.65 -and $hd -lt 18.5))) { $difN[[string]$_.t] = 1; return $false }   # avance del día: tras los Avance de 10:08 y 16:22
     if ($usados[$kc]) { return $false }
-    if ($CADAHORA -contains $kc -and ($hd -ge 20 -or $usados.Count)) { return $false }   # hasta las 20:00 y de a uno: el otro sale en la siguiente vuelta (~10 min)
     if ($cad.ContainsKey($kc) -and ($ahoraC - $cad[$kc]).TotalMinutes -lt $minCool) { return $false }
     $usados[$kc] = 1; $cad[$kc] = $ahoraC; return $true })
   $script:dif = $difN
+  # ronda de cada hora
+  $ronda = @(); $kRonda = Toca-Ronda; $calla = Silenciado
+  $tres = @($nuevos | Where-Object { -not $_.prueba -and $CADAHORA -contains (Caso-De $_) } | Sort-Object { Orden-Ronda $_ })
+  $nn = 0; foreach ($q in $tres) { $x = Num-Nuevos $q.t; if ($x -gt $nn) { $nn = $x } }
+  if ($kRonda -and $tres.Count -and -not $calla) {
+    $ronda = $tres; $script:rondaHecha = $kRonda; if ($nn) { $cad['chats'] = $ahoraC }; $script:nuevosAntes = $nn
+    Log ('ronda de cada hora: ' + (@($tres | ForEach-Object { Caso-De $_ }) -join ', '))
+  } elseif ($nn -gt $script:nuevosAntes -and $hd -ge 8 -and $hd -lt 20 -and -not $calla) {
+    if (-not $cad.ContainsKey('chats') -or ($ahoraC - $cad['chats']).TotalMinutes -ge $COOL['chats']) { $ronda = @($tres[0]); $cad['chats'] = $ahoraC; $script:nuevosAntes = $nn }
+  } elseif ($nn -lt $script:nuevosAntes) { $script:nuevosAntes = $nn }
+  if ($ronda.Count) { $script:colaR.Clear(); foreach ($q in (@($ronda | Select-Object -Skip 1) + @($pend | Select-Object -First 1))) { if ($q) { [void]$script:colaR.Add([string]$q.t) } }; $pend = @($ronda) + @($pend) }
   try { Set-Content -Path $CADF -Value @($cad.Keys | ForEach-Object { $_ + '|' + $cad[$_].ToString('s') }) -Encoding UTF8 } catch {}
   $script:avisos = $nuevos; $script:i = 0
   foreach ($p in $pend) { $script:vistos[$hoy + $p.t] = 1 }
@@ -1085,7 +1111,7 @@ foreach ($el in $tigre, $bola) { $el.add_MouseLeftButtonDown($baja); $el.add_Mou
 $tigre.add_MouseEnter({ $tigre.Opacity = 1 }); $tigre.add_MouseLeave({ $tigre.Opacity = 0.9 })
 $bola.add_MouseEnter({ $bola.Opacity = 1 }); $bola.add_MouseLeave({ $bola.Opacity = 0.55 })
 $globo.add_MouseEnter({ $ocultar.Stop() }); $globo.add_MouseLeave({ $ocultar.Start() })
-$cerrar.add_MouseLeftButtonUp({ param($s, $ev) $ev.Handled = $true; Esconder-Globo })
+$cerrar.add_MouseLeftButtonUp({ param($s, $ev) $ev.Handled = $true; if (-not (Siguiente-Ronda)) { Esconder-Globo } })
 $globo.add_MouseLeftButtonUp({ $script:i++; Mostrar })
 $burbuja.add_MouseLeftButtonUp({ Fin-Animo })
 
@@ -1126,6 +1152,7 @@ $rapido.add_Tick({ try {
   $hh = (Get-Date).Hour; if ($hh -lt 7 -or $hh -ge 21) { return }
   # base nueva: apenas entra la ventana del corte se avisa (sin esperar la vuelta de 10 min)
   $hmB = (Get-Date).ToString('HH:mm'); foreach ($cb in '08:12','09:12','11:12','12:12','15:04','17:04','19:04') { $kb = (Get-Date).ToString('yyyyMMdd') + $cb; if ($hmB -ge $cb -and $hmB -lt ([datetime]::ParseExact($cb, 'HH:mm', $null)).AddMinutes(20).ToString('HH:mm') -and $script:baseVista -ne $kb) { $script:baseVista = $kb; Log 'base nueva'; Actualizar $false } }
+  $kr = Toca-Ronda; if ($kr -and $script:rondaInt -ne $kr -and $globo.Visibility -ne 'Visible' -and -not $script:animo -and $script:serie.Count -eq 0) { $script:rondaInt = $kr; Actualizar $false }   # 22/12: ronda de cada hora, sin tapar un comunicado
   $al = Get-Alertas; if (-not $al) { return }
   $firma = ((Mis-Alertas $al) | ConvertTo-Json -Compress -Depth 4)
   if ($firma -and $firma -ne $script:ultHora) { $primera = ($script:ultHora -eq ''); $script:ultHora = $firma; if (-not $primera) { Log 'alerta nueva publicada'; Actualizar $false } }
