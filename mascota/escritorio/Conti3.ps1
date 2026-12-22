@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.49'
+$VER = '3.50'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -214,9 +214,30 @@ function Get-Alertas {
 function Mis-Alertas($al) { if (-not $al) { return $null }; if ($cfg.k -and $al.a -and $al.a.($cfg.k)) { return $al.a.($cfg.k) }; if ($al.s) { return $al.s.($cfg.slug) }; return $null }
 # 22/12 v3.45 (pedido de Christopher): resúmenes del equipo para supervisores, armados con las alertas ya publicadas de cada asesor.
 # Formato del texto: número ¦ título ¦ fila ¦ fila… (Formato lo separa). supapoyo = a quién apoyar (cada ronda) · supganan = quién va ganando (solo Christopher, tras cada Avance)
-function Punteros($h, $suf) {   # @{nombre=valor} → «Ana 19¬Isai 18 · Luis 16  +4» (primero ¬ siguientes)
+# 22/12 v3.50 (pedido de Christopher): ▲ subió / ▼ bajó frente a la ronda anterior. Se guardan la última ronda (act) y la previa (ant)
+$RONF = Join-Path $DIR 'ronda-sup.json'
+function Leer-Rondas { try { if (Test-Path $RONF) { return (Get-Content $RONF -Raw -Encoding UTF8 | ConvertFrom-Json) } } catch {}; return $null }
+function Ronda-Previa {   # valores de la ronda anterior, solo si fue hoy y hace 2 h o menos
+  $j = Leer-Rondas; if (-not $j) { return $null }
+  $ah = Get-Date; $q = $j.act; if ($q -and $q.k -eq $ah.ToString('yyyyMMddHH')) { $q = $j.ant }
+  if (-not $q -or -not $q.k) { return $null }
+  $kq = [datetime]::ParseExact([string]$q.k, 'yyyyMMddHH', $null); if ($kq.Date -ne $ah.Date -or $ah.Hour - $kq.Hour -gt 2) { return $null }
+  return $q.v
+}
+function Guardar-Ronda($k) {
+  try {
+    if (-not $script:valSup) { return }
+    $j = Leer-Rondas; $an = $null; if ($j) { if ($j.act -and $j.act.k -ne $k) { $an = $j.act } else { $an = $j.ant } }
+    Set-Content -Path $RONF -Value (@{ act = @{ k = $k; v = $script:valSup }; ant = $an } | ConvertTo-Json -Depth 6) -Encoding UTF8
+  } catch { Log ('ronda-sup: ' + $_.Exception.Message) }
+}
+function Flecha($nom, $val, $pv) {   # sin datos antes de ese tipo de alerta: sin flecha; si la persona no estaba en alerta, subió
+  if (-not $pv -or -not @($pv.PSObject.Properties).Count) { return '' }
+  $x = $pv.$nom; if ($null -eq $x) { return ' ▲' }; if ([double]$val -gt [double]$x) { return ' ▲' }; if ([double]$val -lt [double]$x) { return ' ▼' }; return ''
+}
+function Punteros($h, $suf, $pv) {   # @{nombre=valor} → «Ana 19¬Isai 18 · Luis 16  +4» (primero ¬ siguientes)
   $o = @($h.GetEnumerator() | Sort-Object @{ Expression = { [double]$_.Value }; Descending = $true }, @{ Expression = { $_.Key } })
-  $tx = $o[0].Key + ' ' + $o[0].Value + $suf + '¬' + (@($o | Select-Object -Skip 1 -First 2 | ForEach-Object { $_.Key + ' ' + $_.Value + $suf }) -join ' · ')
+  $tx = $o[0].Key + ' ' + $o[0].Value + $suf + (Flecha $o[0].Key $o[0].Value $pv) + '¬' + (@($o | Select-Object -Skip 1 -First 2 | ForEach-Object { $_.Key + ' ' + $_.Value + $suf + (Flecha $_.Key $_.Value $pv) }) -join ' · ')
   if ($o.Count -gt 3) { $tx += '  +' + ($o.Count - 3) }
   return $tx
 }
@@ -239,9 +260,11 @@ function Resumen-Equipo($al, $idx, $sim, $pd) {
     }
   }
   foreach ($k in @($nu.Keys)) { if ($es[$k]) { $q = $es[$k] - $nu[$k]; if ($q -gt 0) { $es[$k] = $q } else { $es.Remove($k) } } }
-  $f = @(); $quien = @{}
+  $f = @(); $quien = @{}; $prev = Ronda-Previa; $script:valSup = @{}
   foreach ($g in @(@('Sin saludar', $nu, ''), @('Chats esperando', $es, ''), @('Time out', $to, ' %'), @('Fuera de cola', $fc, ' %'), @('Vencidos', $ve, ''))) {
-    if ($g[1].Count) { $f += ($g[0] + '¬' + (Punteros $g[1] $g[2])); foreach ($k in $g[1].Keys) { $quien[$k] = 1 } }
+    $script:valSup[$g[0]] = $g[1]
+    if ($g[1].Count) { $pv = $null; if ($prev) { $pv = $prev.($g[0]) }; if ($prev -and -not @($pv.PSObject.Properties).Count -and $g[0] -in 'Sin saludar', 'Chats esperando') { $pv = [pscustomobject]@{ _ = 0 } }
+      $f += ($g[0] + '¬' + (Punteros $g[1] $g[2] $pv)); foreach ($k in $g[1].Keys) { $quien[$k] = 1 } }
   }
   # 22/12 v3.48 (pedido de Christopher): primero quien se repite en 2 o más de: chats (nuevos o esperando), time out y fuera de cola
   $rep = @{}; foreach ($k in $quien.Keys) { $q = @(); if ($nu[$k] -or $es[$k]) { $q += 'chats' }; if ($to[$k]) { $q += 'time out' }; if ($fc[$k]) { $q += 'fuera de cola' }; if ($q.Count -ge 2) { $rep[$k] = $q } }
@@ -684,12 +707,17 @@ function Formato($t, $caso) {
 # 22/12 v3.49 (pedido de Christopher): los resúmenes del supervisor van en tabla: etiqueta | quién va primero (grande) | los que siguen (gris)
 function Celda($txt, $tam, $peso, $color, $col) {
   $c = New-Object System.Windows.Controls.TextBlock; $c.FontFamily = 'Segoe UI'; $c.FontSize = $tam; $c.FontWeight = $peso; $c.Foreground = $color; $c.TextWrapping = 'Wrap'; $c.VerticalAlignment = 'Center'
-  if ($txt) { [void]$c.Inlines.Add((New-Object System.Windows.Documents.Run([string]$txt))) }
+  foreach ($pt in [regex]::Split([string]$txt, '([▲▼])')) {
+    if (-not $pt) { continue }; $rr = New-Object System.Windows.Documents.Run($pt)
+    if ($pt -eq '▲') { $rr.Foreground = $bc.ConvertFromString('#D92D20'); $rr.FontSize = $tam - 2 } elseif ($pt -eq '▼') { $rr.Foreground = $bc.ConvertFromString('#15803D'); $rr.FontSize = $tam - 2 }
+    [void]$c.Inlines.Add($rr)
+  }
   [System.Windows.Controls.Grid]::SetColumn($c, $col); return $c
 }
 function Tabla-Sup($filas, $caso) {
   $gris = $bc.ConvertFromString('#6B7280'); $osc = $bc.ConvertFromString('#1F1530'); $acc = $dato.Foreground; $linea = $bc.ConvertFromString('#1A1F1530'); $claro0 = $bc.ConvertFromString('#CCFFFFFF')
   $cab = $(if ($caso -eq 'supganan') { @('INDICADOR', 'VA PRIMERO', 'LE SIGUEN') } else { @('ALERTA', 'EL MÁS ALTO', 'LE SIGUEN') }); $puso = $false; $n = 0
+  $hayF = (@($filas) -join '') -match '[▲▼]'
   foreach ($fi in $filas) {
     $pz = @([string]$fi -split '¬')
     if ($pz[0] -eq '§') {   # con quién conversar primero: recuadro aparte
@@ -706,16 +734,17 @@ function Tabla-Sup($filas, $caso) {
     $lotes = @(); if (-not $puso) { $lotes += ,@($cab[0], $cab[1], $cab[2], 'cab'); $puso = $true }; $lotes += ,@($pz[0], $pz[1], $pz[2], '')
     foreach ($l in $lotes) {
       $gr = New-Object System.Windows.Controls.Grid
-      foreach ($an in 124, 116) { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = New-Object System.Windows.GridLength($an); [void]$gr.ColumnDefinitions.Add($cd) }
+      foreach ($an in 120, 140) { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = New-Object System.Windows.GridLength($an); [void]$gr.ColumnDefinitions.Add($cd) }
       [void]$gr.ColumnDefinitions.Add((New-Object System.Windows.Controls.ColumnDefinition))
       if ($l[3]) { foreach ($k in 0, 1, 2) { [void]$gr.Children.Add((Celda $l[$k] 10 'SemiBold' $gris $k)) } }
       else { [void]$gr.Children.Add((Celda $l[0] 13 'Normal' $osc 0)); [void]$gr.Children.Add((Celda $l[1] 14 'Bold' $acc 1)); [void]$gr.Children.Add((Celda $l[2] 12 'Normal' $gris 2)) }
       $fb = New-Object System.Windows.Controls.Border; $fb.BorderBrush = $linea; $fb.BorderThickness = '0,0,0,1'; $fb.Padding = $(if ($l[3]) { '0,2,0,4' } else { '0,6,0,6' }); $fb.Child = $gr; [void]$parr.Children.Add($fb)
     }
   }
+  if ($hayF) { $q = Celda '▲ subió   ▼ bajó desde la ronda anterior' 11 'Normal' $gris 0; $q.Margin = '0,7,0,0'; [void]$parr.Children.Add($q) }
 }
 function Poner-Texto($t, $caso) {
-  $globo.Width = $(if ($caso -like 'sup*') { 640 } else { 470 })
+  $globo.Width = $(if ($caso -like 'sup*') { 690 } else { 470 })
   $x = Formato $t $caso
   $datoCaja.Visibility = 'Collapsed'
   $texto.Inlines.Clear(); $texto.LineHeight = [double]::NaN; $texto.FontSize = 16.5
@@ -1174,7 +1203,7 @@ function Actualizar0($forzar) {
   $tres = @($nuevos | Where-Object { -not $_.prueba -and $CADAHORA -contains (Caso-De $_) -and ((Caso-De $_) -ne 'supganan' -or $HGANAN -contains $ahoraC.Hour) } | Sort-Object { Orden-Ronda $_ })
   $nn = 0; foreach ($q in $tres) { $x = Num-Nuevos $q.t; if ($x -gt $nn) { $nn = $x } }
   if ($kRonda -and $tres.Count -and -not $calla) {
-    $ronda = $tres; $script:rondaHecha = $kRonda; if ($nn) { $cad['chats'] = $ahoraC }; $script:nuevosAntes = $nn
+    $ronda = $tres; $script:rondaHecha = $kRonda; if (@($tres | Where-Object { (Caso-De $_) -eq 'supapoyo' }).Count) { Guardar-Ronda $kRonda }; if ($nn) { $cad['chats'] = $ahoraC }; $script:nuevosAntes = $nn
     Log ('ronda de cada hora: ' + (@($tres | ForEach-Object { Caso-De $_ }) -join ', '))
   } elseif ($nn -gt $script:nuevosAntes -and $hd -ge 8 -and $hd -lt 20 -and -not $calla) {
     if (-not $cad.ContainsKey('chats') -or ($ahoraC - $cad['chats']).TotalMinutes -ge $COOL['chats']) { $ronda = @($tres[0]); $cad['chats'] = $ahoraC; $script:nuevosAntes = $nn }
