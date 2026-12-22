@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.47'
+$VER = '3.48'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -242,6 +242,13 @@ function Resumen-Equipo($al, $idx, $sim, $pd) {
   $f = @(); $quien = @{}
   foreach ($g in @(@('Chats nuevos sin saludar', $nu, ''), @('Chats esperando', $es, ''), @('Time out', $to, ' %'), @('Fuera de cola', $fc, ' %'), @('Programados vencidos', $ve, ''))) {
     if ($g[1].Count) { $f += ($g[0] + ': ' + (Punteros $g[1] $g[2]) + '.'); foreach ($k in $g[1].Keys) { $quien[$k] = 1 } }
+  }
+  # 22/12 v3.48 (pedido de Christopher): primero quien se repite en 2 o más de: chats (nuevos o esperando), time out y fuera de cola
+  $rep = @{}; foreach ($k in $quien.Keys) { $q = @(); if ($nu[$k] -or $es[$k]) { $q += 'chats' }; if ($to[$k]) { $q += 'time out' }; if ($fc[$k]) { $q += 'fuera de cola' }; if ($q.Count -ge 2) { $rep[$k] = $q } }
+  if ($rep.Count) {
+    $o = @($rep.GetEnumerator() | Sort-Object @{ Expression = { $_.Value.Count }; Descending = $true }, @{ Expression = { [int]$nu[$_.Key] + [int]$es[$_.Key] }; Descending = $true }, @{ Expression = { [int]$fc[$_.Key] + [int]$to[$_.Key] }; Descending = $true }, @{ Expression = { $_.Key } })
+    $tx = (@($o | Select-Object -First 3 | ForEach-Object { $_.Key + ' (' + $(if ($_.Value.Count -eq 3) { 'las 3 alertas' } else { $_.Value -join ' y ' }) + ')' }) -join ', '); if ($o.Count -gt 3) { $tx += ' y ' + ($o.Count - 3) + ' más' }
+    $f = @('Conversa primero con: ' + $tx + '.') + $f
   }
   if (-not $to.Count -and -not $fc.Count -and (Get-Date).Hour -ge 10) { $f += 'Genesys: sin alertas en las últimas horas, revisa que esté leyendo.' }
   if ($f.Count) { $n = $quien.Count; $out += @{ c = 'supapoyo'; e = 'alerta'; t = (@([string]$n, $(if ($n -eq 1) { 'asesor necesita tu apoyo' } else { 'asesores necesitan tu apoyo' })) + $f) -join ' ¦ ' } }
