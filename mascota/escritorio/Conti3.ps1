@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.48'
+$VER = '3.49'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -214,10 +214,10 @@ function Get-Alertas {
 function Mis-Alertas($al) { if (-not $al) { return $null }; if ($cfg.k -and $al.a -and $al.a.($cfg.k)) { return $al.a.($cfg.k) }; if ($al.s) { return $al.s.($cfg.slug) }; return $null }
 # 22/12 v3.45 (pedido de Christopher): resúmenes del equipo para supervisores, armados con las alertas ya publicadas de cada asesor.
 # Formato del texto: número ¦ título ¦ fila ¦ fila… (Formato lo separa). supapoyo = a quién apoyar (cada ronda) · supganan = quién va ganando (solo Christopher, tras cada Avance)
-function Punteros($h, $suf) {   # @{nombre=valor} → «Ana 19, Isai 18, Luis 16 y 4 más»
+function Punteros($h, $suf) {   # @{nombre=valor} → «Ana 19¬Isai 18 · Luis 16  +4» (primero ¬ siguientes)
   $o = @($h.GetEnumerator() | Sort-Object @{ Expression = { [double]$_.Value }; Descending = $true }, @{ Expression = { $_.Key } })
-  $tx = (@($o | Select-Object -First 3 | ForEach-Object { $_.Key + ' ' + $_.Value + $suf }) -join ', ')
-  if ($o.Count -gt 3) { $tx += ' y ' + ($o.Count - 3) + ' más' }
+  $tx = $o[0].Key + ' ' + $o[0].Value + $suf + '¬' + (@($o | Select-Object -Skip 1 -First 2 | ForEach-Object { $_.Key + ' ' + $_.Value + $suf }) -join ' · ')
+  if ($o.Count -gt 3) { $tx += '  +' + ($o.Count - 3) }
   return $tx
 }
 function Resumen-Equipo($al, $idx, $sim, $pd) {
@@ -240,17 +240,16 @@ function Resumen-Equipo($al, $idx, $sim, $pd) {
   }
   foreach ($k in @($nu.Keys)) { if ($es[$k]) { $q = $es[$k] - $nu[$k]; if ($q -gt 0) { $es[$k] = $q } else { $es.Remove($k) } } }
   $f = @(); $quien = @{}
-  foreach ($g in @(@('Chats nuevos sin saludar', $nu, ''), @('Chats esperando', $es, ''), @('Time out', $to, ' %'), @('Fuera de cola', $fc, ' %'), @('Programados vencidos', $ve, ''))) {
-    if ($g[1].Count) { $f += ($g[0] + ': ' + (Punteros $g[1] $g[2]) + '.'); foreach ($k in $g[1].Keys) { $quien[$k] = 1 } }
+  foreach ($g in @(@('Sin saludar', $nu, ''), @('Chats esperando', $es, ''), @('Time out', $to, ' %'), @('Fuera de cola', $fc, ' %'), @('Vencidos', $ve, ''))) {
+    if ($g[1].Count) { $f += ($g[0] + '¬' + (Punteros $g[1] $g[2])); foreach ($k in $g[1].Keys) { $quien[$k] = 1 } }
   }
   # 22/12 v3.48 (pedido de Christopher): primero quien se repite en 2 o más de: chats (nuevos o esperando), time out y fuera de cola
   $rep = @{}; foreach ($k in $quien.Keys) { $q = @(); if ($nu[$k] -or $es[$k]) { $q += 'chats' }; if ($to[$k]) { $q += 'time out' }; if ($fc[$k]) { $q += 'fuera de cola' }; if ($q.Count -ge 2) { $rep[$k] = $q } }
   if ($rep.Count) {
     $o = @($rep.GetEnumerator() | Sort-Object @{ Expression = { $_.Value.Count }; Descending = $true }, @{ Expression = { [int]$nu[$_.Key] + [int]$es[$_.Key] }; Descending = $true }, @{ Expression = { [int]$fc[$_.Key] + [int]$to[$_.Key] }; Descending = $true }, @{ Expression = { $_.Key } })
-    $tx = (@($o | Select-Object -First 3 | ForEach-Object { $_.Key + ' (' + $(if ($_.Value.Count -eq 3) { 'las 3 alertas' } else { $_.Value -join ' y ' }) + ')' }) -join ', '); if ($o.Count -gt 3) { $tx += ' y ' + ($o.Count - 3) + ' más' }
-    $f = @('Conversa primero con: ' + $tx + '.') + $f
+    $f = @('§' + (@($o | Select-Object -First 2 | ForEach-Object { '¬' + $_.Key + '¬' + ((($_.Value -join ', ') -replace ', ([^,]+)$', ' y $1')) }) -join '')) + $f
   }
-  if (-not $to.Count -and -not $fc.Count -and (Get-Date).Hour -ge 10) { $f += 'Genesys: sin alertas en las últimas horas, revisa que esté leyendo.' }
+  if (-not $to.Count -and -not $fc.Count -and (Get-Date).Hour -ge 10) { $f += 'Genesys sin alertas en las últimas horas, revisa que esté leyendo.' }
   if ($f.Count) { $n = $quien.Count; $out += @{ c = 'supapoyo'; e = 'alerta'; t = (@([string]$n, $(if ($n -eq 1) { 'asesor necesita tu apoyo' } else { 'asesores necesitan tu apoyo' })) + $f) -join ' ¦ ' } }
   if ($cfg.slug -ne $SUPS[0].s) { return $out }
   # quién va ganando
@@ -262,10 +261,10 @@ function Resumen-Equipo($al, $idx, $sim, $pd) {
   }
   if ($sim -and $sim.a -and $sim.mes -eq $ayer.ToString('yyyy-MM')) { foreach ($q in $sim.a.PSObject.Properties) { $nb = $nom[$q.Name]; $v = $null; if ($q.Value.ll) { $v = $q.Value.ll.($ayer.ToString('dd')) }; if ($nb -and $v) { $ll[$nb] = [int]$v } } }
   $f = @(); $prim = @{}; $ni = 0
-  foreach ($g in @(@('PRE de la semana', $pr), @('Positivos de hoy', $ph), @('Positivos de la semana', $ps), @('Postulantes del mes', $po), @('Llamadas de ayer', $ll))) {
+  foreach ($g in @(@('PRE semana', $pr), @('Positivos hoy', $ph), @('Positivos semana', $ps), @('Postulantes mes', $po), @('Llamadas ayer', $ll))) {
     if (-not $g[1].Count) { continue }
     $ni++; $tp = @($g[1].GetEnumerator() | Sort-Object @{ Expression = { [double]$_.Value }; Descending = $true }, @{ Expression = { $_.Key } } | Select-Object -First 3)
-    $f += ($g[0] + ': ' + (@($tp | ForEach-Object { $_.Key + ' ' + $_.Value }) -join ', ') + '.')
+    $f += ($g[0] + '¬' + $tp[0].Key + ' ' + $tp[0].Value + '¬' + (@($tp | Select-Object -Skip 1 | ForEach-Object { $_.Key + ' ' + $_.Value }) -join ' · '))
     foreach ($k in $tp) { if ($k.Value -eq $tp[0].Value) { $prim[$k.Key] = 1 + [int]$prim[$k.Key] } }
   }
   if ($ni) {
@@ -682,7 +681,41 @@ function Formato($t, $caso) {
   $r.n = Dos (([string]$r.n) -replace '\s?%', ' %')
   return $r
 }
+# 22/12 v3.49 (pedido de Christopher): los resúmenes del supervisor van en tabla: etiqueta | quién va primero (grande) | los que siguen (gris)
+function Celda($txt, $tam, $peso, $color, $col) {
+  $c = New-Object System.Windows.Controls.TextBlock; $c.FontFamily = 'Segoe UI'; $c.FontSize = $tam; $c.FontWeight = $peso; $c.Foreground = $color; $c.TextWrapping = 'Wrap'; $c.VerticalAlignment = 'Center'
+  if ($txt) { [void]$c.Inlines.Add((New-Object System.Windows.Documents.Run([string]$txt))) }
+  [System.Windows.Controls.Grid]::SetColumn($c, $col); return $c
+}
+function Tabla-Sup($filas, $caso) {
+  $gris = $bc.ConvertFromString('#6B7280'); $osc = $bc.ConvertFromString('#1F1530'); $acc = $dato.Foreground; $linea = $bc.ConvertFromString('#1A1F1530'); $claro0 = $bc.ConvertFromString('#CCFFFFFF')
+  $cab = $(if ($caso -eq 'supganan') { @('INDICADOR', 'VA PRIMERO', 'LE SIGUEN') } else { @('ALERTA', 'EL MÁS ALTO', 'LE SIGUEN') }); $puso = $false; $n = 0
+  foreach ($fi in $filas) {
+    $pz = @([string]$fi -split '¬')
+    if ($pz[0] -eq '§') {   # con quién conversar primero: recuadro aparte
+      $bx = New-Object System.Windows.Controls.Border; $bx.CornerRadius = '10'; $bx.Background = $claro0; $bx.BorderBrush = $acc; $bx.BorderThickness = '1.5'; $bx.Padding = '11,6,11,8'; $bx.Margin = '0,4,0,8'
+      $sp = New-Object System.Windows.Controls.StackPanel; [void]$sp.Children.Add((Celda 'HABLA PRIMERO CON' 10.5 'Bold' $acc 0))
+      for ($k = 1; $k -lt $pz.Count; $k += 2) {
+        $q = Celda '' 14 'Normal' $osc 0; $q.Margin = '0,3,0,0'
+        $r1 = New-Object System.Windows.Documents.Run($pz[$k]); $r1.FontWeight = [System.Windows.FontWeights]::Bold; [void]$q.Inlines.Add($r1)
+        $r2 = New-Object System.Windows.Documents.Run('   ' + $pz[$k + 1]); $r2.FontSize = 12.5; $r2.Foreground = $gris; [void]$q.Inlines.Add($r2); [void]$sp.Children.Add($q)
+      }
+      $bx.Child = $sp; [void]$parr.Children.Add($bx); continue
+    }
+    if ($pz.Count -lt 2) { $q = Celda $pz[0] 12 'Normal' $gris 0; $q.Margin = '0,7,0,0'; [void]$parr.Children.Add($q); continue }
+    $lotes = @(); if (-not $puso) { $lotes += ,@($cab[0], $cab[1], $cab[2], 'cab'); $puso = $true }; $lotes += ,@($pz[0], $pz[1], $pz[2], '')
+    foreach ($l in $lotes) {
+      $gr = New-Object System.Windows.Controls.Grid
+      foreach ($an in 124, 116) { $cd = New-Object System.Windows.Controls.ColumnDefinition; $cd.Width = New-Object System.Windows.GridLength($an); [void]$gr.ColumnDefinitions.Add($cd) }
+      [void]$gr.ColumnDefinitions.Add((New-Object System.Windows.Controls.ColumnDefinition))
+      if ($l[3]) { foreach ($k in 0, 1, 2) { [void]$gr.Children.Add((Celda $l[$k] 10 'SemiBold' $gris $k)) } }
+      else { [void]$gr.Children.Add((Celda $l[0] 13 'Normal' $osc 0)); [void]$gr.Children.Add((Celda $l[1] 14 'Bold' $acc 1)); [void]$gr.Children.Add((Celda $l[2] 12 'Normal' $gris 2)) }
+      $fb = New-Object System.Windows.Controls.Border; $fb.BorderBrush = $linea; $fb.BorderThickness = '0,0,0,1'; $fb.Padding = $(if ($l[3]) { '0,2,0,4' } else { '0,6,0,6' }); $fb.Child = $gr; [void]$parr.Children.Add($fb)
+    }
+  }
+}
 function Poner-Texto($t, $caso) {
+  $globo.Width = $(if ($caso -like 'sup*') { 640 } else { 470 })
   $x = Formato $t $caso
   $datoCaja.Visibility = 'Collapsed'
   $texto.Inlines.Clear(); $texto.LineHeight = [double]::NaN; $texto.FontSize = 16.5
@@ -694,6 +727,7 @@ function Poner-Texto($t, $caso) {
   [void]$texto.Inlines.Add((New-Object System.Windows.Documents.Run($ti)))
   $parr.Children.Clear()
   $filas = @(@($x.d) | Where-Object { $_ })
+  if ($caso -like 'sup*') { try { Tabla-Sup $filas $caso; $parr.Visibility = 'Visible'; return } catch { Log ('tabla: ' + $_.Exception.Message); $parr.Children.Clear(); $filas = @($filas | ForEach-Object { ([string]$_ -replace '§¬', 'Habla primero con ' -replace '¬', '  ') }) } }
   foreach ($fi in $filas) {
     $dp = New-Object System.Windows.Controls.DockPanel; $dp.Margin = '0,1,0,3'
     if ($filas.Count -gt 1) {   # varias filas: un punto por indicador
@@ -1152,7 +1186,7 @@ function Actualizar0($forzar) {
   if ($pend.Count -gt 0 -and -not (Silenciado)) {
     $badgeTxt.Text = [string]$pend.Count; $badge.Visibility = 'Visible'
     $k0 = $(if ($pend[0].c -and $CASOS[$pend[0].c]) { $pend[0].c } else { Get-Caso $pend[0].t $pend[0].e }); $tt0 = 'Conti'; if ($CASOS[$k0]) { $tt0 = 'Conti · ' + $CASOS[$k0][1] }
-    $ni.ShowBalloonTip(7000, $tt0, ([string]$pend[0].t -replace '^\s*¦\s*', '' -replace '\s*¦\s*', ' · '), [System.Windows.Forms.ToolTipIcon]::Info)
+    $ni.ShowBalloonTip(7000, $tt0, ([string]$pend[0].t -replace '^\s*¦\s*', '' -replace '\s*¦\s*', ' · ' -replace '§¬', 'Habla primero con ' -replace '¬', ' '), [System.Windows.Forms.ToolTipIcon]::Info)
     for ($j = 0; $j -lt $nuevos.Count; $j++) { if ($nuevos[$j].t -eq $pend[0].t) { $script:i = $j; break } }
     Mostrar
   } elseif ($forzar) { Mostrar }
