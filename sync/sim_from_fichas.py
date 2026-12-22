@@ -6,7 +6,8 @@ Se corre solo al final de sync/build_fichas.py, o sea en cada publicación de fi
 - Llamadas: reemplaza los días que trae la ficha (la ficha es la fuente más completa del mes).
 - Llamadas de Genesys (sim/genesys_dia.json, 09/12): total del día («Manejo» de Rendimiento del agente) leído
   de Genesys por día; cuando un día está ahí, MANDA sobre la ficha (la ficha se corta en el último corte, ~19:51).
-- Preinscritos: se conservan los que dejó sim_update.py (--pre) o el respaldo del CRM.
+- Preinscritos (22/12): salen de juego/predia.json (CRM, lo refresca la tarea 20 en cada corte). Si ese archivo
+  no trae datos del mes, se conservan los que había.
 """
 import html, json, os, re, sys, unicodedata
 from datetime import datetime, timezone, timedelta
@@ -35,6 +36,16 @@ def genesys(D, mes, slugs):
             else: x.pop(dd, None)
     D['genesys'] = G.get('upd', '')
     return n
+def preinscritos(D, mes):
+    fp = os.path.join(R, 'juego', 'predia.json')
+    if not os.path.exists(fp): return 0
+    P = json.load(open(fp, encoding='utf-8')); A = D.setdefault('a', {}); n = 0
+    M = {s: {k[8:]: int(v) for k, v in d.items() if k.startswith(mes + '-') and v} for s, d in (P.get('a') or {}).items()}
+    if not any(M.values()): return 0
+    for s in set(A) | {s for s in M if M[s]}:
+        A.setdefault(s, {})['pre'] = dict(sorted(M.get(s, {}).items())); n += sum(M.get(s, {}).values())
+    D['pre_upd'] = P.get('upd', '')
+    return n
 def main():
     idx = json.load(open(os.path.join(FI, 'index.json'), encoding='utf-8'))
     D = json.load(open(F, encoding='utf-8')) if os.path.exists(F) else {}
@@ -57,8 +68,9 @@ def main():
             if isinstance(l.get('n'), (int, float)) and l['n'] >= 10:
                 A.setdefault(s, {}).setdefault('ll', {})[dd] = int(l['n']); n += 1
     ng = genesys(D, mes, list(act.keys()))
+    np = preinscritos(D, mes)
     D['corte'] = (idx.get('corte') or '').replace('Corte ', '') or D.get('corte', '')
     D['fuente'] = 'llamadas: Genesys por día (días cerrados) + fichas (hoy) · preinscritos: CRM'
     json.dump(D, open(F, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print('sim: %s · %d asesores · %d días-asesor de fichas · %d de Genesys' % (mes, len(A), n, ng))
+    print('sim: %s · %d asesores · %d días-asesor de fichas · %d de Genesys · %d preinscritos' % (mes, len(A), n, ng, np))
 if __name__ == '__main__': main()
