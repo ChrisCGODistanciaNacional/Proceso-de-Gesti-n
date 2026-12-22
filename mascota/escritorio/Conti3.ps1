@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.45'
+$VER = '3.46'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -238,6 +238,7 @@ function Resumen-Equipo($al, $idx, $sim, $pd) {
       elseif ($t -match '^(\d+) postulantes en el mes') { $po[$nb] = [int]$Matches[1] }
     }
   }
+  foreach ($k in @($nu.Keys)) { if ($es[$k]) { $q = $es[$k] - $nu[$k]; if ($q -gt 0) { $es[$k] = $q } else { $es.Remove($k) } } }
   $f = @(); $quien = @{}
   foreach ($g in @(@('Chats nuevos sin saludar', $nu, ''), @('Chats esperando', $es, ''), @('Time out', $to, ' %'), @('Fuera de cola', $fc, ' %'), @('Programados vencidos', $ve, ''))) {
     if ($g[1].Count) { $f += ($g[0] + ': ' + (Punteros $g[1] $g[2]) + '.'); foreach ($k in $g[1].Keys) { $quien[$k] = 1 } }
@@ -268,6 +269,25 @@ function Resumen-Equipo($al, $idx, $sim, $pd) {
   }
   return $out
 }
+# 22/12 v3.46 (pedido de Christopher): arriba a la derecha, de qué hora y día es el dato de cada aviso
+# Orden: «Dato: hh:mm» escrito en el texto (Genesys) > hora del corte (bases) > hora propia del aviso (h) > hora en que se publicó
+function Hora-Dato($a, $k) {
+  $t = [string]$a.t; $hoyS = (Get-Date).ToString('dd/MM')
+  if ($a.prueba) { return ($hoyS + ' ' + (Get-Date).ToString('HH:mm')) }
+  if ($t -match 'Dato:? (\d{1,2}:\d{2})') { return ($hoyS + ' ' + $Matches[1]) }
+  if ($k -in 'bases', 'sinbase') { if ($t -match '(?:corte de|a las) (\d{1,2}:\d{2})') { return ($hoyS + ' ' + $Matches[1]) }; if ($script:horaBase) { return ($hoyS + ' ' + $script:horaBase) } }
+  if ($k -in 'to', 'fdc' -and $script:histV -and $script:histV[$t]) { return $script:histV[$t].ToString('dd/MM HH:mm') }   # sin hora de Genesys en el texto: cuándo llegó ese dato
+  if ($a.h) { return [string]$a.h }
+  return ''
+}
+# un chat nuevo sin saludar también cuenta como «esperando»: se deja un solo aviso por chat
+function Sin-Doble($mios) {
+  $nv = 0; foreach ($x in @($mios)) { if ([string]$x.t -match '(\d+) chat\S* nuevo\S* sin responder') { $nv = [int]$Matches[1] } }
+  foreach ($x in @($mios)) {
+    if ($nv -and [string]$x.t -match '(\d+) cliente\S* esperando') { $q = [int]$Matches[1] - $nv; if ($q -le 0) { continue }; $x.t = 'Tienes ' + $q + ' cliente(s) esperando respuesta en Chattigo. Respóndeles primero.' }
+    $x
+  }
+}
 function Get-Avisos {
   $sim = Get-Json 'sim/datos.json'; $sem = Get-Json 'juego/semanas.json'; $idx = Get-Json 'fichas/index.json'
   $m = New-Object System.Collections.ArrayList
@@ -285,9 +305,9 @@ function Get-Avisos {
   if ($true) {
     try {
       $al = Get-Alertas
-      $mios = Mis-Alertas $al
-      if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos con \d+\+ llamadas|Nave impecable|rasguños' -and -not ($esSup -and $x.t -match '^\d+ (positivos?|PRE esta semana|postulantes)')) { [void]$m.Add(@{ t = $x.t; e = $x.e }) } } }
-      if ($esSup) { foreach ($x in @(Resumen-Equipo $al $idx $sim (Get-Json 'juego/predia.json'))) { if ($x) { [void]$m.Add($x) } } }
+      $mios = @(Sin-Doble (Mis-Alertas $al)); $script:horaAl = [string]$al.hora
+      if ($mios) { foreach ($x in @($mios | Sort-Object p)) { if ($x.t -notmatch 'preinscritos en el mes|días seguidos con \d+\+ llamadas|Nave impecable|rasguños' -and -not ($esSup -and $x.t -match '^\d+ (positivos?|PRE esta semana|postulantes)')) { [void]$m.Add(@{ t = $x.t; e = $x.e; h = $script:horaAl }) } } }
+      if ($esSup) { foreach ($x in @(Resumen-Equipo $al $idx $sim (Get-Json 'juego/predia.json'))) { if ($x) { $x.h = $script:horaAl; [void]$m.Add($x) } } }
     } catch { Log ('alertas: ' + $_.Exception.Message) }
   }
   # 20/12 v3.38: avisos de prueba (conti/prueba.json, rama datos) para revisar el diseño sin tocar a los asesores
@@ -316,7 +336,7 @@ function Get-Avisos {
     if ($q.VOL) { $tot++; if ($q.VOL[0]) { $bien++ }; $tx += ' Llamadas por día ' + $q.VOL[1] + ', meta ' + $meta + '.' }
     if ($q.DIS) { $tot++; if ($q.DIS[0]) { $bien++ }; $tx += ' Time out ' + $q.DIS[1] + ' %, máximo ' + $mTo + ' %.' }
     if ($q.FDC) { $tot++; if ($q.FDC[0]) { $bien++ }; $tx += ' Fuera de cola ' + $q.FDC[1] + ' %, máximo ' + $mFc + ' %.' }
-    if ($tot) { [void]$m.Add(@{ t = $tx; e = $(if ($bien -eq $tot) { 'listo' } else { 'esfuerzo' }); c = $(if ($bien -eq $tot) { 'semanaok' } else { 'semana' }) }) }
+    if ($tot) { [void]$m.Add(@{ h = [string]$sem.upd; t = $tx; e = $(if ($bien -eq $tot) { 'listo' } else { 'esfuerzo' }); c = $(if ($bien -eq $tot) { 'semanaok' } else { 'semana' }) }) }
   }
   return ,$m
 }
@@ -343,13 +363,16 @@ function Get-Avisos {
           <Grid Name='Arte' Width='174' HorizontalAlignment='Right'>
             <Ellipse Name='Halo1' Width='194' Height='194' HorizontalAlignment='Center' VerticalAlignment='Center' Margin='-10,-26,-10,-26' Fill='#F3E8FF'/>
             <Ellipse Name='Halo2' Width='158' Height='158' HorizontalAlignment='Center' VerticalAlignment='Center' Fill='#E9D5FF' Opacity='0.8'/>
-            <Image Name='Sticker' Width='152' Height='152' HorizontalAlignment='Center' VerticalAlignment='Center' Stretch='Uniform' RenderTransformOrigin='0.5,1'/>
+            <Image Name='Sticker' Margin='0,22,0,0' Width='152' Height='152' HorizontalAlignment='Center' VerticalAlignment='Center' Stretch='Uniform' RenderTransformOrigin='0.5,1'/>
           </Grid>
           <Rectangle Name='Franja' Height='5' VerticalAlignment='Top' Fill='#6B3FA0' Opacity='0.55'/>
           <Rectangle Name='Barra' Width='7' HorizontalAlignment='Left' Fill='#6B3FA0'/>
           <Border Name='DiceG' Visibility='Collapsed' Background='White' CornerRadius='12,12,3,12' Padding='9,4,9,4' HorizontalAlignment='Right' VerticalAlignment='Center' Margin='0,0,86,72'>
             <Border.Effect><DropShadowEffect BlurRadius='8' ShadowDepth='1' Opacity='0.3'/></Border.Effect>
             <TextBlock Name='DiceGTxt' FontFamily='Segoe UI' FontSize='10.5' FontWeight='Bold' Foreground='#2A1B45'/>
+          </Border>
+          <Border Name='HoraCaja' Visibility='Collapsed' Background='#D9FFFFFF' CornerRadius='8' Padding='7,1,7,2' Margin='0,9,32,0' HorizontalAlignment='Right' VerticalAlignment='Top'>
+            <TextBlock Name='HoraTxt' FontFamily='Segoe UI' FontSize='11' Foreground='#3D3350'/>
           </Border>
           <TextBlock Name='Cerrar' Text='✕' Foreground='#9CA3AF' FontSize='13' Margin='0,10,12,0' Cursor='Hand' HorizontalAlignment='Right' VerticalAlignment='Top'/>
           <StackPanel Margin='22,14,178,12' VerticalAlignment='Center'>
@@ -389,7 +412,7 @@ function Get-Avisos {
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $globo = $win.FindName('Globo'); $texto = $win.FindName('Texto'); $cnt = $win.FindName('Cnt'); $tigre = $win.FindName('Tigre')
 $cola = $win.FindName('Cola'); $chip = $win.FindName('Chip'); $chipTxt = $win.FindName('ChipTxt')
-$cerrar = $win.FindName('Cerrar'); $badge = $win.FindName('Badge'); $badgeTxt = $win.FindName('BadgeTxt')
+$cerrar = $win.FindName('Cerrar'); $horaCaja = $win.FindName('HoraCaja'); $horaTxt = $win.FindName('HoraTxt'); $badge = $win.FindName('Badge'); $badgeTxt = $win.FindName('BadgeTxt')
 $dice = $win.FindName('Dice'); $diceTxt = $win.FindName('DiceTxt'); $sombra = $globo.Effect
 $bola = $win.FindName('Bola'); $sticker = $win.FindName('Sticker')
 $burbuja = $win.FindName('Burbuja'); $burbTxt = $win.FindName('BurbTxt'); $burbTit = $win.FindName('BurbTit'); $zona = $win.FindName('Zona'); $dentro = $win.FindName('Dentro')
@@ -969,6 +992,7 @@ function Mostrar {
   $n = $script:avisos.Count; $a = $script:avisos[$script:i % $n]
   $kc = $(if ($a.c -and $CASOS[$a.c]) { $a.c } else { Get-Caso $a.t $a.e }); $est = $CASOS[$kc][0]
   $noticia = ($est -eq 'fiesta') -and (Es-Noticia $a.t)
+  $hd0 = Hora-Dato $a $kc; if ($hd0) { $horaTxt.Text = 'Dato: ' + $hd0; $horaCaja.Visibility = 'Visible' } else { $horaCaja.Visibility = 'Collapsed' }
   $pose = Pintar-Globo $kc $noticia; Poner-Texto $a.t $(if ($noticia) { 'noticia' } else { $kc })
   Pegatina $pose; Animar-Pegatina $(if ($noticia) { 'noticia' } else { $est })
   if ($script:animo) { Fin-Animo }; $esFiesta = ($est -eq 'fiesta') -and -not $noticia; Modo $false; $diceG.Visibility = 'Collapsed'; $zona.Visibility = 'Collapsed'
@@ -1056,7 +1080,7 @@ function Limpiar-Avisos($lista) {
       if (($ahora - $h[$t]).TotalHours -le 5) { $ult[(Clave-Aviso $t)] = $n }
       $n++
     }
-    $n = 0
+    $script:histV = $h; $n = 0
     foreach ($a in @($lista)) { $cl = Clave-Aviso $a.t; if ($a.prueba -or ($ult.ContainsKey($cl) -and $ult[$cl] -eq $n)) { [void]$out.Add($a) }; $n++ }   # 20/12: los de prueba salen todos
     $lineas = @($h.Keys | ForEach-Object { $h[$_].ToString('s') + '|' + $_ })
     Set-Content -Path $HIST -Value $lineas -Encoding UTF8
