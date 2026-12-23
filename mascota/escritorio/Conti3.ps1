@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.54'
+$VER = '3.55'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -206,7 +206,24 @@ Save-Cfg
 # 23/12 v3.52 (pedido de Christopher): un supervisor puede mirar la vista de un asesor sin perder la suya. Se guarda en cfg.sup y vuelve sola al día siguiente.
 function Guarda-Sup($antes, $kAntes, $nuevo) { $ss = @($SUPS | ForEach-Object { $_.s }); if (($ss -contains $antes) -and -not ($ss -contains $nuevo)) { $script:cfg | Add-Member -NotePropertyName sup -NotePropertyValue ([string]$antes + '|' + [string]$kAntes) -Force; $script:cfg | Add-Member -NotePropertyName supDia -NotePropertyValue ((Get-Date).ToString('yyyyMMdd')) -Force } elseif ($ss -contains $nuevo) { $script:cfg | Add-Member -NotePropertyName sup -NotePropertyValue '' -Force } }
 function Vuelve-Sup { if (-not $script:cfg.sup) { return $false }; $ps = ([string]$script:cfg.sup -split '\|'); if (-not $ps[0]) { return $false }; $script:cfg.slug = $ps[0]; $script:cfg.k = [string]$ps[1]; $script:cfg.sup = ''; Save-Cfg; Log ('vuelve a supervisor · ' + $ps[0]); return $true }
+# 23/12 v3.55 (pedido de Christopher): cambiar a distancia la vista de una PC. conti/vista.json (rama datos) = { id, pc: { <huella del equipo>: slug } }. Se aplica una sola vez por id.
+$VISF = Join-Path $DIR 'vista.txt'
+function Huella-PC { try { $sha = [System.Security.Cryptography.SHA256]::Create(); $hb = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(([string]$env:COMPUTERNAME).ToUpper())); return (-join ($hb[0..5] | ForEach-Object { $_.ToString('x2') })) } catch { return '' } }
+function Vista-Remota {
+  try {
+    $vj = Invoke-RestMethod -Uri ('https://raw.githubusercontent.com/ChrisCGODistanciaNacional/Proceso-de-Gesti-n/datos/conti/vista.json?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' }
+    if (-not $vj -or -not $vj.id -or -not $vj.pc) { return $false }
+    if ((Test-Path $VISF) -and ((Get-Content $VISF -Raw).Trim() -eq [string]$vj.id)) { return $false }
+    $hp = Huella-PC; if (-not $hp) { return $false }; $ns = [string]$vj.pc.$hp
+    Set-Content -Path $VISF -Value ([string]$vj.id) -Encoding ASCII
+    if (-not $ns -or $ns -notmatch '^[a-z0-9\-]{3,60}$' -or $ns -eq [string]$script:cfg.slug) { return $false }
+    $kk = ''; foreach ($su in $SUPS) { if ($su.s -eq $ns) { $kk = [string]$su.k } }
+    $script:cfg.slug = $ns; $script:cfg.k = $kk; if ($script:cfg.PSObject.Properties.Name -contains 'sup') { $script:cfg.sup = '' }
+    Save-Cfg; Log ('vista remota · ' + $ns); return $true
+  } catch { Log ('vista: ' + $_.Exception.Message); return $false }
+}
 if ($cfg.sup -and [string]$cfg.supDia -ne (Get-Date).ToString('yyyyMMdd')) { [void](Vuelve-Sup) }
+[void](Vista-Remota)
 Log ('inicio · ' + $cfg.slug + ' · v' + $VER)
 
 # ---------- 2) Avisos desde la ficha publicada ----------
@@ -1294,7 +1311,7 @@ $burbuja.add_MouseLeftButtonUp({ Fin-Animo })
 # 23/12 v3.53 (pedido de Christopher): latido diario. Una vez al día abre una pestaña con la sesión UC del asesor y la web app anota en «🐯 CONTI ACTIVO» quién tiene Conti activo y su versión.
 # Se enciende desde conti/latido.json (rama datos): { para: 'todos' } o { para: [slugs] }.
 $LATURL = 'https://script.google.com/a/macros/continental.edu.pe/s/AKfycbxtxA4CJV67zr4lAfzIgkUwjj3Q10fXsdYYqbA82sHKyiPhmIS_V7FYETmld24-rXKekg/exec'
-$LATF = Join-Path $DIR 'latido.txt'
+$LATF = Join-Path $DIR 'latido2.txt'
 function Latido {
   try {
     $hl = Get-Date; if ($hl.Hour -lt 7 -or $hl.Hour -ge 20 -or -not $cfg.slug) { return }
@@ -1302,12 +1319,14 @@ function Latido {
     $lj = Invoke-RestMethod -Uri (($RAW -replace 'alertas\.json$', 'latido.json') + '?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' }
     if (-not $lj -or -not $lj.para) { return }; if (-not ((@($lj.para) -contains 'todos') -or (@($lj.para) -contains $cfg.slug))) { return }
     Set-Content -Path $LATF -Value $dl -Encoding ASCII
-    Start-Process ($LATURL + '?latido=1&s=' + [uri]::EscapeDataString([string]$cfg.slug) + '&v=' + $VER + '&pc=' + [uri]::EscapeDataString([string]$env:COMPUTERNAME))
+    $lu = $LATURL + '?latido=1&s=' + [uri]::EscapeDataString([string]$cfg.slug) + '&v=' + $VER + '&pc=' + [uri]::EscapeDataString([string]$env:COMPUTERNAME)
+    # v3.55: primero Chrome (donde está la sesión UC de los Sheets); si no está, el navegador por defecto
+    try { Start-Process -FilePath 'chrome.exe' -ArgumentList ('"' + $lu + '"') -ErrorAction Stop } catch { Start-Process $lu }
     Log 'latido enviado'
   } catch { Log ('latido: ' + $_.Exception.Message) }
 }
 $timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMinutes(10)
-$timer.add_Tick({ if ($cfg.sup -and [string]$cfg.supDia -ne (Get-Date).ToString('yyyyMMdd')) { if (Vuelve-Sup) { $miSup.Visible = $false; $script:vistos = @{}; $script:ultHora = '' } }; Actualizar $false; Latido }); $timer.Start()
+$timer.add_Tick({ if ($cfg.sup -and [string]$cfg.supDia -ne (Get-Date).ToString('yyyyMMdd')) { if (Vuelve-Sup) { $miSup.Visible = $false; $script:vistos = @{}; $script:ultHora = '' } }; if (Vista-Remota) { $miSup.Visible = $false; $script:vistos = @{}; $script:ultHora = '' }; Actualizar $false; Latido }); $timer.Start()
 
 # Revisión rápida cada 45 s (7:00–21:00): si Sheets publicó alertas nuevas, avisa al toque
 $script:ultHora = ''
