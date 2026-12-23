@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.56'
+$VER = '3.57'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -1315,7 +1315,7 @@ $LATF = Join-Path $DIR 'latido2.txt'
 function Latido {
   try {
     $hl = Get-Date; if ($hl.Hour -lt 7 -or $hl.Hour -ge 20 -or -not $cfg.slug) { return }
-    $dl = $hl.ToString('yyyyMMdd') + '-' + $VER; if ((Test-Path $LATF) -and ((Get-Content $LATF -Raw).Trim() -eq $dl)) { return }
+    $dl = $hl.ToString('yyyyMMdd'); if ((Test-Path $LATF) -and ((Get-Content $LATF -Raw).Trim().StartsWith($dl))) { return }
     $lj = Invoke-RestMethod -Uri (($RAW -replace 'alertas\.json$', 'latido.json') + '?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' }
     if (-not $lj -or -not $lj.para) { return }; if (-not ((@($lj.para) -contains 'todos') -or (@($lj.para) -contains $cfg.slug))) { return }
     Set-Content -Path $LATF -Value $dl -Encoding ASCII
