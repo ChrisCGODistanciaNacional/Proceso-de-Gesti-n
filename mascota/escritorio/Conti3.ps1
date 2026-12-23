@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.57'
+$VER = '3.58'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -1114,6 +1114,7 @@ function Mostrar {
     elseif ($kc -eq 'bases' -and -not $script:fiestas[$hoyF + (Get-Date).ToString('HH')]) { $script:fiestas[$hoyF + (Get-Date).ToString('HH')] = 1; Fuegos-Luego 3 }   # bases nuevas: 3 fuegos cortos para jalar la vista
   }
   $cnt.Text = $(if ($n -gt 1) { "$(($script:i % $n) + 1) de $n · clic = siguiente" } else { '' })
+  $script:globoDesde = Get-Date
   $globo.Visibility = 'Visible'; $globo.Opacity = 1; Anclar     # opacidad base 1: así no desaparece al terminar el fundido
   $globo.BeginAnimation([System.Windows.UIElement]::OpacityProperty, (Anim 0 1 250 1 $false))
   Set-Estado 'feliz' $false
@@ -1377,6 +1378,8 @@ Latido
 $script:ocultoAsesor = $false
 $vigia = New-Object System.Windows.Threading.DispatcherTimer; $vigia.Interval = [TimeSpan]::FromSeconds(30)
 $vigia.add_Tick({ try {
+  # 23/12 v3.58: una tarjeta no puede quedarse abierta más de 2 min (pasaba si el puntero quedaba quieto encima): mientras está abierta no salen rondas, ánimo ni actualizaciones
+  if ($globo.Visibility -eq 'Visible') { if (-not $script:globoDesde) { $script:globoDesde = Get-Date } elseif (((Get-Date) - $script:globoDesde).TotalSeconds -gt 120) { Log 'tarjeta abierta más de 2 min: la oculto'; $script:colaR.Clear(); $script:globoDesde = $null; Esconder-Globo } } else { $script:globoDesde = $null }
   if ($script:salir -or $script:ocultoAsesor) { return }
   if (-not $win.IsVisible) { Log 'vigía: el tigre no se veía, lo muestro'; $win.Show(); Anclar }
   $cx = $win.Left + $win.ActualWidth; $cy = $win.Top + $win.ActualHeight
