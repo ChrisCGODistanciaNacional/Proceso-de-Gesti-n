@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.52'
+$VER = '3.53'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -1291,8 +1291,23 @@ $cerrar.add_MouseLeftButtonUp({ param($s, $ev) $ev.Handled = $true; if (-not (Si
 $globo.add_MouseLeftButtonUp({ $script:i++; Mostrar })
 $burbuja.add_MouseLeftButtonUp({ Fin-Animo })
 
+# 23/12 v3.53 (pedido de Christopher): latido diario. Una vez al día abre una pestaña con la sesión UC del asesor y la web app anota en «🐯 CONTI ACTIVO» quién tiene Conti activo y su versión.
+# Se enciende desde conti/latido.json (rama datos): { para: 'todos' } o { para: [slugs] }.
+$LATURL = 'https://script.google.com/a/macros/continental.edu.pe/s/AKfycbxtxA4CJV67zr4lAfzIgkUwjj3Q10fXsdYYqbA82sHKyiPhmIS_V7FYETmld24-rXKekg/exec'
+$LATF = Join-Path $DIR 'latido.txt'
+function Latido {
+  try {
+    $hl = Get-Date; if ($hl.Hour -lt 7 -or $hl.Hour -ge 20 -or -not $cfg.slug) { return }
+    $dl = $hl.ToString('yyyyMMdd'); if ((Test-Path $LATF) -and ((Get-Content $LATF -Raw).Trim() -eq $dl)) { return }
+    $lj = Invoke-RestMethod -Uri (($RAW -replace 'alertas\.json$', 'latido.json') + '?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' }
+    if (-not $lj -or -not $lj.para) { return }; if (-not ((@($lj.para) -contains 'todos') -or (@($lj.para) -contains $cfg.slug))) { return }
+    Set-Content -Path $LATF -Value $dl -Encoding ASCII
+    Start-Process ($LATURL + '?latido=1&s=' + [uri]::EscapeDataString([string]$cfg.slug) + '&v=' + $VER + '&pc=' + [uri]::EscapeDataString([string]$env:COMPUTERNAME))
+    Log 'latido enviado'
+  } catch { Log ('latido: ' + $_.Exception.Message) }
+}
 $timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMinutes(10)
-$timer.add_Tick({ if ($cfg.sup -and [string]$cfg.supDia -ne (Get-Date).ToString('yyyyMMdd')) { if (Vuelve-Sup) { $miSup.Visible = $false; $script:vistos = @{}; $script:ultHora = '' } }; Actualizar $false }); $timer.Start()
+$timer.add_Tick({ if ($cfg.sup -and [string]$cfg.supDia -ne (Get-Date).ToString('yyyyMMdd')) { if (Vuelve-Sup) { $miSup.Visible = $false; $script:vistos = @{}; $script:ultHora = '' } }; Actualizar $false; Latido }); $timer.Start()
 
 # Revisión rápida cada 45 s (7:00–21:00): si Sheets publicó alertas nuevas, avisa al toque
 $script:ultHora = ''
@@ -1338,6 +1353,7 @@ Set-Estado 'feliz' $false; Pegatina 'feliz'
 [void](Pintar-Globo 'info' $false); Poner-Texto 'Hola, soy tu Asistente Conti. Te aviso aquí cuando haya algo nuevo.'; $cnt.Text = ''
 $globo.Visibility = 'Visible'; $globo.Opacity = 1; $zona.Visibility = 'Collapsed'
 $win.Show(); Anclar; $ocultar.Start()
+Latido
 # 16/12 v3.36 vigía: cada 30 s, si el tigre no se ve (PC que despertó, otro monitor, otra ventana encima) lo vuelve a mostrar y a la esquina
 $script:ocultoAsesor = $false
 $vigia = New-Object System.Windows.Threading.DispatcherTimer; $vigia.Interval = [TimeSpan]::FromSeconds(30)
