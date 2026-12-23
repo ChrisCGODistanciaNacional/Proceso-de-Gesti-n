@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.51'
+$VER = '3.52'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -26,6 +26,7 @@ New-Item -ItemType Directory -Force -Path $DIR | Out-Null
 $RUTACFG = Join-Path $DIR 'config.json'
 $LOG = Join-Path $DIR 'log.txt'
 function Log($t) { try { Add-Content -Path $LOG -Value ((Get-Date).ToString('dd/MM HH:mm:ss') + '  ' + $t) -Encoding UTF8 } catch {} }
+try { if ((Test-Path $LOG) -and (Get-Item $LOG).Length -gt 300KB) { $lg = Get-Content $LOG -Encoding UTF8 -Tail 1500; Set-Content -Path $LOG -Value $lg -Encoding UTF8 } } catch {}   # 23/12 v3.52: el registro no crece sin fin
 trap { Log ('ERROR: ' + $_.Exception.Message + ' @ ' + $_.InvocationInfo.ScriptLineNumber); continue }
 
 function Get-Json($ruta) {
@@ -202,6 +203,10 @@ if (-not $cfg -or -not $cfg.slug) {
 }
 foreach ($p in 'x','y','silencio','k') { if (-not ($cfg.PSObject.Properties.Name -contains $p)) { $cfg | Add-Member -NotePropertyName $p -NotePropertyValue $(if ($p -in 'x','y') { -1 } else { '' }) } }
 Save-Cfg
+# 23/12 v3.52 (pedido de Christopher): un supervisor puede mirar la vista de un asesor sin perder la suya. Se guarda en cfg.sup y vuelve sola al día siguiente.
+function Guarda-Sup($antes, $kAntes, $nuevo) { $ss = @($SUPS | ForEach-Object { $_.s }); if (($ss -contains $antes) -and -not ($ss -contains $nuevo)) { $script:cfg | Add-Member -NotePropertyName sup -NotePropertyValue ([string]$antes + '|' + [string]$kAntes) -Force; $script:cfg | Add-Member -NotePropertyName supDia -NotePropertyValue ((Get-Date).ToString('yyyyMMdd')) -Force } elseif ($ss -contains $nuevo) { $script:cfg | Add-Member -NotePropertyName sup -NotePropertyValue '' -Force } }
+function Vuelve-Sup { if (-not $script:cfg.sup) { return $false }; $ps = ([string]$script:cfg.sup -split '\|'); if (-not $ps[0]) { return $false }; $script:cfg.slug = $ps[0]; $script:cfg.k = [string]$ps[1]; $script:cfg.sup = ''; Save-Cfg; Log ('vuelve a supervisor · ' + $ps[0]); return $true }
+if ($cfg.sup -and [string]$cfg.supDia -ne (Get-Date).ToString('yyyyMMdd')) { [void](Vuelve-Sup) }
 Log ('inicio · ' + $cfg.slug + ' · v' + $VER)
 
 # ---------- 2) Avisos desde la ficha publicada ----------
@@ -1119,7 +1124,8 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 [void]$menu.Items.Add('-')
 [void]$menu.Items.Add('Actualizar ahora', $null, { Auto-Actualizar; Actualizar $true })
 [void]$menu.Items.Add(('Versión ' + $VER), $null, { })
-[void]$menu.Items.Add('Cambiar de asesor', $null, { $r = Elegir-Asesor $cfg; if ($r) { $cfg.slug = $r.slug; $cfg.k = $r.k; Save-Cfg; $script:vistos = @{}; $script:ultHora = ''; Log ('cambio de asesor · ' + $r.slug); Actualizar $true } })
+$miSup = $menu.Items.Add('Volver a mi vista de supervisor', $null, { if (Vuelve-Sup) { $miSup.Visible = $false; $script:vistos = @{}; $script:ultHora = ''; Actualizar $true } }); $miSup.Visible = [bool]$cfg.sup
+[void]$menu.Items.Add('Cambiar de asesor', $null, { $r = Elegir-Asesor $cfg; if ($r) { Guarda-Sup $cfg.slug $cfg.k $r.slug; $miSup.Visible = [bool]$cfg.sup; $cfg.slug = $r.slug; $cfg.k = $r.k; Save-Cfg; $script:vistos = @{}; $script:ultHora = ''; Log ('cambio de asesor · ' + $r.slug); Actualizar $true } })
 [void]$menu.Items.Add('Salir', $null, { $script:salir = $true; Log 'salir (pedido del asesor)'; $ni.Visible = $false; $win.Close() })
 $ni.ContextMenuStrip = $menu
 $ni.add_DoubleClick({ $script:ocultoAsesor = $false; $win.Show(); Mostrar })
@@ -1286,7 +1292,7 @@ $globo.add_MouseLeftButtonUp({ $script:i++; Mostrar })
 $burbuja.add_MouseLeftButtonUp({ Fin-Animo })
 
 $timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMinutes(10)
-$timer.add_Tick({ Actualizar $false }); $timer.Start()
+$timer.add_Tick({ if ($cfg.sup -and [string]$cfg.supDia -ne (Get-Date).ToString('yyyyMMdd')) { if (Vuelve-Sup) { $miSup.Visible = $false; $script:vistos = @{}; $script:ultHora = '' } }; Actualizar $false }); $timer.Start()
 
 # Revisión rápida cada 45 s (7:00–21:00): si Sheets publicó alertas nuevas, avisa al toque
 $script:ultHora = ''
