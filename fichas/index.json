@@ -1,9 +1,9 @@
 {
- "version": "2026-12-23T19:00:02.464Z",
- "corte": "Corte 23/12 13:50",
+ "version": "2026-12-24T00:59:46.989Z",
+ "corte": "Corte 23/12 19:37",
  "fecha": "23/12",
  "css": "e2436ecfb2",
- "generado": "2026-12-23T14:01:32-0500",
+ "generado": "2026-12-23T20:01:33-0500",
  "asesores": [
   {
    "n": "NICOL ALISSON ROMERO ESPINOZA",
@@ -46,12 +46,6 @@
    "s": "diana-carol-taipe-rojas",
    "d": "Diana",
    "sede": "HYO"
-  },
-  {
-   "n": "EDGARD CHAVEZ VIZCARRA",
-   "s": "edgard-chavez-vizcarra",
-   "d": "Edgard",
-   "sede": "MIR"
   },
   {
    "n": "EDWARD NELSON GONZALES VILLANEDA",
