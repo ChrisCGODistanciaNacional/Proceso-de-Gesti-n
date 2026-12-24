@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.58'
+$VER = '3.59'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -230,8 +230,15 @@ Log ('inicio · ' + $cfg.slug + ' · v' + $VER)
 $RAW = 'https://raw.githubusercontent.com/ChrisCGODistanciaNacional/Proceso-de-Gesti-n/datos/conti/alertas.json'
 function Get-Alertas {
   # archivo chico y sin nombres; el ?t= evita la copia guardada del servidor
-  try { return Invoke-RestMethod -Uri ($RAW + '?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' } }
-  catch { Log ('alertas: ' + $_.Exception.Message); return $null }
+  # 23/12 v3.59: si el dato publicado no es de hoy (feriado, PC del supervisor apagada), no se muestran alertas de «hoy» con números de otro día
+  try {
+    $o = Invoke-RestMethod -Uri ($RAW + '?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' }
+    if ($o -and [string]$o.hora -match '^(\d\d)/(\d\d)' -and ($Matches[1] + '/' + $Matches[2]) -ne (Get-Date).ToString('dd/MM')) {
+      if ($script:datoViejo -ne [string]$o.hora) { $script:datoViejo = [string]$o.hora; Log ('alertas de otro día (' + [string]$o.hora + '): no se muestran') }
+      return [pscustomobject]@{ hora = [string]$o.hora; a = [pscustomobject]@{}; s = [pscustomobject]@{} }
+    }
+    return $o
+  } catch { Log ('alertas: ' + $_.Exception.Message); return $null }
 }
 function Mis-Alertas($al) { if (-not $al) { return $null }; if ($cfg.k -and $al.a -and $al.a.($cfg.k)) { return $al.a.($cfg.k) }; if ($al.s) { return $al.s.($cfg.slug) }; return $null }
 # 22/12 v3.45 (pedido de Christopher): resúmenes del equipo para supervisores, armados con las alertas ya publicadas de cada asesor.
