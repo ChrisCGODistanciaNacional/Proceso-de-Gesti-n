@@ -1,20 +1,16 @@
-﻿CONTI - mascota de escritorio CGO Distancia (prueba)
+﻿ASISTENTE CONTI · CGO Distancia
 
-FORMA FÁCIL: doble clic en «Instalar Conti - <tu nombre>.bat» (te lo da tu supervisor)
-   o en la app Conti → Ayuda → «Instalar Conti en mi PC». Queda arrancando solo.
+INSTALAR (una sola vez por PC, sin permisos de administrador)
+1. Si ya tienes un tigre en pantalla: clic derecho sobre él -> Salir.
+2. Doble clic en «Instalar Asistente Conti.bat».
+3. Se abre una ventana con el tigre y 3 pasos. Tarda unos segundos.
+4. Elige tu nombre. Conti aparece abajo a la derecha, junto al reloj.
+5. Se abre una pestaña «Tu Asistente Conti está activo»: ciérrala. Sale una vez al día.
 
-FORMA MANUAL:
-1. Descomprime esta carpeta donde quieras (por ejemplo en Documentos).
-2. Doble clic en Conti.bat
-3. La primera vez elige tu nombre (y si tienes, pega tu código de avisos).
-4. El tigre aparece abajo a la derecha (pequeño). El globo sale solo cuando hay algo nuevo
-   y se esconde a los 12 segundos. Punto rojo = avisos sin leer.
-   Clic en el tigre = ver/ocultar avisos. Clic en el texto = siguiente. X = cerrar.
-   Arrastra el tigre para moverlo (recuerda el lugar). Menú: 'Silenciar 1 hora'.
-   Si algo falla, mándame el archivo %APPDATA%\ContiCGO\log.txt
-5. Menú: clic derecho en el ícono del tigre junto al reloj de Windows.
+Después de instalar:
+- Conti se abre solo cada vez que prendes la PC y se actualiza solo.
+- Clic en el tigre = ver u ocultar avisos. Clic derecho = menú (versión, cambiar de asesor, silenciar, salir).
+- Quedó el acceso directo «Asistente Conti» en tu escritorio.
 
-Para que arranque solo al prender la PC:
-   Win + R  ->  shell:startup  ->  pega ahí un acceso directo a Conti.bat
-
-No instala nada ni pide permisos de administrador. Para cerrarlo: menú -> Salir.
+Si algo falla: toma una foto del mensaje y envíasela a tu supervisor.
+El registro queda en %APPDATA%\ContiCGO\log.txt
