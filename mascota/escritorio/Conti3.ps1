@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.59'
+$VER = '3.61'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -301,6 +301,9 @@ function Resumen-Equipo($al, $idx, $sim, $pd) {
     $o = @($rep.GetEnumerator() | Sort-Object @{ Expression = { $_.Value.Count }; Descending = $true }, @{ Expression = { [int]$nu[$_.Key] + [int]$es[$_.Key] }; Descending = $true }, @{ Expression = { [int]$fc[$_.Key] + [int]$to[$_.Key] }; Descending = $true }, @{ Expression = { $_.Key } })
     $f = @('§' + (@($o | Select-Object -First 2 | ForEach-Object { '¬' + $_.Key + '¬' + ((($_.Value -join ', ') -replace ', ([^,]+)$', ' y $1')) }) -join '')) + $f
   }
+  # 24/12 v3.61: quién tiene alertas hoy y no las está viendo porque su Conti no se registró (solo si ya hay lista de activos de hoy)
+  try { $ac = Activos-Hoy; if ($ac -and $quien.Count) { $an = @{}; foreach ($k in $ac.Keys) { if ($nom[$k]) { $an[$nom[$k]] = 1 } }; $sc = @($quien.Keys | Where-Object { -not $an[$_] } | Sort-Object)
+    if ($sc.Count) { $resto = @($sc | Select-Object -Skip 1 -First 2) -join ' · '; if ($sc.Count -gt 3) { $resto += ' +' + ($sc.Count - 3) }; $f += ('Sin Conti hoy¬' + $sc[0] + '¬' + $resto) } } } catch {}
   if (-not $to.Count -and -not $fc.Count -and (Get-Date).Hour -ge 10) { $f += 'Genesys sin alertas en las últimas horas, revisa que esté leyendo.' }
   if ($f.Count) { $n = $quien.Count; $out += @{ c = 'supapoyo'; e = 'alerta'; t = (@([string]$n, $(if ($n -eq 1) { 'asesor necesita tu apoyo' } else { 'asesores necesitan tu apoyo' })) + $f) -join ' ¦ ' } }
   if ($cfg.slug -ne $SUPS[0].s) { return $out }
@@ -1319,18 +1322,35 @@ $burbuja.add_MouseLeftButtonUp({ Fin-Animo })
 # 23/12 v3.53 (pedido de Christopher): latido diario. Una vez al día abre una pestaña con la sesión UC del asesor y la web app anota en «🐯 CONTI ACTIVO» quién tiene Conti activo y su versión.
 # Se enciende desde conti/latido.json (rama datos): { para: 'todos' } o { para: [slugs] }.
 $LATURL = 'https://script.google.com/a/macros/continental.edu.pe/s/AKfycbxtxA4CJV67zr4lAfzIgkUwjj3Q10fXsdYYqbA82sHKyiPhmIS_V7FYETmld24-rXKekg/exec'
-$LATF = Join-Path $DIR 'latido2.txt'
+$LATF = Join-Path $DIR 'latido4.txt'
+# 24/12 v3.61: el latido se confirma. La Mascota publica conti/activos.json (quién ya quedó registrado hoy); si esta PC no figura, reintenta una vez más.
+# Antes se mandaba al prender la PC, cuando Chrome todavía no tenía la sesión UC, y no se volvía a intentar: por eso casi nadie quedaba registrado.
+function Activos-Hoy {   # nombres (slug) registrados hoy, o $null si el archivo no es de hoy o no se pudo leer
+  try {
+    $aj = Invoke-RestMethod -Uri (($RAW -replace 'alertas\.json$', 'activos.json') + '?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' }
+    if (-not $aj -or [string]$aj.dia -ne (Get-Date).ToString('dd/MM/yyyy') -or -not $aj.s) { return $null }
+    $h = @{}; foreach ($q in $aj.s.PSObject.Properties) { $h[[string]$q.Name] = [string]$q.Value }; if (-not $h.Count) { return $null }; return $h
+  } catch { return $null }
+}
 function Latido {
   try {
     $hl = Get-Date; if ($hl.Hour -lt 7 -or $hl.Hour -ge 20 -or -not $cfg.slug) { return }
-    $dl = $hl.ToString('yyyyMMdd'); if ((Test-Path $LATF) -and ((Get-Content $LATF -Raw).Trim().StartsWith($dl))) { return }
+    $dl = $hl.ToString('yyyyMMdd'); $n = 0; $ult = $null; $ok = $false
+    if (Test-Path $LATF) { $pz = ([string](Get-Content $LATF -Raw)).Trim() -split '\|'; if ($pz[0] -eq $dl) { $n = [int]$pz[1]; if ($pz[2]) { $ult = [datetime]::ParseExact($dl + $pz[2], 'yyyyMMddHHmm', $null) }; $ok = ($pz[3] -eq 'ok') } }
+    if ($ok -or $n -ge 2) { return }
+    if (($hl - $script:arranque).TotalMinutes -lt 8) { return }                      # recién prendida: Chrome aún sin sesión
+    if ($ult -and ($hl - $ult).TotalMinutes -lt 90) { return }
     $lj = Invoke-RestMethod -Uri (($RAW -replace 'alertas\.json$', 'latido.json') + '?t=' + [DateTimeOffset]::Now.ToUnixTimeMilliseconds()) -TimeoutSec 8 -Headers @{ 'Cache-Control' = 'no-cache' }
     if (-not $lj -or -not $lj.para) { return }; if (-not ((@($lj.para) -contains 'todos') -or (@($lj.para) -contains $cfg.slug))) { return }
-    Set-Content -Path $LATF -Value $dl -Encoding ASCII
+    $act = Activos-Hoy
+    if ($act -and $act.ContainsKey([string]$cfg.slug)) { Set-Content -Path $LATF -Value ($dl + '|' + $n + '|' + $hl.ToString('HHmm') + '|ok') -Encoding ASCII; if ($n) { Log 'latido confirmado' }; return }
+    if ($n -ge 1 -and -not $act) { return }                                          # sin lista de hoy no se puede saber si falló: no se insiste
+    $chrome = [bool](Get-Process -Name chrome -ErrorAction SilentlyContinue)
+    if (-not $chrome -and ($hl - $script:arranque).TotalMinutes -lt 60) { return }   # espera a que el asesor abra Chrome (hasta 1 hora)
+    Set-Content -Path $LATF -Value ($dl + '|' + ($n + 1) + '|' + $hl.ToString('HHmm') + '|') -Encoding ASCII
     $lu = $LATURL + '?latido=1&s=' + [uri]::EscapeDataString([string]$cfg.slug) + '&v=' + $VER + '&pc=' + [uri]::EscapeDataString([string]$env:COMPUTERNAME)
-    # v3.55: primero Chrome (donde está la sesión UC de los Sheets); si no está, el navegador por defecto
     try { Start-Process -FilePath 'chrome.exe' -ArgumentList ('"' + $lu + '"') -ErrorAction Stop } catch { Start-Process $lu }
-    Log 'latido enviado'
+    Log ('latido enviado (intento ' + ($n + 1) + ')')
   } catch { Log ('latido: ' + $_.Exception.Message) }
 }
 $timer = New-Object System.Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMinutes(10)
