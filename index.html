@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="html2canvas.min.js" defer></script>
     <style>
         /* ============================================================
            SISTEMA DE DISEÑO — Proceso de Gestión CGO Distancia
@@ -609,6 +609,8 @@
             .ficha-actions .btn { flex: 1 1 auto; justify-content: center; padding: 8px 6px; font-size: 11.5px; }
             .ficha-actions .btn .btn-label { display: inline; }
             .ficha-corte { min-width: 0; text-align: left; }
+            .panel-head.ficha-head { flex-direction: column; align-items: stretch; gap: 12px; }
+            .page-piloto .sim-top, .page-sim .sim-top { grid-template-columns: 1fr !important; }
             .ficha-estado { padding: 26px 16px 30px; }
             .fx-share { padding: 10px 8px; }
             .btn-label { display: none; }
@@ -2513,7 +2515,7 @@ const CSS=`.cj{font-family:Lexend,system-ui,sans-serif;color:var(--ink,#14213d);
 .cj .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted,#6b7893);margin:6px 0 0}.cj .legend i{display:inline-block;width:22px;height:0;border-top:3px dashed #E0544B;vertical-align:middle;margin-right:5px}.cj .legend i.ok{border-color:#2E9E6A}.cj .legend i.main{border-style:solid;border-color:#0E2240}
 .cj .ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}.cj .ficha div{background:#f0f3f8;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.4}.cj .ficha small{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6b7893;margin-bottom:2px}.cj .ficha.sc div{background:#fdf1f0}.cj .ficha.sc.ok div{background:#eef9f3}
 .cj .gh{display:flex;align-items:baseline;gap:8px;margin:14px 0 6px}.cj .gh b{font-size:14px;color:var(--ink,#14213d)}.cj .gh small{color:var(--muted,#6b7893);font-size:12px}
-.cj .gan{display:grid;gap:8px;align-items:start}.cj .gcol{background:#f0f3f8;border-radius:12px;padding:8px}.cj .gcol>small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6b7893;margin:0 2px 6px}
+.cj .gan{display:grid;gap:8px;align-items:start}@media (max-width:700px){.cj .gan{grid-template-columns:1fr 1fr!important}.cj .gcol{min-width:0}}.cj .gcol{background:#f0f3f8;border-radius:12px;padding:8px}.cj .gcol>small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6b7893;margin:0 2px 6px}
 .cj .gc{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid #dfe4ec;border-left:4px solid #E8B84A;border-radius:10px;padding:7px 9px;margin:0 0 6px;cursor:pointer}.cj .gc:hover{border-color:#0E2240}.cj .gc.sel{box-shadow:0 0 0 2px #E8B84A}.cj .gc .gi{flex:none}.cj .gc b{display:block;font-size:12.5px;line-height:1.25;color:#14213d}.cj .gc small{display:block;font-size:11px;color:#6b7893;line-height:1.35;margin-top:2px}
 .cj .gadd{font-size:11.5px;color:#6b7893;border:1px dashed #c9d0dc;border-radius:10px;padding:6px;text-align:center;cursor:pointer}.cj .gadd:hover{color:#0E2240;border-color:#0E2240}
 .cj .fh{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px}.cj .fh b{font-size:15px;color:var(--ink,#14213d)}.cj .fh small{color:var(--muted,#6b7893)}
@@ -2580,7 +2582,7 @@ function init(o){
   el.addEventListener('change',ev=>{ const c=ev.target.closest('[data-cja="imp"]'); if(!c||!c.files[0]) return; const r=new FileReader(); r.onload=()=>{ try{ D=JSON.parse(r.result); sel=null; save(); render(); }catch(x){ alert('Archivo no válido'); } }; r.readAsText(c.files[0]); });
   // ---- Foto del esquema completo (ruta + ganchos) para WhatsApp: marco oscuro, panel claro, colores fijos ----
   async function foto(btn){ const old=btn.textContent; btn.textContent='⏳ Armando la imagen…'; btn.disabled=true;
-    try{ if(!window.html2canvas&&o.loadH2C) await o.loadH2C(); if(!window.html2canvas) await new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload=res; sc.onerror=()=>rej(new Error('No se pudo cargar el generador de imágenes')); document.head.appendChild(sc); });
+    try{ if(!window.html2canvas&&o.loadH2C) await o.loadH2C(); if(!window.html2canvas) await new Promise((res,rej)=>{ const sc=document.createElement('script'); sc.src='html2canvas.min.js'; sc.onload=res; sc.onerror=()=>rej(new Error('No se pudo cargar el generador de imágenes')); document.head.appendChild(sc); });
       const sv=el.querySelector('.ruta svg'), W=+sv.getAttribute('viewBox').split(' ')[2], H=+sv.getAttribute('viewBox').split(' ')[3];
       const hoy=new Date().toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit',year:'numeric'});
       const wrapEl=document.createElement('div'); wrapEl.style.cssText=`position:fixed;left:-20000px;top:0;width:${W+64}px;background:#0f1626;padding:26px 32px 30px;font-family:Lexend,system-ui,sans-serif;--ink:#14213d;--muted:#6b7893;z-index:-1`;
@@ -2615,7 +2617,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-25T01:01:20.000Z";
+        const DATA_VERSION = "2026-12-25T02:01:32.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -2710,6 +2712,12 @@ window.CJ={init,ORIG};
             const d = new Date(DATA_VERSION);
             if (isNaN(d)) return;
             el.textContent = 'Versión del ' + d.toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' });
+            pintarSelloDatos();
+        }
+        // 23/12: si ya se sabe el último corte de datos, el sello muestra eso («Datos al 23/12 13:50»).
+        function pintarSelloDatos() {
+            const el = document.getElementById('versionStamp');
+            try { if (el && typeof fichaIdx !== 'undefined' && fichaIdx && fichaIdx.corte) el.textContent = 'Datos al ' + String(fichaIdx.corte).replace(/^Corte\s+/i, ''); } catch (e) {}
         }
 
         // ---------------------------------------------------------------- Pestañas
@@ -3838,6 +3846,7 @@ window.CJ={init,ORIG};
             sel.innerHTML = html; sel.value = cur;
             const cv = fichaEl('fichaCorteV'), cs = fichaEl('fichaCorteS'), gen = fichaEl('fichaGen');
             if (cv) cv.textContent = fichaIdx.corte || '—';
+            try { pintarSelloDatos(); } catch (e) {}
             if (cs) cs.textContent = fichaIdx.asesores.length + ' asesores · tablero del supervisor';
             if (gen) gen.innerHTML = fichaIdx.generado ? 'Publicada el <b>' + fichaEsc(fichaFecha(fichaIdx.generado)) + '</b>' : '';
         }
@@ -5434,7 +5443,7 @@ window.CJ={init,ORIG};
         const toast = t => { let el = document.getElementById('c25Toast'); if (!el) { el = document.createElement('div'); el.id = 'c25Toast'; el.className = 'c25-toast'; document.body.appendChild(el); } el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 3200); };
         try {
             if (btn) { btn.disabled = true; btn.textContent = '⏳'; }
-            if (!window.html2canvas) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+            if (!window.html2canvas) await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'html2canvas.min.js'; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
             const LI = (window.CAB_INC || {}).lista || [], I = LI.find(x => x.id === id) || LI[0], A = acelCfg(), f1 = v => v == null ? '—' : (Math.round(v * 10) / 10).toLocaleString('es-PE') + ' %';
             let tit, sub, head, rows, regla;
             if (tab === 'inc' && I.tipo === 'pagos_tramo') {
@@ -5807,6 +5816,16 @@ window.CJ={init,ORIG};
   .pgp-tag.riesgo { background: #FDE8E8; color: #9B2C2C; } .pgp-tag.atajo { background: #E3F6EA; color: #1E6B3A; }
   .pgp-g { display: inline-block; background: #FFF6E0; border: 1px solid #F0D58C; border-radius: 999px; padding: 3px 10px; margin: 3px 4px 0 0; font-size: 12.5px; }
   .pgp-node { margin-bottom: 4px; }
+  .pgp-inline { display: none; }
+  @media (max-width: 700px) {
+    body:not(.is-editing) .pgp-inline { display: block; margin: 0 0 14px; }
+    .pgp-inline-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 10px; }
+    .pgp-inline-hd b { font-size: 16px; color: #0E2240; }
+    .pgp-inline-hd button { border: 1px solid #0E2240; background: #fff; color: #0E2240; border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    body:not(.is-editing):not(.pg-mapa-completo) #mainDiagramCanvas .swimlane-container,
+    body:not(.is-editing):not(.pg-mapa-completo) #mainDiagramCanvas .swimlane-scroll-hint { display: none !important; }
+    body:not(.pg-mapa-completo) #pgpProc { display: none; }
+  }
   .pgp-node.pgp-dec summary::before { content: '◆ '; color: #B7791F; } .pgp-node.pgp-alr summary::before { content: '⚠ '; color: #C53030; } .pgp-node.pgp-act summary::before { content: '● '; color: #2B6CB0; }`;
   document.head.appendChild(st);
 
@@ -5866,6 +5885,23 @@ window.CJ={init,ORIG};
         (gan.length ? `<div style="margin-top:6px">${gan.map(g => `<span class="pgp-g" title="${esc(g.d)}">🎁 ${esc(g.n)}</span>`).join('')}</div>` : '') + '</div>';
     }).join('') + '<p style="font-size:12.5px;color:#6B7893;margin:6px 2px 0">¿Necesitas el mensaje? Ábrelo en la Biblioteca: <a href="https://chriscgodistancianacional.github.io/Biblioteca-de-Mensajes/" target="_blank" rel="noopener">Biblioteca de Mensajes</a></p>';
   }
+  // C2 (23/12): en celular la pestaña Proceso muestra la lista por etapas en la misma página;
+  // el mapa de carriles (ancho y muy largo) queda a un toque con «Ver el mapa completo».
+  let rolInline = '';
+  function montarInline() {
+    const hint = document.querySelector('#mainDiagramCanvas .swimlane-scroll-hint');
+    const cont = document.querySelector('#mainDiagramCanvas .swimlane-container');
+    const ancla = hint || cont; if (!ancla) return;
+    let box = document.getElementById('pgpInline');
+    if (!box) { box = document.createElement('div'); box.id = 'pgpInline'; box.className = 'pgp-inline'; box.dataset.cgoTmp = '1'; box.setAttribute('contenteditable', 'false'); ancla.parentNode.insertBefore(box, ancla); }
+    const completo = document.body.classList.contains('pg-mapa-completo');
+    box.innerHTML = '<div class="pgp-inline-hd"><b>' + (completo ? '🗺️ Mapa completo' : '📋 Proceso por etapas') + '</b><button id="pgpVerMapa">' + (completo ? '📋 Ver en lista' : '🗺️ Ver el mapa completo') + '</button></div>' + (completo ? '' : procesoHTML(rolInline));
+    document.getElementById('pgpVerMapa').onclick = () => { document.body.classList.toggle('pg-mapa-completo'); montarInline(); };
+    box.querySelectorAll('.pgp-tabs button').forEach(b => b.onclick = () => { rolInline = b.dataset.r; montarInline(); });
+  }
+  montarInline();
+  window.addEventListener('load', () => setTimeout(montarInline, 400));
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.tab, [data-tab], nav button')) setTimeout(montarInline, 60); });
   document.getElementById('pgpProc').onclick = () => abrirProceso();
   document.getElementById('pgpJour').onclick = () => abrir('🗺️ Customer Journey en lista', journeyHTML());
 })();
