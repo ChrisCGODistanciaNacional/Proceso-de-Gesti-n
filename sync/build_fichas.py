@@ -500,3 +500,7 @@ if __name__ == '__main__':
         import semanas_juego; semanas_juego.main()
     except Exception as e:
         print('semanas: no se actualizó (' + str(e) + ')')
+    try:  # 25/12 (Christopher): chequeo de salud de los indicadores → fichas/salud.json (solo mira, no cambia nada)
+        import salud_fichas; salud_fichas.main()
+    except Exception as e:
+        print('salud: no se revisó (' + str(e) + ')')

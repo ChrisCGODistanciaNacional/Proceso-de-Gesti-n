@@ -1,0 +1,118 @@
+{
+ "upd": "25/12 16:08",
+ "corte": "Corte 25/12 13:24",
+ "estado": "avisos",
+ "asesores": 20,
+ "activos": 19,
+ "descanso": {
+  "Jostyn": "Descanso Médico"
+ },
+ "otras": [
+  "daniel-matta-rodriguez",
+  "jose-augusto-salles-gamarra",
+  "karla-ashley-benavides-ponce",
+  "maruzzella-kruskaya-alvaro-carhuancho"
+ ],
+ "indicadores": {
+  "VOL": {
+   "n": "Llamadas por día",
+   "con": 19,
+   "sin": 0,
+   "ceros": 0,
+   "min": 44.0,
+   "max": 299.0,
+   "meta": [
+    "/ 130"
+   ]
+  },
+  "RIT": {
+   "n": "Preinscritos diarios",
+   "con": 19,
+   "sin": 0,
+   "ceros": 0,
+   "min": 0.1,
+   "max": 1.9,
+   "meta": [
+    "/ 2"
+   ]
+  },
+  "DIS": {
+   "n": "Time out",
+   "con": 19,
+   "sin": 0,
+   "ceros": 0,
+   "min": 0.6,
+   "max": 15.2,
+   "meta": [
+    "/ ≤5%"
+   ]
+  },
+  "FDC": {
+   "n": "Fuera de cola",
+   "con": 19,
+   "sin": 0,
+   "ceros": 0,
+   "min": 6.0,
+   "max": 41.0,
+   "meta": [
+    "/ ≤20%"
+   ]
+  },
+  "CHT": {
+   "n": "Chats que preinscribe",
+   "con": 19,
+   "sin": 0,
+   "ceros": 1,
+   "min": 0.0,
+   "max": 16.7,
+   "meta": [
+    "/ 10%"
+   ]
+  },
+  "PRG": {
+   "n": "Programa",
+   "con": 19,
+   "sin": 0,
+   "ceros": 3,
+   "min": 0.0,
+   "max": 30.0,
+   "meta": [
+    "/ 15%"
+   ]
+  },
+  "FRE": {
+   "n": "Leads recientes",
+   "con": 19,
+   "sin": 0,
+   "ceros": 0,
+   "min": 5.0,
+   "max": 57.0,
+   "meta": [
+    "/ 50%"
+   ]
+  }
+ },
+ "frescura": {
+  "fichas": "2026-12-25",
+  "seg.json": "2026-12-25",
+  "asistencia.json": "2026-12-25",
+  "predia.json": "2026-12-25",
+  "pagos.json": "2026-12-25",
+  "estrellas.json": "2026-12-11"
+ },
+ "avisos": [
+  {
+   "c": "A2",
+   "t": "Programa en 0 % con 100 o más llamadas por día: revisar si el dato cruzó",
+   "q": [
+    "Cecilia",
+    "Jean"
+   ]
+  },
+  {
+   "c": "A4",
+   "t": "Historial de estrellas sin actualizar desde Corte 11/12 07:17",
+   "q": []
+  }
+ ]
+}
