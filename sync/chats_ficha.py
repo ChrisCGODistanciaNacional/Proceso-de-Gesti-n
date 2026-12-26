@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""chats_ficha.py v2 (26/12/2026, Christopher) · tiempos de chat por asesor -> juego/chats.json y juego/chats_hist.json (repo Proceso-de-Gesti-n).
+"""chats_ficha.py v2.1 (26/12/2026, Christopher) · tiempos de chat por asesor -> juego/chats.json y juego/chats_hist.json (repo Proceso-de-Gesti-n).
 Uso: python3 -I chats_ficha.py tramos.json /ruta/repo [ddc.json]
   tramos.json = get_values Base Manual '💬 CHATS TIEMPOS'!A4:P (abiertos: activos, pausados, agendados; una fila por tramo)
   ddc.json    = get_values V '🔎DETALLE CHATS'!B1:L (cerrados: un mensaje por fila) · opcional
 Tramo = un chat mientras estuvo con un asesor (desde la derivación/transferencia hasta la siguiente). Clave = chat|inicio.
 Reglas: 1.ª respuesta = derivación -> primer mensaje del asesor (solo tramos derivados lun-sáb 08:00-19:30) · ritmo = cada mensaje del
-cliente -> respuesta (sin despedidas/acuses) · sin responder = POR (<24 h) + PERD (>24 h o cerrado sin respuesta) + TRANSF (transferido
-sin respuesta tras 15 min o más). hist guarda 45 días. La ficha muestra los últimos 7 días; «hoy» = tramos derivados el día de la lectura."""
+cliente -> respuesta (sin despedidas/acuses) · sin responder = POR (<24 h) + PERD (>24 h o cerrado sin respuesta) + TA (lo pasó el pase automático
+estando el asesor en turno; TAF = automático fuera de turno y TRANSF = a mano: no cuentan). hist guarda 45 días. La ficha muestra los últimos 7 días; «hoy» = tramos derivados el día de la lectura."""
 import json, re, sys, unicodedata, datetime as dt
 ROOT = sys.argv[2]
 def vals(p):
@@ -86,6 +86,7 @@ if len(sys.argv) > 3:
                 d = sg['t0'].strftime('%Y-%m-%d %H:%M'); k = '%s|%s' % (chat, d)
                 if k in T and T[k].get('v') == hoy and T[k].get('e') in ('ACTIVO', 'PAUSADO', 'AGENDADO'): continue  # sigue abierto: manda la lectura en vivo
                 sr = '' if sg['o'] else ('TRANSF' if sg['fin'] == 'T' else 'PERD')
+                if sr == 'TRANSF' and k in T and T[k].get('sr') in ('TA', 'TAF'): sr = T[k]['sr']  # conserva la marca del pase automático
                 T[k] = {'a': sg['a'], 'd': d, 'tu': 1 if turno(sg['t0']) else 0, 'pr': None if sg['pr'] is None else round(sg['pr'], 1), 'g': sg['g'], 'o': sg['o'], 'i': sg['i'],
                         'sr': sr, 'du': int((sg['tf'] - sg['t0']).total_seconds() / 60), 'e': 'CERRADO' if sg['fin'] == 'C' else 'T', 'v': hoy}; nc += 1
 # ---- limpiar y guardar historial
@@ -112,11 +113,20 @@ def agg(f):
         if v['pr'] is not None and v['tu']: g['pr'].append(v['pr'])
         if v['sr'] == 'POR': g['por'] += 1
         elif v['sr'] == 'PERD': g['perd'] += 1
-        elif v['sr'] == 'TRANSF' and v['du'] >= 15: g['tr'] += 1
+        elif v['sr'] == 'TA': g['tr'] += 1  # 26/12 07:07 (Christopher): solo cuentan los que pasó el pase automático estando el asesor en turno; a mano o fuera de turno no cuentan
     return {s_: {'n': g['n'], 'pr': {'m': med(g['pr']), 'p5': p5(g['pr']), 'n': len(g['pr'])}, 'rt': {'m': med(g['g']), 'p5': p5(g['g']), 'n': len(g['g'])},
                  'ms': {'a': round(g['o'] / g['n'], 1), 'c': round(g['i'] / g['n'], 1)}, 'nv': {'por': g['por'], 'perd': g['perd'], 'tr': g['tr']}} for s_, g in G.items()}
 A7 = agg(lambda v: v['d'][:10] >= d7); AH = agg(lambda v: v['d'][:10] == hoy)
+def equipo(f):
+    pr = []; g = []; o = i = n = 0
+    for v in T.values():
+        if not f(v) or not slug(v['a']): continue
+        n += 1; o += v['o']; i += v['i']; g += v['g']
+        if v['pr'] is not None and v['tu']: pr.append(v['pr'])
+    return {'n': n, 'pr': med(pr), 'prn': len(pr), 'rt': med(g), 'out': o, 'inn': i}
+lunes = (dt.date.fromisoformat(hoy) - dt.timedelta(days=dt.date.fromisoformat(hoy).weekday())).isoformat()
+EQ = {'hoy': equipo(lambda v: v['d'][:10] == hoy), 'sem': equipo(lambda v: v['d'][:10] >= lunes), 'd7': equipo(lambda v: v['d'][:10] >= d7)}
 if len(A7) < 5: sys.exit('muy pocos asesores (%d): no se publica' % len(A7))
 json.dump({'upd': upd, 'periodo': 'últimos 7 días (chats derivados desde el %s/%s)' % (d7[8:10], d7[5:7]), 'nota': 'Informativo: no cuenta para la estrella. Incluye activos, pausados, agendados y cerrados. Un chat cuenta para el asesor que lo tenía en cada tramo.',
-           'n': sum(v['n'] for v in A7.values()), 'a': A7, 'hoy': AH}, open(ROOT + '/juego/chats.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+           'n': sum(v['n'] for v in A7.values()), 'a': A7, 'hoy': AH, 'eq': EQ}, open(ROOT + '/juego/chats.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('ok', upd, '· abiertos', na, '· cerrados', nc, '· historial', len(T), 'tramos ·', len(A7), 'asesores (7 días) ·', len(AH), 'hoy')
