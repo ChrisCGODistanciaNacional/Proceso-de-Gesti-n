@@ -777,7 +777,7 @@
         .pl-fab { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
         .pl-fab div { background: #f6f4fb; border-radius: 10px; padding: 10px 6px; text-align: center; }
         .pl-fab b { display: block; font-size: 22px; font-family: var(--font-display); color: var(--ink); } .pl-fab small { font-size: 11.5px; color: var(--ink-2); font-weight: 600; }
-        /* 09/12/2026 (Christopher): meta de llamadas 130 al día · cuántas me faltan */
+        /* 09/12/2026 (Christopher): meta de llamadas 140 al día · cuántas me faltan */
         .pl-m130 { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 14px 16px; }
         .pl-m130 h4 { margin: 0 0 10px; font-size: 14px; color: var(--ink); } .pl-m130 h4 small { font-weight: 500; color: var(--ink-2); }
         .pl-m4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -1977,7 +1977,7 @@
                     <div class="sim-sec" style="padding:0">🏭 Mi línea de producción del mes <small>de la llamada a la matrícula</small></div>
                     <div class="pl-fab" id="plFab"></div>
                     <div class="pl-segl" id="plSeg"></div>
-                    <div class="sim-sec" style="padding:0;margin-top:18px">📅 Mi mes día a día <small>llamadas del día · toca un día para ver el detalle · los días que faltan muestran cuántas llamadas te tocan para llegar a 130 al día en el mes (si un día haces menos, los siguientes piden más)</small></div>
+                    <div class="sim-sec" style="padding:0;margin-top:18px">📅 Mi mes día a día <small>llamadas del día · toca un día para ver el detalle · los días que faltan muestran cuántas llamadas te tocan para llegar a 140 al día en el mes (si un día haces menos, los siguientes piden más)</small></div>
                     <div class="pl-cal" id="plCal"></div>
                     <div id="plDet"></div>
                     <div class="sim-sec" style="padding:0;margin-top:18px">🧭 ¿De dónde vienen mis preinscritos? <small>la acción que los logró · primera lectura del 2 al 5 de diciembre</small></div>
@@ -3019,10 +3019,10 @@ window.CJ={init,ORIG};
             const preMeta = accF + quedan * (lpp ? metaIni / lpp : 0);
             return { H, meta, dias, minD, lpp, preNec, llMes, metaIni, L, accE, accF, accG, quedan, llProy, preProy, matProy: mat(preProy), matCumple: mat(Math.max(preProy, accF + (llMes - accE > 0 ? (llMes - accE) / lpp : 0))), llHoy: accE, ritmo: accG ? accE / accG : 0 };
         }
-        /* 09/12/2026 (Christopher): meta de llamadas = 130 al día para todos (lunes a sábado sin feriados).
-           Meta del mes = 130 × días de trabajo. Faltan = meta − llamadas hechas. Por día = faltan ÷ días que quedan (nunca menos de 130). */
+        /* 09/12/2026 (Christopher): meta de llamadas = 140 al día para todos (lunes a sábado sin feriados).
+           Meta del mes = 140 × días de trabajo. Faltan = meta − llamadas hechas. Por día = faltan ÷ días que quedan (nunca menos de 140). */
         function plM130(a, D) {
-            const R = D.reglas, M = 130, hasta = plF(D.hasta), dt = plDiasTrabajo(D.mes, R, hasta), T = plMesTot(a, D.mes);
+            const R = D.reglas, M = 140, hasta = plF(D.hasta), dt = plDiasTrabajo(D.mes, R, hasta), T = plMesTot(a, D.mes);
             const meta = M * dt.tot, quedan = Math.max(0, dt.tot - dt.van), faltan = Math.max(0, meta - T.ll);
             const porDia = quedan ? Math.max(M, Math.ceil(faltan / quedan)) : 0, ritmo = T.dias ? T.ll / T.dias : 0;
             const llego = T.ll + ritmo * quedan, metaHoy = M * dt.van, dif = T.ll - metaHoy;
@@ -3049,7 +3049,7 @@ window.CJ={init,ORIG};
             // Semáforo del equipo (semana del corte)
             const filas = Object.keys(D.a).map(s => ({ s, a: D.a[s], w: plSemana(D.a[s], lunHoy, R) })).filter(x => x.w).sort((x, y) => y.w.n - x.w.n || x.a.n.localeCompare(y.a.n));
             pl$('plEqT').textContent = 'semana del ' + lunHoy.getDate() + ' ' + PL_MES[lunHoy.getMonth()] + ' al ' + plMas(lunHoy, 6).getDate() + ' ' + PL_MES[plMas(lunHoy, 6).getMonth()] + ' · ' + filas.filter(x => x.w.n).length + ' de ' + filas.length + ' con el piloto encendido · toca un nombre para ver su mes';
-            pl$('plEq').innerHTML = '<tr><th></th><th>Asesor</th><th>Sede</th><th>Días</th><th>Llamadas por día</th><th>Fuera de cola</th><th>Time out</th><th>Para llegar a 130/día</th><th>Seguimiento</th><th>Consecuencia</th></tr>' + filas.map(x => { const w = x.w;
+            pl$('plEq').innerHTML = '<tr><th></th><th>Asesor</th><th>Sede</th><th>Días</th><th>Llamadas por día</th><th>Fuera de cola</th><th>Time out</th><th>Para llegar a 140/día</th><th>Seguimiento</th><th>Consecuencia</th></tr>' + filas.map(x => { const w = x.w;
                 return '<tr onclick="pl$(\'plSel\').value=\'' + plEsc(x.s) + '\';plCambia(\'' + plEsc(x.s) + '\');window.scrollTo({top:0,behavior:\'smooth\'})"><td><span class="pl-luz ' + (w.n ? 'on' : 'ok') + '"></span></td><td><b>' + plEsc(x.a.n) + '</b></td><td>' + x.a.sede + '</td><td>' + w.dias + '</td><td class="' + (w.f.ll ? 'mal' : '') + '">' + plN(w.ll / w.dias) + ' <small>(mín. ' + plN(w.meta / w.dias) + ')</small></td><td class="' + (w.f.fc ? 'mal' : '') + '">' + (w.fc == null ? '—' : plN(w.fc) + ' %') + '</td><td class="' + (w.f.to ? 'mal' : '') + '">' + (w.toP == null ? '—' : plN(w.toP, 1) + ' %') + '</td><td>' + (function () { const G = plM130(x.a, D); return G.faltan ? '<b class="' + (G.porDia > G.M ? 'pl-mal' : '') + '">' + plN(G.porDia) + '</b> <small>por día · faltan ' + plN(G.faltan) + '</small>' : '<span class="pl-ok">✓ cumplida</span>'; })() + '</td><td>' + (x.a.seg ? plN(100 * x.a.seg.rell / x.a.seg.n) + ' % rellamado' : '—') + '</td><td>' + (w.n ? plEsc(R.castigo) : '✓ En regla') + '</td></tr>'; }).join('');
             const a = D.a[plAsesor]; pl$('plCuerpo').hidden = !a; if (!a) return;
             // Voy · meta · llegaría (fórmula del simulador de llamadas)
@@ -3064,15 +3064,15 @@ window.CJ={init,ORIG};
               const p = D.mes.split('-'), fin = new Date(+p[0], +p[1], 0), fer = R.feriados || []; let bars = '';
               for (let d = new Date(+p[0], +p[1] - 1, 1); d <= fin; d = plMas(d, 1)) { const k = plISO(d), x = a.d[k], lab = PL_DIA[(d.getDay() + 6) % 7] + ' ' + d.getDate();
                 if (d > G.hasta) { const libre = d.getDay() === 0 || fer.indexOf(k) >= 0; bars += '<div class="' + (libre ? 'off' : 'fut') + '" style="height:' + (libre ? 6 : Math.min(100, 100 * G.porDia / 200)).toFixed(0) + '%" title="' + lab + (libre ? ': libre' : ': te toca ' + G.porDia + ' llamadas') + '"></div>'; }
-                else { const v = x && x.ll || 0, libre = d.getDay() === 0 || fer.indexOf(k) >= 0; bars += '<div class="' + (v ? (v < G.M ? 'bajo' : '') : 'off') + '" style="height:' + (v ? Math.min(100, 100 * v / 200) : 6).toFixed(0) + '%" title="' + lab + ': ' + (v ? v + ' llamadas' + (v < G.M ? ' (' + (G.M - v) + ' menos que 130)' : '') : (libre ? 'libre' : 'sin llamadas')) + '"></div>'; } }
-              pl$('plM130').innerHTML = '<h4>🎯 Mi meta de llamadas del mes <small>· 130 al día para todos, lunes a sábado (sin domingos ni feriados)</small></h4>' +
-                '<div class="pl-m4"><div><small>Meta del mes</small><b>' + plN(G.meta) + '</b><span>130 × ' + G.dt.tot + ' días de trabajo</span></div>' +
+                else { const v = x && x.ll || 0, libre = d.getDay() === 0 || fer.indexOf(k) >= 0; bars += '<div class="' + (v ? (v < G.M ? 'bajo' : '') : 'off') + '" style="height:' + (v ? Math.min(100, 100 * v / 200) : 6).toFixed(0) + '%" title="' + lab + ': ' + (v ? v + ' llamadas' + (v < G.M ? ' (' + (G.M - v) + ' menos que 140)' : '') : (libre ? 'libre' : 'sin llamadas')) + '"></div>'; } }
+              pl$('plM130').innerHTML = '<h4>🎯 Mi meta de llamadas del mes <small>· 140 al día para todos, lunes a sábado (sin domingos ni feriados)</small></h4>' +
+                '<div class="pl-m4"><div><small>Meta del mes</small><b>' + plN(G.meta) + '</b><span>140 × ' + G.dt.tot + ' días de trabajo</span></div>' +
                 '<div><small>Llevo</small><b>' + plN(G.T.ll) + '</b><span>' + G.T.dias + ' días trabajados · ' + plN(G.ritmo) + ' por día · ' + (G.dif >= 0 ? '<b style="display:inline;font-size:12px;color:#1e7f65">+' + plN(G.dif) + '</b> sobre lo esperado a hoy' : '<b style="display:inline;font-size:12px;color:#d64545">' + plN(G.dif) + '</b> frente a lo esperado a hoy (' + plN(G.metaHoy) + ')') + '</span></div>' +
-                '<div class="' + (G.faltan ? 'hoy' : 'ok') + '"><small>Me faltan</small><b>' + (G.faltan ? plN(G.porDia) + ' por día' : '¡Meta cumplida!') + '</b><span>' + (G.faltan ? plN(G.faltan) + ' llamadas en los ' + G.quedan + ' días que quedan' + (G.porDia > G.M ? ' · ' + (G.porDia - G.M) + ' más que 130 por lo que quedó atrás' : '') : 'ya pasaste las ' + plN(G.meta) + ' del mes') + '</span></div>' +
+                '<div class="' + (G.faltan ? 'hoy' : 'ok') + '"><small>Me faltan</small><b>' + (G.faltan ? plN(G.porDia) + ' por día' : '¡Meta cumplida!') + '</b><span>' + (G.faltan ? plN(G.faltan) + ' llamadas en los ' + G.quedan + ' días que quedan' + (G.porDia > G.M ? ' · ' + (G.porDia - G.M) + ' más que 140 por lo que quedó atrás' : '') : 'ya pasaste las ' + plN(G.meta) + ' del mes') + '</span></div>' +
                 '<div class="' + (G.llego >= G.meta ? 'ok' : '') + '"><small>A mi ritmo llego a</small><b>' + plN(G.llego) + '</b><span>' + plN(100 * G.llego / G.meta) + ' % de la meta' + (G.llego < G.meta ? ' · quedarían ' + plN(G.meta - G.llego) + ' sin hacer' : '') + '</span></div></div>' +
                 '<div class="pl-mbar"><u style="width:' + pcm(G.llego) + '"></u><i style="width:' + pcm(G.T.ll) + '"></i><em style="left:' + pcm(G.meta) + '"></em></div>' +
                 '<div class="pl-mleg"><span>▮ <b>llevo</b> ' + plN(G.T.ll) + '</span><span style="color:#8ea0c9">▮ a mi ritmo ' + plN(G.llego) + '</span><span style="color:#b98a12">│ meta ' + plN(G.meta) + '</span></div>' +
-                '<div class="pl-mdias">' + bars + '</div><div class="pl-mleg" style="margin-top:4px"><span><b style="color:#1e7f65">▮</b> día con 130 o más</span><span><b style="color:#d64545">▮</b> día bajo 130</span><span><b style="color:#e0a458">▯</b> días que faltan: ' + plN(G.porDia) + ' llamadas cada uno</span></div>'; }
+                '<div class="pl-mdias">' + bars + '</div><div class="pl-mleg" style="margin-top:4px"><span><b style="color:#1e7f65">▮</b> día con 140 o más</span><span><b style="color:#d64545">▮</b> día bajo 140</span><span><b style="color:#e0a458">▯</b> días que faltan: ' + plN(G.porDia) + ' llamadas cada uno</span></div>'; }
             pl$('plFab').innerHTML = '<div><b>' + plN(T.ll) + '</b><small>📞 llamadas<br>' + plN(T.m) + ' a mano · ' + plN(T.r) + ' robot</small></div><div><b>' + plN(T.ch) + '</b><small>💬 chats<br>' + plN(T.ci) + ' sin respuesta</small></div><div><b>' + plN(T.p + T.cp) + '</b><small>✅ positivos<br>' + plN(T.q) + ' postergados</small></div><div><b>' + T.pre + '</b><small>📝 preinscritos<br>1 cada ' + plN(P.lpp) + ' llamadas</small></div><div><b>' + T.mat + '</b><small>🎓 matrículas<br>meta ' + R.meta + '</small></div>';
             pl$('plSeg').innerHTML = !a.seg ? '' : '🔁 <b>Seguimiento:</b> de tus <b>' + a.seg.n + '</b> clientes con contacto positivo (25 nov al 3 dic) que aún no se preinscriben, <b>' + a.seg.rell + '</b> recibieron otra llamada entre el 2 y el 5 de dic (<b class="' + (a.seg.rell / a.seg.n < 0.5 ? 'pl-mal' : 'pl-ok') + '">' + plN(100 * a.seg.rell / a.seg.n) + ' %</b>) y solo <b>' + a.seg.mano + '</b> fue a mano. Quedan <b>' + (a.seg.n - a.seg.rell) + '</b> por volver a llamar.';
             // Calendario
@@ -4279,7 +4279,7 @@ window.CJ={init,ORIG};
             const lun = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - (hoy.getDay() + 6) % 7), lI = iso(lun); let d = stN, cz = 0; const W = {};
             Object.keys(E).sort().forEach(k => { if (k.slice(0, 7) !== ym || k >= hI) return; const v = (E[k] || {})[sl]; d += n1(v); if (k < lI) { const p = k.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]); W[iso(new Date(p[0], p[1] - 1, p[2] - (dt.getDay() + 6) % 7))] = v; } });
             Object.keys(W).forEach(k => { cz += n1(W[k]); }); return { d, cz }; })();
-        const diasV = (() => { const P = window.CAB_PIL || {}, R = Object.assign({ ll: 130, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug]; if (!a) return 0; const ym = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0'); let n = 0;
+        const diasV = (() => { const P = window.CAB_PIL || {}, R = Object.assign({ ll: 140, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug]; if (!a) return 0; const ym = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0'); let n = 0;
             Object.keys(a.d).forEach(k => { if (k.slice(0, 7) !== ym) return; const x = a.d[k]; if (!(x.ll >= 10)) return; const p = k.split('-').map(Number), w = (new Date(p[0], p[1] - 1, p[2]).getDay() + 6) % 7, toP = x.to == null ? null : 100 * x.to / x.ll; if (!(x.ll < (w < 5 ? R.ll : R.llf) || (x.fc != null && x.fc > R.fc) || (toP != null && toP > R.to))) n++; }); return n; })();
         const ganada = RS.reduce((a, r) => a + r.xp, 0) + EV.d * XPW.estd + EV.cz * XPW.cierre + diasV * XPW.dia;
         const proy = RS.reduce((a, r) => a + r.pxp, 0) + Math.round(EV.d / Math.max(.05, avance)) * XPW.estd + (EV.cz + stN * (1 + semRest)) * XPW.cierre + Math.round(diasV / Math.max(.05, avance)) * XPW.dia;
@@ -4378,7 +4378,7 @@ window.CJ={init,ORIG};
     // ---------- La liga: ranking de todos con el mismo puntaje ----------
     window.cabLiga = async function () {
         const box = $('cabLiga'); if (!box) return; box.hidden = false; box.innerHTML = '<div class="cb-msg">Calculando la liga con las fichas de todos…</div>';
-        const T = await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await estJ(); await incJ(); const rows = [];
+        const T = await tecnicas(); await semanasJ(); await segJ(); await chtJ(); await pilJ(); await estJ(); await incJ(); const rows = [];
         await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ a, D, J }); } catch (e) {} }));
         rows.sort((x, y) => NIV.indexOf(x.J.niv) - NIV.indexOf(y.J.niv) || y.J.pts - x.J.pts || y.J.xp - x.J.xp); // v3: primero el nivel (puntaje + requisitos), luego puntaje y XP
@@ -4410,6 +4410,8 @@ window.CJ={init,ORIG};
     }
     window.CAB_SEM = window.CAB_SEM || null;
     window.CAB_SEG = window.CAB_SEG || null;
+    // 25/12/2026 (Christopher): indicadores de chat (primera respuesta, ritmo, mensajes y chats nuevos sin responder) · juego/chats.json · solo para medir
+    async function chtJ() { if (window.CAB_CHT) return; try { const r = await fetch('juego/chats.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_CHT = r.ok ? await r.json() : { a: {} }; } catch (e) { window.CAB_CHT = { a: {} }; } }
     async function segJ() { if (window.CAB_SEG) return; try { const r = await fetch('juego/seg.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_SEG = r.ok ? await r.json() : { a: {} }; } catch (e) { window.CAB_SEG = { a: {} }; } }
     async function semanasJ() { if (window.CAB_SEM) return; try { const r = await fetch('juego/semanas.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_SEM = r.ok ? await r.json() : { sem: [] }; } catch (e) { window.CAB_SEM = { sem: [] }; } }
     function xpPanel(J) {
@@ -4486,11 +4488,11 @@ window.CJ={init,ORIG};
             const k = String(d).padStart(2, '0'), x = A.d[k] || {}, l = x.l || {}, c = x.k || {}, n = l.n || 0, p = (l.p || 0) + (c.p || 0), dow = (off + d - 1) % 7;
             let w = '', cls = '';
             if (d > hd) { w = ''; cls = 'fut'; } else if (d === hd && !n && !(c.n)) { w = '🛫'; cls = 'off'; } else if (!n && !(c.n)) { w = dow === 6 ? '🛌' : '💤'; cls = 'off'; }
-            else if (n >= 130 && p >= 3) { w = '☀️'; cls = 'sun'; sol++; } else if (n >= 100 || p >= 2) { w = '⛅'; cls = 'cloud'; nub++; } else { w = '🌧️'; cls = 'rain'; llu++; }
+            else if (n >= 140 && p >= 3) { w = '☀️'; cls = 'sun'; sol++; } else if (n >= 100 || p >= 2) { w = '⛅'; cls = 'cloud'; nub++; } else { w = '🌧️'; cls = 'rain'; llu++; }
             if (n && (!best || p > best.p)) best = { d, p };
             cells += `<div class="gb-c ${cls} ${d === hd ? 'hoy' : ''}"><span>${d}</span><i>${w}</i>${n || c.n ? `<b>📞 ${n}</b><small>✅ ${p}${c.n ? ' · 💬 ' + c.n : ''}</small>` : ''}</div>`;
         }
-        return `<section class="gb"><div class="gb-h"><div><h4>📖 Bitácora de vuelo · ${MES[m]} ${y}</h4><p>Cada día según tus llamadas y positivos: ☀️ 130+ llamadas y 3+ positivos · ⛅ 100+ llamadas o 2+ positivos · 🌧️ día bajo · 💤 sin actividad.</p></div>
+        return `<section class="gb"><div class="gb-h"><div><h4>📖 Bitácora de vuelo · ${MES[m]} ${y}</h4><p>Cada día según tus llamadas y positivos: ☀️ 140+ llamadas y 3+ positivos · ⛅ 100+ llamadas o 2+ positivos · 🌧️ día bajo · 💤 sin actividad.</p></div>
           <div class="gb-sum"><span>☀️ <b>${sol}</b></span><span>⛅ <b>${nub}</b></span><span>🌧️ <b>${llu}</b></span>${best ? `<span>🏆 mejor día: <b>${best.d}</b> (${best.p} positivos)</span>` : ''}</div></div>
           <div class="gb-g">${['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map(x => `<div class="gb-w">${x}</div>`).join('')}${cells}</div></section>`;
     }
@@ -4649,7 +4651,7 @@ window.CJ={init,ORIG};
     let ALL = null;
     async function todos() {
         if (ALL) return ALL;
-        const T = await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await estJ(); await incJ(); const rows = [];
+        const T = await tecnicas(); await semanasJ(); await segJ(); await chtJ(); await pilJ(); await estJ(); await incJ(); const rows = [];
         await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre) rows.push({ s: a.s, sede: a.sede, D, J, st: estrellas(J) }); } catch (e) {} }));
         rows.sort((x, y) => y.J.pts - x.J.pts || y.J.xp - x.J.xp);
@@ -4703,7 +4705,7 @@ window.CJ={init,ORIG};
     }
     function proximo(D, F, J, st) {
         const L = [], hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), rest = Math.max(1, dm - hoy.getDate());
-        const tip = { VOL: ['📞', 'Llamadas', 'llega a 130 por día'], DIS: ['⏳', 'Time out', 'avisa antes de cada pausa'], FDC: ['🚶', 'Fuera de cola', 'quédate en cola'] };
+        const tip = { VOL: ['📞', 'Llamadas', 'llega a 140 por día'], DIS: ['⏳', 'Time out', 'avisa antes de cada pausa'], FDC: ['🚶', 'Fuera de cola', 'quédate en cola'] };
         ['VOL', 'DIS', 'FDC'].forEach(k => { const x = D.q[k]; if (x && x.e === 'bad') L.push({ s: 'bad', ic: tip[k][0], n: tip[k][1], v: x.v, a: tip[k][2] }); });
         if (D.meta && D.proy != null && D.proy < D.meta) L.push({ s: D.proy < D.meta * 0.7 ? 'bad' : 'warn', ic: '🎓', n: 'Matrículas', v: (D.meta - (D.mat || 0)) + ' faltan', a: ((D.meta - (D.mat || 0)) / rest).toFixed(1) + ' por día' });
         if (D.nec != null && D.ritmo != null && D.ritmo < D.nec) L.push({ s: 'warn', ic: '📝', n: 'Preinscritos', v: D.ritmo + ' / día', a: 'sube a ' + D.nec + ' por día' });
@@ -4865,7 +4867,7 @@ window.CJ={init,ORIG};
         'Cerrar': { a: 'Termina siempre con día y hora del siguiente paso y regístralo.', q: 'Dejas un siguiente paso concreto (día y hora), registras el compromiso y te despides con tu nombre y el de la UC.', ej: '«Te registro ahora y el jueves a las 7 pm te llamo para tu evaluación. Soy Luis, de la Continental.»', ideal: '85 % o más (pesa 23 %).', b: 'El lead queda programado con fecha: sube la conversión a postulante y matrícula.', m: 'La llamada termina en «te escribo luego»: el lead se enfría y hay que empezar de nuevo.' },
         'Calidad promedio': { a: 'Escucha 1 llamada tuya al día y corrige la etapa más baja.', q: 'Promedio de tus llamadas evaluadas por calidad. Junta las 4 etapas con su peso: confianza 15 %, necesidades 26 %, soluciones 36 % y cierre 23 %.', ej: 'Si sacas 100 en confianza, 80 en necesidades, 75 en soluciones y 80 en cierre, tu puntaje es ≈ 81 %.', ideal: '85 % o más. Menos de 75 % enciende el piloto de Disciplina.', b: 'Llamadas bien hechas convierten más con los mismos leads.', m: 'Con calidad baja se gastan leads: llamas mucho pero matriculas poco.' },
         'Calidad': { alias: 'Calidad promedio' },
-        'Llamadas por día': { a: 'Bloques de 1 hora en cola sin pausas; cuenta tus llamadas al mediodía.', q: 'Cuántas llamadas haces en promedio por día en Genesys.', ej: 'Si en la semana hiciste 650 llamadas en 5 días, tu promedio es 130 por día.', ideal: 'La meta que marca tu cabina (≈130 por día).', b: 'Más contactos útiles = más preinscritos y más oportunidades de cierre.', m: 'Pocas llamadas dejan leads frescos sin atender. Ojo: muchas llamadas muy cortas tampoco sirven.' },
+        'Llamadas por día': { a: 'Bloques de 1 hora en cola sin pausas; cuenta tus llamadas al mediodía.', q: 'Cuántas llamadas haces en promedio por día en Genesys.', ej: 'Si en la semana hiciste 700 llamadas en 5 días, tu promedio es 140 por día.', ideal: 'La meta que marca tu cabina (≈130 por día).', b: 'Más contactos útiles = más preinscritos y más oportunidades de cierre.', m: 'Pocas llamadas dejan leads frescos sin atender. Ojo: muchas llamadas muy cortas tampoco sirven.' },
         'Ritmo de PRE': { a: 'Prioriza leads de hoy y ayer; cierra la preinscripción en la misma llamada.', q: 'Cuántos preinscritos logras por día en el mes.', ej: '0,9 por día en 20 días = 18 preinscritos.', ideal: 'Lo que necesitas por día para llegar a tu meta de matrículas (lo indica tu ficha).', b: 'Un buen ritmo de PRE asegura el embudo de la próxima semana.', m: 'Si el ritmo baja, en 2–3 semanas faltan postulantes y matrículas.' },
         'Time out': { a: 'Tipifica apenas cuelgas; no dejes la llamada abierta.', q: 'Tiempo que el sistema te marca en pausa o sin tipificar la llamada a tiempo.', ej: 'Si terminas la llamada y no tipificas, Genesys corta por time out y ese tiempo no cuenta.', ideal: 'Por debajo del máximo que marca tu cabina (cuanto menos, mejor).', b: 'Más tiempo disponible para recibir y hacer llamadas.', m: 'Mucho time out baja tus llamadas y enciende el piloto de Disciplina.' },
         'Fuera de cola': { a: 'Sal de la cola solo con aviso y vuelve en menos de 10 minutos.', q: 'Tiempo que estás conectado pero fuera de la cola de llamadas.', ej: 'Salir de la cola 20 minutos para hacer chats sin avisar.', ideal: 'Por debajo del máximo de tu cabina; avisa siempre a tu supervisor.', b: 'Estando en cola, el sistema te pasa leads frescos.', m: 'Fuera de cola los leads esperan, se enfrían o se los lleva otro.' },
@@ -4874,6 +4876,10 @@ window.CJ={init,ORIG};
         'Programa': { a: 'Cierra cada llamada con interés en un compromiso: día y hora para volver a hablar.', q: 'De tus llamadas manuales de los últimos 4 días, cuántas terminan tipificadas como Programado o Útil. Las postergaciones (Persona Ocupada, Consulta Tiempo Inscripción) no cuentan.', ej: 'De 100 llamadas manuales, 15 terminan en Programado o Útil = 15 %.', ideal: 'La meta de tu ficha.', b: 'Seguimientos ordenados: no se te escapa ningún cliente.', m: 'Sin programación el lead queda en el aire y se enfría.' },
         'Leads recientes': { a: 'Empieza el turno por los leads de los últimos 3 días.', q: 'Qué parte de tus llamadas van a leads nuevos (frescos) y no a leads muy llamados.', ej: 'De 100 llamadas, 60 a leads de los últimos 3 días.', ideal: 'La meta de tu ficha.', b: 'Los leads frescos convierten mucho más.', m: 'Insistir en leads muy llamados gasta tiempo con poca respuesta.' },
         'Cierre de PRE': { a: 'Llama a tus preinscritos en 48 h con un gancho y fecha de evaluación.', q: 'De los preinscritos, cuántos avanzan (postulan o pagan).', ej: 'De 10 preinscritos, 5 postulan = 50 %.', ideal: 'La meta de tu ficha.', b: 'Tus preinscritos sí avanzan: menos esfuerzo por matrícula.', m: 'Preinscritos que no avanzan: revisa el cierre con fecha y el uso de ganchos.' },
+        'Primera respuesta en chat': { a: 'Apenas te llegue un chat, escribe tu saludo o tu primera respuesta antes de 5 minutos.', q: 'Minutos que pasan desde que el chat te fue asignado o transferido hasta tu primer mensaje (mediana de tus chats derivados en horario de trabajo). Vale cualquier mensaje tuyo, también el saludo. Es informativo: todavía no cuenta para la estrella.', ej: 'Te asignan el chat a las 10:02 y saludas a las 10:05 = 3 minutos.', ideal: '5 minutos o menos.', b: 'El cliente sigue conectado y con interés cuando le escribes.', m: 'Si pasan muchos minutos, el cliente se va o le escribe a otra universidad.' },
+        'Ritmo de respuesta en chat': { a: 'Mientras el cliente esté escribiendo, no dejes pasar más de 5 minutos sin responder.', q: 'Minutos que tardas en contestar cada vez que el cliente escribe (mediana de todas tus respuestas). Es informativo: todavía no cuenta para la estrella.', ej: 'El cliente pregunta el costo a las 11:10 y respondes a las 11:13 = 3 minutos.', ideal: '5 minutos o menos.', b: 'La conversación fluye y llegas a la preinscripción en el mismo chat.', m: 'Con respuestas lentas el cliente pierde el hilo y deja de contestar.' },
+        'Mensajes por chat': { a: 'Sostén la conversación: pregunta, propone un siguiente paso y vuelve a escribir si no responde.', q: 'Tus mensajes frente a los del cliente, en promedio por chat (los tuyos / los del cliente). Es informativo: todavía no cuenta para la estrella.', ej: '6,1 / 6,3 quiere decir que escribes casi lo mismo que el cliente.', ideal: 'Igual o más mensajes tuyos que del cliente.', b: 'Se nota que impulsas la conversación y no solo respondes.', m: 'Si el cliente escribe mucho más que tú, lo estás dejando hablar solo.' },
+        'Chats nuevos sin responder': { a: 'Revisa tu bandeja y tus pausados: a todo chat que te llegó, escríbele al menos un mensaje.', q: 'Chats que te fueron asignados o transferidos y en los que todavía no escribiste ningún mensaje. Después de 24 horas WhatsApp ya no deja responder y ese chat se pierde. Es informativo: todavía no cuenta para la estrella.', ej: 'Te llegaron 12 chats y en 2 no escribiste nada = 2.', ideal: '0.', b: 'Ningún cliente que escribió se queda sin atención.', m: 'Cada chat sin responder es un cliente interesado que nadie atendió.' },
         'Time to market': { a: 'Al preinscribir, deja agendado el pago de admisión y acompaña cada paso hasta la matrícula.', q: 'Días que pasan desde que preinscribes al cliente hasta que se matricula (mediana de tus matrículas del mes).', ej: 'Preinscrito el lunes y matriculado el jueves = 3 días.', ideal: 'Igual o menos que la meta de tu ficha.', b: 'Cerrar rápido = el cliente sigue decidido y no lo gana otra universidad.', m: 'Mientras más días pasan, más se enfría y más probable que no pague.' },
         'Agenda con fecha': { a: 'Al tipificar un positivo, pon la fecha y hora en que volverás a llamar (no la de hoy).', q: 'De tus clientes con interés, cuántos salen con una fecha de seguimiento futura en el CRM.', ej: 'De 10 clientes interesados, 6 tienen fecha para mañana o después = 60 %.', ideal: '50 % o más.', b: 'Sabes a quién llamar cada día y el cliente no se enfría.', m: 'Si dejas la fecha de hoy o en blanco, el sistema no puede recordarte a quién volver a llamar.' },
         'Seguimiento cumplido': { a: 'Empieza el turno por los seguimientos de hoy de tu base PROG.', q: 'De los seguimientos que tú mismo agendaste, cuántos llamaste el día que tocaba (o después).', ej: 'Agendaste 20 seguimientos y llamaste a 16 = 80 %.', ideal: '80 % o más.', b: 'El cliente recibe la llamada que le prometiste: sube tu conversión.', m: 'Cada seguimiento vencido es un cliente interesado que se queda esperando.' },
@@ -5024,15 +5030,15 @@ window.CJ={init,ORIG};
         const dia = d => { const x = A.d[String(d).padStart(2, '0')] || {}, l = x.l || {}, c = x.k || {}; return { n: l.n || 0, p: (l.p || 0) + (c.p || 0), on: !!(l.n || c.n) }; };
         const lun = new Date(hoy); lun.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
         for (let i = 0; i < 7; i++) { const f = new Date(lun); f.setDate(lun.getDate() + i); const enMes = f.getFullYear() === y && f.getMonth() + 1 === m, d = f.getDate(), x = enMes ? dia(d) : { n: 0, p: 0, on: false }, fut = f > hoy && f.toDateString() !== hoy.toDateString(), esHoy = f.toDateString() === hoy.toDateString();
-            out.sem.push({ l: ['L', 'M', 'M', 'J', 'V', 'S', 'D'][i], n: x.n, p: x.p, e: fut ? 'fut' : !x.on ? (esHoy ? 'hoy' : 'off') : x.n >= 130 ? 'ok' : x.n >= 100 ? 'mid' : 'low', hoy: esHoy }); }
-        if (hd) { out.hoy = dia(hd); let d = hd; if (out.hoy.n < 130) d--; for (; d >= 1; d--) { const x = dia(d); if (!x.on) continue; if (x.n >= 130) out.racha++; else break; } }
+            out.sem.push({ l: ['L', 'M', 'M', 'J', 'V', 'S', 'D'][i], n: x.n, p: x.p, e: fut ? 'fut' : !x.on ? (esHoy ? 'hoy' : 'off') : x.n >= 140 ? 'ok' : x.n >= 100 ? 'mid' : 'low', hoy: esHoy }); }
+        if (hd) { out.hoy = dia(hd); let d = hd; if (out.hoy.n < 140) d--; for (; d >= 1; d--) { const x = dia(d); if (!x.on) continue; if (x.n >= 140) out.racha++; else break; } }
         return out;
     }
     function c9Strip(sk, D, F, J, st, A, gg) {
         const fm = x => Math.round(x).toLocaleString('es-PE'), W = Object.assign({ hoy: { n: 0, p: 0 } }, c18Dias(D));
         if (sk === 'A') {
             const fdc = D.q.FDC ? num(D.q.FDC.v) : null;
-            const M = [['📞', '', Math.min(1, W.hoy.n / 130), W.hoy.n + ' de 130 llamadas'], ['✅', '', Math.min(1, W.hoy.p / 3), W.hoy.p + ' de 3 con interés'], ['🚶', '', fdc == null ? 0 : fdc <= 20 ? 1 : 0, (fdc == null ? '—' : fdc + '%') + ' fuera de cola']];
+            const M = [['📞', '', Math.min(1, W.hoy.n / 140), W.hoy.n + ' de 140 llamadas'], ['✅', '', Math.min(1, W.hoy.p / 3), W.hoy.p + ' de 3 con interés'], ['🚶', '', fdc == null ? 0 : fdc <= 20 ? 1 : 0, (fdc == null ? '—' : fdc + '%') + ' fuera de cola']];
             return `<section class="c9-strip"><div class="c13-rr">
               <div class="c9-rc ${W.racha ? 'on' : ''}"><em>🔥</em><b>${W.racha}</b><small>${W.racha === 1 ? 'día' : 'días'} seguidos en verde: llamadas, fuera de cola y time out en regla</small></div>
               <div class="c9-path"><small>RUTA DE LA SEMANA</small><div>${W.sem.map(d => `<span class="${d.e}${d.hoy ? ' hoy' : ''}" title="${d.e === 'ok' ? 'Día en verde' : d.e === 'low' ? 'Día en rojo: falló alguna de las 3 reglas' : ''}"><i>${d.hoy && d.e !== 'ok' ? '<b>🚀</b>' : d.e === 'ok' ? '🔥' : d.e === 'mid' ? '◐' : d.e === 'low' ? '✕' : d.e === 'off' ? '–' : '🪐'}</i><u>${d.l}</u></span>`).join('')}</div><p>${W.racha >= 3 ? '¡Propulsores a tope! No cortes la racha hoy.' : 'Cada día en verde enciende un propulsor.'}</p></div></div>
@@ -5122,7 +5128,7 @@ window.CJ={init,ORIG};
     function c11Escena(D, J, W) {
         const pts = Math.max(0, Math.min(100, Math.round(J.pts))), et = pts >= 75 ? ['orb', 'EN ÓRBITA', 'Semana de estrella: mantén el rumbo.'] : pts >= 50 ? ['asc', 'EN ASCENSO', 'Vas subiendo: un frente más y entras en órbita.'] : pts >= 25 ? ['des', 'DESPEGANDO', 'Los motores encienden: sube tus frentes en rojo.'] : ['pla', 'EN PLATAFORMA', 'Aún no despegas: empieza por tu próximo paso.'];
         const fdc = D.q.FDC ? num(D.q.FDC.v) : null;
-        const M = [['📞', Math.min(1, W.hoy.n / 130), W.hoy.n + ' de 130 llamadas hoy'], ['✅', Math.min(1, W.hoy.p / 3), W.hoy.p + ' de 3 clientes con interés hoy'], ['🚶', fdc == null ? 0 : fdc <= 20 ? 1 : Math.max(0, 1 - (fdc - 20) / 30), 'Fuera de cola ' + (fdc == null ? '—' : fdc + '%') + ' (hasta 20 %)']];
+        const M = [['📞', Math.min(1, W.hoy.n / 140), W.hoy.n + ' de 140 llamadas hoy'], ['✅', Math.min(1, W.hoy.p / 3), W.hoy.p + ' de 3 clientes con interés hoy'], ['🚶', fdc == null ? 0 : fdc <= 20 ? 1 : Math.max(0, 1 - (fdc - 20) / 30), 'Fuera de cola ' + (fdc == null ? '—' : fdc + '%') + ' (hasta 20 %)']];
         return `<div class="c11-sc ${et[0]} t-${J.tarj}"><div class="c11-sky"><span class="s1"></span><span class="s2"></span><span class="s3"></span><i class="orb"></i><i class="pl"></i>
               <div class="c11-rk" style="--h:${pts}"><b>🚀</b><u></u></div><ol><li style="bottom:75%">órbita</li><li style="bottom:50%">ascenso</li><li style="bottom:25%">despegue</li></ol></div>
             <div class="c11-rd"><small>PUNTAJE DE LA SEMANA</small><b>${pts}<i>/100</i></b><strong>${et[1]}</strong><p>${et[2]}</p>
@@ -5152,7 +5158,7 @@ window.CJ={init,ORIG};
     }
     // Bitácora de la semana: cada día como en el simulador (llamadas, fuera de cola, time out, piloto) + acumulado
     function bitSemana(D) {
-        const P = window.CAB_PIL || {}, R = Object.assign({ ll: 130, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug];
+        const P = window.CAB_PIL || {}, R = Object.assign({ ll: 140, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug];
         if (!a) return '<p class="c3-okp">Aún no hay llamadas por día para este asesor.</p>';
         const hoy = new Date(), iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         const lun = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7)), hoyK = iso(hoy), fer = R.feriados || [];
@@ -5497,7 +5503,7 @@ window.CJ={init,ORIG};
     document.addEventListener('click', e => { const n = e.target.closest('#cabBody [data-tec]'); if (n) cabTec(n.dataset.tec); });
     // ======== v17 (11/12/2026 08:20): carrera contra la meta del mes con la raya de «hoy», piloto verde/naranja/rojo, fichas de premios · incentivos · piloto, gremio top con detalle ========
     function c17Piloto(D) {
-        const P = window.CAB_PIL || {}, R = Object.assign({ ll: 130, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug], hoy = new Date();
+        const P = window.CAB_PIL || {}, R = Object.assign({ ll: 140, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug], hoy = new Date();
         const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), dow = (hoy.getDay() + 6) % 7;
         let sLl = 0, sTo = 0, sFc = 0, nD = 0;
         if (a) for (let i = 0; i < 7; i++) { const x = a.d[iso(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dow + i))]; if (x && x.ll >= 10) { sLl += x.ll; sTo += x.to || 0; sFc += x.fc || 0; nD++; } }
@@ -5519,7 +5525,7 @@ window.CJ={init,ORIG};
     };
     // ======== v18 (11/12/2026 08:40): racha = días seguidos en verde (misma regla de la Bitácora) · ficha de técnica como en Propuesta de Valor · premios más claros ========
     function c18Dias(D) {
-        const P = window.CAB_PIL || {}, R = Object.assign({ ll: 130, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug], hoy = new Date(), out = { sem: [], racha: 0 };
+        const P = window.CAB_PIL || {}, R = Object.assign({ ll: 140, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug], hoy = new Date(), out = { sem: [], racha: 0 };
         const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), dia = n => new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + n);
         const ev = d => { const x = a && a.d[iso(d)]; if (!x || !(x.ll >= 10)) return null; const w = (d.getDay() + 6) % 7, toP = x.to == null ? null : 100 * x.to / x.ll; return !(x.ll < (w < 5 ? R.ll : R.llf) || (x.fc != null && x.fc > R.fc) || (toP != null && toP > R.to)); };
         const dow = (hoy.getDay() + 6) % 7;
@@ -5571,6 +5577,14 @@ window.CJ={init,ORIG};
         // 11/12 15:20 (Christopher): «Conversión de Pre a Mat» al final de Seguimiento, solo para medir (no cambia la ★). Mat del mes ÷ preinscritos del mes; meta 30 % (donde empieza el acelerador).
         { const pm = (D.emb.find(e => /PREINS/i.test(e.n)) || {}).v || 0; if (pm > 0) { const v = Math.round((D.mat || 0) / pm * 1000) / 10; RS.push({ n: 'Conversión de Pre a Mat', v: v + '%', m: '30%', e: v >= 30 ? 'ok' : v >= 25 ? 'warn' : 'bad', f: v / 30, fin: 1 }); } }
         RS.splice(0, RS.length, ...RS.filter(x => x.n !== 'PRE → POS')); // 16/12: se oculta Pre a Pos
+        // 25/12/2026 (Christopher): indicadores de chat al final de cada frente. Solo para medir: no cambian la ★ ni los puntos. Con menos de 10 casos no se muestran.
+        { const ch = ((window.CAB_CHT || {}).a || {})[D._s || slug], mn = v => String(v).replace('.', ',') + ' min', sem = (v, m) => v == null ? 'na' : v <= m ? 'ok' : v <= m * 2 ? 'warn' : 'bad';
+          if (ch) {
+            if (ch.pr && ch.pr.n >= 10 && ch.pr.m != null) RG.push({ n: 'Primera respuesta en chat', v: mn(ch.pr.m), m: '5 min', e: sem(ch.pr.m, 5), f: ch.pr.m > 5 ? 5 / ch.pr.m : 1, fin: 1, o: 100 });
+            if (ch.rt && ch.rt.n >= 10 && ch.rt.m != null) RA.push({ n: 'Ritmo de respuesta en chat', v: mn(ch.rt.m), m: '5 min', e: sem(ch.rt.m, 5), f: ch.rt.m > 5 ? 5 / ch.rt.m : 1, fin: 1 });
+            if (ch.ms && ch.n >= 10 && ch.ms.c > 0) { const r = ch.ms.a / ch.ms.c; RA.push({ n: 'Mensajes por chat', v: String(ch.ms.a).replace('.', ',') + ' / ' + String(ch.ms.c).replace('.', ','), m: 'igual o más', e: r >= 1 ? 'ok' : r >= 0.7 ? 'warn' : 'bad', f: Math.min(1, r), fin: 1 }); }
+            if (ch.nv && ch.n >= 1) { const t = (ch.nv.por || 0) + (ch.nv.perd || 0); RS.push({ n: 'Chats nuevos sin responder', v: String(t), m: '0', e: !t ? 'ok' : ch.nv.por ? 'bad' : 'warn', f: t ? 0 : 1, fin: 1, o: 100 }); }
+          } }
         { const OS = ['Chats que preinscribe', 'Conversión de Pre a Mat', 'Leads recientes', 'Programa', 'Agenda con fecha', 'Time to market']; RS.forEach(x => { x.o = OS.indexOf(x.n); }); } // 16/12 (Christopher): orden fijo
         const ORD = { bad: 0, warn: 1, ok: 2, na: 3 }; const frente = (s, rows, sub) => { if (s.k !== 'ate') rows = rows.slice().sort((a, b) => (a.o == null || a.o < 0 ? 99 : a.o) - (b.o == null || b.o < 0 ? 99 : b.o)); const cnt = k => rows.filter(r => r.e === k).length; const val = s.k === 'ate' ? (D.cal == null ? 0 : D.cal) : Math.round(s.v * 100), g = rows.filter(r => r.e === 'ok').length, n = rows.filter(r => r.e !== 'na').length;
             return `<section class="c8-box c8-fr ${s.ok ? 'ok' : 'no'}"><header><em>${s.ic}</em><div><b>${esc(s.n.toUpperCase())}</b><small><b>${esc(sub.split('|')[0])}</b> · ${esc(sub.split('|')[1])}</small></div><span class="c13-ch">${cnt('bad') ? `<i class="b">${cnt('bad')} en rojo</i>` : ''}${cnt('warn') ? `<i class="w">${cnt('warn')} cerca</i>` : ''}${!cnt('bad') && !cnt('warn') ? '<i class="o">todo en verde</i>' : ''}</span><span class="c8-star">${s.ok ? '★' : '☆'}</span></header>
@@ -5753,7 +5767,7 @@ window.CJ={init,ORIG};
         slug = s; try { localStorage.setItem(KEY, s); } catch (e) {}
         const body = $('cabBody'); body.innerHTML = '<div class="cb-msg">Cargando la cabina…</div>';
         try {
-            await tecnicas(); await semanasJ(); await segJ(); await pilJ(); await estJ(); await incJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
+            await tecnicas(); await semanasJ(); await segJ(); await chtJ(); await pilJ(); await estJ(); await incJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
             pintar(cache[s]);
         } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudo leer la ficha (' + esc(e.message || e) + '). Ábrela desde la página en línea.</div>'; }
     }

@@ -2,7 +2,7 @@
 """Historial semanal de los requisitos de disciplina para el XP de la cabina (09/12/2026).
 Lee piloto/datos.json (llamadas, fuera de cola y time out por día) y escribe juego/semanas.json:
 {mes, upd, sem:[{id, ini, fin, cerrada, a:{slug:{VOL:[ok, valor], DIS:[ok, valor], FDC:[ok, valor]}}}]}
-- VOL: promedio de llamadas por día trabajado ≥ reglas.ll (130).
+- VOL: promedio de llamadas por día trabajado ≥ reglas.ll (140).
 - DIS: time out = suma de time out ÷ suma de llamadas ≤ reglas.to (5 %).
 - FDC: promedio de fuera de cola de los días con dato ≤ reglas.fc (20 %).
 Semanas lunes–domingo que tocan el mes en curso. Un requisito sin datos queda null (no suma ni resta).
@@ -28,7 +28,7 @@ def main():
                 if v.get('fc') is not None: fc.append(v['fc'])
             if not dias: continue
             prom = round(ll / dias); top = round(to / tl * 100, 1) if tl else None; fcp = round(sum(fc) / len(fc), 1) if fc else None
-            A[s] = {'VOL': [prom >= rg.get('ll', 130), prom], 'DIS': [None if top is None else top <= rg.get('to', 5), top], 'FDC': [None if fcp is None else fcp <= rg.get('fc', 20), fcp], 'dias': dias}
+            A[s] = {'VOL': [prom >= rg.get('ll', 140), prom], 'DIS': [None if top is None else top <= rg.get('to', 5), top], 'FDC': [None if fcp is None else fcp <= rg.get('fc', 20), fcp], 'dias': dias}
         iso = lun.isocalendar()[1]
         sem.append({'id': 'S%02d' % iso, 'ini': lun.isoformat(), 'fin': dom.isoformat(), 'cerrada': dom < hoy, 'a': A})
         lun += dt.timedelta(days=7)

@@ -1,5 +1,5 @@
 {
- "upd": "25/12 16:08",
+ "upd": "25/12 21:26",
  "corte": "Corte 25/12 13:24",
  "estado": "avisos",
  "asesores": 20,
@@ -98,7 +98,7 @@
   "asistencia.json": "2026-12-25",
   "predia.json": "2026-12-25",
   "pagos.json": "2026-12-25",
-  "estrellas.json": "2026-12-11"
+  "estrellas.json": "2026-12-25"
  },
  "avisos": [
   {
@@ -110,8 +110,8 @@
    ]
   },
   {
-   "c": "A4",
-   "t": "Historial de estrellas sin actualizar desde Corte 11/12 07:17",
+   "c": "A3",
+   "t": "Meta de llamadas por día: la ficha dice 130 y la regla del juego 140",
    "q": []
   }
  ]
