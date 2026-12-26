@@ -1697,7 +1697,7 @@ details.gu-det ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:.86r
 .gu-meta{color:var(--muted);font-size:.78rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .gu-meta time{font-weight:800;color:var(--fc);font-size:.9rem}
 .gu-meta .w{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60%}
-.gu-gr{margin-top:10px;display:grid;gap:12px}
+.gu-gr{margin-top:10px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}.gu-gr>*{grid-column:1/-1!important}
 .gu-gr>section.blk{margin:0;min-width:0;max-width:100%;border-radius:16px;box-shadow:var(--gu-shadow);background:var(--gu-card)}
 .gu-gr section.blk>.bh{background:var(--gu-card);padding:12px 12px 10px;flex-wrap:wrap;gap:8px}
 .gu-gr section.blk .bh h2{font-size:.98rem}

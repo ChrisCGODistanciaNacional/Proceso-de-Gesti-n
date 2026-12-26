@@ -1,6 +1,6 @@
 {
- "upd": "25/12 21:26",
- "corte": "Corte 25/12 13:24",
+ "upd": "26/12 07:59",
+ "corte": "Corte 26/12 07:15",
  "estado": "avisos",
  "asesores": 20,
  "activos": 19,
@@ -22,7 +22,7 @@
    "min": 44.0,
    "max": 299.0,
    "meta": [
-    "/ 130"
+    "/ 140"
    ]
   },
   "RIT": {
@@ -64,7 +64,7 @@
    "sin": 0,
    "ceros": 1,
    "min": 0.0,
-   "max": 16.7,
+   "max": 13.2,
    "meta": [
     "/ 10%"
    ]
@@ -73,9 +73,9 @@
    "n": "Programa",
    "con": 19,
    "sin": 0,
-   "ceros": 3,
+   "ceros": 4,
    "min": 0.0,
-   "max": 30.0,
+   "max": 33.3,
    "meta": [
     "/ 15%"
    ]
@@ -84,21 +84,21 @@
    "n": "Leads recientes",
    "con": 19,
    "sin": 0,
-   "ceros": 0,
-   "min": 5.0,
-   "max": 57.0,
+   "ceros": 1,
+   "min": 0.0,
+   "max": 100.0,
    "meta": [
     "/ 50%"
    ]
   }
  },
  "frescura": {
-  "fichas": "2026-12-25",
-  "seg.json": "2026-12-25",
-  "asistencia.json": "2026-12-25",
-  "predia.json": "2026-12-25",
-  "pagos.json": "2026-12-25",
-  "estrellas.json": "2026-12-25"
+  "fichas": "2026-12-26",
+  "seg.json": "2026-12-26",
+  "asistencia.json": "2026-12-26",
+  "predia.json": "2026-12-26",
+  "pagos.json": "2026-12-26",
+  "estrellas.json": "2026-12-26"
  },
  "avisos": [
   {
@@ -108,11 +108,6 @@
     "Cecilia",
     "Jean"
    ]
-  },
-  {
-   "c": "A3",
-   "t": "Meta de llamadas por día: la ficha dice 130 y la regla del juego 140",
-   "q": []
   }
  ]
 }
