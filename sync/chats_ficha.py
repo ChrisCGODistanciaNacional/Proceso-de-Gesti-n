@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""chats_ficha.py v2.1 (26/12/2026, Christopher) · tiempos de chat por asesor -> juego/chats.json y juego/chats_hist.json (repo Proceso-de-Gesti-n).
+"""chats_ficha.py v2.2 (26/12/2026, Christopher) · tiempos de chat por asesor -> juego/chats.json y juego/chats_hist.json (repo Proceso-de-Gesti-n).
 Uso: python3 -I chats_ficha.py tramos.json /ruta/repo [ddc.json]
   tramos.json = get_values Base Manual '💬 CHATS TIEMPOS'!A4:P (abiertos: activos, pausados, agendados; una fila por tramo)
   ddc.json    = get_values V '🔎DETALLE CHATS'!B1:L (cerrados: un mensaje por fila) · opcional
 Tramo = un chat mientras estuvo con un asesor (desde la derivación/transferencia hasta la siguiente). Clave = chat|inicio.
 Reglas: 1.ª respuesta = derivación -> primer mensaje del asesor (solo tramos derivados lun-sáb 08:00-19:30) · ritmo = cada mensaje del
 cliente -> respuesta (sin despedidas/acuses) · sin responder = POR (<24 h) + PERD (>24 h o cerrado sin respuesta) + TA (lo pasó el pase automático
-estando el asesor en turno; TAF = automático fuera de turno y TRANSF = a mano: no cuentan). hist guarda 45 días. La ficha muestra los últimos 7 días; «hoy» = tramos derivados el día de la lectura."""
+estando el asesor en turno; TAF = automático fuera de turno y TRANSF = a mano: no cuentan). hist guarda 45 días. La ficha muestra los últimos 7 días; «hoy» = tramos derivados el día de la lectura.
+v2.2 · UTILIDAD ★ de TODOS los chats (Christopher 26/12 08:19): r = veces que el cliente escribió DESPUÉS del primer mensaje del asesor en el tramo.
+  1★ r=0 (o el asesor no escribió) · 2★ 1-2 · 3★ 3-5 · 4★ 6-9 · 5★ 10+ (misma regla que «Chats Obs»). Útil = 3★ o más. No cuentan TRANSF ni TAF.
+  Cerrados: r exacto. Abiertos: columna 17 de la hoja si el bloque la trae; si no, r = mensajes del cliente del tramo (aprox.; da casi lo mismo).
+  Salida: chats.json › a[slug].ut = {m, u, s1, n} (7 días) · u15[slug] (15 días) · eq.*.ut. Solo reagrupar sin leer la hoja: python3 -I chats_ficha.py - /ruta/repo"""
 import json, re, sys, unicodedata, datetime as dt
 ROOT = sys.argv[2]
 def vals(p):
@@ -24,19 +28,22 @@ HP = ROOT + '/juego/chats_hist.json'
 try: H = json.load(open(HP, encoding='utf-8'))
 except Exception: H = {'t': {}}
 T = H.setdefault('t', {})
+SOLO = sys.argv[1] == '-'   # v2.2: reagrupa el historial sin lectura nueva
 # ---- abiertos (hoja) : última lectura manda
-rows = [r + [''] * (16 - len(r)) for r in vals(sys.argv[1]) if r and str(r[0]).strip().isdigit()]
-if not rows: sys.exit('sin filas en CHATS TIEMPOS')
-run = max(int(r[0]) // 1000 for r in rows); s = str(run); upd = '%s/%s %s:%s' % (s[4:6], s[2:4], s[6:8], s[8:10]); hoy = '20%s-%s-%s' % (s[0:2], s[2:4], s[4:6])
+rows = [] if SOLO else [r + [''] * (17 - len(r)) for r in vals(sys.argv[1]) if r and str(r[0]).strip().isdigit()]
+if not rows and not SOLO: sys.exit('sin filas en CHATS TIEMPOS')
+if SOLO: run = 0; upd = H.get('upd', ''); hoy = H.get('hoy') or max(v.get('v', '') for v in T.values())
+else: run = max(int(r[0]) // 1000 for r in rows); s = str(run); upd = '%s/%s %s:%s' % (s[4:6], s[2:4], s[6:8], s[8:10]); hoy = '20%s-%s-%s' % (s[0:2], s[2:4], s[4:6])
 na = 0
 for r in rows:
     if int(r[0]) // 1000 != run: continue
     k = '%s|%s' % (r[3], r[6]); gaps = [float(x.replace(',', '.')) for x in str(r[9]).split(';') if x.strip()]
     T[k] = {'a': nzs(r[4]), 'd': r[6], 'tu': 1 if str(r[7]) in ('1', '1.0', '1,0') else 0, 'pr': num(r[8]), 'g': gaps, 'o': int(num(r[10]) or 0), 'i': int(num(r[11]) or 0),
             'sr': r[13], 'du': int(num(r[14]) or 0), 'e': r[5] or ('T' if r[12] == 'T' else ''), 'v': hoy}; na += 1
+    if str(r[16]).strip() != '': T[k]['r'] = int(num(r[16]) or 0)   # v2.2: respuestas del cliente tras el 1.er mensaje del asesor (si el bloque la trae)
 # ---- cerrados (DDC)
 nc = 0
-if len(sys.argv) > 3:
+if len(sys.argv) > 3 and not SOLO:
     D = vals(sys.argv[3]); hd = [nzs(x) for x in D[0]] if D else []
     def col(*n):
         for i, h in enumerate(hd):
@@ -69,11 +76,12 @@ if len(sys.argv) > 3:
                     elif 'HACIA LA CAMPAN' in c: es = 2
                     if es:
                         cerrar('T', t)
-                        if es == 1: cur = {'a': own, 't0': t, 'pr': None, 'g': [], 'o': 0, 'i': 0, 'p': None, 'px': []}
+                        if es == 1: cur = {'a': own, 't0': t, 'pr': None, 'g': [], 'o': 0, 'i': 0, 'r': 0, 'p': None, 'px': []}
                     continue
                 if not cur: continue
                 if tp == 'INBOUND':
                     cur['i'] += 1; cur['px'].append(tx)
+                    if cur['o']: cur['r'] += 1
                     if cur['p'] is None: cur['p'] = t
                 elif tp == 'OUTBOUND' and not re.search('AUTORESPUESTA', nzs(rem)) and (set(nzs(rem).split()) & set(cur['a'].split())):
                     cur['o'] += 1
@@ -87,12 +95,12 @@ if len(sys.argv) > 3:
                 if k in T and T[k].get('v') == hoy and T[k].get('e') in ('ACTIVO', 'PAUSADO', 'AGENDADO'): continue  # sigue abierto: manda la lectura en vivo
                 sr = '' if sg['o'] else ('TRANSF' if sg['fin'] == 'T' else 'PERD')
                 if sr == 'TRANSF' and k in T and T[k].get('sr') in ('TA', 'TAF'): sr = T[k]['sr']  # conserva la marca del pase automático
-                T[k] = {'a': sg['a'], 'd': d, 'tu': 1 if turno(sg['t0']) else 0, 'pr': None if sg['pr'] is None else round(sg['pr'], 1), 'g': sg['g'], 'o': sg['o'], 'i': sg['i'],
+                T[k] = {'a': sg['a'], 'd': d, 'tu': 1 if turno(sg['t0']) else 0, 'pr': None if sg['pr'] is None else round(sg['pr'], 1), 'g': sg['g'], 'o': sg['o'], 'i': sg['i'], 'r': sg['r'],
                         'sr': sr, 'du': int((sg['tf'] - sg['t0']).total_seconds() / 60), 'e': 'CERRADO' if sg['fin'] == 'C' else 'T', 'v': hoy}; nc += 1
 # ---- limpiar y guardar historial
 lim45 = (dt.date.fromisoformat(hoy) - dt.timedelta(days=45)).isoformat()
 for k in [k for k, v in T.items() if v['d'][:10] < lim45]: del T[k]
-H['upd'] = upd; json.dump(H, open(HP, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+H['upd'] = upd; H['hoy'] = hoy; json.dump(H, open(HP, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # ---- agregar por asesor
 idx = json.load(open(ROOT + '/fichas/index.json', encoding='utf-8'))['asesores']; SL = {}
 def slug(a):
@@ -101,32 +109,41 @@ def slug(a):
     return SL[a]
 med = lambda a: None if not a else round(sorted(a)[(len(a) - 1) // 2], 1)
 p5 = lambda a: None if not a else round(100 * sum(1 for x in a if x <= 5) / len(a))
-d7 = (dt.date.fromisoformat(hoy) - dt.timedelta(days=6)).isoformat()
+d7 = (dt.date.fromisoformat(hoy) - dt.timedelta(days=6)).isoformat(); d15 = (dt.date.fromisoformat(hoy) - dt.timedelta(days=14)).isoformat()
+# v2.2 utilidad ★
+rr = lambda v: v['r'] if 'r' in v else (v['i'] if v['o'] else 0)
+est = lambda v: (lambda r: 1 if (not v['o'] or r == 0) else 2 if r <= 2 else 3 if r <= 5 else 4 if r <= 9 else 5)(rr(v))
+cuenta = lambda v: v.get('sr') not in ('TRANSF', 'TAF')
+def util(E): return None if not E else {'m': round(sum(E) / len(E), 1), 'u': round(100 * sum(1 for x in E if x >= 3) / len(E)), 's1': round(100 * E.count(1) / len(E)), 'n': len(E)}
 def agg(f):
     G = {}
     for v in T.values():
         if not f(v): continue
         s_ = slug(v['a'])
         if not s_: continue
-        g = G.setdefault(s_, {'n': 0, 'pr': [], 'g': [], 'o': 0, 'i': 0, 'por': 0, 'perd': 0, 'tr': 0})
+        g = G.setdefault(s_, {'n': 0, 'pr': [], 'g': [], 'o': 0, 'i': 0, 'por': 0, 'perd': 0, 'tr': 0, 'E': []})
+        if cuenta(v): g['E'].append(est(v))
         g['n'] += 1; g['o'] += v['o']; g['i'] += v['i']; g['g'] += v['g']
         if v['pr'] is not None and v['tu']: g['pr'].append(v['pr'])
         if v['sr'] == 'POR': g['por'] += 1
         elif v['sr'] == 'PERD': g['perd'] += 1
         elif v['sr'] == 'TA': g['tr'] += 1  # 26/12 07:07 (Christopher): solo cuentan los que pasó el pase automático estando el asesor en turno; a mano o fuera de turno no cuentan
     return {s_: {'n': g['n'], 'pr': {'m': med(g['pr']), 'p5': p5(g['pr']), 'n': len(g['pr'])}, 'rt': {'m': med(g['g']), 'p5': p5(g['g']), 'n': len(g['g'])},
-                 'ms': {'a': round(g['o'] / g['n'], 1), 'c': round(g['i'] / g['n'], 1)}, 'nv': {'por': g['por'], 'perd': g['perd'], 'tr': g['tr']}} for s_, g in G.items()}
+                 'ms': {'a': round(g['o'] / g['n'], 1), 'c': round(g['i'] / g['n'], 1)}, 'nv': {'por': g['por'], 'perd': g['perd'], 'tr': g['tr']}, 'ut': util(g['E'])} for s_, g in G.items()}
 A7 = agg(lambda v: v['d'][:10] >= d7); AH = agg(lambda v: v['d'][:10] == hoy)
 def equipo(f):
-    pr = []; g = []; o = i = n = 0
+    pr = []; g = []; o = i = n = 0; E = []
     for v in T.values():
         if not f(v) or not slug(v['a']): continue
         n += 1; o += v['o']; i += v['i']; g += v['g']
+        if cuenta(v): E.append(est(v))
         if v['pr'] is not None and v['tu']: pr.append(v['pr'])
-    return {'n': n, 'pr': med(pr), 'prn': len(pr), 'rt': med(g), 'out': o, 'inn': i}
+    return {'n': n, 'pr': med(pr), 'prn': len(pr), 'rt': med(g), 'out': o, 'inn': i, 'ut': util(E)}
 lunes = (dt.date.fromisoformat(hoy) - dt.timedelta(days=dt.date.fromisoformat(hoy).weekday())).isoformat()
-EQ = {'hoy': equipo(lambda v: v['d'][:10] == hoy), 'sem': equipo(lambda v: v['d'][:10] >= lunes), 'd7': equipo(lambda v: v['d'][:10] >= d7)}
+EQ = {'hoy': equipo(lambda v: v['d'][:10] == hoy), 'sem': equipo(lambda v: v['d'][:10] >= lunes), 'd7': equipo(lambda v: v['d'][:10] >= d7), 'd15': equipo(lambda v: v['d'][:10] >= d15)}
+U15 = {s_: x['ut'] for s_, x in agg(lambda v: v['d'][:10] >= d15).items() if x['ut']}
 if len(A7) < 5: sys.exit('muy pocos asesores (%d): no se publica' % len(A7))
 json.dump({'upd': upd, 'periodo': 'últimos 7 días (chats derivados desde el %s/%s)' % (d7[8:10], d7[5:7]), 'nota': 'Informativo: no cuenta para la estrella. Incluye activos, pausados, agendados y cerrados. Un chat cuenta para el asesor que lo tenía en cada tramo.',
-           'n': sum(v['n'] for v in A7.values()), 'a': A7, 'hoy': AH, 'eq': EQ}, open(ROOT + '/juego/chats.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+           'utilidad': 'ut = utilidad de todos los chats del asesor: m = estrellas promedio (1 a 5), u = % útiles (3★ o más), s1 = % donde el cliente no respondió al asesor, n = chats. u15 = lo mismo en 15 días.',
+           'n': sum(v['n'] for v in A7.values()), 'a': A7, 'hoy': AH, 'eq': EQ, 'u15': U15}, open(ROOT + '/juego/chats.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('ok', upd, '· abiertos', na, '· cerrados', nc, '· historial', len(T), 'tramos ·', len(A7), 'asesores (7 días) ·', len(AH), 'hoy')
