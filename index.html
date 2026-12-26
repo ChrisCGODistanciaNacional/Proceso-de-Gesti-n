@@ -5567,7 +5567,7 @@ window.CJ={init,ORIG};
               <button type="button" class="c17-t pl ${PL.e}" title="${esc(PL.t)}" onclick="cabIrBitacora()"><em></em><small>MI SEMANA</small><b>${PL.n}</b><span>${PL.e === 'verde' ? 'en orden' : PL.falla.length ? esc(PL.falla.join(' · ')) : 'sin datos'}</span></button>
               ${puntTile(D)}</div></div>`;
         // ---- 3 frentes ----
-        const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>meta ${esc(x.m)}</small></button>`;
+        const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>${/^pocos/.test(x.m) ? '' : 'meta '}${esc(x.m)}</small></button>`;
         const pc = v => v == null ? '—' : v + '%';
         const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
         const OG = ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios']; // 16/12 (Christopher): orden fijo; Puntualidad pasa a su piloto
@@ -5579,10 +5579,11 @@ window.CJ={init,ORIG};
         RS.splice(0, RS.length, ...RS.filter(x => x.n !== 'PRE → POS')); // 16/12: se oculta Pre a Pos
         // 25/12/2026 (Christopher): indicadores de chat al final de cada frente. Solo para medir: no cambian la ★ ni los puntos. Con menos de 10 casos no se muestran.
         { const ch = ((window.CAB_CHT || {}).a || {})[D._s || slug], mn = v => String(v).replace('.', ',') + ' min', sem = (v, m) => v == null ? 'na' : v <= m ? 'ok' : v <= m * 2 ? 'warn' : 'bad';
-          if (ch) {
-            if (ch.pr && ch.pr.n >= 10 && ch.pr.m != null) RG.push({ n: 'Primera respuesta en chat', v: mn(ch.pr.m), m: '5 min', e: sem(ch.pr.m, 5), f: ch.pr.m > 5 ? 5 / ch.pr.m : 1, fin: 1, o: 100 });
-            if (ch.rt && ch.rt.n >= 10 && ch.rt.m != null) RA.push({ n: 'Ritmo de respuesta en chat', v: mn(ch.rt.m), m: '5 min', e: sem(ch.rt.m, 5), f: ch.rt.m > 5 ? 5 / ch.rt.m : 1, fin: 1 });
-            if (ch.ms && ch.n >= 10 && ch.ms.c > 0) { const r = ch.ms.a / ch.ms.c; RA.push({ n: 'Mensajes por chat', v: String(ch.ms.a).replace('.', ',') + ' / ' + String(ch.ms.c).replace('.', ','), m: 'igual o más', e: r >= 1 ? 'ok' : r >= 0.7 ? 'warn' : 'bad', f: Math.min(1, r), fin: 1 }); }
+          if (ch) { // 26/12 (Christopher): las 4 filas salen siempre que el asesor tenga chats; con menos de 10 casos van en gris «pocos chats»
+            const poco = n => 'pocos chats (' + (n || 0) + ')';
+            { const x = ch.pr || {}, ok = x.n >= 10 && x.m != null; RG.push({ n: 'Primera respuesta en chat', v: x.m == null ? '—' : mn(x.m), m: ok ? '5 min' : poco(x.n), e: ok ? sem(x.m, 5) : 'na', f: ok ? (x.m > 5 ? 5 / x.m : 1) : 0, fin: 1, o: 100 }); }
+            { const x = ch.rt || {}, ok = x.n >= 10 && x.m != null; RA.push({ n: 'Ritmo de respuesta en chat', v: x.m == null ? '—' : mn(x.m), m: ok ? '5 min' : poco(x.n), e: ok ? sem(x.m, 5) : 'na', f: ok ? (x.m > 5 ? 5 / x.m : 1) : 0, fin: 1 }); }
+            { const x = ch.ms || {}, ok = ch.n >= 10 && x.c > 0, r = x.c > 0 ? x.a / x.c : 0; RA.push({ n: 'Mensajes por chat', v: x.a == null ? '—' : String(x.a).replace('.', ',') + ' / ' + String(x.c).replace('.', ','), m: ok ? 'igual o más' : poco(ch.n), e: ok ? (r >= 1 ? 'ok' : r >= 0.7 ? 'warn' : 'bad') : 'na', f: ok ? Math.min(1, r) : 0, fin: 1 }); }
             if (ch.nv && ch.n >= 1) { const t = (ch.nv.por || 0) + (ch.nv.perd || 0); RS.push({ n: 'Chats nuevos sin responder', v: String(t), m: '0', e: !t ? 'ok' : ch.nv.por ? 'bad' : 'warn', f: t ? 0 : 1, fin: 1, o: 100 }); }
           } }
         { const OS = ['Chats que preinscribe', 'Conversión de Pre a Mat', 'Leads recientes', 'Programa', 'Agenda con fecha', 'Time to market']; RS.forEach(x => { x.o = OS.indexOf(x.n); }); } // 16/12 (Christopher): orden fijo
