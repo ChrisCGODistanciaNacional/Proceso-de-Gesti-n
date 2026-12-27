@@ -1,12 +1,10 @@
 {
- "upd": "27/12 08:01",
- "corte": "Corte 27/12 07:15",
+ "upd": "27/12 13:59",
+ "corte": "Corte 27/12 13:30",
  "estado": "avisos",
  "asesores": 20,
- "activos": 19,
- "descanso": {
-  "Jostyn": "Descanso Médico"
- },
+ "activos": 20,
+ "descanso": {},
  "otras": [
   "daniel-matta-rodriguez",
   "jose-augusto-salles-gamarra",
@@ -16,10 +14,10 @@
  "indicadores": {
   "VOL": {
    "n": "Llamadas por día",
-   "con": 19,
+   "con": 20,
    "sin": 0,
-   "ceros": 0,
-   "min": 46.0,
+   "ceros": 1,
+   "min": 0.0,
    "max": 282.0,
    "meta": [
     "/ 140"
@@ -27,7 +25,7 @@
   },
   "RIT": {
    "n": "Preinscritos diarios",
-   "con": 19,
+   "con": 20,
    "sin": 0,
    "ceros": 0,
    "min": 0.1,
@@ -39,7 +37,7 @@
   "DIS": {
    "n": "Time out",
    "con": 19,
-   "sin": 0,
+   "sin": 1,
    "ceros": 0,
    "min": 0.8,
    "max": 15.2,
@@ -49,44 +47,44 @@
   },
   "FDC": {
    "n": "Fuera de cola",
-   "con": 19,
+   "con": 20,
    "sin": 0,
    "ceros": 0,
    "min": 5.0,
-   "max": 41.0,
+   "max": 100.0,
    "meta": [
     "/ ≤20%"
    ]
   },
   "CHT": {
    "n": "Chats que preinscribe",
-   "con": 19,
+   "con": 20,
    "sin": 0,
    "ceros": 1,
    "min": 0.0,
-   "max": 17.2,
+   "max": 13.8,
    "meta": [
     "/ 10%"
    ]
   },
   "PRG": {
    "n": "Programa",
-   "con": 19,
+   "con": 20,
    "sin": 0,
    "ceros": 9,
    "min": 0.0,
-   "max": 25.0,
+   "max": 23.5,
    "meta": [
     "/ 15%"
    ]
   },
   "FRE": {
    "n": "Leads recientes",
-   "con": 19,
+   "con": 20,
    "sin": 0,
-   "ceros": 8,
+   "ceros": 5,
    "min": 0.0,
-   "max": 75.0,
+   "max": 100.0,
    "meta": [
     "/ 50%"
    ]
@@ -109,7 +107,6 @@
     "Cecilia",
     "Isai",
     "Jean",
-    "Jimena",
     "Melissa"
    ]
   }
