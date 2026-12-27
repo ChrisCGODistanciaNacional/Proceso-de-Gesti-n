@@ -4,7 +4,7 @@ Uso: python3 -I chats_ficha.py tramos.json /ruta/repo [ddc.json]
   tramos.json = get_values Base Manual '💬 CHATS TIEMPOS'!A4:P (abiertos: activos, pausados, agendados; una fila por tramo)
   ddc.json    = get_values V '🔎DETALLE CHATS'!B1:L (cerrados: un mensaje por fila) · opcional
 Tramo = un chat mientras estuvo con un asesor (desde la derivación/transferencia hasta la siguiente). Clave = chat|inicio.
-Reglas: 1.ª respuesta = derivación -> primer mensaje del asesor (solo tramos derivados lun-sáb 08:00-19:30) · ritmo = cada mensaje del
+Reglas: 1.ª respuesta = derivación -> primer mensaje del asesor (solo tramos derivados de 08:00 a 19:30, todos los días) · ritmo = cada mensaje del
 cliente -> respuesta (sin despedidas/acuses) · sin responder = POR (<24 h) + PERD (>24 h o cerrado sin respuesta) + TA (lo pasó el pase automático
 estando el asesor en turno; TAF = automático fuera de turno y TRANSF = a mano: no cuentan). hist guarda 45 días. La ficha muestra los últimos 7 días; «hoy» = tramos derivados el día de la lectura.
 v2.2 · UTILIDAD ★ de TODOS los chats (Christopher 26/12 08:19): r = veces que el cliente escribió DESPUÉS del primer mensaje del asesor en el tramo.
@@ -23,7 +23,7 @@ CIERRE = re.compile(r'^((ok|okey|okay|oki|ya|listo|dale|vale|bueno|bien|esta bie
 def es_cierre(tx):
     t = [lim(x) for x in tx]; t = [x for x in t if x]
     return (not t) or (all(CIERRE.match(x) for x in t) and not any('?' in x for x in t))
-def turno(d): return d.weekday() < 6 and 8 <= d.hour + d.minute / 60 < 19.5
+def turno(d): return 8 <= d.hour + d.minute / 60 < 19.5   # 27/12: también domingo (hay turno)
 HP = ROOT + '/juego/chats_hist.json'
 try: H = json.load(open(HP, encoding='utf-8'))
 except Exception: H = {'t': {}}
