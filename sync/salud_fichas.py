@@ -10,7 +10,7 @@ No cambia ninguna ficha ni ningún dato: solo mira. Si falla, no rompe el corte 
 
 Reglas de aviso:
   A1  un indicador sin dato en 3 o más asesores (sin contar descansos).
-  A2  cero exacto con volumen: Programados 0 % con 100+ llamadas por día; llamadas 0 habiendo trabajado.
+  A2  llamadas 0 habiendo trabajado. (27/12: Programados en 0 % ya es dato real: se mide desde 30 llamadas manuales.)
   A3  una misma meta con dos valores distintos entre fichas, o meta de llamadas distinta a la regla del juego.
   A4  datos viejos: fichas de hace más de 1 día; seguimiento, asistencia, preinscritos o pagos de hace más de 2 días;
       historial de estrellas de hace más de 7 días.
@@ -126,17 +126,13 @@ def revisar(root, hoy=None):
                 fuera.append(s)
         por[k] = {'n': NOMBRE[k], 'con': len(vals), 'sin': len(sin), 'ceros': len(ceros),
                   'min': min(vals) if vals else None, 'max': max(vals) if vals else None, 'meta': sorted(metas)}
-        if len(sin) >= 3:
+        if len(sin) >= (10 if k in ('PRG', 'FRE') else 3):  # 27/12: PRG y FRE salen sin dato con menos de 30 llamadas manuales en 7 días
             aviso('A1', '%s: sin dato en %d asesores' % (NOMBRE[k], len(sin)), sin)
         if len(metas) > 1:
             aviso('A3', '%s: metas distintas entre fichas (%s)' % (NOMBRE[k], ' y '.join(sorted(metas))))
         if fuera:
             aviso('A5', '%s: valor fuera de rango' % NOMBRE[k], fuera)
     # A2 · ceros con volumen
-    prg0 = [s for s in activos if num((fichas[s]['q'].get('PRG') or {}).get('v')) == 0
-            and (num((fichas[s]['q'].get('VOL') or {}).get('v')) or 0) >= 100]
-    if prg0:
-        aviso('A2', 'Programa en 0 % con 100 o más llamadas por día: revisar si el dato cruzó', prg0)
     ini_sem = hoy - timedelta(days=hoy.weekday())
     vol0 = []
     for s in activos:

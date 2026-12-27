@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""chats_ficha.py v2.2 (26/12/2026, Christopher) · tiempos de chat por asesor -> juego/chats.json y juego/chats_hist.json (repo Proceso-de-Gesti-n).
-Uso: python3 -I chats_ficha.py tramos.json /ruta/repo [ddc.json]
+"""chats_ficha.py v2.3 (27/12/2026, Christopher) · tiempos de chat por asesor -> juego/chats.json y juego/chats_hist.json (repo Proceso-de-Gesti-n).
+Uso: python3 -I sync/chats_ficha.py tramos.json /ruta/repo [ddc.json] [chattigo.json]   (SIEMPRE la copia del repo)
   tramos.json = get_values Base Manual '💬 CHATS TIEMPOS'!A4:P (abiertos: activos, pausados, agendados; una fila por tramo)
   ddc.json    = get_values V '🔎DETALLE CHATS'!B1:L (cerrados: un mensaje por fila) · opcional
 Tramo = un chat mientras estuvo con un asesor (desde la derivación/transferencia hasta la siguiente). Clave = chat|inicio.
@@ -10,7 +10,12 @@ estando el asesor en turno; TAF = automático fuera de turno y TRANSF = a mano: 
 v2.2 · UTILIDAD ★ de TODOS los chats (Christopher 26/12 08:19): r = veces que el cliente escribió DESPUÉS del primer mensaje del asesor en el tramo.
   1★ r=0 (o el asesor no escribió) · 2★ 1-2 · 3★ 3-5 · 4★ 6-9 · 5★ 10+ (misma regla que «Chats Obs»). Útil = 3★ o más. No cuentan TRANSF ni TAF.
   Cerrados: r exacto. Abiertos: columna 17 de la hoja si el bloque la trae; si no, r = mensajes del cliente del tramo (aprox.; da casi lo mismo).
-  Salida: chats.json › a[slug].ut = {m, u, s1, n} (7 días) · u15[slug] (15 días) · eq.*.ut. Solo reagrupar sin leer la hoja: python3 -I chats_ficha.py - /ruta/repo"""
+  Salida: chats.json › a[slug].ut = {m, u, s1, n} (7 días) · u15[slug] (15 días) · eq.*.ut. Solo reagrupar sin leer la hoja: python3 -I chats_ficha.py - /ruta/repo
+v2.3 · QUÉ CHATS CUENTAN (Christopher 27/12 14:07): todos los que el asesor sí podía trabajar (incidencia, programado, útil, útil negativo y los que aún están abiertos).
+  No cuentan en NINGÚN indicador de chat: tipificados «No Ut» (registrado por error, reincorporación, alumno actual, posgrado…), matriculado en otra uni,
+  cierre de periodo, asiste a evento; ni el tramo de quien solo cerró el chat de otro («Consulta Tiempo Inscripción» puesto por un tercero: cuenta para el primero que escribió).
+  Los TRANSF (pasados a mano) y TAF (fuera de turno) sin respuesta tampoco cuentan. chattigo.json = get_values V '🔰CHATTIGO'!A1:AG (ID Chat, Tipificación Chat, Asesor Asignado).
+  Útil = 4★ o 5★ (Christopher 26/12 15:54). La tipificación queda guardada en cada tramo («tp», «qt» = quien tipificó)."""
 import json, re, sys, unicodedata, datetime as dt
 ROOT = sys.argv[2]
 def vals(p):
@@ -97,10 +102,24 @@ if len(sys.argv) > 3 and not SOLO:
                 if sr == 'TRANSF' and k in T and T[k].get('sr') in ('TA', 'TAF'): sr = T[k]['sr']  # conserva la marca del pase automático
                 T[k] = {'a': sg['a'], 'd': d, 'tu': 1 if turno(sg['t0']) else 0, 'pr': None if sg['pr'] is None else round(sg['pr'], 1), 'g': sg['g'], 'o': sg['o'], 'i': sg['i'], 'r': sg['r'],
                         'sr': sr, 'du': int((sg['tf'] - sg['t0']).total_seconds() / 60), 'e': 'CERRADO' if sg['fin'] == 'C' else 'T', 'v': hoy}; nc += 1
+# ---- tipificación de cada chat (v2.3)
+nt = 0
+if len(sys.argv) > 4 and not SOLO:
+    C4 = vals(sys.argv[4]); h4 = [nzs(x) for x in C4[0]] if C4 else []
+    if 'ID CHAT' in h4 and 'TIPIFICACION CHAT' in h4:
+        a_, b_, c_ = h4.index('ID CHAT'), h4.index('TIPIFICACION CHAT'), h4.index('ASESOR ASIGNADO') if 'ASESOR ASIGNADO' in h4 else None
+        TP = {str(r[a_]).strip(): (str(r[b_]).strip(), nzs(r[c_]) if c_ is not None else '') for r in C4[1:] if len(r) > max(a_, b_) and str(r[b_]).strip()}
+        for k, v in T.items():
+            x = TP.get(k.split('|')[0])
+            if x: v['tp'], v['qt'] = x; nt += 1
+    else: print('CHATTIGO: no reconozco las columnas', h4[:20])
 # ---- limpiar y guardar historial
 lim45 = (dt.date.fromisoformat(hoy) - dt.timedelta(days=45)).isoformat()
 for k in [k for k, v in T.items() if v['d'][:10] < lim45]: del T[k]
-H['upd'] = upd; H['hoy'] = hoy; json.dump(H, open(HP, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+if nc:   # la fecha que se muestra es la del dato más nuevo (abiertos o cerrados)
+    H['ce'] = max(c_['d'] for c_ in T.values() if c_['e'] in ('CERRADO', 'T'))
+H['ab'] = upd if not SOLO else H.get('ab', upd)
+H['upd'] = upd; H['hoy'] = hoy; json.dump({k: ({a: {q: w for q, w in b.items() if q != '_c'} for a, b in v.items()} if k == 't' else v) for k, v in H.items()}, open(HP, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 # ---- agregar por asesor
 idx = json.load(open(ROOT + '/fichas/index.json', encoding='utf-8'))['asesores']; SL = {}
 def slug(a):
@@ -113,12 +132,24 @@ d7 = (dt.date.fromisoformat(hoy) - dt.timedelta(days=6)).isoformat(); d15 = (dt.
 # v2.2 utilidad ★
 rr = lambda v: v['r'] if 'r' in v else (v['i'] if v['o'] else 0)
 est = lambda v: (lambda r: 1 if (not v['o'] or r == 0) else 2 if r <= 2 else 3 if r <= 5 else 4 if r <= 9 else 5)(rr(v))
-cuenta = lambda v: v.get('sr') not in ('TRANSF', 'TAF')
-def util(E): return None if not E else {'m': round(sum(E) / len(E), 1), 'u': round(100 * sum(1 for x in E if x >= 3) / len(E)), 's1': round(100 * E.count(1) / len(E)), 'n': len(E)}
+NOCUENTA = re.compile(r'^NO UT|MATRICULAD|MATR OTRA UNI|CIERRE DE PERIODO|REINCORPORA|ALUMNO ACTUAL|REGISTRADO POR ERROR|ASIST\w* (AL? )?EVENTO')
+PRIM = {}   # primer asesor que escribió en cada chat
+for k_, v_ in sorted(T.items(), key=lambda z: dt.datetime.strptime(z[1]['d'], '%Y-%m-%d %H:%M')):
+    if v_['o']: PRIM.setdefault(k_.split('|')[0], v_['a'])
+for k_, v_ in T.items(): v_['_c'] = k_.split('|')[0]
+mismo = lambda a, b: len(set(str(a).split()) & set(str(b).split())) >= 2
+def trabajable(v):
+    if v.get('sr') in ('TRANSF', 'TAF'): return False
+    t = nzs(v.get('tp', ''))
+    if NOCUENTA.search(t): return False
+    if 'TIEMPO INSCRIPCION' in t and mismo(v.get('qt', ''), v['a']) and PRIM.get(v['_c']) and not mismo(PRIM[v['_c']], v['a']): return False   # solo cerró el chat de otro
+    return True
+cuenta = trabajable
+def util(E): return None if not E else {'m': round(sum(E) / len(E), 1), 'u': round(100 * sum(1 for x in E if x >= 4) / len(E)), 's1': round(100 * E.count(1) / len(E)), 'n': len(E)}
 def agg(f):
     G = {}
     for v in T.values():
-        if not f(v): continue
+        if not f(v) or not cuenta(v): continue
         s_ = slug(v['a'])
         if not s_: continue
         g = G.setdefault(s_, {'n': 0, 'pr': [], 'g': [], 'o': 0, 'i': 0, 'por': 0, 'perd': 0, 'tr': 0, 'E': []})
@@ -134,7 +165,7 @@ A7 = agg(lambda v: v['d'][:10] >= d7); AH = agg(lambda v: v['d'][:10] == hoy)
 def equipo(f):
     pr = []; g = []; o = i = n = 0; E = []
     for v in T.values():
-        if not f(v) or not slug(v['a']): continue
+        if not f(v) or not cuenta(v) or not slug(v['a']): continue
         n += 1; o += v['o']; i += v['i']; g += v['g']
         if cuenta(v): E.append(est(v))
         if v['pr'] is not None and v['tu']: pr.append(v['pr'])
@@ -143,7 +174,7 @@ lunes = (dt.date.fromisoformat(hoy) - dt.timedelta(days=dt.date.fromisoformat(ho
 EQ = {'hoy': equipo(lambda v: v['d'][:10] == hoy), 'sem': equipo(lambda v: v['d'][:10] >= lunes), 'd7': equipo(lambda v: v['d'][:10] >= d7), 'd15': equipo(lambda v: v['d'][:10] >= d15)}
 U15 = {s_: x['ut'] for s_, x in agg(lambda v: v['d'][:10] >= d15).items() if x['ut']}
 if len(A7) < 5: sys.exit('muy pocos asesores (%d): no se publica' % len(A7))
-json.dump({'upd': upd, 'periodo': 'últimos 7 días (chats derivados desde el %s/%s)' % (d7[8:10], d7[5:7]), 'nota': 'Informativo: no cuenta para la estrella. Incluye activos, pausados, agendados y cerrados. Un chat cuenta para el asesor que lo tenía en cada tramo.',
-           'utilidad': 'ut = utilidad de todos los chats del asesor: m = estrellas promedio (1 a 5), u = % útiles (3★ o más), s1 = % donde el cliente no respondió al asesor, n = chats. u15 = lo mismo en 15 días.',
+json.dump({'upd': upd, 'periodo': 'últimos 7 días (chats derivados desde el %s/%s)' % (d7[8:10], d7[5:7]), 'nota': 'Informativo: no cuenta para la estrella. Incluye activos, pausados, agendados y cerrados. Un chat cuenta para el asesor que lo tenía en cada tramo. No cuentan los tipificados No útil, reincorporación, alumno actual, ni los que solo cerró por otro.', 'v': 2.3, 'abiertos': H.get('ab', ''), 'cerrados': H.get('ce', ''),
+           'utilidad': 'ut = utilidad de todos los chats del asesor: m = estrellas promedio (1 a 5), u = % útiles (4★ o 5★), s1 = % donde el cliente no respondió al asesor, n = chats. u15 = lo mismo en 15 días.',
            'n': sum(v['n'] for v in A7.values()), 'a': A7, 'hoy': AH, 'eq': EQ, 'u15': U15}, open(ROOT + '/juego/chats.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print('ok', upd, '· abiertos', na, '· cerrados', nc, '· historial', len(T), 'tramos ·', len(A7), 'asesores (7 días) ·', len(AH), 'hoy')
+print('ok', upd, '· tipificados', nt, '· no cuentan (7 días)', sum(1 for v in T.values() if v['d'][:10] >= d7 and not cuenta(v)), '· abiertos', na, '· cerrados', nc, '· historial', len(T), 'tramos ·', len(A7), 'asesores (7 días) ·', len(AH), 'hoy')

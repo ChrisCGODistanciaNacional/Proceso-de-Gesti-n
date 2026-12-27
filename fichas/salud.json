@@ -1,7 +1,7 @@
 {
- "upd": "27/12 13:59",
+ "upd": "27/12 14:12",
  "corte": "Corte 27/12 13:30",
- "estado": "avisos",
+ "estado": "ok",
  "asesores": 20,
  "activos": 20,
  "descanso": {},
@@ -14,11 +14,11 @@
  "indicadores": {
   "VOL": {
    "n": "Llamadas por día",
-   "con": 20,
-   "sin": 0,
-   "ceros": 1,
-   "min": 0.0,
-   "max": 282.0,
+   "con": 19,
+   "sin": 1,
+   "ceros": 0,
+   "min": 46.0,
+   "max": 293.0,
    "meta": [
     "/ 140"
    ]
@@ -69,22 +69,22 @@
   },
   "PRG": {
    "n": "Programa",
-   "con": 20,
-   "sin": 0,
-   "ceros": 9,
+   "con": 18,
+   "sin": 2,
+   "ceros": 2,
    "min": 0.0,
-   "max": 23.5,
+   "max": 20.4,
    "meta": [
     "/ 15%"
    ]
   },
   "FRE": {
    "n": "Leads recientes",
-   "con": 20,
-   "sin": 0,
-   "ceros": 5,
-   "min": 0.0,
-   "max": 100.0,
+   "con": 18,
+   "sin": 2,
+   "ceros": 0,
+   "min": 3.0,
+   "max": 97.0,
    "meta": [
     "/ 50%"
    ]
@@ -98,17 +98,5 @@
   "pagos.json": "2026-12-27",
   "estrellas.json": "2026-12-27"
  },
- "avisos": [
-  {
-   "c": "A2",
-   "t": "Programa en 0 % con 100 o más llamadas por día: revisar si el dato cruzó",
-   "q": [
-    "Ana",
-    "Cecilia",
-    "Isai",
-    "Jean",
-    "Melissa"
-   ]
-  }
- ]
+ "avisos": []
 }

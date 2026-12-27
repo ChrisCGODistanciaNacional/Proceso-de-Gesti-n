@@ -69,3 +69,9 @@ los rangos están en la cabecera del script). Solo cifras agregadas; el incentiv
 En Equipo Distancia, Sede Huancayo y Sede Miraflores cada indicador muestra su ventana de tiempo y la columna 🩺 Salud = % de asesores
 activos con casos suficientes. Se calcula en la página (`SDEF`, `sdCtx`, `g27Salud`, `cabSalud` en index.html) con las fichas y `juego/*.json`;
 no cambia ningún indicador ni la estrella. Si cambia la ventana o la fórmula de un indicador en el Tablero, actualizar su entrada en `SDEF`.
+
+## Muestra y chats que cuentan (27/12/2026, tarde)
+- Tablero v728: llamadas por día ÷ días que trabajó cada asesor; Programados y leads nuevos con los últimos 7 días cerrados y «sin muestra» con menos de 30 llamadas manuales.
+- `sync/chats_ficha.py` v2.3: solo entran los chats que el asesor sí podía trabajar (`trabajable`). Uso: `python3 -I sync/chats_ficha.py tramos.json <repo> ddc.json chattigo.json`,
+  donde chattigo.json = V `'🔰CHATTIGO'!A1:AG5000`. **Correr siempre la copia del repo** (tras `git pull`): una copia vieja borra «Chats útiles».
+- Al tocar un indicador en las vistas de equipo sale el ranking (`g27Rank`): podio y barras.
