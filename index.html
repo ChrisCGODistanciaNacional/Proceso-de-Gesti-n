@@ -2676,7 +2676,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-28T00:10:00.000Z";
+        const DATA_VERSION = "2026-12-28T00:15:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4439,7 +4439,7 @@ window.CJ={init,ORIG};
     window.cabLiga = async function () {
         const box = $('cabLiga'); if (!box) return; box.hidden = false; box.innerHTML = '<div class="cb-msg">Calculando la liga con las fichas de todos…</div>';
         const T = await tecnicas(); await semanasJ(); await segJ(); await chtJ(); await pilJ(); await estJ(); await incJ(); const rows = [];
-        await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
+        await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) await traeF(a);
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre && !DIVS[a.s]) rows.push({ a, D, J }); } catch (e) {} }));
         rows.sort((x, y) => NIV.indexOf(x.J.niv) - NIV.indexOf(y.J.niv) || y.J.pts - x.J.pts || y.J.xp - x.J.xp); // v3: primero el nivel (puntaje + requisitos), luego puntaje y XP
         const med = ['🥇', '🥈', '🥉'];
@@ -4708,11 +4708,13 @@ window.CJ={init,ORIG};
     }
     function nivA(st) { const n = st.filter(s => s.ok).length; return n >= 3 ? (st.dia ? 4 : 3) : n; }
     function nivB(xp) { let i = 0; MILLAS.forEach((m, j) => { if (xp >= m) i = j; }); return i; }
-    let ALL = null;
+    let ALL = null, FALTAN = [];
+    // 27/12/2026: si una ficha no carga se reintenta 3 veces; si aún falta, equipo y sedes lo avisan (antes el total bajaba sin decir nada)
+    async function traeF(a) { for (let k = 0; k < 4 && !cache[a.s]; k++) { if (k) await new Promise(q => setTimeout(q, 500 * k)); try { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()) + (k ? '&r=' + k : ''), { cache: 'no-store' }); if (!r.ok) continue; const d = leer(await r.text()); if (d && d.nombre) { d._s = a.s; cache[a.s] = d; } } catch (e) {} } }
     async function todos() {
         if (ALL) return ALL;
         const T = await tecnicas(); await semanasJ(); await segJ(); await chtJ(); await pilJ(); await estJ(); await incJ(); const rows = [];
-        await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()), { cache: 'no-store' }); cache[a.s] = leer(await r.text()); cache[a.s]._s = a.s; }
+        FALTAN = []; await Promise.all(idx.asesores.map(async a => { try { if (!cache[a.s]) await traeF(a); if (!cache[a.s]) { if (!DIVS[a.s]) FALTAN.push([a.d || a.s, a.sede]); return; }
             const D = cache[a.s], F = frentes(D), mio = ((T.asesores || {})[nz(D.full)] || []).length, J = juego(D, F, mio); if (D.nombre && !DIVS[a.s]) rows.push({ s: a.s, sede: a.sede, D, J, st: estrellas(J) }); } catch (e) {} }));
         rows.sort((x, y) => y.J.pts - x.J.pts || y.J.xp - x.J.xp);
         let G = null; try { const r = await fetch('juego/gremios.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) G = await r.json(); } catch (e) {}
@@ -6052,11 +6054,11 @@ window.CJ={init,ORIG};
         if (VISTA !== k) return;
         const sede = GRP[k][1], all = A.rows, de = s => all.filter(r => r.sede === s), rows = sede ? de(sede) : all;
         const AG = g27Agg(rows), T = g27Tot(rows), SX = sdCtx(all); SX.gen = sdGen(all); SALUD = {};
-        const sal = x => { let q = null; try { q = g27Salud(x, rows, SX); } catch (e) { console.warn('salud', x.n, e); } if (q) SALUD[x.fr + '|' + x.n] = q; return q; };
+        const fal = FALTAN.filter(f => !sede || f[1] === sede).map(f => f[0]), sal = x => { let q = null; try { q = g27Salud(x, rows, SX); } catch (e) { console.warn('salud', x.n, e); } if (q) SALUD[x.fr + '|' + x.n] = q; return q; };
         const CMP = sede ? [[sede === 'HYO' ? 'MIR' : 'HYO', g27Agg(de(sede === 'HYO' ? 'MIR' : 'HYO')), g27Tot(de(sede === 'HYO' ? 'MIR' : 'HYO'))], ['DIS', g27Agg(all), g27Tot(all)]] : [['HYO', g27Agg(de('HYO')), g27Tot(de('HYO'))], ['MIR', g27Agg(de('MIR')), g27Tot(de('MIR'))]];
         const NC = { HYO: 'HYO', MIR: 'MIR', DIS: 'Distancia' }, pctM = t => t.meta ? Math.round(t.mat / t.meta * 100) : 0, cv = t => t.pre ? Math.round(t.mat / t.pre * 1000) / 10 : null;
         const tile = (ic, l, v, s) => `<div class="g27-tl"><small>${ic} ${l}</small><b>${v}</b><span>${s || ''}</span></div>`;
-        const hero = `<section class="c8-box g27-hero"><div class="g27-hh"><em>${GRP[k][2]}</em><div><small>PROMEDIO DEL EQUIPO · ${T.n} ASESORES DE PREINSCRIPCIÓN</small><b>${esc(GRP[k][0])}</b><span>Cada indicador es el promedio de ${sede ? 'los asesores de la sede' : 'los asesores de Huancayo y Miraflores'}. DIV-POS y DIV-ING no entran: se ven en su propia ficha.</span></div></div>
+        const hero = `<section class="c8-box g27-hero"><div class="g27-hh"><em>${GRP[k][2]}</em><div><small>PROMEDIO DEL EQUIPO · ${T.n} ASESORES DE PREINSCRIPCIÓN</small><b>${esc(GRP[k][0])}</b><span>Cada indicador es el promedio de ${sede ? 'los asesores de la sede' : 'los asesores de Huancayo y Miraflores'}. DIV-POS y DIV-ING no entran: se ven en su propia ficha.</span>${fal.length ? `<span style="color:#ffb35c;font-weight:700">⚠️ No cargó la ficha de ${esc(fal.join(', '))}: los totales están incompletos. Actualiza la página.</span>` : ''}</div></div>
             <div class="g27-bar"><div><i style="width:${Math.min(100, pctM(T))}%"></i></div><b>${pctM(T)}%</b><span>${T.mat} de ${T.meta} matrículas${T.proy ? ' · proyección ' + T.proy : ''}</span></div>
             <div class="g27-tls">${tile('🎓', 'MATRÍCULAS', T.mat, 'meta ' + T.meta)}${tile('📨', 'POSTULANTES', T.pos, 'del mes')}${tile('📝', 'PREINSCRITOS', T.pre, 'del mes')}${tile('🔁', 'PRE → MAT', g27f(cv(T), '%'), 'meta 30%')}${tile('🎧', 'CALIDAD', g27f(T.cal, ''), 'meta 85')}${tile('⏰', 'PUNTUALIDAD', g27f(T.punt, '%'), 'ideal 95%+')}</div>
             <div class="g27-cmp">${CMP.map(c => `<span class="${c[0]}"><u>${NC[c[0]]}</u> ${c[2].n} asesores · <b>${c[2].mat}</b> de ${c[2].meta} mat. (${pctM(c[2])}%) · Pre → Mat ${g27f(cv(c[2]), '%')} · calidad ${g27f(c[2].cal, '')}</span>`).join('')}</div></section>`;
