@@ -75,3 +75,8 @@ no cambia ningún indicador ni la estrella. Si cambia la ventana o la fórmula d
 - `sync/chats_ficha.py` v2.3: solo entran los chats que el asesor sí podía trabajar (`trabajable`). Uso: `python3 -I sync/chats_ficha.py tramos.json <repo> ddc.json chattigo.json`,
   donde chattigo.json = V `'🔰CHATTIGO'!A1:AG5000`. **Correr siempre la copia del repo** (tras `git pull`): una copia vieja borra «Chats útiles».
 - Al tocar un indicador en las vistas de equipo sale el ranking (`g27Rank`): podio y barras.
+
+## Pop-up de Salud y chats que no cuentan (27/12/2026, noche)
+- 🩺 = cuánto de lo que hay en el sistema usa el indicador. Llamadas: contraste con `sim/genesys_dia.json` (`sdGen`). Chats: `cob` de `juego/chats.json` (v2.4, necesita el 4.º argumento). Calidad es la única muestra: manda su margen.
+- El texto de cada pop-up sale de `SDX` en index.html. Si cambia un indicador, actualizar `SDEF` y `SDX`.
+- Chats que no cuentan: `NOCUENTA` / `SICUENTA` en chats_ficha.py = `CH_NO` / `CH_SI` del Tablero v730. Cambiar siempre los dos.
