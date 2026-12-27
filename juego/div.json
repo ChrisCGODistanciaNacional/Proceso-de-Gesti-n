@@ -1,0 +1,608 @@
+{
+ "upd": "27/12 06:40",
+ "fuente": "Encabezado de las pestañas de DIV-POS (archivo II) y DIV-ING (archivo III)",
+ "div": {
+  "POS": {
+   "n": "DIV-POS · Postulantes",
+   "juntos": "Juntas",
+   "equipo": [
+    [
+     "Meta Total",
+     "631"
+    ],
+    [
+     "Meta por día",
+     "62"
+    ],
+    [
+     "Faltan en Total",
+     "246"
+    ],
+    [
+     "Avance Q.",
+     "385"
+    ],
+    [
+     "Avance %.",
+     "61,01%"
+    ]
+   ],
+   "ritmo": [
+    [
+     "Ritmo del mes (por día)",
+     "16,7"
+    ],
+    [
+     "Necesario desde hoy (por día)",
+     "61,5"
+    ],
+    [
+     "Proyección al cierre del mes",
+     "451"
+    ],
+    [
+     "Días hábiles que quedan",
+     "4"
+    ],
+    [
+     "Ritmo de esta semana (por día)",
+     "14,2"
+    ]
+   ],
+   "alertasEq": [
+    [
+     "Sin usuario de postulación",
+     "✅"
+    ],
+    [
+     "Post. con nuevo usuario de pre.",
+     "7"
+    ],
+    [
+     "Ingresantes sin actualizar estado",
+     "2"
+    ],
+    [
+     "Ingresantes sin fecha de admisión",
+     "✅"
+    ],
+    [
+     "Programados pasados sin revisar",
+     "7"
+    ],
+    [
+     "Post. 2+ días sin seguimiento",
+     "5"
+    ]
+   ],
+   "prog": [
+    [
+     "Programaciones de hoy",
+     "0"
+    ],
+    [
+     "Programaciones de ayer",
+     "0"
+    ],
+    [
+     "Sin estado · esta semana",
+     "0"
+    ],
+    [
+     "Sin estado · semana pasada",
+     "0"
+    ],
+    [
+     "Sin estado · semanas atrás",
+     "5"
+    ],
+    [
+     "Sin fecha · con pago",
+     "2"
+    ]
+   ],
+   "progT": "📋 PROGRAMACIONES Y PENDIENTES",
+   "p": {
+    "maruzzella-kruskaya-alvaro-carhuancho": {
+     "d": "Maruzzella",
+     "rec": "789",
+     "juntos": [
+      [
+       "Postulantes del mes (con mi usuario)",
+       "204",
+       "259"
+      ],
+      [
+       "Ingresantes de esos",
+       "160",
+       "206"
+      ],
+      [
+       "Conversión POS → ING del mes",
+       "78,4%",
+       "79,5%"
+      ],
+      [
+       "Cumplimiento de evaluaciones",
+       "93,6%",
+       "95,9%"
+      ],
+      [
+       "Programaciones de esta semana",
+       "38",
+       "59"
+      ],
+      [
+       "Programaciones de la semana pasada",
+       "63",
+       "62"
+      ]
+     ],
+     "funnel": [
+      [
+       "Post. con Fecha",
+       "10",
+       "62,5%"
+      ],
+      [
+       "Post. sin Fecha",
+       "1",
+       "6,3%"
+      ],
+      [
+       "Pendientes a Reprogramar",
+       "2",
+       "12,5%"
+      ],
+      [
+       "Consulta",
+       "3",
+       "18,8%"
+      ],
+      [
+       "Ingresantes",
+       "670",
+       "85,5%"
+      ],
+      [
+       "Descartan",
+       "98",
+       "12,5%"
+      ]
+     ],
+     "alertas": [
+      [
+       "Sin usuario de postulación",
+       "✅"
+      ],
+      [
+       "Post. con nuevo usuario de pre.",
+       "2"
+      ],
+      [
+       "Ingresantes sin actualizar estado",
+       "✅"
+      ],
+      [
+       "Ingresantes sin fecha de adm.",
+       "✅"
+      ],
+      [
+       "Programados pasados sin revisar",
+       "2"
+      ],
+      [
+       "Postulantes 2+ días sin seguimiento",
+       "2"
+      ]
+     ],
+     "cab": [
+      "167 ingr.",
+      "78,4%"
+     ]
+    },
+    "karla-ashley-benavides-ponce": {
+     "d": "Karla",
+     "rec": "834",
+     "juntos": [
+      [
+       "Postulantes del mes (con mi usuario)",
+       "259",
+       "204"
+      ],
+      [
+       "Ingresantes de esos",
+       "206",
+       "160"
+      ],
+      [
+       "Conversión POS → ING del mes",
+       "79,5%",
+       "78,4%"
+      ],
+      [
+       "Cumplimiento de evaluaciones",
+       "95,9%",
+       "93,6%"
+      ],
+      [
+       "Programaciones de esta semana",
+       "59",
+       "38"
+      ],
+      [
+       "Programaciones de la semana pasada",
+       "62",
+       "63"
+      ]
+     ],
+     "funnel": [
+      [
+       "Post. con Fecha",
+       "19",
+       "70,4%"
+      ],
+      [
+       "Post. sin Fecha",
+       "3",
+       "11,1%"
+      ],
+      [
+       "Pendientes a Reprogramar",
+       "0",
+       "0,0%"
+      ],
+      [
+       "Consulta",
+       "5",
+       "18,5%"
+      ],
+      [
+       "Ingresantes",
+       "718",
+       "87,0%"
+      ],
+      [
+       "Descartan",
+       "80",
+       "9,7%"
+      ]
+     ],
+     "alertas": [
+      [
+       "Sin usuario de postulación",
+       "✅"
+      ],
+      [
+       "Post. con nuevo usuario de pre.",
+       "5"
+      ],
+      [
+       "Ingresantes sin actualizar estado",
+       "2"
+      ],
+      [
+       "Ingresantes sin fecha de adm.",
+       "✅"
+      ],
+      [
+       "Programados pasados sin revisar",
+       "5"
+      ],
+      [
+       "Postulantes 2+ días sin seguimiento",
+       "3"
+      ]
+     ],
+     "cab": [
+      "218 ingr.",
+      "79,5%"
+     ]
+    }
+   }
+  },
+  "ING": {
+   "n": "DIV-ING · Ingresantes",
+   "juntos": "Juntos",
+   "equipo": [
+    [
+     "Meta Total",
+     "505"
+    ],
+    [
+     "Meta por día",
+     "43"
+    ],
+    [
+     "Faltan en Total",
+     "173"
+    ],
+    [
+     "Avance Q.",
+     "332"
+    ],
+    [
+     "Avance %.",
+     "65,74%"
+    ]
+   ],
+   "ritmo": [
+    [
+     "Ritmo del mes (por día)",
+     "14,4"
+    ],
+    [
+     "Necesario desde hoy (por día)",
+     "43,3"
+    ],
+    [
+     "Proyección al cierre del mes",
+     "389"
+    ],
+    [
+     "Días hábiles que quedan",
+     "4"
+    ],
+    [
+     "Ritmo de esta semana (por día)",
+     "13,5"
+    ],
+    [
+     "Gestiones de esta semana (equipo)",
+     "109"
+    ]
+   ],
+   "alertasEq": [
+    [
+     "Pendientes a colocar usuario",
+     "2"
+    ],
+    [
+     "Matrículas sin fecha de pago",
+     "✅"
+    ],
+    [
+     "Matrículas sin estado pago (CRM matriculado)",
+     "✅"
+    ],
+    [
+     "Matriculados que dejaron de contar en CRM",
+     "5"
+    ],
+    [
+     "Compromisos sin fecha de pago",
+     "✅"
+    ],
+    [
+     "Compromisos pasados sin revisar",
+     "6"
+    ]
+   ],
+   "prog": [
+    [
+     "Pagos de hoy",
+     "0"
+    ],
+    [
+     "Pagos de ayer",
+     "8"
+    ],
+    [
+     "Pagos de antes de ayer",
+     "3"
+    ],
+    [
+     "Compromisos generados hoy",
+     "0"
+    ],
+    [
+     "Compromisos generados ayer",
+     "0"
+    ],
+    [
+     "Ingresantes abiertos sin compromiso",
+     "32"
+    ]
+   ],
+   "progT": "💳 PAGOS Y COMPROMISOS",
+   "p": {
+    "jose-augusto-salles-gamarra": {
+     "d": "José",
+     "rec": "739",
+     "juntos": [
+      [
+       "Matrículas del mes",
+       "162",
+       "170"
+      ],
+      [
+       "Conversión ING → MAT del mes",
+       "72,4%",
+       "79,1%"
+      ],
+      [
+       "Cumplimiento de compromisos",
+       "68,3%",
+       "64,8%"
+      ],
+      [
+       "Matrículas de esta semana",
+       "53",
+       "28"
+      ],
+      [
+       "Matrículas de la semana pasada",
+       "51",
+       "66"
+      ],
+      [
+       "Compromisos vigentes",
+       "27",
+       "15"
+      ]
+     ],
+     "funnel": [
+      [
+       "Compromiso",
+       "27",
+       "62,8%"
+      ],
+      [
+       "Consulta",
+       "3",
+       "7,0%"
+      ],
+      [
+       "No contesta",
+       "9",
+       "20,9%"
+      ],
+      [
+       "No pagó",
+       "4",
+       "9,3%"
+      ],
+      [
+       "Sin registrar",
+       "0",
+       "0,0%"
+      ],
+      [
+       "Sin seguimiento 2+ días",
+       "3",
+       "⚠️"
+      ]
+     ],
+     "alertas": [
+      [
+       "Pendientes a colocar usuario",
+       "4"
+      ],
+      [
+       "Matrículas sin fecha de pago",
+       "✅"
+      ],
+      [
+       "Matriculado en CRM sin estado pagado",
+       "✅"
+      ],
+      [
+       "Matriculados que dejaron de contar en CRM",
+       "4"
+      ],
+      [
+       "Compromisos sin fecha de pago",
+       "✅"
+      ],
+      [
+       "Compromisos pasados sin revisar",
+       "3"
+      ]
+     ],
+     "cab": [
+      "162 matr.",
+      "72,4%"
+     ]
+    },
+    "daniel-matta-rodriguez": {
+     "d": "Daniel",
+     "rec": "648",
+     "juntos": [
+      [
+       "Matrículas del mes",
+       "170",
+       "162"
+      ],
+      [
+       "Conversión ING → MAT del mes",
+       "79,1%",
+       "72,4%"
+      ],
+      [
+       "Cumplimiento de compromisos",
+       "64,8%",
+       "68,3%"
+      ],
+      [
+       "Matrículas de esta semana",
+       "28",
+       "53"
+      ],
+      [
+       "Matrículas de la semana pasada",
+       "66",
+       "51"
+      ],
+      [
+       "Compromisos vigentes",
+       "15",
+       "27"
+      ]
+     ],
+     "funnel": [
+      [
+       "Compromiso",
+       "15",
+       "65,2%"
+      ],
+      [
+       "Consulta",
+       "3",
+       "13,0%"
+      ],
+      [
+       "No contesta",
+       "2",
+       "8,7%"
+      ],
+      [
+       "No pagó",
+       "3",
+       "13,0%"
+      ],
+      [
+       "Sin registrar",
+       "0",
+       "0,0%"
+      ],
+      [
+       "Sin seguimiento 2+ días",
+       "7",
+       "⚠️"
+      ]
+     ],
+     "alertas": [
+      [
+       "Pendientes a colocar usuario",
+       "✅"
+      ],
+      [
+       "Matrículas sin fecha de pago",
+       "✅"
+      ],
+      [
+       "Matriculado en CRM sin estado pagado",
+       "✅"
+      ],
+      [
+       "Matriculados que dejaron de contar en CRM",
+       "1"
+      ],
+      [
+       "Compromisos sin fecha de pago",
+       "✅"
+      ],
+      [
+       "Compromisos pasados sin revisar",
+       "3"
+      ]
+     ],
+     "cab": [
+      "170 matr.",
+      "79,1%"
+     ]
+    }
+   }
+  }
+ }
+}

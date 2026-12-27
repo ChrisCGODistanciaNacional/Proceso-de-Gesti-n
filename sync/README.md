@@ -57,3 +57,10 @@ sesión) y `python3 -I sync/db_extract.py <dir> <colecciones…>` los pasa a `<d
 `sync/grid2csv.py` convierte lecturas de Google Sheets (CGO_EXPORT_CRM por tramos con `get_values` y
 los exports pequeños con `get_spreadsheet`) al JSON de Drive que espera `kit/prep.py.txt`.
 Ambos scripts fueron autorizados por Christopher el 04/11/2026.
+
+## Fichas de DIV-POS y DIV-ING y vistas de equipo (27/12/2026)
+En la pestaña 🚀 Ficha el selector también ofrece **Equipo Distancia**, **Sede Huancayo**, **Sede Miraflores** (promedio de cada
+indicador de sus asesores de preinscripción; se calcula en la página con las fichas publicadas) y **DIV-POS / DIV-ING** con sus
+integrantes. Maruzzella, Karla, José y Daniel no entran en los promedios ni en el ranking: su ficha sale de `juego/div.json`,
+que arma `python3 -I sync/div_ficha.py <carpeta> "dd/mm hh:mm"` con el encabezado de sus pestañas del Drive (archivos II y III;
+los rangos están en la cabecera del script). Solo cifras agregadas; el incentivo no se publica.
