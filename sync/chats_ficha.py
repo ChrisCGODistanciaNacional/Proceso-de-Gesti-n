@@ -147,7 +147,7 @@ def trabajable(v):
     if 'TIEMPO INSCRIPCION' in t and mismo(v.get('qt', ''), v['a']) and PRIM.get(v['_c']) and not mismo(PRIM[v['_c']], v['a']): return False   # solo cerró el chat de otro
     return True
 cuenta = trabajable
-def util(E): return None if not E else {'m': round(sum(E) / len(E), 1), 'u': round(100 * sum(1 for x in E if x >= 4) / len(E)), 's1': round(100 * E.count(1) / len(E)), 'n': len(E)}
+def util(E): return None if not E else {'m': round(sum(E) / len(E), 1), 'u': round(100 * sum(1 for x in E if x >= 4) / len(E)), 's1': round(100 * E.count(1) / len(E)), 'n': len(E), 'k': sum(1 for x in E if x >= 4)}
 def agg(f):
     G = {}
     for v in T.values():

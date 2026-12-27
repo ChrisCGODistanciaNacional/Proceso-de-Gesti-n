@@ -1730,11 +1730,12 @@
 .rk-r.ok s{background:linear-gradient(90deg,#1f9d68,#3ecf8e)}.rk-r.warn s{background:linear-gradient(90deg,#c98d1c,#f5b83d)}.rk-r.bad s{background:linear-gradient(90deg,#c94848,#ff6b6b)}
 .rk-b q{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;quotes:none;opacity:.85}.rk-b q::before,.rk-b q::after{content:none}
 .rk-r>b{text-align:right;font-size:13px!important}.g27-t .rk-r.ok>b{color:#8ce8bf}.g27-t .rk-r.warn>b{color:#ffd27a}.g27-t .rk-r.bad>b{color:#ff9a9a}
+.ut-s{display:block;font-size:10.5px;font-weight:400;color:#93a0c0;white-space:nowrap}.rk-r.na s{background:linear-gradient(90deg,#4a78c9,#7fa8ee)}.g27-d .rk.ut .rk-r{grid-template-columns:22px 34px minmax(70px,96px) minmax(0,1fr) 112px}
 .g27-d .rk-h{font-size:11.5px;color:#ffd27a;margin:7px 0 1px 30px}.rk-s{font-size:11.5px;color:#93a0c0;margin:10px 0 0}
 @keyframes rkX{from{transform:scaleX(0)}}@keyframes rkUp{from{transform:scaleY(.2);opacity:0}}
 @media (prefers-reduced-motion:reduce){.rk-b s,.g27-d .rk-c>div{animation:none!important}}
 @media (max-width:900px){.g27-d .rk-g{grid-template-columns:1fr;gap:16px}.g27-d .rk-p{max-width:360px;width:100%;margin:0 auto}}
-@media (max-width:700px){.g27-d .rk-r{grid-template-columns:18px 30px 74px minmax(0,1fr) 54px;gap:6px}.g27-d .rk-h{margin-left:24px}}
+@media (max-width:700px){.g27-d .rk-r{grid-template-columns:18px 30px 74px minmax(0,1fr) 54px;gap:6px}.g27-d .rk.ut .rk-r{grid-template-columns:18px 30px 66px minmax(0,1fr) 98px}.ut-s{white-space:normal;font-size:9.5px;line-height:1.25}.g27-d .rk-h{margin-left:24px}}
 /* 27/12/2026: salud del dato en las vistas de equipo */
 .sd-w{display:block;margin:2px 0 0 18px;font-size:10.5px;font-weight:400;color:#8b97b5;line-height:1.3}
 .sd-b{border:1px solid #6b7690;background:rgba(255,255,255,.05);color:#e9edf7;border-radius:99px;padding:5px 10px;min-height:30px;font:600 12px Lexend,sans-serif;cursor:pointer;white-space:nowrap}.sd-b:hover,.sd-b:focus-visible{background:rgba(255,255,255,.16)}
@@ -2675,7 +2676,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-27T23:50:00.000Z";
+        const DATA_VERSION = "2026-12-28T00:00:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -5644,7 +5645,7 @@ window.CJ={init,ORIG};
             { const x = ch.pr || {}, ok = x.n >= 10 && x.m != null; RG.push({ n: 'Primera respuesta en chat', v: x.m == null ? '—' : mn(x.m), m: ok ? '5 min' : poco(x.n), e: ok ? sem(x.m, 5) : 'na', f: ok ? (x.m > 5 ? 5 / x.m : 1) : 0, fin: 1, o: 100 }); }
             { const x = ch.rt || {}, ok = x.n >= 10 && x.m != null; RA.push({ n: 'Ritmo de respuesta en chat', v: x.m == null ? '—' : mn(x.m), m: ok ? '5 min' : poco(x.n), e: ok ? sem(x.m, 5) : 'na', f: ok ? (x.m > 5 ? 5 / x.m : 1) : 0, fin: 1 }); }
             { const x = ch.ms || {}, ok = ch.n >= 10 && x.c > 0, r = x.c > 0 ? x.a / x.c : 0; RA.push({ n: 'Mensajes por chat', v: x.a == null ? '—' : String(x.a).replace('.', ',') + ' / ' + String(x.c).replace('.', ','), m: ok ? 'igual o más' : poco(ch.n), e: ok ? (r >= 1 ? 'ok' : r >= 0.7 ? 'warn' : 'bad') : 'na', f: ok ? Math.min(1, r) : 0, fin: 1 }); }
-            { const x = ch.ut, q = (((window.CAB_CHT || {}).eq || {}).d7 || {}).ut; if (x) { const ok = x.n >= 10; RA.push({ n: 'Chats útiles', v: x.u + '% · ★ ' + String(x.m).replace('.', ','), m: ok ? (q ? 'equipo ' + q.u + '%' : '—') : poco(x.n), e: ok && q ? (x.u >= q.u ? 'ok' : 'warn') : 'na', f: ok && q && q.u ? Math.min(1, x.u / q.u) : 0, fin: 1 }); } } // 26/12/2026 (Christopher): utilidad ★ de TODOS sus chats (27/12: útil = 4★ o 5★, el cliente respondió 6 veces o más; solo chats que sí podía trabajar). Informativo.
+            // 27/12/2026 18:31 (Christopher): «Chats útiles» no va en la ficha del asesor (no depende solo de él); se ve en Equipo Distancia y sedes, como dato informativo.
             if (ch.nv && ch.n >= 1) { const t = (ch.nv.por || 0) + (ch.nv.perd || 0) + (ch.nv.tr || 0); RS.push({ n: 'Chats nuevos sin responder', v: String(t), m: '0', e: !t ? 'ok' : ch.nv.por ? 'bad' : 'warn', f: t ? 0 : 1, fin: 1, o: 100 }); }
           } }
         { const OS = ['Chats que preinscribe', 'Conversión de Pre a Mat', 'Leads recientes', 'Programa', 'Agenda con fecha', 'Time to market']; RS.forEach(x => { x.o = OS.indexOf(x.n); }); } // 16/12 (Christopher): orden fijo
@@ -5864,14 +5865,14 @@ window.CJ={init,ORIG};
         const ch = ((window.CAB_CHT || {}).a || {})[r.s];
         if (ch) { if (ch.pr && ch.pr.n >= 10 && ch.pr.m != null) push('G', 'Primera respuesta en chat', ch.pr.m, 5, ' min', 1, sem(ch.pr.m, 5));
             if (ch.rt && ch.rt.n >= 10 && ch.rt.m != null) push('A', 'Ritmo de respuesta en chat', ch.rt.m, 5, ' min', 1, sem(ch.rt.m, 5));
-            const ue = (((window.CAB_CHT || {}).eq || {}).d7 || {}).ut; if (ch.ut && ch.ut.n >= 10) push('A', 'Chats útiles', ch.ut.u, null, '%', 0, ue ? (ch.ut.u >= ue.u ? 'ok' : 'warn') : 'na', { inf: 1 }); }
+            const z = ch.ut; if (z && z.n) { const k = z.k != null ? z.k : Math.round(z.n * z.u / 100); push('A', 'Chats útiles', k, null, '', 0, 'na', { inf: 1, ut: { k, n: z.n, m: z.m } }); } }
         return L;
     }
     const G27O = ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios', 'Primera respuesta en chat', 'Chats que preinscribe', 'Conversión de Pre a Mat', 'Programa', 'Agenda con fecha', 'Time to market'];
     function g27Agg(rows) {
         const M = {}, out = { G: [], A: [], S: [] };
         rows.forEach(r => (r._i || (r._i = g27Ind(r))).forEach(x => { const k = x.fr + '|' + x.n, o = M[k] || (M[k] = { fr: x.fr, n: x.n, m: x.m, u: x.u, lo: x.lo, inf: x.inf, s: 0, c: 0, a: 0, b: 0, cnt: { ok: 0, warn: 0, bad: 0, na: 0 }, lst: [] });
-            o.s += x.v; o.c++; if (x.b) { o.a += x.a; o.b += x.b; } o.cnt[x.e] = (o.cnt[x.e] || 0) + 1; o.lst.push({ d: r.D.nombre, sede: r.sede, v: x.v, e: x.e }); }));
+            o.s += x.v; o.c++; if (x.b) { o.a += x.a; o.b += x.b; } o.cnt[x.e] = (o.cnt[x.e] || 0) + 1; o.lst.push({ d: r.D.nombre, sede: r.sede, v: x.v, e: x.e, ut: x.ut }); if (x.ut) { const u = o.ut || (o.ut = { k: 0, n: 0, s: 0, c: 0 }); u.k += x.ut.k; u.n += x.ut.n; u.s += x.ut.m * x.ut.n; u.c++; } }));
         Object.keys(M).forEach(k => { const o = M[k]; o.avg = o.b ? o.a / o.b * 100 : o.s / o.c; // Pre a Mat: matrículas del grupo ÷ preinscritos del grupo
             const rt = o.m ? (o.lo ? (o.avg ? o.m / o.avg : 1) : o.avg / o.m) : null;
             o.e = o.inf ? 'na' : o.fr === 'A' && !o.lo ? (o.avg >= 85 ? 'ok' : o.avg >= 75 ? 'warn' : 'bad') : / min$/.test(o.u) ? (o.avg <= o.m ? 'ok' : o.avg <= o.m * 2 ? 'warn' : 'bad') : rt == null ? 'na' : rt >= 1 ? 'ok' : rt >= 0.8 ? 'warn' : 'bad';
@@ -5880,6 +5881,7 @@ window.CJ={init,ORIG};
         ['G', 'S'].forEach(f => out[f].sort((x, y) => (G27O.indexOf(x.n) < 0 ? 99 : G27O.indexOf(x.n)) - (G27O.indexOf(y.n) < 0 ? 99 : G27O.indexOf(y.n))));
         return out;
     }
+    const utN = v => String(Math.round(v * 10) / 10).replace('.', ','), utT = o => o.ut ? `<small class="ut-s">de ${utN(o.ut.n / o.ut.c)} chats · ★ ${utN(o.ut.s / o.ut.n)}</small>` : ''; // chats de 4-5★ por asesor, de cuántos y estrella promedio
     function g27Tot(rows) {
         const sum = f => rows.reduce((a, r) => a + (f(r) || 0), 0), avg = f => { const v = rows.map(f).filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
         return { n: rows.length, mat: sum(r => r.D.mat), meta: sum(r => r.D.meta), proy: sum(r => r.D.proy), pos: sum(r => r.J.embPos), pre: sum(r => r.J.embPre), cal: avg(r => r.D.cal), punt: avg(r => r.D.punt),
@@ -5892,10 +5894,10 @@ window.CJ={init,ORIG};
         let pos = 0; L.forEach((p, i) => { if (!i || p.v !== L[i - 1].v) pos = i + 1; p.p = pos; });
         const mx = Math.max(...L.map(p => p.v), x.m || 0) || 1, w = v => Math.max(1.5, Math.min(100, v / mx * 100)), tag = p => `<u class="${esc(p.sede)}">${esc(p.sede)}</u>`, f = v => g27f(v, x.u);
         const pod = L.length >= 6 ? L.slice(0, 3) : [], rest = L.slice(pod.length), ult = rest.length >= 6 ? 3 : 0, med = ['🥇', '🥈', '🥉'];
-        const col = (p, i) => `<div class="rk-c p${i + 1} ${p.e}"><em>${med[i]}</em><b>${esc(p.d)}</b>${tag(p)}<div><strong>${f(p.v)}</strong><small>${p.p}.º</small></div></div>`;
-        const bar = (p, i) => `${ult && i === rest.length - ult ? `<div class="rk-h">${rest.slice(-ult).some(z => z.e === 'bad' || z.e === 'warn') ? '🤝 A quién apoyar primero' : '🏁 Últimos puestos, también en meta'}</div>` : ''}<div class="rk-r ${p.e}${ult && i >= rest.length - ult ? ' u' : ''}"><small>${p.p}</small>${tag(p)}<span>${esc(p.d)}</span><div class="rk-b"><s style="width:${w(p.v)}%;animation-delay:${Math.min(i * 35, 500)}ms"></s>${x.m != null ? `<q style="left:${Math.min(100, x.m / mx * 100)}%"></q>` : ''}</div><b>${f(p.v)}</b></div>`;
+        const col = (p, i) => `<div class="rk-c p${i + 1} ${p.e}"><em>${med[i]}</em><b>${esc(p.d)}</b>${tag(p)}<div><strong>${f(p.v)}</strong><small>${p.ut ? `de ${p.ut.n} · ★ ${utN(p.ut.m)}` : p.p + '.º'}</small></div></div>`;
+        const bar = (p, i) => `${ult && i === rest.length - ult ? `<div class="rk-h">${rest.slice(-ult).some(z => z.e === 'bad' || z.e === 'warn') ? '🤝 A quién apoyar primero' : x.inf ? '🏁 Últimos puestos' : '🏁 Últimos puestos, también en meta'}</div>` : ''}<div class="rk-r ${p.e}${ult && i >= rest.length - ult ? ' u' : ''}"><small>${p.p}</small>${tag(p)}<span>${esc(p.d)}</span><div class="rk-b"><s style="width:${w(p.v)}%;animation-delay:${Math.min(i * 35, 500)}ms"></s>${x.m != null ? `<q style="left:${Math.min(100, x.m / mx * 100)}%"></q>` : ''}</div><b>${p.ut ? `${p.ut.k} de ${p.ut.n} · ★ ${utN(p.ut.m)}` : f(p.v)}</b></div>`;
         const fal = rows.filter(r => !x.lst.some(p => p.d === r.D.nombre && p.sede === r.sede)).map(r => r.D.nombre);
-        return `<div class="rk"><div class="rk-t"><b>🏆 Ranking · ${esc(g27n(x.n))}</b><span>${x.lo ? 'menos es mejor' : 'más es mejor'}${x.m != null ? ' · rayita = meta ' + f(x.m) : ''}</span></div>
+        return `<div class="rk${x.ut ? ' ut' : ''}"><div class="rk-t"><b>🏆 Ranking · ${esc(g27n(x.n))}</b><span>${x.ut ? 'chats de 4 y 5 ★ · de cuántos tuvo · estrella promedio · solo informativo' : x.lo ? 'menos es mejor' : 'más es mejor'}${x.m != null ? ' · rayita = meta ' + f(x.m) : ''}</span></div>
             <div class="rk-g${pod.length ? '' : ' solo'}">${pod.length ? `<div class="rk-p">${col(pod[1], 1)}${col(pod[0], 0)}${col(pod[2], 2)}</div>` : ''}<div class="rk-l">${rest.map(bar).join('')}</div></div>
             ${fal.length ? `<p class="rk-s">⚪ Sin muestra suficiente: ${fal.map(esc).join(', ')}</p>` : ''}</div>`;
     }
@@ -5957,7 +5959,7 @@ window.CJ={init,ORIG};
         'Preinscritos diarios': { f: 'CRM', fs: 'fecha y usuario que preinscribió', q: 'Preinscritos ÷ 14 días', c: 't', N: (L, X) => [sdA(L, r => sdPre(r, X)), 'preinscritos'] },
         'Primera respuesta en chat': { f: 'Chattigo', fs: 'hora de cada mensaje', q: 'Minutos hasta el primer mensaje del asesor', c: 'ch', N: L => [sdA(L, r => sdCh(r, 'pr')), 'chats'] },
         'Ritmo de respuesta en chat': { f: 'Chattigo', fs: 'hora de cada mensaje', q: 'Minutos que tarda en contestar cada mensaje', c: 'ch', N: L => [sdA(L, r => sdCh(r, 'rt')), 'respuestas'] },
-        'Chats útiles': { f: 'Chattigo', fs: 'mensajes del cliente', q: 'Chats donde el cliente respondió 6 veces o más ÷ chats', c: 'ch', N: L => [sdA(L, r => sdCh(r, 'ut')), 'chats'] },
+        'Chats útiles': { f: 'Chattigo', fs: 'mensajes del cliente', q: 'Chats donde el cliente respondió 6 veces o más (4 y 5 ★)', c: 'ch', N: L => [sdA(L, r => sdCh(r, 'ut')), 'chats'] },
         'Chats que preinscribe': { f: 'Chattigo + CRM', fs: 'celular del cliente', q: 'Clientes que él preinscribió ÷ clientes de chat', c: 't', N: L => [sdA(L, r => sdFn(r, /^Chat/, /(\d+)\s*chats/)), 'clientes de chat'] },
         'Conversión de Pre a Mat': { f: 'CRM', fs: 'preinscritos y matrículas pagadas', q: 'Matrículas del mes ÷ preinscritos del mes', c: 't', N: L => [sdA(L, r => r.J.embPre), 'preinscritos'] },
         'Programa': { f: 'Genesys', fs: 'tipificación de cada llamada', q: 'Programado o Útil ÷ llamadas manuales', c: 'g', N: (L, X) => [sdA(L, r => sdSum(r, X, X.d7, 'm')), 'llamadas manuales'] },
@@ -6050,8 +6052,8 @@ window.CJ={init,ORIG};
             const cnt = e => L.filter(x => x.e === e).length;
             return `<section class="c8-box g27-fr"><header><em>${f[2]}</em><div><b>${f[3]}</b><small>${f[4]}</small></div><span class="c13-ch">${cnt('bad') ? `<i class="b">${cnt('bad')} en rojo</i>` : ''}${cnt('warn') ? `<i class="w">${cnt('warn')} cerca</i>` : ''}${!cnt('bad') && !cnt('warn') ? '<i class="o">todo en verde</i>' : ''}</span><span class="g27-st">★ ${ns} de ${T.n}<small>con estrella</small></span></header>
               <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u${f[1] === 'ate' ? ' style="left:85%"' : ''}></u></div><b>${val}${f[1] === 'ate' ? '' : '%'}</b></div>
-              <div class="g27-tw"><table class="g27-t sd-t"><thead><tr><th>Indicador</th><th>Promedio</th><th>Meta</th>${CMP.map(c => `<th><u class="${c[0]}">${NC[c[0]]}</u></th>`).join('')}<th>Asesores</th><th>Salud</th></tr></thead><tbody>${L.map(x => { const q = sal(x), o = c => { const y = c[1][f[0]].find(z => z.n === x.n); return y ? `<td class="${y.e}" data-l="${NC[c[0]]}">${g27f(y.avg, x.u)}</td>` : '<td>—</td>'; };
-                return `<tr class="${x.e}" onclick="cabG27(this)" title="Toca para ver el ranking de asesores"><td><i></i>${esc(g27n(x.n))}${q ? `<small class="sd-w">${esc(q.win.cor)}</small>` : ''}</td><td data-l="Promedio"><b>${g27f(x.avg, x.u)}</b></td><td data-l="Meta">${x.m == null ? (x.inf ? 'informativo' : '—') : (x.lo ? 'máx. ' : '') + g27f(x.m, x.u)}</td>${CMP.map(o).join('')}<td class="g27-c" data-l="Asesores">${x.cnt.ok ? `<span class="o">${x.cnt.ok}</span>` : ''}${x.cnt.warn ? `<span class="w">${x.cnt.warn}</span>` : ''}${x.cnt.bad ? `<span class="b">${x.cnt.bad}</span>` : ''}</td><td class="sd-c">${q ? `<button type="button" class="sd-b ${q.e}" onclick="cabSalud(event,'${x.fr}|${esc(x.n)}')" title="Ver la salud de este dato" aria-label="Salud del dato: ${esc(g27n(x.n))}">🩺 ${q.mst ? 'Muestra' : q.pc + '%'}</button>` : '—'}</td></tr>
+              <div class="g27-tw"><table class="g27-t sd-t"><thead><tr><th>Indicador</th><th>Promedio</th><th>Meta</th>${CMP.map(c => `<th><u class="${c[0]}">${NC[c[0]]}</u></th>`).join('')}<th>Asesores</th><th>Salud</th></tr></thead><tbody>${L.map(x => { const q = sal(x), o = c => { const y = c[1][f[0]].find(z => z.n === x.n); return y ? `<td class="${y.e}" data-l="${NC[c[0]]}">${g27f(y.avg, x.u)}${utT(y)}</td>` : '<td>—</td>'; };
+                return `<tr class="${x.e}" onclick="cabG27(this)" title="Toca para ver el ranking de asesores"><td><i></i>${esc(g27n(x.n))}${q ? `<small class="sd-w">${esc(q.win.cor)}</small>` : ''}</td><td data-l="Promedio"><b>${g27f(x.avg, x.u)}</b>${utT(x)}</td><td data-l="Meta">${x.m == null ? (x.inf ? 'informativo' : '—') : (x.lo ? 'máx. ' : '') + g27f(x.m, x.u)}</td>${CMP.map(o).join('')}<td class="g27-c" data-l="Asesores">${x.cnt.ok ? `<span class="o">${x.cnt.ok}</span>` : ''}${x.cnt.warn ? `<span class="w">${x.cnt.warn}</span>` : ''}${x.cnt.bad ? `<span class="b">${x.cnt.bad}</span>` : ''}</td><td class="sd-c">${q ? `<button type="button" class="sd-b ${q.e}" onclick="cabSalud(event,'${x.fr}|${esc(x.n)}')" title="Ver la salud de este dato" aria-label="Salud del dato: ${esc(g27n(x.n))}">🩺 ${q.mst ? 'Muestra' : q.pc + '%'}</button>` : '—'}</td></tr>
                 <tr class="g27-d" hidden><td colspan="${5 + CMP.length}">${g27Rank(x, rows)}</td></tr>`; }).join('') || `<tr><td colspan="${5 + CMP.length}">Sin datos en este corte.</td></tr>`}</tbody></table></div></section>`; }).join('');
         body.innerHTML = `<div class="c10-mode"><span>${GRP[k][2]} ${esc(GRP[k][0].toUpperCase())}</span><small>Toca un indicador para ver el ranking · 🟢 en meta · 🟡 cerca · 🔴 por revisar · 🩺 salud del dato</small></div><div class="gq c8 g27 sk-${getSkin()}">${hero}${fr}</div>`;
     }
