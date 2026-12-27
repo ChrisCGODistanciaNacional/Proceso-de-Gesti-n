@@ -6,7 +6,7 @@ Uso: python3 -I sync/chats_ficha.py tramos.json /ruta/repo [ddc.json] [chattigo.
 Tramo = un chat mientras estuvo con un asesor (desde la derivación/transferencia hasta la siguiente). Clave = chat|inicio.
 Reglas: 1.ª respuesta = derivación -> primer mensaje del asesor (solo tramos derivados de 08:00 a 19:30, todos los días) · ritmo = cada mensaje del
 cliente -> respuesta (sin despedidas/acuses) · sin responder = POR (<24 h) + PERD (>24 h o cerrado sin respuesta) + TA (lo pasó el pase automático
-estando el asesor en turno; TAF = automático fuera de turno y TRANSF = a mano: no cuentan). hist guarda 45 días. La ficha muestra los últimos 7 días; «hoy» = tramos derivados el día de la lectura.
+estando el asesor en turno; TAF = automático fuera de turno y TRANSF = a mano: no cuentan). hist guarda 75 días (siempre está completo el mes pasado). La ficha muestra los últimos 7 días; «hoy» = tramos derivados el día de la lectura.
 v2.2 · UTILIDAD ★ de TODOS los chats (Christopher 26/12 08:19): r = veces que el cliente escribió DESPUÉS del primer mensaje del asesor en el tramo.
   1★ r=0 (o el asesor no escribió) · 2★ 1-2 · 3★ 3-5 · 4★ 6-9 · 5★ 10+ (misma regla que «Chats Obs»). Útil = 3★ o más. No cuentan TRANSF ni TAF.
   Cerrados: r exacto. Abiertos: columna 17 de la hoja si el bloque la trae; si no, r = mensajes del cliente del tramo (aprox.; da casi lo mismo).
@@ -114,7 +114,7 @@ if len(sys.argv) > 4 and not SOLO:
             if x: v['tp'], v['qt'] = x; nt += 1
     else: print('CHATTIGO: no reconozco las columnas', h4[:20])
 # ---- limpiar y guardar historial
-lim45 = (dt.date.fromisoformat(hoy) - dt.timedelta(days=45)).isoformat()
+lim45 = (dt.date.fromisoformat(hoy) - dt.timedelta(days=75)).isoformat()
 for k in [k for k, v in T.items() if v['d'][:10] < lim45]: del T[k]
 if nc:   # la fecha que se muestra es la del dato más nuevo (abiertos o cerrados)
     H['ce'] = max(c_['d'] for c_ in T.values() if c_['e'] in ('CERRADO', 'T'))

@@ -500,6 +500,10 @@ if __name__ == '__main__':
         import semanas_juego; semanas_juego.main()
     except Exception as e:
         print('semanas: no se actualizó (' + str(e) + ')')
+    try:  # 27/12 (Christopher): archivo mensual por asesor → juego/meses/AAAA-MM.json (para comparar con el mes pasado)
+        import mes_hist; mes_hist.main()
+    except Exception as e:
+        print('mes: no se guardó (' + str(e) + ')')
     try:  # 25/12 (Christopher): foto diaria de las 3 estrellas → juego/estrellas.json (necesita navegador; si no hay, sigue y lo avisa la salud de datos)
         import subprocess as _sp, sys as _sys, os as _os
         _r = _sp.run([_sys.executable, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'estrellas_snap.py')], capture_output=True, text=True, timeout=240)

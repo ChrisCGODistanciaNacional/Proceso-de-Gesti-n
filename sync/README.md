@@ -80,3 +80,7 @@ no cambia ningún indicador ni la estrella. Si cambia la ventana o la fórmula d
 - 🩺 = cuánto de lo que hay en el sistema usa el indicador. Llamadas: contraste con `sim/genesys_dia.json` (`sdGen`). Chats: `cob` de `juego/chats.json` (v2.4, necesita el 4.º argumento). Calidad es la única muestra: manda su margen.
 - El texto de cada pop-up sale de `SDX` en index.html. Si cambia un indicador, actualizar `SDEF` y `SDX`.
 - Chats que no cuentan: `NOCUENTA` / `SICUENTA` en chats_ficha.py = `CH_NO` / `CH_SI` del Tablero v730. Cambiar siempre los dos.
+
+## Archivo mensual (27/12/2026)
+- `sync/mes_hist.py` (corre dentro de build_fichas.py) guarda la actividad diaria y el último valor de cada indicador por asesor en `juego/meses/AAAA-MM.json`. Subir siempre `juego/meses` junto con `fichas/`. Noviembre se rellenó desde git (commit 7847394).
+- `chats_hist.json` guarda 75 días: siempre está completo el mes pasado.
