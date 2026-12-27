@@ -64,3 +64,8 @@ indicador de sus asesores de preinscripción; se calcula en la página con las f
 integrantes. Maruzzella, Karla, José y Daniel no entran en los promedios ni en el ranking: su ficha sale de `juego/div.json`,
 que arma `python3 -I sync/div_ficha.py <carpeta> "dd/mm hh:mm"` con el encabezado de sus pestañas del Drive (archivos II y III;
 los rangos están en la cabecera del script). Solo cifras agregadas; el incentivo no se publica.
+
+## Salud del dato en las vistas de equipo (27/12/2026)
+En Equipo Distancia, Sede Huancayo y Sede Miraflores cada indicador muestra su ventana de tiempo y la columna 🩺 Salud = % de asesores
+activos con casos suficientes. Se calcula en la página (`SDEF`, `sdCtx`, `g27Salud`, `cabSalud` en index.html) con las fichas y `juego/*.json`;
+no cambia ningún indicador ni la estrella. Si cambia la ventana o la fórmula de un indicador en el Tablero, actualizar su entrada en `SDEF`.

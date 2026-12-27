@@ -1715,6 +1715,18 @@
 .g27-tv td:nth-child(3){width:38%}.g27-tv td b{color:#e9edf7!important}
 .g27-div .g27-fr:nth-of-type(n+4){grid-column:auto}.g27-div .g27-fr:nth-of-type(n+4) .g27-t{min-width:0}.g27-div .g27-fr:nth-of-type(n+4) .g27-vs{min-width:24px}.g27-div .g27-fr:nth-of-type(n+4) .g27-tv td:nth-child(3){width:auto}.g27-div .g27-fr:nth-of-type(n+4) .g27-t td,.g27-div .g27-fr:nth-of-type(n+4) .g27-t th{padding:7px 5px}
 @media (max-width:900px){.g27-tls{grid-template-columns:repeat(3,minmax(0,1fr))}.g27-k3{grid-template-columns:1fr}.g27-hh b{font-size:20px}.g27-div .g27-fr:nth-of-type(n+4){grid-column:1/-1}.g27-t{font-size:12px}.g27-fr header{flex-wrap:wrap}}
+/* 27/12/2026: salud del dato en las vistas de equipo */
+.sd-w{display:block;margin:2px 0 0 18px;font-size:10.5px;font-weight:400;color:#8b97b5;line-height:1.3}
+.sd-b{border:1px solid #6b7690;background:rgba(255,255,255,.05);color:#e9edf7;border-radius:99px;padding:5px 10px;min-height:30px;font:600 12px Lexend,sans-serif;cursor:pointer;white-space:nowrap}.sd-b:hover,.sd-b:focus-visible{background:rgba(255,255,255,.16)}
+.sd-b.ok{border-color:#3ecf8e;color:#8ce8bf}.sd-b.warn{border-color:#f5b83d;color:#ffd27a}.sd-b.bad{border-color:#ff6b6b;color:#ff9a9a}
+.sd-card{max-width:480px!important}.sd-top{display:flex;gap:12px;align-items:center;border:1px solid #333c4e;border-radius:12px;padding:10px 12px;margin:6px 0 8px;background:rgba(255,255,255,.04)}.sd-top em{font-style:normal;font-size:28px;font-weight:700}.sd-top b{display:block;font-size:13px;letter-spacing:.4px}.sd-top span{font-size:12px;color:#cfd6ea;line-height:1.35}
+.sd-top.ok{border-color:#3ecf8e}.sd-top.ok em{color:#8ce8bf}.sd-top.warn{border-color:#f5b83d}.sd-top.warn em{color:#ffd27a}.sd-top.bad{border-color:#ff6b6b}.sd-top.bad em{color:#ff9a9a}
+.sd-card .c7-row b b{font-size:inherit;font-weight:700}.sd-card .c7-row b span{display:block;padding:2px 0 4px}.sd-card .c7-row i{display:block;font-style:normal;font-size:11px;color:#8f9ab3}.sd-card .c7-row i.old{color:#ffd23f}
+@media (max-width:700px){.sd-w{margin-left:18px}.sd-t{min-width:0;display:block}.sd-t thead{display:none}.sd-t tbody{display:grid;gap:7px}
+.sd-t tr[onclick]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.5fr);background:rgba(0,0,0,.22);border-radius:10px;padding:9px 6px;gap:8px 0;align-items:start}
+.sd-t tr[onclick] td{background:none!important;padding:0 3px;border-radius:0;white-space:normal}.sd-t tr[onclick] td:first-child{grid-column:1/5;grid-row:1}.sd-t tr[onclick] td.sd-c{grid-column:5;grid-row:1;text-align:right}
+.sd-t td[data-l]{grid-row:2;font-size:12px}.sd-t td[data-l]::before{content:attr(data-l);display:block;font-size:9.5px;color:#93a0c0;margin-bottom:3px}.sd-t .g27-c span{min-width:19px;padding:1px 4px;margin:0 1px;font-size:10.5px}
+.sd-t tr.g27-d:not([hidden]),.sd-t tr.g27-d:not([hidden]) td{display:block}.sd-b{min-height:36px}}
 
 .c4 .c3-box{padding:10px 11px}.c4.gq{gap:8px}
 .c4 .c3-mot .cb2-ins.big svg{max-width:190px}.c4 .c3-mot .cb2-mid{gap:6px}
@@ -2640,7 +2652,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-27T11:55:00.000Z";
+        const DATA_VERSION = "2026-12-27T18:45:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4144,6 +4156,7 @@ window.CJ={init,ORIG};
         D.et = [];
         d.querySelectorAll('.v3q').forEach(q => { const n = txt(q.querySelector('.v3qh b')); const i = q.querySelector('.v3qb i'); const v = i ? num(i.style.width) : null; if (n) D.et.push({ n, v }); });
         const all = txt(d.body);
+        { const ne = all.match(/promedio de tus (\d+) llamadas? evaluadas?/i); D.nEv = ne ? +ne[1] : null; } // 27/12: n para la Salud del dato
         const tq = all.match(/TÉCNICAS\s*(\d+)\s*de\s*(\d+)/i); D.tec = tq ? [+tq[1], +tq[2]] : null;
         const ck = all.match(/CHECKLIST\s*·\s*(\d+)\s*DE\s*(\d+)/i); D.chk = ck ? [+ck[1], +ck[2]] : null;
         // embudo del mes y pasos
@@ -5848,14 +5861,101 @@ window.CJ={init,ORIG};
     }
     const g27n = n => NOMX[n] || (NOMS.find(x => x[0] === n) || [])[1] || n; // mismos nombres que ve el asesor en su ficha
     window.cabG27 = tr => { const d = tr.nextElementSibling; if (d && d.classList.contains('g27-d')) { d.hidden = !d.hidden; tr.classList.toggle('open', !d.hidden); } };
+    // ======== 27/12/2026 (Christopher): SALUD DEL DATO en Equipo Distancia, Sede Huancayo y Sede Miraflores ========
+    // Por indicador: ventana de donde sale (texto suave bajo el nombre) y 🩺 = % de asesores activos con casos suficientes. Al tocarlo: de dónde sale,
+    // si está completo, qué falta y si el promedio es estadísticamente confiable. Se calcula aquí mismo con lo publicado en cada corte (no cambia ningún indicador).
+    // min = casos mínimos por asesor · t: 'p' porcentaje (casos = denominador) · 'c' conteo por día · 'm' medida sin detalle publicado
+    let PREDIA = null, SALUD = {};
+    async function preDiaJ() { if (PREDIA) return PREDIA; try { const r = await fetch('juego/predia.json?v=' + Date.now(), { cache: 'no-store' }); PREDIA = r.ok ? await r.json() : { a: {} }; } catch (e) { PREDIA = { a: {} }; } return PREDIA; }
+    const DD = 864e5, sdF = t => { const d = new Date(t); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); }, sdD = t => ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(t).getUTCDay()] + ' ' + new Date(t).getUTCDate();
+    // «27/12 07:15» → instante (hora de Lima escrita como UTC). Si queda en el futuro, es del año anterior.
+    const sdT = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})(?:\D+(\d{1,2}):(\d{2}))?/); if (!m) return null; const h = Date.now() - 5 * 36e5, y = new Date(h).getUTCFullYear(), f = yy => Date.UTC(yy, +m[2] - 1, +m[1], +(m[3] || 0), +(m[4] || 0)); return f(y) > h + DD ? f(y - 1) : f(y); };
+    function sdCtx(all) {
+        const C = sdT(idx && idx.corte) || Date.now() - 5 * 36e5, c0 = Math.floor(C / DD) * DD, m0 = new Date(c0).getUTCMonth(), mes0 = Date.UTC(new Date(c0).getUTCFullYear(), m0, 1);
+        const lun = c0 - ((new Date(c0).getUTCDay() + 6) % 7) * DD, ll = (r, t) => { if (t < mes0) return null; const x = ((r.D.act || {}).d || {})[new Date(t).getUTCDate()]; return (x && x.l) || null; };
+        const cerr = (a, b) => { const o = []; for (let t = a; t < b; t += DD) if (all.reduce((q, r) => q + ((ll(r, t) || {}).n || 0), 0) > 50) o.push(t); return o; };
+        let dias = cerr(lun, c0), ant = false; if (!dias.length) { dias = cerr(lun - 7 * DD, lun); ant = true; } // lunes temprano: la ficha usa la semana pasada
+        const parcS = (ant ? lun - 7 * DD : lun) < mes0, parc4 = c0 - 3 * DD < mes0; // la actividad publicada solo trae el mes en curso
+        const jue = c0 - ((new Date(c0).getUTCDay() + 6) % 7) * DD + 3 * DD - (ant ? 7 * DD : 0), sem = Math.floor((jue - Date.UTC(new Date(jue).getUTCFullYear(), 0, 1)) / (7 * DD)) + 1;
+        return { C, c0, mes0, ll, dias, ant, parcS, parc4, sem, d4: [3, 2, 1, 0].map(k => c0 - k * DD) };
+    }
+    const sdDesc = r => { const L = ((ASIS || {}).a || {})[r.s] || [], u = L.filter(x => x.f < new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10)).pop(); return !!u && /Descanso M|Vacaciones/i.test(u.e || ''); };
+    const sdFq = (D, rx) => (D.fq || []).find(q => rx.test(q.n)) || {};
+    const SDEF = {
+        'Fuera de cola': { win: X => sdSem(X), src: 'Genesys (estado de cada asesor) → 🔰GEN, «Fuera de Cola Semana».', como: 'Tiempo conectado fuera de la cola ÷ tiempo conectado de la semana. El promedio es simple: cada asesor pesa igual.', min: 3, u: 'días con llamadas', t: 'm', sem: 1, n: (r, X) => X.dias.filter(d => ((X.ll(r, d) || {}).n || 0) >= 20).length, ojo: 'No se publican las horas conectadas de cada uno: quien estuvo 2 días pesa igual que quien estuvo 5.' },
+        'Time out': { win: X => sdSem(X), src: 'Genesys, detalle de llamadas (V · 🔰GENESYS).', como: 'Llamadas cerradas por time out ÷ todas las llamadas de la semana (manuales y del robot).', min: 100, u: 'llamadas', t: 'p', sem: 1, n: (r, X) => sdSum(r, X, X.dias, 'n') },
+        'Llamadas por día': { win: X => sdSem(X) + ' · días cerrados', src: 'Genesys, detalle de llamadas (V · 🔰GENESYS).', como: 'Llamadas de la semana (manuales y del robot) ÷ días cerrados de la semana. El día de hoy no entra.', min: 3, u: 'días con llamadas', t: 'v', sem: 1, n: (r, X) => X.dias.filter(d => ((X.ll(r, d) || {}).n || 0) >= 20).length, ojo: 'Divide entre los mismos días para todos: el descanso, la falta o el permiso bajan el promedio aunque ese día no tocaba llamar.' },
+        'Leads recientes': { win: X => 'últimos 4 días · ' + sdF(X.d4[0]) + ' a ' + sdF(X.d4[3]), src: 'Genesys (llamadas manuales) cruzado con la fecha de creación del lead en el CRM.', como: 'Llamadas manuales a leads creados ese día o el anterior ÷ llamadas manuales. Las del robot no entran.', min: 30, u: 'llamadas manuales', t: 'p', d4: 1, n: (r, X) => sdSum(r, X, X.d4, 'm'), ojo: 'Quien trabaja casi todo con el robot tiene muy pocas llamadas manuales: su 0 % es «sin muestra», no un mal resultado.' },
+        'Preinscritos diarios': { win: X => 'últimos 14 días · ' + sdF(X.c0 - 14 * DD) + ' a ' + sdF(X.c0 - DD), src: 'CRM (V · 🔰CRM), fecha de preinscripción y usuario que preinscribió.', como: 'Preinscritos de los 14 días ÷ 14 días calendario (cuenta domingos, feriados y descansos).', min: 0, u: 'preinscritos', t: 'c', n: (r, X) => sdPre(r, X) },
+        'Primera respuesta en chat': { win: X => 'últimos 7 días', src: 'Chattigo: chats derivados al asesor entre las 08:00 y las 19:30.', como: 'Mediana de minutos desde que le llega el chat hasta su primer mensaje. Aquí se promedian esas medianas.', min: 10, u: 'chats derivados', t: 'm', up: () => (window.CAB_CHT || {}).upd, fr: 30, n: r => sdCh(r, 'pr') },
+        'Ritmo de respuesta en chat': { win: X => 'últimos 7 días', src: 'Chattigo: cada mensaje del cliente que tuvo respuesta.', como: 'Mediana de minutos en contestar. No cuentan las despedidas ni los «ok».', min: 10, u: 'respuestas', t: 'm', up: () => (window.CAB_CHT || {}).upd, fr: 30, n: r => sdCh(r, 'rt') },
+        'Chats que preinscribe': { win: X => 'mes en curso · desde ' + sdF(X.mes0), src: 'Chattigo cruzado por celular con el CRM.', como: 'Clientes de chat que el mismo asesor preinscribió ÷ clientes únicos de chat del mes.', min: 50, u: 'chats únicos', t: 'p', n: r => num((sdFq(r.D, /^Chat/).f || '').match(/(\d+)\s*chats/)?.[1]), ojo: 'Si el cliente escribió con un número distinto al del CRM, esa preinscripción no se cuenta.' },
+        'Conversión de Pre a Mat': { win: X => 'mes en curso · desde ' + sdF(X.mes0), src: 'CRM (preinscritos) y DIV-ING (matrículas pagadas).', como: 'Matrículas del mes ÷ preinscritos del mes de todo el grupo.', min: 10, u: 'preinscritos del mes', t: 'g', n: r => r.J.embPre || 0, ojo: 'Algunas matrículas vienen de preinscritos del mes anterior: mide el ritmo del mes, no el camino exacto de cada cliente.' },
+        'Programa': { win: X => 'últimos 4 días · ' + sdF(X.d4[0]) + ' a ' + sdF(X.d4[3]), src: 'Genesys (llamadas manuales y su tipificación).', como: 'Llamadas manuales tipificadas Programado o Útil ÷ llamadas manuales. No cuentan postergadas ni las del robot.', min: 30, u: 'llamadas manuales', t: 'p', d4: 1, n: (r, X) => sdSum(r, X, X.d4, 'm'), ojo: 'Quien trabaja casi todo con el robot tiene muy pocas llamadas manuales: su 0 % es «sin muestra», no un mal resultado.' },
+        'Agenda con fecha': { win: X => 'últimos 30 días', src: 'CRM: última tipificación positiva de cada cliente (Base Manual · 📅SEG).', como: 'Clientes con interés que quedaron con fecha de seguimiento futura ÷ clientes con interés.', min: 30, u: 'clientes con interés', t: 'p', up: () => (window.CAB_SEG || {}).upd, n: r => (((window.CAB_SEG || {}).a || {})[r.s] || {}).tot, ojo: 'El 0 % aquí sí es real: el asesor deja la fecha del mismo día o en blanco.' },
+        'Time to market': { win: X => 'matrículas del mes · desde ' + sdF(X.mes0), src: 'CRM: fecha de preinscripción y fecha de pago de matrícula.', como: 'Mediana de días entre preinscribir y matricular. Aquí se promedian las medianas de cada asesor.', min: 5, u: 'matrículas', t: 'm', n: r => num((sdFq(r.D, /time to market/i).f || '').match(/(\d+)\s*matr/)?.[1]) }
+    };
+    const SDCAL = i => ({ win: () => { const F = ((PVD && PVD.evaluacion) || []).map(e => { const m = String(e.Fecha || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null; }).filter(Boolean); return 'toda la campaña' + (F.length ? ' · desde ' + sdF(Math.min(...F)) : ''); }, src: 'Evaluaciones de Calidad (🔰FEEDBACK).', como: 'Promedio de esta etapa en todas las llamadas evaluadas de cada asesor, no solo la última.', min: 8, u: 'llamadas evaluadas', t: 'q', et: i, n: r => r.D.nEv, ojo: 'Las llamadas las elige Calidad: son una muestra, no todas las llamadas.' });
+    const sdSem = X => (X.ant ? 'semana pasada' : 'esta semana') + ' (S' + X.sem + ')' + (X.dias.length ? ' · ' + sdD(X.dias[0]) + ' a ' + sdD(X.dias[X.dias.length - 1]) : '');
+    const sdSum = (r, X, L, k) => L.reduce((a, d) => a + ((X.ll(r, d) || {})[k] || 0), 0);
+    const sdCh = (r, k) => { const c = ((window.CAB_CHT || {}).a || {})[r.s]; return c && c[k] ? c[k].n || 0 : 0; };
+    const sdPre = (r, X) => { const P = ((PREDIA || {}).a || {})[r.s]; if (!P) return null; let n = 0; for (let k = 1; k <= 14; k++) n += P[new Date(X.c0 - k * DD).toISOString().slice(0, 10)] || 0; return n; };
+    function g27Salud(x, rows, X) {
+        const ei = ETQ.findIndex(e => e[1] === x.n), S = SDEF[x.n] || (ei >= 0 ? SDCAL(ei) : null); if (!S) return null;
+        const act = rows.filter(r => !sdDesc(r)), desc = rows.filter(sdDesc), parc = (S.sem && X.parcS) || (S.d4 && X.parc4), V = {};
+        rows.forEach(r => { const i = (r._i || []).find(z => z.n === x.n && z.fr === x.fr); V[r.s] = i ? i.v : null; });
+        const L = act.map(r => { let n = S.n(r, X); if (n == null || isNaN(n)) n = null; return { r, d: r.D.nombre, v: V[r.s], n, ok: V[r.s] != null && (parc || (n != null && n >= S.min)) }; });
+        const k = L.length, bien = L.filter(l => l.ok).length, cob = k ? Math.round(bien / k * 100) : 0, N = L.reduce((a, l) => a + (l.n || 0), 0);
+        // margen de error (95 %) del promedio que se ve en la tabla
+        const cv = L.filter(l => l.v != null); let mar = null;
+        if (!parc && cv.length) {
+            if (S.t === 'p') mar = 1.96 * Math.sqrt(cv.reduce((a, l) => { const n = (l.n || 0) + 4, p = ((l.v / 100) * (l.n || 0) + 2) / n; return a + p * (1 - p) / n; }, 0)) / cv.length * 100;
+            else if (S.t === 'g' && x.b) { const p = Math.min(1, x.a / x.b); mar = 1.96 * Math.sqrt(p * (1 - p) / x.b) * 100; }
+            else if (S.t === 'c') mar = 1.96 * Math.sqrt(Math.max(1, N)) / 14 / cv.length;
+            else if (S.t === 'v') { let s2 = 0, m = 0; cv.forEach(l => { const d = X.dias.map(t => (X.ll(l.r, t) || {}).n || 0), a = d.reduce((p, q) => p + q, 0) / d.length; if (d.length > 1) { s2 += d.reduce((p, q) => p + (q - a) * (q - a), 0) / (d.length - 1) / d.length; m++; } }); if (m) mar = 1.96 * Math.sqrt(s2) / m; }
+            else if (S.t === 'q') { let s2 = 0, m = 0; cv.forEach(l => { const e = historialCal(l.r.D).map(h => h.e[S.et]).filter(v => v != null && v >= 0 && v <= 100); if (e.length > 1) { const a = e.reduce((p, q) => p + q, 0) / e.length; s2 += e.reduce((p, q) => p + (q - a) * (q - a), 0) / (e.length - 1) / e.length; m++; } }); if (m && m >= cv.length * 0.8) mar = 1.96 * Math.sqrt(s2) / m; }
+        }
+        const dif = x.m == null ? null : Math.abs(x.avg - x.m), firme = mar == null || dif == null ? null : dif > mar;
+        // hallazgos: qué falta y cuánto cambia el promedio
+        const H = [], up = S.up ? S.up() : idx && idx.corte, tu = sdT(up), hs = tu == null ? null : (Date.now() - 5 * 36e5 - tu) / 36e5, viejo = hs == null || hs > (S.fr || 26), sin = L.filter(l => !l.ok);
+        let sesgo = false; const nom = a => a.map(l => esc(l.d) + (l.n != null ? ' (' + l.n + ')' : '')).join(', ');
+        if (parc) H.push('El período cruza de mes y la actividad diaria publicada solo trae el mes en curso: por hoy no se puede comprobar la muestra.');
+        if (sin.length) H.push(`Con pocos casos o sin dato (menos de ${S.min} ${S.u}): <b>${nom(sin)}</b>.`);
+        if (desc.length) { const enP = desc.filter(r => V[r.s] != null); if (enP.length) { H.push(`${enP.map(r => esc(r.D.nombre)).join(', ')} estuvo de descanso médico o vacaciones y su valor (${enP.map(r => g27f(V[r.s], x.u)).join(', ')}) sí entra en el promedio.`); if (S.t === 'v' || S.d4) sesgo = true; } }
+        if (S.t === 'v' && !parc) { const t = cv.map(l => l.n ? sdSum(l.r, X, X.dias, 'n') / l.n : null).filter(v => v != null); if (t.length) { const a = t.reduce((p, q) => p + q, 0) / t.length; if (Math.abs(a - x.avg) > x.avg * 0.05) { sesgo = true; H.push(`Contando solo los días que cada uno trabajó, el promedio sería <b>${Math.round(a)}</b> y no ${Math.round(x.avg)}.`); } } }
+        if (S.t === 'p' && !parc && N) { const a = cv.reduce((p, l) => p + l.v * (l.n || 0), 0) / Math.max(1, cv.reduce((p, l) => p + (l.n || 0), 0)); if (Math.abs(a - x.avg) >= 3) H.push(`Sumando todos los casos juntos (cada caso pesa igual) sería <b>${g27f(a, '%')}</b> y no ${g27f(x.avg, '%')}.`); }
+        if (S.t === 'c') { const mal = cv.filter(l => l.n != null && Math.abs(Math.round(l.n / 14 * 10) / 10 - l.v) > 0.11); H.push(mal.length ? `No coincide con el conteo día por día en: <b>${nom(mal)}</b>.` : '✔ Coincide con el conteo día por día del CRM en todos los asesores.'); if (mal.length > 2) sesgo = true; }
+        if (viejo) H.push(tu == null ? 'La fuente no trae fecha de actualización.' : 'La última lectura tiene más de un día: puede faltar lo más reciente.');
+        if (S.ojo) H.push(esc(S.ojo));
+        const e = parc || !k ? 'na' : cob < 60 ? 'bad' : cob < 85 || viejo || sesgo ? 'warn' : 'ok';
+        return { n: x.n, S, win: S.win(X), cob, e, k, bien, N, mar, firme, H, up, viejo, L, x, desc, parc };
+    }
+    const SDE = { ok: ['🟢', 'SALUDABLE', 'Puedes decidir con este dato.'], warn: ['🟡', 'ÚSALO CON CUIDADO', 'Sirve para orientar; revisa lo de abajo antes de comparar personas.'], bad: ['🔴', 'MUESTRA INSUFICIENTE', 'No lo uses todavía para evaluar ni comparar.'], na: ['⚪', 'SIN COMPROBAR', 'Hoy no hay cómo comprobar la muestra.'] };
+    window.cabSalud = (ev, key) => {
+        if (ev) ev.stopPropagation(); const s = SALUD[key]; if (!s) return; const E = SDE[s.e], x = s.x, f = v => g27f(v, x.u);
+        let m = document.getElementById('c5Modal'); if (!m) { m = document.createElement('div'); m.id = 'c5Modal'; m.className = 'c5-modal'; document.body.appendChild(m); m.addEventListener('click', q => { if (q.target === m || q.target.closest('.c5-x')) m.hidden = true; }); }
+        const est = s.mar == null ? ['', s.parc ? 'Sin comprobar en este corte.' : 'No se puede calcular el margen: la fuente solo publica el resumen por asesor. Guíate por la muestra.']
+            : s.e === 'bad' ? ['bad', `Todavía no: con tan pocos casos en ${s.k - s.bien} de ${s.k} asesores, el promedio ${f(x.avg)} no representa al equipo (margen de referencia ± ${f(s.mar).replace('%', ' pts')}).`]
+            : [s.firme ? 'ok' : s.firme === false ? 'warn' : '', `Promedio ${f(x.avg)} ± ${f(s.mar).replace('%', ' pts')} (95 % de confianza). ` + (s.firme == null ? '' : s.firme ? `La diferencia con la meta (${f(x.m)}) es mayor que el margen: se puede afirmar que ${x.e === 'ok' ? 'cumple' : 'está fuera de'} la meta.` : `La diferencia con la meta (${f(x.m)}) cabe dentro del margen: aún no se puede afirmar si cumple o no.`)];
+        const fila = (t, h, c) => `<div class="c7-row ${c || ''}"><small>${t}</small><b>${h}</b></div>`;
+        m.innerHTML = `<div class="c5-card c7-card sd-card" role="dialog" aria-label="Salud del dato: ${esc(x.n)}"><button class="c5-x" aria-label="Cerrar">✕</button><h3>🩺 ${esc(g27n(x.n))}</h3>
+            <div class="sd-top ${s.e}"><em>${s.parc ? '—' : s.cob + '%'}</em><div><b>${E[0]} ${E[1]}</b><span>${s.parc ? E[2] : `${s.bien} de ${s.k} asesores activos con casos suficientes. ${E[2]}`}</span></div></div>
+            ${fila('📅 VENTANA', esc(s.win) + `<i class="${s.viejo ? 'old' : ''}">dato al ${esc(String(s.up || 'sin fecha').replace(/^Corte\s*/i, ''))}</i>`)}
+            ${fila('📍 DE DÓNDE SALE', esc(s.S.src))}${fila('🧮 CÓMO SALE', esc(s.S.como))}
+            ${fila('📦 ¿COMPLETO?', s.parc ? 'Sin comprobar en este corte.' : `${String(s.N).replace(/\B(?=(\d{3})+$)/g, ' ')} ${esc(s.S.u)} en total${s.S.min ? ` · mínimo ${s.S.min} por asesor` : ''}.`, s.parc ? '' : s.cob >= 85 ? 'ok' : s.cob >= 60 ? 'warn' : 'bad')}
+            ${fila('📐 ¿ES CONFIABLE?', est[1], est[0])}
+            ${s.H.length ? fila('👀 TEN EN CUENTA', s.H.map(h => `<span>${h}</span>`).join('')) : ''}</div>`;
+        m.hidden = false;
+    };
     async function g27Grupo(k) {
         VISTA = k; slug = ''; try { localStorage.setItem(GKEY, k); } catch (e) {}
         const body = $('cabBody'); body.innerHTML = '<div class="cb-msg">Calculando el promedio con las fichas del equipo…</div>';
         if (k === '@POS' || k === '@ING') return g27Div(k.slice(1), null);
-        let A; try { A = await todos(); } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudieron leer las fichas del equipo.</div>'; return; }
+        let A; try { A = await todos(); await Promise.all([asisJ(), preDiaJ(), pvData()]); } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudieron leer las fichas del equipo.</div>'; return; }
         if (VISTA !== k) return;
         const sede = GRP[k][1], all = A.rows, de = s => all.filter(r => r.sede === s), rows = sede ? de(sede) : all;
-        const AG = g27Agg(rows), T = g27Tot(rows);
+        const AG = g27Agg(rows), T = g27Tot(rows), SX = sdCtx(all); SALUD = {};
+        const sal = x => { let q = null; try { q = g27Salud(x, rows, SX); } catch (e) { console.warn('salud', x.n, e); } if (q) SALUD[x.fr + '|' + x.n] = q; return q; };
         const CMP = sede ? [[sede === 'HYO' ? 'MIR' : 'HYO', g27Agg(de(sede === 'HYO' ? 'MIR' : 'HYO')), g27Tot(de(sede === 'HYO' ? 'MIR' : 'HYO'))], ['DIS', g27Agg(all), g27Tot(all)]] : [['HYO', g27Agg(de('HYO')), g27Tot(de('HYO'))], ['MIR', g27Agg(de('MIR')), g27Tot(de('MIR'))]];
         const NC = { HYO: 'HYO', MIR: 'MIR', DIS: 'Distancia' }, pctM = t => t.meta ? Math.round(t.mat / t.meta * 100) : 0, cv = t => t.pre ? Math.round(t.mat / t.pre * 1000) / 10 : null;
         const tile = (ic, l, v, s) => `<div class="g27-tl"><small>${ic} ${l}</small><b>${v}</b><span>${s || ''}</span></div>`;
@@ -5868,10 +5968,10 @@ window.CJ={init,ORIG};
             const cnt = e => L.filter(x => x.e === e).length;
             return `<section class="c8-box g27-fr"><header><em>${f[2]}</em><div><b>${f[3]}</b><small>${f[4]}</small></div><span class="c13-ch">${cnt('bad') ? `<i class="b">${cnt('bad')} en rojo</i>` : ''}${cnt('warn') ? `<i class="w">${cnt('warn')} cerca</i>` : ''}${!cnt('bad') && !cnt('warn') ? '<i class="o">todo en verde</i>' : ''}</span><span class="g27-st">★ ${ns} de ${T.n}<small>con estrella</small></span></header>
               <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u${f[1] === 'ate' ? ' style="left:85%"' : ''}></u></div><b>${val}${f[1] === 'ate' ? '' : '%'}</b></div>
-              <div class="g27-tw"><table class="g27-t"><thead><tr><th>Indicador</th><th>Promedio</th><th>Meta</th>${CMP.map(c => `<th><u class="${c[0]}">${NC[c[0]]}</u></th>`).join('')}<th>Asesores</th></tr></thead><tbody>${L.map(x => { const o = c => { const y = c[1][f[0]].find(z => z.n === x.n); return y ? `<td class="${y.e}">${g27f(y.avg, x.u)}</td>` : '<td>—</td>'; };
-                return `<tr class="${x.e}" onclick="cabG27(this)" title="Toca para ver a cada asesor"><td><i></i>${esc(g27n(x.n))}</td><td><b>${g27f(x.avg, x.u)}</b></td><td>${x.m == null ? '—' : (x.lo ? 'máx. ' : '') + g27f(x.m, x.u)}</td>${CMP.map(o).join('')}<td class="g27-c">${x.cnt.ok ? `<span class="o">${x.cnt.ok}</span>` : ''}${x.cnt.warn ? `<span class="w">${x.cnt.warn}</span>` : ''}${x.cnt.bad ? `<span class="b">${x.cnt.bad}</span>` : ''}</td></tr>
-                <tr class="g27-d" hidden><td colspan="${4 + CMP.length}"><div>${x.lst.map(p => `<span class="${p.e}"><u class="${esc(p.sede)}">${esc(p.sede)}</u>${esc(p.d)} <b>${g27f(p.v, x.u)}</b></span>`).join('')}</div></td></tr>`; }).join('') || `<tr><td colspan="${4 + CMP.length}">Sin datos en este corte.</td></tr>`}</tbody></table></div></section>`; }).join('');
-        body.innerHTML = `<div class="c10-mode"><span>${GRP[k][2]} ${esc(GRP[k][0].toUpperCase())}</span><small>Toca un indicador para ver a cada asesor · 🟢 en meta · 🟡 cerca · 🔴 por revisar</small></div><div class="gq c8 g27 sk-${getSkin()}">${hero}${fr}</div>`;
+              <div class="g27-tw"><table class="g27-t sd-t"><thead><tr><th>Indicador</th><th>Promedio</th><th>Meta</th>${CMP.map(c => `<th><u class="${c[0]}">${NC[c[0]]}</u></th>`).join('')}<th>Asesores</th><th>Salud</th></tr></thead><tbody>${L.map(x => { const q = sal(x), o = c => { const y = c[1][f[0]].find(z => z.n === x.n); return y ? `<td class="${y.e}" data-l="${NC[c[0]]}">${g27f(y.avg, x.u)}</td>` : '<td>—</td>'; };
+                return `<tr class="${x.e}" onclick="cabG27(this)" title="Toca para ver a cada asesor"><td><i></i>${esc(g27n(x.n))}${q ? `<small class="sd-w">${esc(q.win)}</small>` : ''}</td><td data-l="Promedio"><b>${g27f(x.avg, x.u)}</b></td><td data-l="Meta">${x.m == null ? '—' : (x.lo ? 'máx. ' : '') + g27f(x.m, x.u)}</td>${CMP.map(o).join('')}<td class="g27-c" data-l="Asesores">${x.cnt.ok ? `<span class="o">${x.cnt.ok}</span>` : ''}${x.cnt.warn ? `<span class="w">${x.cnt.warn}</span>` : ''}${x.cnt.bad ? `<span class="b">${x.cnt.bad}</span>` : ''}</td><td class="sd-c">${q ? `<button type="button" class="sd-b ${q.e}" onclick="cabSalud(event,'${x.fr}|${esc(x.n)}')" title="Ver la salud de este dato" aria-label="Salud del dato: ${esc(g27n(x.n))}">🩺 ${q.parc ? '—' : q.cob + '%'}</button>` : '—'}</td></tr>
+                <tr class="g27-d" hidden><td colspan="${5 + CMP.length}"><div>${x.lst.map(p => `<span class="${p.e}"><u class="${esc(p.sede)}">${esc(p.sede)}</u>${esc(p.d)} <b>${g27f(p.v, x.u)}</b></span>`).join('')}</div></td></tr>`; }).join('') || `<tr><td colspan="${5 + CMP.length}">Sin datos en este corte.</td></tr>`}</tbody></table></div></section>`; }).join('');
+        body.innerHTML = `<div class="c10-mode"><span>${GRP[k][2]} ${esc(GRP[k][0].toUpperCase())}</span><small>Toca un indicador para ver a cada asesor · 🟢 en meta · 🟡 cerca · 🔴 por revisar · 🩺 salud del dato</small></div><div class="gq c8 g27 sk-${getSkin()}">${hero}${fr}</div>`;
     }
     // ---- DIV-POS / DIV-ING: indicadores del encabezado de su Drive. s = slug de la persona, o null para ver la división (las 2 personas) ----
     async function g27Div(k, s) {
