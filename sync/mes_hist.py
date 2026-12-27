@@ -47,4 +47,5 @@ def main(commit=None):
             if y['fin']: o['fin'] = y['fin']
         json.dump({'mes': mes, 'upd': dt.datetime.now().strftime('%d/%m %H:%M'), 'corte': x['corte'], 'a': V['a']}, open(fo, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print('mes %s: %d asesores, %d días-asesor' % (mes, len(V['a']), sum(len(q['d']) for q in V['a'].values())))
+    git('add', 'juego/meses')   # así entra en el commit de la tarea que publica las fichas
 if __name__ == '__main__': main(sys.argv[1] if len(sys.argv) > 1 else None)
