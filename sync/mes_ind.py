@@ -7,8 +7,11 @@ Uso: python3 sync/mes_ind.py [--gen gen.json] [--histg histg.txt] [--seg seg.jso
   seg   = get_values Base Manual '📅SEG'!A2:F20000 (última tipificación positiva de cada cliente y su fecha de seguimiento)
 Lee además juego/predia.json, juego/asistencia.json y las evaluaciones de Calidad (Propuesta-de-Valor/data.json).
 Guarda lo crudo en juego/meses/AAAA-MM.json (d[DD].g = [conectado s, en cola s, llamadas, robot, time out] · d[DD].h = [manuales, programadas o útiles, a leads nuevos]) y
-escribe juego/mes.json = {mes, ant, hasta, dias, lec, cob, a:{slug:{indicador:[valor, casos, valor mes pasado, casos mes pasado]}}} y sim/genesys_dia.json (Simulador)."""
-import datetime as dt, json, os, re, sys, unicodedata, urllib.request
+escribe juego/mes.json = {mes, ant, hasta, dias, lec, cob, a:{slug:{indicador:[valor, casos, valor mes pasado, casos mes pasado]}}} y sim/genesys_dia.json (Simulador).
+28/12/2026 (Christopher): ventana SEMANA (lunes a domingo) en mes.json › s = {ini, fin, hasta, sem, dias, cerrada, antIni, antFin, antSem, a:{igual que arriba, contra la semana pasada COMPLETA}, t:{slug:[[mat, pos, ing, pre] de la semana, los de la pasada]}}.
+Solo días cerrados. El lunes la semana nueva aún no tiene días cerrados: se muestra la semana que acaba de cerrar contra la anterior. Lo que no se puede recalcular después
+(matrículas y postulantes de la ficha, seguimiento con fecha) queda guardado por semana en juego/meses/semanas.json. Sembrar desde git: python3 sync/mes_ind.py --sembrar <commit> …"""
+import datetime as dt, glob, html, json, os, re, subprocess, sys, unicodedata, urllib.request
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DIV = ('daniel-matta', 'jose-augusto', 'karla-ash', 'maruzzella')
 arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
 def vals(p):
@@ -56,12 +59,17 @@ if arg('--histg'):
             D_['h'] = v_
         lec[m]['tab'] = max(lec[m].get('tab', ''), x['id'])
     print('historial', n)
+SEGS = {}   # semana (lunes) → slug → [clientes, con fecha]
+lunes = lambda d: d - dt.timedelta(days=d.weekday())
 # 3) seguimiento con fecha (cliente cuya última tipificación positiva es del mes)
 if arg('--seg'):
     C = {}
     for r in vals(arg('--seg')):
         if len(r) < 6: continue
         z = re.match(r'(\d{1,2})/(\d{1,2})/(\d{4})', str(r[4])); s = slug(r[2])
+        if z and s:
+            w = SEGS.setdefault(lunes(dt.date(int(z[3]), int(z[2]), int(z[1]))).isoformat(), {}).setdefault(s, [0, 0])
+            if dt.date(int(z[3]), int(z[2]), int(z[1])) < hoy: w[0] += 1; w[1] += r[5] not in ('Mismo día', 'Sin fecha')
         if not z or not s or '%s-%02d' % (z[3], int(z[2])) != mk: continue
         c = C.setdefault(s, [0, 0]); c[0] += 1; c[1] += r[5] not in ('Mismo día', 'Sin fecha')
     if len(C) >= 5:
@@ -126,7 +134,72 @@ for s, _ in IX:
 hs = ultimo(mk); D = [(x['d'], s) for s, x in M[mk]['a'].items() if s in A]
 gm = sum(y['g'][2] - y['g'][3] for d, _ in D for k, y in d.items() if y.get('g') and mk + '-' + k < hoy.isoformat()); hm = sum(y['h'][0] for d, _ in D for k, y in d.items() if y.get('h') and mk + '-' + k < hoy.isoformat())
 cob = {'gen': 100 if (lec[mk].get('gen') or '')[:10] > (hs or '') else None, 'man': min(100, round(100 * hm / gm)) if gm else None, 'manN': [hm, gm]}
-wr('juego/mes.json', {'mes': mk, 'ant': ma, 'hasta': hs, 'dias': len({k for d, _ in D for k, y in d.items() if (y.get('g') or [0, 0, 0])[2] >= 20 and mk + '-' + k < hoy.isoformat()}), 'lec': lec[mk], 'cob': cob, 'a': A})
+# ---- ventana SEMANA (28/12/2026)
+SP = 'juego/meses/semanas.json'; WS = rd(SP, {}); hj = lunes(hoy)
+def ficha_sem(t):   # «Tú vs tu semana pasada» de la ficha: semana y [mat, pos, ing, pre]
+    z = re.search(r'sem\. (\d+) \((?:lun)[^)]*\) vs sem\. (\d+)', t)
+    if not z: return None
+    v = {}
+    for b in re.split(r'<div class="v3tvt[ "]', t)[1:]:
+        n = re.search(r'v3tvh"><b>([^<]*)', b); q = re.search(r'Esta semana</b></span>.*?<b>(\d+)</b></div>', b[:1500], re.S)
+        if n and q: v[n[1].strip().lower()] = int(q[1])
+    x = re.search(r'También: (.*?)</small></div>', t, re.S)
+    for n, q in re.findall(r'(Ingresantes|Matr[íi]culas) \d+ → (\d+)', html.unescape(re.sub(r'<[^>]+>', '', x[1]))) if x else []: v[n.lower().replace('í', 'i')] = int(q)
+    return (int(z[1]), [v.get(k, 0) for k in ('matriculas', 'postulantes', 'ingresantes', 'preinscritos')]) if 'postulantes' in v else None
+def guarda_fichas(leer, ref):   # ref = fecha del corte
+    n = 0
+    for s, _ in IX:
+        r = ficha_sem(leer('fichas/%s.html' % s))
+        if not r: continue
+        l = next((lunes(ref) - dt.timedelta(days=7 * k) for k in (0, 1) if (lunes(ref) - dt.timedelta(days=7 * k)).isocalendar()[1] == r[0]), None)
+        if l: WS.setdefault(l.isoformat(), {}).setdefault('f', {})[s] = r[1]; n += 1
+    return n
+if arg('--sembrar'):
+    for c in arg('--sembrar').split(','):
+        gt = lambda *a: subprocess.run(['git', '-C', R, *a], capture_output=True, text=True).stdout
+        print('sembrado', c, guarda_fichas(lambda p: gt('show', c + ':' + p), dt.date.fromisoformat(gt('log', '-1', '--format=%cs', c).strip())))
+_cf = re.search(r'(\d{2})/(\d{2})', str(rd('fichas/index.json', {}).get('corte', '')))
+if _cf:
+    _d = dt.date(hoy.year, int(_cf[2]), int(_cf[1])); _d = _d if _d <= hoy else _d.replace(year=hoy.year - 1)
+    guarda_fichas(lambda p: open(os.path.join(R, p), encoding='utf-8').read() if os.path.exists(os.path.join(R, p)) else '', _d)
+for l, x in SEGS.items():   # el CRM solo guarda la última tipificación: cada semana se congela al cerrar (se refresca hasta el lunes siguiente)
+    if l > hj.isoformat() or l < (hj - dt.timedelta(days=21)).isoformat(): continue
+    if hoy <= dt.date.fromisoformat(l) + dt.timedelta(days=7) or 'g' not in WS.get(l, {}): WS.setdefault(l, {})['g'] = {s: c for s, c in x.items() if c[0]}
+for l in [l for l in WS if l < (hj - dt.timedelta(days=120)).isoformat()]: del WS[l]
+wr(SP, WS)
+def calc_sem(l, s):
+    ds = [l + dt.timedelta(days=k) for k in range(7)]; ds = [d for d in ds if d < hoy]; O = {}
+    if not ds: return O
+    D = {}
+    for d in ds:
+        m = d.isoformat()[:7]; V_ = M[m] if m in M else rd('juego/meses/%s.json' % m, {'a': {}}); D[d.isoformat()] = V_['a'].get(s, {}).get('d', {}).get(d.isoformat()[8:], {})
+    G = [(d, y['g']) for d, y in D.items() if y.get('g')]; asi = {z['f'] for z in ASI['a'].get(s, []) if re.match('puntual|tardanza', z.get('e', ''), re.I)}
+    n = sum(g[2] for _, g in G); co = sum(g[0] for _, g in G); r1 = lambda v: round(v, 1); dt_ = [d for d, g in G if g[2] >= 20 or d in asi]
+    if dt_: O['Llamadas por día'] = [round(sum(g[2] for d, g in G if d in dt_) / len(dt_)), len(dt_)]
+    if n: O['Time out'] = [r1(100 * sum(g[4] for _, g in G) / n), n]
+    if co: O['Fuera de cola'] = [r1(100 * (co - sum(g[1] for _, g in G)) / co), round(co / 3600)]
+    H = [y['h'] for y in D.values() if y.get('h')]; man = sum(h[0] for h in H)
+    if man >= 15: O['Programa'] = [r1(100 * sum(h[1] for h in H) / man), man]; O['Leads recientes'] = [r1(100 * sum(h[2] for h in H) / man), man]
+    P = PRE['a'].get(s) or {}
+    if P: c = sum(P.get(d.isoformat(), 0) for d in ds); O['Preinscritos diarios'] = [r1(c / len(ds)), c]
+    E = []
+    for e in EV or []:
+        z = re.match(r'(\d{1,2})/(\d{1,2})/(\d{4})', str(e.get('Fecha', '')))
+        if z and '%s-%02d-%02d' % (z[3], int(z[2]), int(z[1])) in D and slug(e.get('ASESOR')) == s: E.append(e)
+    for e_, k in ET:
+        v = [re.sub(r'[^\d,.]', '', str(next((e[c] for c in e if c.startswith(k) and c.rstrip().endswith('%)')), ''))).replace(',', '.') for e in E]; v = [float(q) for q in v if q]
+        if v: O[e_] = [r1(sum(v) / len(v)), len(v)]
+    W = WS.get(l.isoformat(), {}); g = W.get('g', {}).get(s); f = W.get('f', {}).get(s)
+    if g and g[0]: O['Agenda con fecha'] = [r1(100 * g[1] / g[0]), g[0]]
+    if f and f[3]: O['Conversión de Pre a Mat'] = [r1(100 * f[0] / f[3]), f[3], f[0]]
+    return O
+sl_ = hj if hoy > hj else hj - dt.timedelta(days=7); sa_ = sl_ - dt.timedelta(days=7); SA = {}
+for s in A:
+    c, p = calc_sem(sl_, s), calc_sem(sa_, s); SA[s] = {k: (c.get(k) or [None, 0])[:2] + (p.get(k) or [None, 0])[:2] for k in dict.fromkeys(list(c) + list(p))}
+_f = lambda l, s: WS.get(l.isoformat(), {}).get('f', {}).get(s); _i = dt.timedelta(days=6)
+SEM = {'ini': sl_.isoformat(), 'fin': (sl_ + _i).isoformat(), 'hasta': min(sl_ + _i, hoy - dt.timedelta(days=1)).isoformat(), 'sem': sl_.isocalendar()[1], 'cerrada': int(sl_ < hj), 'dias': min(7, (hoy - sl_).days),
+       'antIni': sa_.isoformat(), 'antFin': (sa_ + _i).isoformat(), 'antSem': sa_.isocalendar()[1], 'a': SA, 't': {s: [_f(sl_, s), _f(sa_, s)] for s in A}}
+wr('juego/mes.json', {'s': SEM, 'mes': mk, 'ant': ma, 'hasta': hs, 'dias': len({k for d, _ in D for k, y in d.items() if (y.get('g') or [0, 0, 0])[2] >= 20 and mk + '-' + k < hoy.isoformat()}), 'lec': lec[mk], 'cob': cob, 'a': A})
 for m in M: wr('juego/meses/%s.json' % m, M[m])
 # ---- Simulador: mismo formato de siempre
 NM = {a['s']: a['n'] for a in IDX}; g = {'mes': mk, 'upd': (lec[mk].get('gen') or '')[8:10] + '/' + (lec[mk].get('gen') or '')[5:7] + ' ' + (lec[mk].get('gen') or '')[11:16], 'fuente': 'Genesys (API) · 📞 GEN MES', 'd': {}, 'fc': {}, 'to': {}}
