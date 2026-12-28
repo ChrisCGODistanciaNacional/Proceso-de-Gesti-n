@@ -34,7 +34,7 @@ else:
         q = [s for s in W if v(s, i)[0] is None]
         if D >= dmin and W and len(q) >= k: av('S1', '%s: sin dato en %d asesores que trabajaron' % (n, len(q)), q)
     # ceros que no son creíbles: [indicador, nombre, casos mínimos por asesor, cuántos asesores]
-    for i, n, cm, k in (('Fuera de cola', 'Fuera de cola', 3, 3), ('Llamadas por día', 'Llamadas por día', 0, 1), ('Time out', 'Time out', 150, 5), ('Programa', 'Programados por llamada', 30, 10), ('Chats que preinscribe', 'Conversión de Chats a Pre', 10, 12), ('Leads recientes', 'Llamadas a leads nuevos', 30, 5)):
+    for i, n, cm, k in (('Fuera de cola', 'Fuera de cola', 3, 3), ('Llamadas por día', 'Llamadas por día', 0, 3), ('Time out', 'Time out', 150, 5), ('Programa', 'Programados por llamada', 30, 10), ('Chats que preinscribe', 'Conversión de Chats a Pre', 10, 12), ('Leads recientes', 'Llamadas a leads nuevos', 30, 5)):
         q = [s for s in W if v(s, i)[0] == 0 and (v(s, i)[1] or 0) >= cm]
         if len(q) >= k: av('S2', '%s: en 0 en %d asesores' % (n, len(q)), q)
     z = [s for s in W if v(s, 'Agenda con fecha')[0] == 0]
