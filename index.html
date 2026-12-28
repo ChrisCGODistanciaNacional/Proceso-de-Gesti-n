@@ -5755,7 +5755,7 @@ window.CJ={init,ORIG};
         const tard = L.filter(x => /tardanza|falto/.test(pkey(x.e)));
         const cnt = k => L.filter(x => pkey(x.e) === k).length;
         const res = [['ok', 'Puntual', cnt('puntual')], ['bad', 'Tardanza', cnt('tardanza')], ['bad', 'Faltó', cnt('falto turno')], ['warn', 'Permiso', cnt('permiso')]].filter(x => x[2]);
-        const tol = A.tol || { M: '08:06', T: '11:06' };
+        const tol = A.tol || { M: '08:07', T: '11:07' };
         m.innerHTML = `<div class="c5-card c11-card c30-card" role="dialog" aria-label="Puntualidad"><button class="c5-x" aria-label="Cerrar">✕</button>
           <header class="c30-h"><span class="c30-lamp ${S[0]}"><i></i></span><div><small>PUNTUALIDAD · ${MESES[mo].toUpperCase()}</small><b>${D.punt != null ? D.punt + '%' : '—'} <em>${S[1]}</em></b></div></header>
           <div class="c30-sem"><span class="verde">95 %+ muy bien</span><span class="amarillo">90–94 bien</span><span class="naranja">80–89 más o menos</span><span class="rojo">−80 crítico</span></div>

@@ -65,6 +65,6 @@ res = {}
 for s, dias in A.items():
     L = [dict(f=f, **x) for f, x in sorted(dias.items()) if f.startswith(mes)]
     if L: res[s] = L
-json.dump({'upd': dt.datetime.now().strftime('%d/%m %H:%M'), 'mes': mes, 'tol': {'M': '08:06', 'T': '11:06'}, 'a': res},
+json.dump({'upd': dt.datetime.now().strftime('%d/%m %H:%M'), 'mes': mes, 'tol': {'M': '08:07', 'T': '11:07'}, 'a': res},
           open(out_p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('asesores', len(res), 'dias', sum(len(x) for x in res.values()))
