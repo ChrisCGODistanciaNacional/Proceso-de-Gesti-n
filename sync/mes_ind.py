@@ -10,7 +10,8 @@ Guarda lo crudo en juego/meses/AAAA-MM.json (d[DD].g = [conectado s, en cola s, 
 escribe juego/mes.json = {mes, ant, hasta, dias, lec, cob, a:{slug:{indicador:[valor, casos, valor mes pasado, casos mes pasado]}}} y sim/genesys_dia.json (Simulador).
 28/12/2026 (Christopher): ventana SEMANA (lunes a domingo) en mes.json › s = {ini, fin, hasta, sem, dias, cerrada, antIni, antFin, antSem, a:{igual que arriba, contra la semana pasada COMPLETA}, t:{slug:[[mat, pos, ing, pre] de la semana, los de la pasada]}}.
 Solo días cerrados. El lunes la semana nueva aún no tiene días cerrados: se muestra la semana que acaba de cerrar contra la anterior. Lo que no se puede recalcular después
-(matrículas y postulantes de la ficha, seguimiento con fecha) queda guardado por semana en juego/meses/semanas.json. Sembrar desde git: python3 sync/mes_ind.py --sembrar <commit> …"""
+(matrículas y postulantes de la ficha, seguimiento con fecha) queda guardado por semana en juego/meses/semanas.json. 
+Time to market y Chats que preinscribe por semana (28/12, Christopher 10:42): --crm1 V '🔰CRM'!A1:A60000 · --crm2 V '🔰CRM'!H1:S60000 · --cht V '🔰CHATTIGO'!A1:AG8000 (trae unos 10 días; cada semana queda guardada). Sembrar desde git: python3 sync/mes_ind.py --sembrar <commit> …"""
 import datetime as dt, glob, html, json, os, re, subprocess, sys, unicodedata, urllib.request
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DIV = ('daniel-matta', 'jose-augusto', 'karla-ash', 'maruzzella')
 arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
@@ -165,6 +166,32 @@ if _cf:
 for l, x in SEGS.items():   # el CRM solo guarda la última tipificación: cada semana se congela al cerrar (se refresca hasta el lunes siguiente)
     if l > hj.isoformat() or l < (hj - dt.timedelta(days=21)).isoformat(): continue
     if hoy <= dt.date.fromisoformat(l) + dt.timedelta(days=7) or 'g' not in WS.get(l, {}): WS.setdefault(l, {})['g'] = {s: c for s, c in x.items() if c[0]}
+# Time to market (mediana de días de preinscribir a pagar, por semana de pago) y Chats que preinscribe (clientes de chat de la semana que el mismo asesor preinscribió esa semana)
+if arg('--crm1') and arg('--crm2'):
+    pdf = lambda x: (lambda z: dt.date(int(z[3]), int(z[2]), int(z[1])) if z else None)(re.match(r'(\d{1,2})/(\d{1,2})/(\d{4})', str(x))); N_ = lambda q: ' '.join(unicodedata.normalize('NFD', str(q or '')).encode('ascii', 'ignore').decode().upper().split())
+    C1, C2 = vals(arg('--crm1')), vals(arg('--crm2')); hc = C2[0] if C2 else []; CRM = {}; TM = {}
+    ok_ = len(C1) == len(C2) > 5000 and 'Fecha registro resultado creación APEC' in hc and 'Usuario de Preinscripción' in hc and hc[0] == 'Fecha de pago matricula'
+    if not ok_: print('CRM: lectura incompleta, Time to market y Chats a Pre se conservan', len(C1), len(C2))
+    else:
+        ip, iu = hc.index('Fecha registro resultado creación APEC'), hc.index('Usuario de Preinscripción')
+        for a, h in zip(C1[1:], C2[1:]):
+            h = h + [''] * (iu + 1 - len(h)); f9 = re.sub(r'\D', '', a[0] if a else '')[-9:]; e = (pdf(h[ip]), slug(h[iu]) if h[iu] else None); m = pdf(h[0])
+            if f9 and (f9 not in CRM or (not CRM[f9][0] and e[0])): CRM[f9] = e
+            if m and e[0] and e[1] and m < hoy: TM.setdefault(lunes(m).isoformat(), {}).setdefault(e[1], []).append(max(0, (m - e[0]).days))
+        for k in range(3):
+            l = (hj - dt.timedelta(days=7 * k)).isoformat(); WS.setdefault(l, {})['tm'] = {s: [(lambda q: (q[(len(q) - 1) // 2] + q[len(q) // 2]) / 2)(sorted(v)), len(v)] for s, v in TM.get(l, {}).items()}
+        if arg('--cht'):
+            NO_ = re.compile(r'^NO UT\b|CAMBIO (A|DE) MODALIDAD|ALUMNO ACTUAL|MATRICULAD|MATR\.?\s*OTRA UNI|REINCORPORA|REGISTRADO POR ERROR|TIRA\s*TEL|DO NOT CALL|ASIST\w*\s+(AL?\s+)?EVENTO|CIERRE DE PERIODO')
+            SI_ = re.compile(r'^NO UT\b.*(MODALIDAD NO SATISFACE|DATOS INCORRECTOS|SELECCION PREVIA|SIN COBERTURA)'); K = {}
+            for r in vals(arg('--cht'))[1:]:
+                z = re.match(r'(\d{1,2})/(\d{1,2})$', str(r[5])) if len(r) > 17 else None
+                if not z or r[8] not in ('HYO', 'MIR'): continue
+                d = dt.date(hoy.year, int(z[2]), int(z[1])); d = d if d <= hoy else d.replace(year=hoy.year - 1); t = N_(r[17]); f9 = re.sub(r'\D', '', r[14])[-9:]; s = slug(r[0])
+                if d >= hoy or not s or f9 not in CRM or (NO_.search(t) and not SI_.search(t)): continue
+                q = K.setdefault(lunes(d).isoformat(), {}).setdefault(s, {}); q[f9] = min(d, q.get(f9, d))
+            for l, x in K.items():
+                f_ = dt.date.fromisoformat(l) + dt.timedelta(days=7); o = {s: [len(q), sum(1 for p, d in q.items() if CRM[p][0] and d <= CRM[p][0] < f_ and CRM[p][1] == s)] for s, q in x.items()}
+                if l >= (hj - dt.timedelta(days=21)).isoformat() and sum(v[0] for v in o.values()) >= sum(v[0] for v in WS.get(l, {}).get('c', {}).values()): WS.setdefault(l, {})['c'] = o
 for l in [l for l in WS if l < (hj - dt.timedelta(days=120)).isoformat()]: del WS[l]
 wr(SP, WS)
 def calc_sem(l, s):
@@ -191,6 +218,9 @@ def calc_sem(l, s):
         if v: O[e_] = [r1(sum(v) / len(v)), len(v)]
     W = WS.get(l.isoformat(), {}); g = W.get('g', {}).get(s); f = W.get('f', {}).get(s)
     if g and g[0]: O['Agenda con fecha'] = [r1(100 * g[1] / g[0]), g[0]]
+    c = W.get('c', {}).get(s); tm = W.get('tm', {}).get(s)
+    if c and c[0]: O['Chats que preinscribe'] = [r1(100 * c[1] / c[0]), c[0]]
+    if tm: O['Time to market'] = [r1(tm[0]), tm[1]]
     if f and f[3]: O['Conversión de Pre a Mat'] = [r1(100 * f[0] / f[3]), f[3], f[0]]
     return O
 sl_ = hj if hoy > hj else hj - dt.timedelta(days=7); sa_ = sl_ - dt.timedelta(days=7); SA = {}

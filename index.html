@@ -2678,7 +2678,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-28T15:45:00.000Z";
+        const DATA_VERSION = "2026-12-28T16:00:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4482,7 +4482,8 @@ window.CJ={init,ORIG};
     // ======== 28/12/2026 (Christopher): VENTANA MES o SEMANA (selector #cabVent). Semana = lunes al último día cerrado contra la semana pasada COMPLETA (cómo cerró).
     // El lunes la semana nueva aún no tiene días cerrados: se ve la que acaba de cerrar contra la anterior. Datos: mes.json › s y chats.json › w. ========
     let VENT = 'mes'; try { VENT = localStorage.getItem('cgo_cab_vent') === 'sem' ? 'sem' : 'mes'; } catch (e) {}
-    const semOn = () => VENT === 'sem' && !!(window.CAB_MES || {}).s, SOLOMES = ['Time to market', 'Chats que preinscribe'], fDM = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+    const semOn = () => VENT === 'sem' && !!(window.CAB_MES || {}).s, fDM = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+    const SPOC = { 'Conversión de Pre a Mat': [3, 'pocos preinscritos'], 'Time to market': [2, 'poca matrícula'], 'Chats que preinscribe': [5, 'pocos chats'] }; // semana: casos mínimos para dar color
     const chtW = () => { const C = window.CAB_CHT || {}; if (!semOn()) return C.m || {}; const S = window.CAB_MES.s, W = C.w || {}; return { a: W[S.ini] || {}, p: W[S.antIni] || {}, cob: (C.m || {}).cob }; };
     const antL = () => semOn() ? 'semana ' + window.CAB_MES.s.antSem + ' completa' : 'mes pasado', chMin = () => semOn() ? 5 : 10;
     const semTxt = () => { const S = window.CAB_MES.s; return `Semana ${S.sem}${S.cerrada ? ', ya cerrada' : ' en curso'} (${fDM(S.ini)} al ${fDM(S.hasta)}) vs semana ${S.antSem} completa (${fDM(S.antIni)} al ${fDM(S.antFin)})`; };
@@ -4510,13 +4511,12 @@ window.CJ={init,ORIG};
     // filas de la ficha del asesor
     function mesFilas(rows, sl) {
         const nuevo = mesNuevo(), sw = semOn(), mn = chMin(), C = chtW(), h = (C.a || {})[sl], p = (C.p || {})[sl], tn = x => (x.nv.por || 0) + (x.nv.perd || 0) + (x.nv.tr || 0), pt = x => String(x).replace('.', ',');
-        if (sw) rows.splice(0, rows.length, ...rows.filter(r => !SOLOMES.includes(r.n)));
         rows.forEach(r => {
             if (sw && (MESD[r.n] || / chat| responder/.test(r.n))) Object.assign(r, { v: '—', m: 'sin dato esta semana', e: 'na', f: 0 });
             if (r.n === 'Mensajes por chat') { if (h && h.ms) { const q = h.ms.c > 0 ? h.ms.a / h.ms.c : 1, ok = h.n >= mn; Object.assign(r, { v: pt(h.ms.a) + ' / ' + pt(h.ms.c), m: ok ? 'igual o más' : 'pocos chats (' + h.n + ')', e: ok ? (q >= 1 ? 'ok' : q >= 0.7 ? 'warn' : 'bad') : 'na', f: ok ? Math.min(1, q) : 0 }); } if (p && p.ms && p.n >= mn) r.pa = `<u class="mp">${mesAnt()} ${pt(p.ms.a)} / ${pt(p.ms.c)}</u>`; return; }
             if (r.n === 'Chats nuevos sin responder') { if (h && h.nv) { const t = tn(h); Object.assign(r, { v: t + ' de ' + h.n, m: '0', e: !t ? 'ok' : h.nv.por ? 'bad' : 'warn', f: t ? 0 : 1 }); } if (p && p.nv && p.n >= mn) r.pa = mesAntH(h ? 100 * tn(h) / Math.max(1, h.n) : null, 100 * tn(p) / p.n, '%', 1, tn(p) + ' de ' + p.n); return; }
             const x = mesDe(sl, r.n), d = MESD[r.n]; if (!x || !d) return; const chat = / min$/.test(d[1]);
-            if (x.v != null) { const pm = sw && r.n === 'Conversión de Pre a Mat' && x.c < 3, poco = pm || (chat && x.c < mn); r.v = mesF(x.v, d[1]); r.e = poco ? 'na' : mesSem(r.n, x.v); r.m = poco ? (pm ? 'pocos preinscritos (' : 'pocos chats (') + x.c + ')' : (d[2] ? '≤' : '') + mesF(d[0], d[1]); r.f = poco ? 0 : d[2] ? (x.v > d[0] ? d[0] / x.v : 1) : x.v / d[0]; r.nv = x.v; }
+            if (x.v != null) { const pm = sw && SPOC[r.n] && x.c < SPOC[r.n][0], poco = pm || (chat && x.c < mn); r.v = mesF(x.v, d[1]); r.e = poco ? 'na' : mesSem(r.n, x.v); r.m = poco ? (pm ? SPOC[r.n][1] + ' (' : 'pocos chats (') + x.c + ')' : (d[2] ? '≤' : '') + mesF(d[0], d[1]); r.f = poco ? 0 : d[2] ? (x.v > d[0] ? d[0] / x.v : 1) : x.v / d[0]; r.nv = x.v; }
             else r.nv = sw ? null : num(String(r.v).replace(',', '.'));
             if (nuevo && r.e !== 'na') { r.e = 'na'; r.m = 'juntando datos'; }
             r.pa = mesAntH(r.nv, x.pv, d[1], d[2]);
@@ -5913,10 +5913,10 @@ window.CJ={init,ORIG};
     function g27Ind(r) { // 27/12/2026 18:52: ventana del mes para todos (mesDe) + mes pasado
         const D = r.D, F = frentes(D), L = [], nuevo = mesNuevo(), sw = semOn(), mn = chMin(), C = chtW(), h = (C.a || {})[r.s], p = (C.p || {})[r.s];
         const push = (fr, n, v, m, u, lo, e, x) => { if (v != null && !isNaN(v)) L.push(Object.assign({ fr, n, v, m, u, lo: !!lo, e: nuevo ? 'na' : e || 'na' }, x || {})); };
-        const mes = (fr, n, v0, min) => { if (sw && SOLOMES.includes(n)) return; const x = mesDe(r.s, n) || {}, d = MESD[n], v = x.v != null ? x.v : sw ? null : v0; if (v == null || (min && x.v != null && x.c < min)) return; push(fr, n, v, d[0], d[1], d[2], mesSem(n, v), { pv: x.pv, c: x.c }); };
+        const mes = (fr, n, v0, min) => { const x = mesDe(r.s, n) || {}, d = MESD[n], v = x.v != null ? x.v : sw ? null : v0; if (v == null || (min && x.v != null && x.c < min)) return; push(fr, n, v, d[0], d[1], d[2], sw && x.c < (SPOC[n] || [0])[0] ? 'na' : mesSem(n, v), { pv: x.pv, c: x.c }); };
         ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios'].forEach(n => mes('G', n)); mes('G', 'Primera respuesta en chat', null, mn);
         F.A.forEach(a => mes('A', a.n)); mes('A', 'Ritmo de respuesta en chat', null, mn);
-        const cht = D.q.CHT ? num(D.q.CHT.v) : null; mes('S', 'Chats que preinscribe', cht); mes('S', 'Programa'); mes('S', 'Agenda con fecha'); if (F.ttm) mes('S', 'Time to market', F.ttm.v);
+        const cht = D.q.CHT ? num(D.q.CHT.v) : null; mes('S', 'Chats que preinscribe', cht); mes('S', 'Programa'); mes('S', 'Agenda con fecha'); if (sw || F.ttm) mes('S', 'Time to market', F.ttm && F.ttm.v);
         const TS = sw && ((window.CAB_MES.s.t || {})[r.s] || []), t0 = TS && TS[0], t1 = TS && TS[1];
         if (sw) { if (t0 && t0[3] > 0) { const v = Math.round(t0[0] / t0[3] * 1000) / 10; push('S', 'Conversión de Pre a Mat', v, 30, '%', 0, t0[3] < 3 ? 'na' : mesSem('Conversión de Pre a Mat', v), { a: t0[0], b: t0[3], pv: t1 && t1[3] ? Math.round(t1[0] / t1[3] * 1000) / 10 : null, pa: t1 ? t1[0] : 0, pb: t1 ? t1[3] : 0 }); } }
         const pre = sw ? 0 : r.J.embPre || 0; if (pre > 0) { const v = Math.round((D.mat || 0) / pre * 1000) / 10, x = mesDe(r.s, 'Conversión de Pre a Mat') || {}; push('S', 'Conversión de Pre a Mat', v, 30, '%', 0, mesSem('Conversión de Pre a Mat', v), { a: D.mat || 0, b: pre, pv: x.pv, pa: x.pv != null ? x.pv * x.pc / 100 : 0, pb: x.pc || 0 }); }
@@ -6053,7 +6053,8 @@ window.CJ={init,ORIG};
         else if (!fic && !chat) { S.n = mcs(n); if (S.t === 'v' || S.t === 'c') S.t = 'm'; if (S.u === 'días con llamadas') { S.min = 20; S.u = 'horas conectado'; } S.up = n === 'Preinscritos diarios' ? undefined : n === 'Agenda con fecha' ? () => mUp('seg') : /Programa|Leads/.test(n) ? () => mUp('tab') : () => mUp('gen'); if (!S.up) delete S.up; S.fr = 40; const Q = SDX[n]; Q.N = L => [sdA(L, r => mcs(n)(r)), { 'Fuera de cola': 'horas conectados', 'Llamadas por día': 'días trabajados', 'Preinscritos diarios': 'preinscritos', 'Agenda con fecha': 'clientes con interés', 'Time out': 'llamadas' }[n] || 'llamadas manuales']; if (n === 'Fuera de cola') Q.c = 'g'; if (n === 'Preinscritos diarios') Q.q = 'Preinscritos ÷ días del mes ya cerrados'; }
         else if (chat) S.n = r => { const c = (chtW().a || {})[r.s]; return !c ? 0 : n === 'Primera respuesta en chat' ? c.pr.n : n === 'Ritmo de respuesta en chat' ? c.rt.n : c.n; };
         if (chat) SDX[n].N = L => [sdA(L, r => S.n(r)), n === 'Ritmo de respuesta en chat' ? 'respuestas' : 'chats']; });
-    { const w = r => { const t = semOn() && ((window.CAB_MES.s.t || {})[r.s] || [])[0]; return semOn() ? (t ? t[3] : 0) : r.J.embPre || 0; }; SDEF['Conversión de Pre a Mat'].n = w; SDX['Conversión de Pre a Mat'].N = L => [sdA(L, w), 'preinscritos']; }
+    { const w = r => { const t = semOn() && ((window.CAB_MES.s.t || {})[r.s] || [])[0]; return semOn() ? (t ? t[3] : 0) : r.J.embPre || 0; }; SDEF['Conversión de Pre a Mat'].n = w; SDX['Conversión de Pre a Mat'].N = L => [sdA(L, w), 'preinscritos'];
+      ['Time to market', 'Chats que preinscribe'].forEach(n => { const a = SDEF[n].n, b = SDX[n].N, m = mcs(n); SDEF[n].n = (r, X) => semOn() ? m(r) : a(r, X); SDX[n].N = (L, X) => semOn() ? [sdA(L, m), b([], X)[1]] : b(L, X); }); }
     const sdSem = X => (X.ant ? 'semana pasada' : 'semana en curso') + ' (S' + X.sem + ')' + (X.dias.length ? ' · ' + sdF(X.dias[0]) + ' al ' + sdF(X.dias[X.dias.length - 1]) : '');
     const sdSemD = X => { const n = X.dias.length; if (!n) return 'Días cerrados de la semana.'; const a = X.dias[0], b = X.dias[n - 1], sin = []; for (let t = a; t <= b; t += DD) if (!X.dias.includes(t)) sin.push(sdD(t));
         return `Del ${sdD(a)} al ${sdD(b)}: ${n} ${n === 1 ? 'día cerrado' : 'días cerrados'} con llamadas.${sin.length ? ' No cuenta ' + sin.join(', ') + ' porque no hubo operación.' : ''} Hoy no entra.`; };
@@ -6143,7 +6144,7 @@ window.CJ={init,ORIG};
               <div class="g27-tw"><table class="g27-t sd-t"><thead><tr><th>Indicador</th><th>Promedio</th><th>Meta</th>${CMP.map(c => `<th><u class="${c[0]}">${NC[c[0]]}</u></th>`).join('')}<th>Asesores</th><th>Salud</th></tr></thead><tbody>${L.map(x => { const q = sal(x), o = c => { const y = c[1][f[0]].find(z => z.n === x.n); return y ? `<td class="${y.e}" data-l="${NC[c[0]]}">${g27V(y)}${utT(y)}${antT(y)}</td>` : '<td>—</td>'; };
                 return `<tr class="${x.e}" onclick="cabG27(this)" title="Toca para ver el ranking de asesores · ${mesAnt()} = ${antL()}"><td><i></i>${esc(g27n(x.n))}${q ? `<small class="sd-w">${esc(q.win.cor)}</small>` : ''}</td><td data-l="Promedio"><b>${g27V(x)}</b>${utT(x)}${antT(x)}</td><td data-l="Meta">${x.mt ? x.mt : x.m == null ? (x.inf ? 'informativo' : '—') : (x.lo ? 'máx. ' : '') + g27f(x.m, x.u)}</td>${CMP.map(o).join('')}<td class="g27-c" data-l="Asesores">${x.cnt.ok ? `<span class="o">${x.cnt.ok}</span>` : ''}${x.cnt.warn ? `<span class="w">${x.cnt.warn}</span>` : ''}${x.cnt.bad ? `<span class="b">${x.cnt.bad}</span>` : ''}</td><td class="sd-c">${q ? `<button type="button" class="sd-b ${q.e}" onclick="cabSalud(event,'${x.fr}|${esc(x.n)}')" title="Ver la salud de este dato" aria-label="Salud del dato: ${esc(g27n(x.n))}">🩺 ${q.mst ? 'Muestra' : q.pc + '%'}</button>` : '—'}</td></tr>
                 <tr class="g27-d" hidden><td colspan="${5 + CMP.length}">${g27Rank(x, rows)}</td></tr>`; }).join('') || `<tr><td colspan="${5 + CMP.length}">Sin datos en este corte.</td></tr>`}</tbody></table></div></section>`; }).join('');
-        body.innerHTML = `<div class="c10-mode"><span>${GRP[k][2]} ${esc(GRP[k][0].toUpperCase())}</span><small>Toca un indicador para ver el ranking · 🟢 en meta · 🟡 cerca · 🔴 por revisar · 🩺 salud del dato · ${mesAnt()} = ${antL()}${SW ? ' · Time to market y Chats que preinscribe se ven solo por mes' : ''}</small></div><div class="gq c8 g27 sk-${getSkin()}">${hero}${fr}</div>`;
+        body.innerHTML = `<div class="c10-mode"><span>${GRP[k][2]} ${esc(GRP[k][0].toUpperCase())}</span><small>Toca un indicador para ver el ranking · 🟢 en meta · 🟡 cerca · 🔴 por revisar · 🩺 salud del dato · ${mesAnt()} = ${antL()}</small></div><div class="gq c8 g27 sk-${getSkin()}">${hero}${fr}</div>`;
     }
     // ---- DIV-POS / DIV-ING: indicadores del encabezado de su Drive. s = slug de la persona, o null para ver la división (las 2 personas) ----
     async function g27Div(k, s) {
