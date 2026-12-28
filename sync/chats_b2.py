@@ -106,10 +106,11 @@ NOMB = {'OTRO': 'Se preinscribió con otro asesor', 'PRECIO': 'Pidió mejor prec
 HACER = {'OTRO': 'Comparar con el chat del otro asesor: qué ofreció que aquí faltó.', 'PRECIO': 'Antes de cerrar: ofrecer otra forma de pago o una llamada y dejar día y hora.', 'COMPRA': 'Atenderlo primero y pasar en el acto a la inscripción.', 'SINRESP': 'Escribirle hoy y responder lo que preguntó.', 'LENTO': 'Responder en menos de 5 min; si está en llamada, avisar «te escribo en un momento».', 'PRIMERA': 'Saludar en menos de 5 min desde que llega el chat.', 'DATO': 'Corregir el dato con el cliente y usar la Biblioteca de Mensajes.', 'CORP': 'Indagar (3 respuestas) antes de pasar al corporativo.', 'TIPI': 'Tipificar lo que realmente dijo el cliente.'}
 PESO = {'OTRO': 50, 'PRECIO': 45, 'COMPRA': 45, 'SINRESP': 30, 'LENTO': 20, 'PRIMERA': 20, 'DATO': 15, 'CORP': 5, 'TIPI': 10}
 desde = args('--desde')[0] if args('--desde') else '2000'
-casos = []; tot = 0; PORD = collections.Counter()
+casos = []; esperan = 0; BASE_ = bool(args('--base')); tot = 0; PORD = collections.Counter()
 for s in S:
     if s['t0'].strftime('%Y-%m-%d') < desde: continue
     tip, qt = TIP.get(s['ch'], ('', '')); tn = N(tip); m = s['m']; a = s['a'][0]
+    if s['ch'] not in TIP and BASE_: esperan += 1; continue      # aún sin tipificación (llega con el siguiente Avance): entra en la próxima vuelta
     if (NO.search(tn) and not SI.search(tn)): continue
     nA = sum(1 for x in m if x[1] == 'A'); nC = len(m) - nA
     if not nA: continue            # chats que nunca atendió: los controla «chats nuevos sin responder»
@@ -202,7 +203,7 @@ if args('--hoja'):      # lo que Christopher o Calidad escribieron en la pestañ
         r = [str(x) for x in r] + [''] * 27
         r[13] = r[13].strip() or 'Pendiente'
         if r[25] == 'B2' and r[24] in B and (r[13], r[14]) != (B[r[24]][17], B[r[24]][18]): B[r[24]][17], B[r[24]][18] = r[13], r[14]; notas += 1
-nuevos = 0; menores = 0
+nuevos = 0; nrojo = 0; menores = 0
 for c in casos:
     f = fila(c)
     if f[8] == 3: menores += 1; continue
@@ -210,16 +211,17 @@ for c in casos:
     if b:
         if not c['m']: continue          # sin mensajes a la mano: vale lo ya guardado
         f[17], f[18] = b[17], b[18]
-    else: nuevos += 1
+    else: nuevos += 1; nrojo += f[8] == 1
     B[c['id']] = f
 for b in B.values():    # estado de hoy en el CRM
     c = crm.get(cel(b[4]))
     if c: b[14] = ' · '.join(x for x in (ETQ.get(c['et'], c['et'].title()), c['car'].title()) if x)
 filas = sorted(B.values(), key=lambda b: b[1], reverse=True)
 json.dump(dict(cab=CAB, filas=filas, tot=tot, menores=menores, nuevos=nuevos, dias=dict(PORD)), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False)
-print('chats revisados', tot, '| casos en la base', len(filas), '| antes', n0, '| nuevos', nuevos, '| notas nuevas', notas, '| avisos menores', menores)
+print('chats revisados', tot, '| casos en la base', len(filas), '| antes', n0, '| nuevos', nuevos, '(🔴 %d)' % nrojo, '| notas nuevas', notas, '| avisos menores', menores)
 if len(filas) < n0 or (args('--base') and not n0): sys.exit('ALTO: la base saldría más chica')
 
+print('sin tipificar todavía', esperan, '(entran en la próxima vuelta)')
 print('mensajes leídos hasta', max(x[0] for m in C.values() for x in m).strftime('%d/%m %H:%M'))
 if not args('--xlsx'): sys.exit()
 # ==== BLOQUE 2 (render v1, 28/12/2026) · mismo código en sync/chats_b2.py y obs_v12.py ====
