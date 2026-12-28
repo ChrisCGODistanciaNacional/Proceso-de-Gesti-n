@@ -79,6 +79,24 @@ if arg('--seg'):
     print('seguimiento', len(C), sum(c[0] for c in C.values()))
 # 4) lo que ya vive en el repo
 PRE = rd('juego/predia.json', {'a': {}}); ASI = rd('juego/asistencia.json', {'a': {}})
+# 28/12/2026 (Christopher 10:54): la asistencia del mes queda archivada (as = {DD: [turno, estado, hora]}) y de ahí sale «Tardanzas» = Tardanza + Permiso y Permiso Justificado
+# de quien entró tarde (recibió base igual). No cuenta el permiso de quien se conectó dentro de la tolerancia (08:07 / 11:07). Noviembre no tiene horas: cuentan todos sus permisos.
+for m in M:
+    if ASI.get('mes') == m:
+        for s, L in ASI['a'].items():
+            if any(x == s for x, _ in IX): M[m]['a'].setdefault(s, {'d': {}, 'fin': []})['as'] = {z['f'][8:]: [z.get('t'), z.get('e', ''), z.get('h', '')] for z in L}
+def tardes(s, ok):   # [tardanzas, permisos con ingreso tarde, turnos asistidos] de las fechas que cumplen ok
+    t = p = n = 0; ms = {}
+    for m in M: ms[m] = M[m]
+    for m, X in ms.items():
+        for d, (tu, e, h) in X['a'].get(s, {}).get('as', {}).items():
+            f = m + '-' + d; e = e.strip().lower()
+            if f >= hoy.isoformat() or not ok(f) or e not in ('puntual', 'tardanza', 'permiso', 'permiso justificado'): continue
+            n += 1
+            if e == 'tardanza': t += 1
+            elif e.startswith('permiso'):
+                z = re.match(r'(\d{1,2}):(\d{2})', h or ''); p += not (z and '%02d:%s' % (int(z[1]), z[2]) <= ('08:07' if tu == 'M' else '11:07'))
+    return [t, p, n] if n else None
 try:
     p = arg('--cal') or os.path.join(os.path.dirname(R), 'Propuesta-de-Valor', 'data.json')
     EV = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else json.load(urllib.request.urlopen('https://raw.githubusercontent.com/ChrisCGODistanciaNacional/Propuesta-de-Valor/main/data.json', timeout=60))
@@ -227,9 +245,10 @@ sl_ = hj if hoy > hj else hj - dt.timedelta(days=7); sa_ = sl_ - dt.timedelta(da
 for s in A:
     c, p = calc_sem(sl_, s), calc_sem(sa_, s); SA[s] = {k: (c.get(k) or [None, 0])[:2] + (p.get(k) or [None, 0])[:2] for k in dict.fromkeys(list(c) + list(p))}
 _f = lambda l, s: WS.get(l.isoformat(), {}).get('f', {}).get(s); _i = dt.timedelta(days=6)
+rgo = lambda l: (lambda f: l.isoformat() <= f <= (l + dt.timedelta(days=6)).isoformat())
 SEM = {'ini': sl_.isoformat(), 'fin': (sl_ + _i).isoformat(), 'hasta': min(sl_ + _i, hoy - dt.timedelta(days=1)).isoformat(), 'sem': sl_.isocalendar()[1], 'cerrada': int(sl_ < hj), 'dias': min(7, (hoy - sl_).days),
-       'antIni': sa_.isoformat(), 'antFin': (sa_ + _i).isoformat(), 'antSem': sa_.isocalendar()[1], 'a': SA, 't': {s: [_f(sl_, s), _f(sa_, s)] for s in A}}
-wr('juego/mes.json', {'s': SEM, 'mes': mk, 'ant': ma, 'hasta': hs, 'dias': len({k for d, _ in D for k, y in d.items() if (y.get('g') or [0, 0, 0])[2] >= 20 and mk + '-' + k < hoy.isoformat()}), 'lec': lec[mk], 'cob': cob, 'a': A})
+       'antIni': sa_.isoformat(), 'antFin': (sa_ + _i).isoformat(), 'antSem': sa_.isocalendar()[1], 'a': SA, 't': {s: [_f(sl_, s), _f(sa_, s)] for s in A}, 'as': {s: [tardes(s, rgo(sl_)), tardes(s, rgo(sa_))] for s in A}}
+wr('juego/mes.json', {'s': SEM, 'mes': mk, 'ant': ma, 'hasta': hs, 'dias': len({k for d, _ in D for k, y in d.items() if (y.get('g') or [0, 0, 0])[2] >= 20 and mk + '-' + k < hoy.isoformat()}), 'lec': lec[mk], 'cob': cob, 'as': {s: [tardes(s, lambda f: f[:7] == mk), tardes(s, lambda f: f[:7] == ma)] for s in A}, 'a': A})
 for m in M: wr('juego/meses/%s.json' % m, M[m])
 # ---- Simulador: mismo formato de siempre
 NM = {a['s']: a['n'] for a in IDX}; g = {'mes': mk, 'upd': (lec[mk].get('gen') or '')[8:10] + '/' + (lec[mk].get('gen') or '')[5:7] + ' ' + (lec[mk].get('gen') or '')[11:16], 'fuente': 'Genesys (API) · 📞 GEN MES', 'd': {}, 'fc': {}, 'to': {}}
