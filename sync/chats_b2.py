@@ -208,8 +208,8 @@ for c in casos:
     if f[8] == 3: menores += 1; continue
     b = B.get(c['id'])
     if b:
+        if not c['m']: continue          # sin mensajes a la mano: vale lo ya guardado
         f[17], f[18] = b[17], b[18]
-        if not c['m']: f[16] = b[16]
     else: nuevos += 1
     B[c['id']] = f
 for b in B.values():    # estado de hoy en el CRM
@@ -220,6 +220,7 @@ json.dump(dict(cab=CAB, filas=filas, tot=tot, menores=menores, nuevos=nuevos, di
 print('chats revisados', tot, '| casos en la base', len(filas), '| antes', n0, '| nuevos', nuevos, '| notas nuevas', notas, '| avisos menores', menores)
 if len(filas) < n0 or (args('--base') and not n0): sys.exit('ALTO: la base saldría más chica')
 
+print('mensajes leídos hasta', max(x[0] for m in C.values() for x in m).strftime('%d/%m %H:%M'))
 if not args('--xlsx'): sys.exit()
 # ==== BLOQUE 2 (render v1, 28/12/2026) · mismo código en sync/chats_b2.py y obs_v12.py ====
 B2_N = 450                                                  # filas reservadas (las que sobran van ocultas)
@@ -288,3 +289,13 @@ w2 = wb.create_sheet('TMPB2D'); w2.append(CAB)
 for f in filas: w2.append([f[0], f[1]] + [("'" + x if isinstance(x, str) and x[:1] in ('=', '+') else x) for x in f[2:]])
 wb.save(args('--xlsx')[0]); print('vista', len(vis_), 'de', n_, '| filas de la vista', 3 + B2_N, '| filas de la base', len(filas) + 1)
 print('pendientes: 🔴', sum(str(f[8]) == '1' and f[17] == 'Pendiente' for f in vis_), '🟠', sum(str(f[8]) == '2' and f[17] == 'Pendiente' for f in vis_), '| más 🔴:', ', '.join('%s %d' % z for z in collections.Counter(f[2] for f in vis_ if str(f[8]) == '1' and f[17] == 'Pendiente').most_common(4)))
+if args('--hoja'):      # pedido listo para update_spreadsheet: cambiar 111 y 222 por los sheetId de las dos copias (TMPB2V y TMPB2D)
+    z = [i for i, r in enumerate(V(args('--hoja')[0])) if len(r) > 25 and r[25] == 'B2S']
+    if len(z) != 1: sys.exit('ALTO: «Chats Obs» no tiene el Bloque 2; no pegar la vista')
+    z = z[0]; G = 826725031; BS = 2026122802; n = len(filas) + 1; R = lambda sid, a, b, c: dict(sheetId=sid, startRowIndex=a, endRowIndex=b, startColumnIndex=0, endColumnIndex=c)
+    dim = lambda a, b, p, f: {'updateDimensionProperties': {'range': dict(sheetId=G, dimension='ROWS', startIndex=a, endIndex=b), 'properties': p, 'fields': f}}
+    q = [{'copyPaste': {'source': R(111, 0, 3 + B2_N, 26), 'destination': R(G, z, z + 3 + B2_N, 26), 'pasteType': 'PASTE_NORMAL'}}]
+    if vis_: q.append(dim(z + 3, z + 3 + len(vis_), dict(hiddenByUser=False, pixelSize=112), 'hiddenByUser,pixelSize'))
+    if len(vis_) < B2_N: q.append(dim(z + 3 + len(vis_), z + 3 + B2_N, dict(hiddenByUser=True), 'hiddenByUser'))
+    q += [{'copyPaste': {'source': R(222, 0, n, 19), 'destination': R(BS, 0, n, 19), 'pasteType': 'PASTE_VALUES'}}, {'deleteSheet': dict(sheetId=111)}, {'deleteSheet': dict(sheetId=222)}]
+    print('PEDIDO', json.dumps(q))
