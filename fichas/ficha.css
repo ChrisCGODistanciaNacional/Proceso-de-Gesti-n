@@ -2035,6 +2035,11 @@ details.gu-det:not(.kqx):not(.prop):not(.gu-prop):not(.cobd)>summary small{displ
 .cvlists > div:only-child{grid-column:1/-1}
 
 /* v475 · chats por asesor desplegables + muestra de auditoría */
+/* v730 */.ncb .ncr{margin:8px 0;padding:8px 12px;border-radius:10px;background:#FDECEA;color:#7a1f16;font-size:.86rem}.ncb .ncr.ok{background:#E8F6EE;color:#155d3a}.nck{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.nck span{background:#F1F4FA;color:#26324a;border-radius:99px;padding:4px 11px;font-size:.78rem}
+.ncl{display:grid;gap:5px;grid-template-columns:minmax(0,1fr);margin-bottom:8px}.ncx .tw{overflow-x:auto;max-width:100%}.nca{min-width:0;border:1px solid #e3e8f1;border-radius:11px;background:#fff;color:#1d2740}.nca>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(120px,170px) minmax(70px,1fr) 92px 104px minmax(150px,1.3fr);gap:10px;align-items:center;padding:8px 11px;font-size:.83rem}.nca>summary::-webkit-details-marker{display:none}.nca[open]>summary{background:#F5F8FF;border-radius:11px 11px 0 0}
+.ncn u{text-decoration:none;font-size:.62rem;font-weight:700;border-radius:6px;padding:2px 5px;background:#F2C94C;color:#3b2d00}.ncn u.MIR{background:#3B7DDD;color:#fff}.ncbar{position:relative;height:12px;border-radius:99px;background:#EDF0F6}.ncbar i{display:block;height:100%;border-radius:99px;background:#4cc49f}.nca.warn .ncbar i{background:#f0b23c}.nca.bad .ncbar i{background:#e5574a}.nca.na .ncbar i{background:#b8c0cf}.ncbar q{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1d2740;quotes:none}.ncbar q::before,.ncbar q::after{content:none}
+.ncp b{display:block}.ncp small,.nct1{color:#5d6880;font-size:.75rem}.ncd{font-weight:600;white-space:nowrap}.ncx{padding:4px 11px 11px}.nch{margin:8px 0 4px;font-size:.85rem}.nct{width:100%}
+@media(max-width:760px){.nca>summary{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.ncbar{grid-column:1/-1;order:3}.ncp{text-align:right}.ncd{order:4}.nct1{order:5;grid-column:1/-1}}
 details.chx>summary{list-style:none;cursor:pointer}details.chx>summary::-webkit-details-marker{display:none}
 details.chx .chxa{display:inline-block;font-style:normal;color:var(--muted);margin-right:5px;transition:transform .15s}details.chx[open] .chxa{transform:rotate(90deg)}
 details.chx[open]>summary .chrow{background:var(--info-soft);border-radius:8px}
