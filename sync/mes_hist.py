@@ -34,6 +34,9 @@ def main(commit=None):
         for b in re.split(r'<div class="v2a v2m[ "]', s)[1:]:   # VOL, PRG, FRE, RIT, CHT, DIS, FDC
             k = re.search(r'class="fak">([^<]+)', b[:300]); v = re.search(r'class="v2lv"><b>([^<]*)</b>(?:<small>/?\s*([^<]*))?', b[:1500])
             if k and v: fin.append([k[1].strip(), html.unescape(v[1]).strip(), 'meta ' + html.unescape(v[2] or '').strip()])
+        t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))); g1 = lambda r: (lambda z: int(z[1]) if z else None)(re.search(r, t))
+        pre = re.search(r'<span>PREINSCRITOS</span><b>(\d+)', s); mt = g1(r'(\d+) matr[íi]culas? del mes')
+        if pre: fin.append(['MATPRE', '%s/%s' % (mt if mt is not None else '', pre[1]), 'matrículas y preinscritos del mes'])
         c = re.search(r'"corte": "([^"]*)"', s); M.setdefault(mes, {'a': {}, 'corte': c[1] if c else ''})['a'][sl] = {'d': D, 'fin': fin}
     os.makedirs(R + '/juego/meses', exist_ok=True)
     for mes, x in M.items():
@@ -45,7 +48,7 @@ def main(commit=None):
             for dd, z in y['d'].items():
                 if (z.get('n') or 0) >= (o['d'].get(dd, {}).get('n') or 0): o['d'][dd] = {**o['d'].get(dd, {}), **z}
             if y['fin']: o['fin'] = y['fin']
-        json.dump({'mes': mes, 'upd': dt.datetime.now().strftime('%d/%m %H:%M'), 'corte': x['corte'], 'a': V['a']}, open(fo, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        json.dump({**V, 'mes': mes, 'upd': dt.datetime.now().strftime('%d/%m %H:%M'), 'corte': x['corte'], 'a': V['a']}, open(fo, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print('mes %s: %d asesores, %d días-asesor' % (mes, len(V['a']), sum(len(q['d']) for q in V['a'].values())))
     git('add', 'juego/meses')   # así entra en el commit de la tarea que publica las fichas
 if __name__ == '__main__': main(sys.argv[1] if len(sys.argv) > 1 else None)

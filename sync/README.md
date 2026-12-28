@@ -84,3 +84,12 @@ no cambia ningún indicador ni la estrella. Si cambia la ventana o la fórmula d
 ## Archivo mensual (27/12/2026)
 - `sync/mes_hist.py` (corre dentro de build_fichas.py) guarda la actividad diaria y el último valor de cada indicador por asesor en `juego/meses/AAAA-MM.json`. Subir siempre `juego/meses` junto con `fichas/`. Noviembre se rellenó desde git (commit 7847394).
 - `chats_hist.json` guarda 75 días: siempre está completo el mes pasado.
+
+## Ventana del mes en curso (27/12/2026 18:52, Christopher)
+- Todos los indicadores de la ficha (asesor, sede, equipo) usan una sola ventana: del día 1 al último día cerrado, con TODOS los casos; debajo va el mes pasado («nov 135 ▲»). Días 1 a 7: gris, «juntando datos».
+- Fuente: `juego/mes.json`, que arma `sync/mes_ind.py` (cabecera = uso). Crudo por día en `juego/meses/AAAA-MM.json` (`d[DD].g` Genesys, `d[DD].h` manuales, `cal`, `seg`, `cht`). Lo corre la tarea 20 en cada corte.
+- Llamadas, robot, time out y fuera de cola: API de Genesys → Base Manual `📞 GEN MES` (bloque GM). `mes_ind.py` también escribe `sim/genesys_dia.json` (solo días cerrados), que alimenta el Simulador y la Bitácora.
+- Programados de noviembre 2026 recontados en Genesys con la regla vigente (`progGen` en meses/2026-11.json): el historial los había guardado con la regla vieja.
+- Chats: `m` de `juego/chats.json` (`a` este mes, `p` mes pasado, `cob` cobertura). `chats_ficha.py` v2.6: cada ID Mensaje cuenta una vez y «8:12» = «08:12».
+- Sin referencia del mes pasado: «Seguimiento con fecha» (el CRM solo guarda la última tipificación; empieza a acumular en diciembre).
+- Las estrellas y «Mi semana» siguen siendo semanales.

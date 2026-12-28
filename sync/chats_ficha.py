@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""chats_ficha.py v2.3 (27/12/2026, Christopher) · tiempos de chat por asesor -> juego/chats.json y juego/chats_hist.json (repo Proceso-de-Gesti-n).
+"""chats_ficha.py v2.6 (27/12/2026, Christopher) · tiempos de chat por asesor -> juego/chats.json y juego/chats_hist.json (repo Proceso-de-Gesti-n).
 Uso: python3 -I sync/chats_ficha.py tramos.json /ruta/repo [ddc.json] [chattigo.json]   (SIEMPRE la copia del repo)
   tramos.json = get_values Base Manual '💬 CHATS TIEMPOS'!A4:P (abiertos: activos, pausados, agendados; una fila por tramo)
   ddc.json    = get_values V '🔎DETALLE CHATS'!B1:L (cerrados: un mensaje por fila) · opcional
@@ -33,6 +33,9 @@ HP = ROOT + '/juego/chats_hist.json'
 try: H = json.load(open(HP, encoding='utf-8'))
 except Exception: H = {'t': {}}
 T = H.setdefault('t', {})
+fh = lambda x: re.sub(r'(^|\s)(\d):', r'\g<1>0\2:', str(x or '').strip())   # v2.6: «8:12» y «08:12» son la misma hora (antes un chat podía entrar dos veces, abierto y cerrado)
+for k in [k for k in T if fh(k) != k]:
+    v = T.pop(k); v['d'] = fh(v['d']); T.setdefault(fh(k), v)
 SOLO = sys.argv[1] == '-'   # v2.2: reagrupa el historial sin lectura nueva
 # ---- abiertos (hoja) : última lectura manda
 rows = [] if SOLO else [r + [''] * (17 - len(r)) for r in vals(sys.argv[1]) if r and str(r[0]).strip().isdigit()]
@@ -42,7 +45,7 @@ else: run = max(int(r[0]) // 1000 for r in rows); s = str(run); upd = '%s/%s %s:
 na = 0
 for r in rows:
     if int(r[0]) // 1000 != run: continue
-    k = '%s|%s' % (r[3], r[6]); gaps = [float(x.replace(',', '.')) for x in str(r[9]).split(';') if x.strip()]
+    r[6] = fh(r[6]); k = '%s|%s' % (r[3], r[6]); gaps = [float(x.replace(',', '.')) for x in str(r[9]).split(';') if x.strip()]
     T[k] = {'a': nzs(r[4]), 'd': r[6], 'tu': 1 if str(r[7]) in ('1', '1.0', '1,0') else 0, 'pr': num(r[8]), 'g': gaps, 'o': int(num(r[10]) or 0), 'i': int(num(r[11]) or 0),
             'sr': r[13], 'du': int(num(r[14]) or 0), 'e': r[5] or ('T' if r[12] == 'T' else ''), 'v': hoy}; na += 1
     if str(r[16]).strip() != '': T[k]['r'] = int(num(r[16]) or 0)   # v2.2: respuestas del cliente tras el 1.er mensaje del asesor (si el bloque la trae)
@@ -63,9 +66,12 @@ if len(sys.argv) > 3 and not SOLO:
                 try: return dt.datetime.strptime(str(x).strip()[:19], f)
                 except Exception: pass
             return None
-        C = {}
+        C = {}; vis = set(); im = col('ID MENSAJE')   # v2.6: la hoja trae mensajes repetidos; cada ID Mensaje cuenta una vez
         for r in D[1:]:
             if len(r) <= max(ci, cf, ct, cr): continue
+            if im is not None and str(r[im]).strip():
+                if r[im] in vis: continue
+                vis.add(r[im])
             t = pf(r[cf])
             if t: C.setdefault(str(r[ci]).strip(), []).append((t, str(r[ct]).strip().upper(), r[cm] if cm is not None and len(r) > cm else '', r[cr]))
         for chat, ms in C.items():
@@ -174,6 +180,9 @@ def equipo(f):
     return {'n': n, 'pr': med(pr), 'prn': len(pr), 'rt': med(g), 'out': o, 'inn': i, 'ut': util(E)}
 lunes = (dt.date.fromisoformat(hoy) - dt.timedelta(days=dt.date.fromisoformat(hoy).weekday())).isoformat()
 EQ = {'hoy': equipo(lambda v: v['d'][:10] == hoy), 'sem': equipo(lambda v: v['d'][:10] >= lunes), 'd7': equipo(lambda v: v['d'][:10] >= d7), 'd15': equipo(lambda v: v['d'][:10] >= d15)}
+# v2.5 (27/12/2026 18:52, Christopher): ventana del MES. M = mes en curso · MA = mes pasado (hasta 75 días de historial). cobM = chats de 🔰CHATTIGO del mes que ya están leídos.
+_mk = hoy[:7]; _ma = (dt.date.fromisoformat(_mk + '-01') - dt.timedelta(days=1)).isoformat()[:7]
+MES = {'mes': _mk, 'ant': _ma, 'a': agg(lambda v: v['d'][:7] == _mk), 'p': agg(lambda v: v['d'][:7] == _ma)}
 U15 = {s_: x['ut'] for s_, x in agg(lambda v: v['d'][:10] >= d15).items() if x['ut']}
 if len(A7) < 5: sys.exit('muy pocos asesores (%d): no se publica' % len(A7))
 # v2.4 · cobertura: chats de Chattigo (🔰CHATTIGO, HYO y MIR) asignados en los 7 días que ya están leídos con sus mensajes. Sale en 🩺 Salud del dato.
@@ -187,10 +196,13 @@ if len(sys.argv) > 4:
             m = re.match(r'(\d{1,2})/(\d{1,2})', str(r[_f]))
             if not m: continue
             d_ = '%s-%02d-%02d' % (hoy[:4], int(m[2]), int(m[1]))
-            if d7 <= d_ <= hoy: _D.setdefault(d_, {}).__setitem__(re.sub(r'\D', '', str(r[_i])), 1)
+            if min(d7, _mk) <= d_ <= hoy: _D.setdefault(d_, {}).__setitem__(re.sub(r'\D', '', str(r[_i])), 1)
         n_ = sum(len(v) for v in _D.values()); l_ = {d_: sum(1 for c in v if c in _T) for d_, v in _D.items()}
-        if n_: COB = {'n': n_, 'l': sum(l_.values()), 'falta': sorted(d_ for d_, v in _D.items() if l_[d_] < 0.5 * len(v))}
-json.dump({'upd': upd, 'cob': COB, 'periodo': 'últimos 7 días (chats derivados desde el %s/%s)' % (d7[8:10], d7[5:7]), 'nota': 'Informativo: no cuenta para la estrella. Incluye activos, pausados, agendados y cerrados. Un chat cuenta para el asesor que lo tenía en cada tramo. No cuentan registrado por error, no llamar, reincorporación, alumno actual, posgrado, cambio de modalidad y similares, ni los que solo cerró por otro.', 'v': 2.4, 'abiertos': H.get('ab', ''), 'cerrados': H.get('ce', ''),
+        _7 = [d_ for d_ in _D if d_ >= d7]; n_ = sum(len(_D[d_]) for d_ in _7)
+        if n_: COB = {'n': n_, 'l': sum(l_[d_] for d_ in _7), 'falta': sorted(d_ for d_ in _7 for v in [_D[d_]] if l_[d_] < 0.5 * len(v))}
+        _m = [d_ for d_ in _D if d_[:7] == _mk]
+        if _m: MES['cob'] = {'n': sum(len(_D[d_]) for d_ in _m), 'l': sum(l_[d_] for d_ in _m), 'falta': sorted(d_ for d_ in _m if l_[d_] < 0.5 * len(_D[d_]))}
+json.dump({'upd': upd, 'cob': COB, 'periodo': 'últimos 7 días (chats derivados desde el %s/%s)' % (d7[8:10], d7[5:7]), 'nota': 'Informativo: no cuenta para la estrella. Incluye activos, pausados, agendados y cerrados. Un chat cuenta para el asesor que lo tenía en cada tramo. No cuentan registrado por error, no llamar, reincorporación, alumno actual, posgrado, cambio de modalidad y similares, ni los que solo cerró por otro.', 'v': 2.6, 'm': MES, 'abiertos': H.get('ab', ''), 'cerrados': H.get('ce', ''),
            'utilidad': 'ut = utilidad de todos los chats del asesor: m = estrellas promedio (1 a 5), u = % útiles (4★ o 5★), s1 = % donde el cliente no respondió al asesor, n = chats. u15 = lo mismo en 15 días.',
            'n': sum(v['n'] for v in A7.values()), 'a': A7, 'hoy': AH, 'eq': EQ, 'u15': U15}, open(ROOT + '/juego/chats.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('ok', upd, '· tipificados', nt, '· no cuentan (7 días)', sum(1 for v in T.values() if v['d'][:10] >= d7 and not cuenta(v)), '· abiertos', na, '· cerrados', nc, '· historial', len(T), 'tramos ·', len(A7), 'asesores (7 días) ·', len(AH), 'hoy')
