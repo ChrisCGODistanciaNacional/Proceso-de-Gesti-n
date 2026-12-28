@@ -2678,7 +2678,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-28T16:30:00.000Z";
+        const DATA_VERSION = "2026-12-28T18:50:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -3091,7 +3091,7 @@ window.CJ={init,ORIG};
         }
         function plCambia(s) { plAsesor = s; plDia = null; try { localStorage.setItem('cgo_sim_asesor', s); if (s) localStorage.setItem(FICHA_KEY, s); } catch (e) {} plPintar(); }
         async function plInit() {
-            if (!plDatos) { try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) plDatos = await r.json(); } catch (e) {} }
+            if (!plDatos) { try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) plDatos = await r.json(); if (window.pilFd) await window.pilFd(plDatos); } catch (e) {} }
             if (!plDatos) { pl$('plEq').innerHTML = '<tr><td>No se pudo cargar piloto/datos.json.</td></tr>'; return; }
             // 06/12 (Christopher): el mismo asesor en Ficha y Piloto, y su nombre completo como en la Ficha
             if (!fichaIdx) { try { fichaIdx = await fichaLeerIndice(); } catch (e) {} }
@@ -3971,7 +3971,7 @@ window.CJ={init,ORIG};
         // y, arriba a la derecha de la tarjeta, cuántos días del mes estuvieron en regla (para ver de un vistazo si el mes va bien).
         async function fichaLuces(doc, slug) {
             if (!doc) return;
-            if (!plDatos) { try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) plDatos = await r.json(); } catch (e) {} }
+            if (!plDatos) { try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); if (r.ok) plDatos = await r.json(); if (window.pilFd) await window.pilFd(plDatos); } catch (e) {} }
             const D = plDatos, a = D && D.a[slug]; if (!a) return; const R = D.reglas, y = D.mes.slice(0, 4);
             if (!doc.getElementById('plLucesCss')) { const st = doc.createElement('style'); st.id = 'plLucesCss';
                 st.textContent = '.c3d{position:relative}.c3d .pl-l{position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px #fff}.pl-l.ok{background:#1E9E6A}.pl-l.on{background:#D9534F}.pl-lr{font-size:.68rem;font-weight:800;padding:2px 9px;border-radius:10px;margin-left:auto;margin-right:8px;white-space:nowrap}.pl-lr.ok{background:#e3f5ec;color:#1E7F55}.pl-lr.on{background:#fde8e7;color:#B83A36}.pl-lr.mid{background:#fff4d6;color:#9a6a00}';
@@ -5198,7 +5198,11 @@ window.CJ={init,ORIG};
         new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true }); })();
     window.CAB_EST = window.CAB_EST || null;
     async function estJ() { if (window.CAB_EST) return; try { const r = await fetch('juego/estrellas.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_EST = r.ok ? await r.json() : { dias: {} }; } catch (e) { window.CAB_EST = { dias: {} }; } }
-    async function pilJ() { if (window.CAB_PIL) return; try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_PIL = r.ok ? await r.json() : { a: {}, reglas: {} }; } catch (e) { window.CAB_PIL = { a: {}, reglas: {} }; } }
+    // 28/12/2026 (Christopher): un día con llamadas y sin lectura de fuera de cola no vale 0 %. Se completa con mes.json › fd (Genesys, con hoy) y, si aún no hay, no entra al promedio.
+    async function pilFd(P) { if (!P || !P.a || P._fd) return; try { let m = window.CAB_MES; if (!m || !m.fd) { const r = await fetch('juego/mes.json?v=' + Date.now(), { cache: 'no-store' }); m = r.ok ? await r.json() : {}; } P._fd = 1; Object.keys(m.fd || {}).forEach(s => { const a = P.a[s]; if (a) Object.keys(m.fd[s]).forEach(k => { const x = a.d[k]; if (!x) return; if (x.fc == null) x.fc = m.fd[s][k][0]; if (x.to == null) x.to = m.fd[s][k][1]; }); }); } catch (e) {} }
+    window.pilFd = pilFd;
+    async function pilJ() { await pilJ0(); await pilFd(window.CAB_PIL); }
+    async function pilJ0() { if (window.CAB_PIL) return; try { const r = await fetch('piloto/datos.json?v=' + Date.now(), { cache: 'no-store' }); window.CAB_PIL = r.ok ? await r.json() : { a: {}, reglas: {} }; } catch (e) { window.CAB_PIL = { a: {}, reglas: {} }; } }
     const ICN = { 'Llamadas por día': '📞', 'Ritmo de PRE': '📝', 'Time out': '⏳', 'Fuera de cola': '🚶', 'Chats que preinscribe': '💬', 'Puntualidad': '⏰', 'Calidad promedio': '🎧', 'Programa': '📅', 'Leads recientes': '🆕', 'Cierre de PRE': '🤝', 'Time to market': '⚡', 'Agenda con fecha': '🗓️', 'Seguimiento cumplido': '🔁', 'MATRÍCULAS': '🎓', 'POSTULANTES': '📨', 'PREINSCRITOS': '📝' };
     const GCOL = ['#5fe0ff', '#ffc94a', '#ff8fa3', '#9d8cff', '#5ff0b0', '#ffa86b'];
     function fuerte(k) {
@@ -5278,22 +5282,22 @@ window.CJ={init,ORIG};
         const hoy = new Date(), iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         const lun = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7)), hoyK = iso(hoy), fer = R.feriados || [];
         const DN = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], r1 = x => (Math.round(x * 10) / 10).toLocaleString('es-PE');
-        let sLl = 0, sTo = 0, sFc = 0, nD = 0, mal = 0;
+        let sLl = 0, sTo = 0, sFc = 0, nD = 0, mal = 0, nFc = 0, lTo = 0;
         const dias = DN.map((n, i) => { const d = new Date(lun.getFullYear(), lun.getMonth(), lun.getDate() + i), k = iso(d), x = a.d[k], meta = i < 5 ? R.ll : R.llf;
             if (!x || !(x.ll >= 10)) { const est = k > hoyK ? ['fut', 'por venir'] : k === hoyK ? ['hoy', 'en curso'] : fer.includes(k) ? ['off', 'feriado'] : ['off', 'sin llamadas'];
                 return `<div class="c11-d ${est[0]}"><header><b>${n} ${d.getDate()}</b><span class="lz"></span></header><p>${est[1]}</p></div>`; }
             const toP = x.to == null ? null : 100 * x.to / x.ll, f = { ll: x.ll < meta, fc: x.fc != null && x.fc > R.fc, to: toP != null && toP > R.to }, bad = f.ll || f.fc || f.to;
-            sLl += x.ll; sTo += x.to || 0; sFc += x.fc || 0; nD++; if (bad) mal++;
+            sLl += x.ll; if (x.to != null) { sTo += x.to; lTo += x.ll; } if (x.fc != null) { sFc += x.fc; nFc++; } nD++; if (bad) mal++;
             const fila = (ic, v, tx, pct, mk, malo) => `<div class="${malo ? 'bad' : 'ok'}"><em>${ic}</em><span><i style="width:${Math.max(3, Math.min(100, pct))}%"></i><u style="left:${mk}%"></u></span><b>${tx}</b></div>`;
             return `<div class="c11-d ${bad ? 'rojo' : 'verde'}${k === hoyK ? ' hoy' : ''}"><header><b>${n} ${d.getDate()}</b><span class="lz" title="${bad ? 'Piloto en rojo' : 'Piloto en verde'}"></span></header>
                 ${fila('📞', x.ll, x.ll, x.ll / (meta * 1.6) * 100, 62.5, f.ll)}${fila('🚶', x.fc, x.fc == null ? '—' : r1(x.fc) + '%', (x.fc || 0) / (R.fc * 2) * 100, 50, f.fc)}${fila('⏳', toP, toP == null ? '—' : r1(toP) + '%', (toP || 0) / (R.to * 2) * 100, 50, f.to)}
                 <footer>✅ ${(x.p || 0) + (x.cp || 0)} con interés${x.pre ? ' · 📝 ' + x.pre : ''}</footer></div>`; });
-        const aLl = nD ? sLl / nD : 0, aTo = sLl ? 100 * sTo / sLl : 0, aFc = nD ? sFc / nD : 0, F = { ll: nD && aLl < R.ll, fc: aFc > R.fc, to: aTo > R.to }, rojo = nD && (F.ll || F.fc || F.to);
-        const kp = (ic, n, v, m, malo) => `<div class="${!nD ? 'na' : malo ? 'bad' : 'ok'}"><em>${ic}</em><b>${nD ? v : '—'}</b><span>${n}</span><small>${m}</small></div>`;
+        const aLl = nD ? sLl / nD : 0, aTo = lTo ? 100 * sTo / lTo : 0, aFc = nFc ? sFc / nFc : 0, F = { ll: nD && aLl < R.ll, fc: aFc > R.fc, to: aTo > R.to }, rojo = nD && (F.ll || F.fc || F.to);
+        const kp = (ic, n, v, m, malo) => `<div class="${!nD || v === '—' ? 'na' : malo ? 'bad' : 'ok'}"><em>${ic}</em><b>${nD ? v : '—'}</b><span>${n}</span><small>${m}</small></div>`;
         return `<div class="c11-bit"><div class="c11-bh"><b>📖 Bitácora de la semana</b></div>
             <div class="c11-ds">${dias.join('')}</div>
             <div class="c11-ac ${!nD ? 'na' : rojo ? (((new Date().getDay() + 6) % 7) >= 4 ? 'rojo' : 'naranja') : 'verde'}"><div class="c11-pil"><span class="lz"></span><div><small>ACUMULADO DE LA SEMANA · ${nD} día${nD === 1 ? '' : 's'}</small><b>${!nD ? 'SIN DATOS AÚN' : rojo ? (((new Date().getDay() + 6) % 7) >= 4 ? 'PILOTO ROJO' : 'PILOTO NARANJA') : 'PILOTO VERDE'}</b><p>${!nD ? 'Se llena con el primer corte del día.' : rojo ? 'Falla: ' + [F.ll && 'llamadas', F.fc && 'fuera de cola', F.to && 'time out'].filter(Boolean).join(' y ') + '. Aún puedes compensar antes del domingo.' : 'Tus 3 reglas van en orden. Mantén el ritmo hasta el domingo.'}</p></div></div>
-              ${kp('📞', 'llamadas por día', Math.round(aLl), 'meta ' + R.ll, F.ll)}${kp('🚶', 'fuera de cola', r1(aFc) + '%', 'hasta ' + R.fc + ' %', F.fc)}${kp('⏳', 'time out', r1(aTo) + '%', 'hasta ' + R.to + ' %', F.to)}${kp('🟢', 'días en verde', (nD - mal) + ' de ' + nD, 'esta semana', mal > 0)}</div></div>`;
+              ${kp('📞', 'llamadas por día', Math.round(aLl), 'meta ' + R.ll, F.ll)}${kp('🚶', 'fuera de cola', nFc ? r1(aFc) + '%' : '—', nFc || !nD ? 'hasta ' + R.fc + ' %' : 'falta la lectura de Genesys', F.fc)}${kp('⏳', 'time out', lTo ? r1(aTo) + '%' : '—', lTo || !nD ? 'hasta ' + R.to + ' %' : 'falta la lectura de Genesys', F.to)}${kp('🟢', 'días en verde', (nD - mal) + ' de ' + nD, 'esta semana', mal > 0)}</div></div>`;
     }
     // ======== v12 (11/12/2026 07:20): estado de producción (bien · más o menos · mal) con la carrera del gremio, en lugar de la escena de la nave ========
     INFO['Preinscritos diarios'] = INFO['Ritmo de PRE']; QK['Preinscritos diarios'] = 'RIT'; ICN['Preinscritos diarios'] = '📝';
@@ -5620,9 +5624,9 @@ window.CJ={init,ORIG};
     function c17Piloto(D) {
         const P = window.CAB_PIL || {}, R = Object.assign({ ll: 140, llf: 120, fc: 20, to: 5 }, P.reglas || {}), a = (P.a || {})[D._s || slug], hoy = new Date();
         const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), dow = (hoy.getDay() + 6) % 7;
-        let sLl = 0, sTo = 0, sFc = 0, nD = 0;
-        if (a) for (let i = 0; i < 7; i++) { const x = a.d[iso(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dow + i))]; if (x && x.ll >= 10) { sLl += x.ll; sTo += x.to || 0; sFc += x.fc || 0; nD++; } }
-        const F = { ll: nD && sLl / nD < R.ll, fc: nD && sFc / nD > R.fc, to: sLl && 100 * sTo / sLl > R.to }, falla = [F.ll && 'llamadas', F.fc && 'fuera de cola', F.to && 'time out'].filter(Boolean);
+        let sLl = 0, sTo = 0, sFc = 0, nD = 0, nFc = 0, lTo = 0;
+        if (a) for (let i = 0; i < 7; i++) { const x = a.d[iso(new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - dow + i))]; if (x && x.ll >= 10) { sLl += x.ll; if (x.to != null) { sTo += x.to; lTo += x.ll; } if (x.fc != null) { sFc += x.fc; nFc++; } nD++; } }
+        const F = { ll: nD && sLl / nD < R.ll, fc: nFc && sFc / nFc > R.fc, to: lTo && 100 * sTo / lTo > R.to }, falla = [F.ll && 'llamadas', F.fc && 'fuera de cola', F.to && 'time out'].filter(Boolean);
         const e = !nD ? 'na' : !falla.length ? 'verde' : dow >= 4 ? 'rojo' : 'naranja';
         return { e, falla, nD, n: { na: 'SIN DATOS', verde: 'PILOTO VERDE', naranja: 'PILOTO NARANJA', rojo: 'PILOTO ROJO' }[e], t: { na: 'Se llena con el primer corte.', verde: 'Tu semana va en orden.', naranja: 'Aún tienes días para corregir: ' + falla.join(' y ') + '.', rojo: 'Cierra el domingo: corrige ' + falla.join(' y ') + '.' }[e] };
     }

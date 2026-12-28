@@ -183,7 +183,9 @@ if _cf:
     guarda_fichas(lambda p: open(os.path.join(R, p), encoding='utf-8').read() if os.path.exists(os.path.join(R, p)) else '', _d)
 for l, x in SEGS.items():   # el CRM solo guarda la última tipificación: cada semana se congela al cerrar (se refresca hasta el lunes siguiente)
     if l > hj.isoformat() or l < (hj - dt.timedelta(days=21)).isoformat(): continue
-    if hoy <= dt.date.fromisoformat(l) + dt.timedelta(days=7) or 'g' not in WS.get(l, {}): WS.setdefault(l, {})['g'] = {s: c for s, c in x.items() if c[0]}
+    if hoy <= dt.date.fromisoformat(l) + dt.timedelta(days=7) or 'g' not in WS.get(l, {}): 
+        _p = WS.setdefault(l, {}).get('g', {}) if l < hj.isoformat() else {}   # el lunes, al tipificar de nuevo a un cliente, sale de la semana pasada: se conserva la lectura con más clientes
+        WS[l]['g'] = dict(_p, **{s: c for s, c in x.items() if c[0] and c[0] >= _p.get(s, [0])[0]})
 # Time to market (mediana de días de preinscribir a pagar, por semana de pago) y Chats que preinscribe (clientes de chat de la semana que el mismo asesor preinscribió esa semana)
 if arg('--crm1') and arg('--crm2'):
     pdf = lambda x: (lambda z: dt.date(int(z[3]), int(z[2]), int(z[1])) if z else None)(re.match(r'(\d{1,2})/(\d{1,2})/(\d{4})', str(x))); N_ = lambda q: ' '.join(unicodedata.normalize('NFD', str(q or '')).encode('ascii', 'ignore').decode().upper().split())
@@ -248,7 +250,14 @@ _f = lambda l, s: WS.get(l.isoformat(), {}).get('f', {}).get(s); _i = dt.timedel
 rgo = lambda l: (lambda f: l.isoformat() <= f <= (l + dt.timedelta(days=6)).isoformat())
 SEM = {'ini': sl_.isoformat(), 'fin': (sl_ + _i).isoformat(), 'hasta': min(sl_ + _i, hoy - dt.timedelta(days=1)).isoformat(), 'sem': sl_.isocalendar()[1], 'cerrada': int(sl_ < hj), 'dias': min(7, (hoy - sl_).days),
        'antIni': sa_.isoformat(), 'antFin': (sa_ + _i).isoformat(), 'antSem': sa_.isocalendar()[1], 'a': SA, 't': {s: [_f(sl_, s), _f(sa_, s)] for s in A}, 'as': {s: [tardes(s, rgo(sl_)), tardes(s, rgo(sa_))] for s in A}}
-wr('juego/mes.json', {'s': SEM, 'mes': mk, 'ant': ma, 'hasta': hs, 'dias': len({k for d, _ in D for k, y in d.items() if (y.get('g') or [0, 0, 0])[2] >= 20 and mk + '-' + k < hoy.isoformat()}), 'lec': lec[mk], 'cob': cob, 'as': {s: [tardes(s, lambda f: f[:7] == mk), tardes(s, lambda f: f[:7] == ma)] for s in A}, 'a': A})
+# 28/12/2026: fuera de cola y time out por día (14 días, con hoy) para la Bitácora y el Piloto: piloto/datos.json los recibe con un corte de retraso y salían en 0 %
+FD = {}
+for m, X in M.items():
+    for s, x in X['a'].items():
+        for d, y in x['d'].items():
+            f = m + '-' + d; g = y.get('g')
+            if g and g[0] >= 3600 and (hoy - dt.timedelta(days=14)).isoformat() <= f <= hoy.isoformat(): FD.setdefault(s, {})[f] = [round(100 * (g[0] - g[1]) / g[0]), g[4]]
+wr('juego/mes.json', {'fd': FD, 's': SEM, 'mes': mk, 'ant': ma, 'hasta': hs, 'dias': len({k for d, _ in D for k, y in d.items() if (y.get('g') or [0, 0, 0])[2] >= 20 and mk + '-' + k < hoy.isoformat()}), 'lec': lec[mk], 'cob': cob, 'as': {s: [tardes(s, lambda f: f[:7] == mk), tardes(s, lambda f: f[:7] == ma)] for s in A}, 'a': A})
 for m in M: wr('juego/meses/%s.json' % m, M[m])
 # ---- Simulador: mismo formato de siempre
 NM = {a['s']: a['n'] for a in IDX}; g = {'mes': mk, 'upd': (lec[mk].get('gen') or '')[8:10] + '/' + (lec[mk].get('gen') or '')[5:7] + ' ' + (lec[mk].get('gen') or '')[11:16], 'fuente': 'Genesys (API) · 📞 GEN MES', 'd': {}, 'fc': {}, 'to': {}}
