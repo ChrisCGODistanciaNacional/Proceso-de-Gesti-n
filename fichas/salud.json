@@ -1,6 +1,6 @@
 {
- "upd": "27/12 20:01",
- "corte": "Corte 27/12 19:29",
+ "upd": "28/12 08:01",
+ "corte": "Corte 28/12 07:14",
  "estado": "ok",
  "asesores": 20,
  "activos": 20,
@@ -14,11 +14,11 @@
  "indicadores": {
   "VOL": {
    "n": "Llamadas por día",
-   "con": 19,
-   "sin": 1,
+   "con": 20,
+   "sin": 0,
    "ceros": 0,
-   "min": 46.0,
-   "max": 293.0,
+   "min": 27.0,
+   "max": 282.0,
    "meta": [
     "/ 140"
    ]
@@ -29,18 +29,18 @@
    "sin": 0,
    "ceros": 0,
    "min": 0.1,
-   "max": 1.6,
+   "max": 1.7,
    "meta": [
     "/ 2"
    ]
   },
   "DIS": {
    "n": "Time out",
-   "con": 19,
-   "sin": 1,
+   "con": 20,
+   "sin": 0,
    "ceros": 0,
    "min": 0.8,
-   "max": 15.2,
+   "max": 29.6,
    "meta": [
     "/ ≤5%"
    ]
@@ -91,12 +91,12 @@
   }
  },
  "frescura": {
-  "fichas": "2026-12-27",
-  "seg.json": "2026-12-27",
-  "asistencia.json": "2026-12-27",
-  "predia.json": "2026-12-27",
-  "pagos.json": "2026-12-27",
-  "estrellas.json": "2026-12-27"
+  "fichas": "2026-12-28",
+  "seg.json": "2026-12-28",
+  "asistencia.json": "2026-12-28",
+  "predia.json": "2026-12-28",
+  "pagos.json": "2026-12-28",
+  "estrellas.json": "2026-12-28"
  },
  "avisos": []
 }
