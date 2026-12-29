@@ -1,6 +1,6 @@
 {
- "upd": "28/12 19:59",
- "corte": "Corte 28/12 19:30",
+ "upd": "29/12 08:01",
+ "corte": "Corte 29/12 07:14",
  "estado": "ok",
  "asesores": 20,
  "activos": 20,
@@ -14,11 +14,11 @@
  "indicadores": {
   "VOL": {
    "n": "Llamadas por día",
-   "con": 20,
-   "sin": 0,
+   "con": 19,
+   "sin": 1,
    "ceros": 0,
-   "min": 27.0,
-   "max": 282.0,
+   "min": 52.0,
+   "max": 318.0,
    "meta": [
     "/ 140"
    ]
@@ -36,22 +36,22 @@
   },
   "DIS": {
    "n": "Time out",
-   "con": 20,
-   "sin": 0,
-   "ceros": 0,
-   "min": 0.8,
-   "max": 29.6,
+   "con": 19,
+   "sin": 1,
+   "ceros": 1,
+   "min": 0.0,
+   "max": 33.7,
    "meta": [
     "/ ≤5%"
    ]
   },
   "FDC": {
    "n": "Fuera de cola",
-   "con": 20,
-   "sin": 0,
+   "con": 19,
+   "sin": 1,
    "ceros": 0,
-   "min": 5.0,
-   "max": 87.0,
+   "min": 9.0,
+   "max": 39.0,
    "meta": [
     "/ ≤20%"
    ]
@@ -62,7 +62,7 @@
    "sin": 0,
    "ceros": 1,
    "min": 0.0,
-   "max": 14.5,
+   "max": 18.2,
    "meta": [
     "/ 10%"
    ]
@@ -71,9 +71,9 @@
    "n": "Programa",
    "con": 18,
    "sin": 2,
-   "ceros": 2,
+   "ceros": 1,
    "min": 0.0,
-   "max": 20.4,
+   "max": 23.0,
    "meta": [
     "/ 15%"
    ]
@@ -83,20 +83,20 @@
    "con": 18,
    "sin": 2,
    "ceros": 0,
-   "min": 3.0,
-   "max": 97.0,
+   "min": 4.0,
+   "max": 100.0,
    "meta": [
     "/ 50%"
    ]
   }
  },
  "frescura": {
-  "fichas": "2026-12-28",
-  "seg.json": "2026-12-28",
-  "asistencia.json": "2026-12-28",
-  "predia.json": "2026-12-28",
-  "pagos.json": "2026-12-28",
-  "estrellas.json": "2026-12-28"
+  "fichas": "2026-12-29",
+  "seg.json": "2026-12-29",
+  "asistencia.json": "2026-12-29",
+  "predia.json": "2026-12-29",
+  "pagos.json": "2026-12-29",
+  "estrellas.json": "2026-12-29"
  },
  "avisos": []
 }
