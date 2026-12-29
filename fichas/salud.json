@@ -1,6 +1,6 @@
 {
- "upd": "29/12 08:01",
- "corte": "Corte 29/12 07:14",
+ "upd": "29/12 14:01",
+ "corte": "Corte 29/12 13:29",
  "estado": "ok",
  "asesores": 20,
  "activos": 20,
@@ -18,7 +18,7 @@
    "sin": 1,
    "ceros": 0,
    "min": 52.0,
-   "max": 318.0,
+   "max": 319.0,
    "meta": [
     "/ 140"
    ]
@@ -47,11 +47,11 @@
   },
   "FDC": {
    "n": "Fuera de cola",
-   "con": 19,
-   "sin": 1,
+   "con": 20,
+   "sin": 0,
    "ceros": 0,
-   "min": 9.0,
-   "max": 39.0,
+   "min": 8.0,
+   "max": 36.0,
    "meta": [
     "/ ≤20%"
    ]
