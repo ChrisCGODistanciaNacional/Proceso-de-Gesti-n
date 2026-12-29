@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""chats_b2.py v1 (28/12/2026, Christopher) · Bloque 2 de «Chats Obs»: chats cerrados cuya atención no cumplió lo esperado.
-Uso: python3 -I chats_b2.py RAIZ_REPO salida.json --ddc a.json [b.json…] --cht c.json [d.json…] --crm1 A:K.json --crm2 L:S.json [--base base.json] [--desde AAAA-MM-DD]
-  ddc = mensajes (DIA!B1:M o 🔎DETALLE CHATS) · cht = 🔰CHATTIGO!A1:AG · crm1 = 🔰CRM!A1:K · crm2 = 🔰CRM!L1:S · base = '🧮 CHATS B2'!A2:Q (lo ya guardado: se conserva)
+"""chats_b2.py v2 (28/12/2026 20:10, Christopher: fecha de creación del lead, llamada y conversación completa con PDF) · Bloque 2 de «Chats Obs»: chats cerrados cuya atención no cumplió lo esperado.
+Uso: python3 -I chats_b2.py RAIZ_REPO salida.json --ddc a.json [b.json…] --cht c.json [d.json…] --crm1 A:K.json --crm2 L:S.json --gen A:J.json [--conv conv.json] [--convx conv.xlsx] [--base base.json] [--desde AAAA-MM-DD]
+  ddc = mensajes (DIA!B1:M o 🔎DETALLE CHATS) · cht = 🔰CHATTIGO!A1:AG · crm1 = 🔰CRM!A1:K · crm2 = 🔰CRM!L1:S · base = '🧮 CHATS B2'!A1:V (lo ya guardado: se conserva)
+  gen = 🔰GENESYS!A1:J (llamadas de los últimos días) · conv = Conversaciones!A1:D del archivo de conversaciones (se conserva lo que ya no está en la descarga)
 Reglas (una espera solo cuenta los minutos en que ese asesor estuvo escribiendo ese día: entre su primer y su último mensaje):
   OTRO  se preinscribió con otro asesor en los 10 días siguientes   · PRECIO pidió rebaja y se cerró sin alternativa ni próximo paso
   COMPRA quiso inscribirse o pagar y esperó 30 min o más, o nadie le contestó · SINRESP último mensaje del cliente (pregunta) sin contestar
@@ -56,7 +57,7 @@ for x, y in zip(a1[1:], a2[1:]):
     x = list(x) + [''] * 11; y = list(y) + [''] * 8; k = cel(x[0])
     if not k: continue
     u = slug(y[7]) if y[7] else None
-    e = dict(et=str(x[4]).upper(), car=x[3], ori=re.sub(r'^\d+:\s*', '', str(x[8])), can=x[9], pago=pdia(x[7]), pre=pdia(y[4]), up=u)
+    e = dict(et=str(x[4]).upper(), car=x[3], ori=re.sub(r'^\d+:\s*', '', str(x[8])), can=x[9], pago=pdia(x[7]), pre=pdia(y[4]), up=u, cre=str(y[3]).split(' ')[0])
     if k not in crm or (crm[k]['et'] == 'ENGAGEMENT' and e['et'] != 'ENGAGEMENT'): crm[k] = e
 # --- tramos (chat mientras estuvo con un asesor)
 S = []
@@ -188,21 +189,16 @@ def cola(m):
     return '\n'.join(R) or 'Sin mensajes a la mano: buscar el chat en Chattigo.'
 ETQ = {'ENGAGEMENT': 'Engagement', 'PREINSCRITO': 'Preinscrito', 'POSTULANTE': 'Postulante', 'INGRESANTE': 'Ingresante', 'MATRICULADO': 'Matriculado'}
 est = lambda r: 1 if r == 0 else 2 if r <= 2 else 3 if r <= 5 else 4 if r <= 9 else 5
-CAB = ['id', 'fecha', 'asesor', 'sede', 'celular', 'fallas', 'qué pasó', 'qué hacer', 'prioridad', 'puntos', 'respuestas', '1.ª resp', 'espera máx', 'tipificación', 'estado · carrera', 'origen', 'últimos mensajes', '¿corregido?', 'nota']
+CAB = ['id', 'fecha', 'asesor', 'sede', 'celular', 'fallas', 'qué pasó', 'qué hacer', 'prioridad', 'puntos', 'respuestas', '1.ª resp', 'espera máx', 'tipificación', 'estado · carrera', 'origen', 'últimos mensajes', '¿corregido?', 'nota', 'lead creado', 'llamada', 'conversación']
 def fila(c):
     p = prio(c); ks = c['ks']
-    return [c['id'], c['t'], c['n'], c['sede'], c['ph'], ' + '.join(NOMB[k] for k in ks), ' · '.join(c['f'][k] for k in ks), ' '.join(HACER[k] for k in ks[:2]), p, c['pt'], c['r'], c['pr'], c['mx'], c['tip'], ' · '.join(x for x in (ETQ.get(c['et'], c['et'].title()), c['car'].title()) if x) or 'Sin lead en el CRM', c['can'] or '—', cola(c['m']), 'Pendiente', '']
+    return [c['id'], c['t'], c['n'], c['sede'], c['ph'], ' + '.join(NOMB[k] for k in ks), ' · '.join(c['f'][k] for k in ks), ' '.join(HACER[k] for k in ks[:2]), p, c['pt'], c['r'], c['pr'], c['mx'], c['tip'], ' · '.join(x for x in (ETQ.get(c['et'], c['et'].title()), c['car'].title()) if x) or 'Sin lead en el CRM', c['can'] or '—', cola(c['m']), 'Pendiente', '', '', '', '']
 B = {}
 if args('--base'):
     for r in V(args('--base')[0]):
-        r = [str(x) for x in r] + [''] * 19
-        if '|' in r[0]: B[r[0]] = r[:19]
+        r = [str(x) for x in r] + [''] * 22
+        if '|' in r[0]: B[r[0]] = r[:22]
 n0 = len(B); notas = 0
-if args('--hoja'):      # lo que Christopher o Calidad escribieron en la pestaña (columnas N y O; el id va en Y)
-    for r in V(args('--hoja')[0]):
-        r = [str(x) for x in r] + [''] * 27
-        r[13] = r[13].strip() or 'Pendiente'
-        if r[25] == 'B2' and r[24] in B and (r[13], r[14]) != (B[r[24]][17], B[r[24]][18]): B[r[24]][17], B[r[24]][18] = r[13], r[14]; notas += 1
 nuevos = 0; nrojo = 0; menores = 0
 for c in casos:
     f = fila(c)
@@ -210,29 +206,50 @@ for c in casos:
     b = B.get(c['id'])
     if b:
         if not c['m']: continue          # sin mensajes a la mano: vale lo ya guardado
-        f[17], f[18] = b[17], b[18]
+        f[17:22] = b[17:22]
     else: nuevos += 1; nrojo += f[8] == 1
     B[c['id']] = f
 for b in B.values():    # estado de hoy en el CRM
     c = crm.get(cel(b[4]))
     if c: b[14] = ' · '.join(x for x in (ETQ.get(c['et'], c['et'].title()), c['car'].title()) if x)
+    if c and c['cre']: b[19] = c['cre']
+# --- llamada: la conversación más larga con ese celular desde el día del chat hasta 2 días después (duración aproximada)
+LL = collections.defaultdict(list); COB = None
+for r in (V(args('--gen')[0])[1:] if args('--gen') else []):
+    r = [str(x) for x in r] + [''] * 10; t = pf(re.sub(r' (\d):', r' 0\1:', r[3])); k = cel(r[9])
+    if not t: continue
+    COB = min(COB or t.date(), t.date())
+    if k: LL[k].append((t, max(0, round(float(r[4] or 0) / 1000) - 30) if r[0] == 'voz' else 0, r[1].split('; ')[-1], r[7]))
+def llamada(k, t0):
+    q = [x for x in LL.get(k, []) if 0 <= (x[0].date() - t0.date()).days <= 2]
+    ok = [x for x in q if (x[1] >= 60 and not re.search('Buzon|MACHINE', x[3])) or (x[1] >= 10 and any(w and not re.match(r'ININ-|IT ', w) for w in x[3].split('; ')))]
+    if ok:
+        z = max(ok, key=lambda x: x[1]); a = slug(z[2])
+        return '📞 Sí · %s\n%s · %s' % ('%d s' % z[1] if z[1] < 60 else hm(z[1] / 60), a[4].split()[0] if a else ' '.join(z[2].split()[:2]).title(), z[0].strftime('%d/%m %H:%M'))
+    return 'No contestó\n%d intento%s' % (len(q), 's' if len(q) > 1 else '') if q else 'Sin llamada'
+for b in B.values():
+    t0 = pf(b[1])
+    if not b[4]: b[20] = 'Sin celular'
+    if COB and t0.date() >= COB and b[4]:
+        n = llamada(cel(b[4]), t0)
+        if not (b[20].startswith('📞') and not n.startswith('📞')): b[20] = n
 filas = sorted(B.values(), key=lambda b: b[1], reverse=True)
 json.dump(dict(cab=CAB, filas=filas, tot=tot, menores=menores, nuevos=nuevos, dias=dict(PORD)), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False)
-print('chats revisados', tot, '| casos en la base', len(filas), '| antes', n0, '| nuevos', nuevos, '(🔴 %d)' % nrojo, '| notas nuevas', notas, '| avisos menores', menores)
+print('chats revisados', tot, '| casos en la base', len(filas), '| antes', n0, '| nuevos', nuevos, '(🔴 %d)' % nrojo, '| avisos menores', menores)
 if len(filas) < n0 or (args('--base') and not n0): sys.exit('ALTO: la base saldría más chica')
 
 print('sin tipificar todavía', esperan, '(entran en la próxima vuelta)')
 print('mensajes leídos hasta', max(x[0] for m in C.values() for x in m).strftime('%d/%m %H:%M'))
 if not args('--xlsx'): sys.exit()
-# ==== BLOQUE 2 (render v1, 28/12/2026) · mismo código en sync/chats_b2.py y obs_v12.py ====
+# ==== BLOQUE 2 (render v2, 28/12/2026 20:10) · mismo código en sync/chats_b2.py y obs_v12.py ====
 B2_N = 450                                                  # filas reservadas (las que sobran van ocultas)
-B2_HEAD = ('', 'Qué falló (evidencia)', 'Chat N.º', 'Asesor · qué hacer', 'Utilidad', 'Prioridad', '1.ª resp. asesor', 'Espera máx.', 'Fecha y hora', 'Tipificación del chat', 'Celular', 'Canal · origen del lead', 'Estado hoy · carrera', '¿Corregido?', 'Nota', 'Cómo terminó el chat (últimos mensajes)')
+CONV = 'https://docs.google.com/spreadsheets/d/1uoEF_e2bnrUh_b2iyczah8rNi-TQRxKo8WSt3QYN_fI/'; CONV_GID = 1666948145      # archivo con las conversaciones completas
+B2_HEAD = ('', 'Qué falló (evidencia)', 'Chat (toca para leerlo)', 'Asesor · qué hacer', 'Utilidad', 'Prioridad', '1.ª resp. asesor', 'Espera máx.', 'Fecha y hora', 'Tipificación del chat', 'Celular', 'Canal · origen del lead', 'Estado hoy · carrera', 'Creación del lead', 'Llamada · duración aprox.', 'Cómo terminó el chat (últimos mensajes)')
 def b2_vista(filas, hoy):
     import datetime as D
     lim = (hoy - D.timedelta(days=31)).isoformat(); num = lambda x: int(float(x or 0))
-    ab = lambda f: (f[17] or 'Pendiente') == 'Pendiente'
     F_ = [f for f in filas if f[1][:10] >= lim]
-    F_.sort(key=lambda f: (f[1], num(f[9])), reverse=True); F_.sort(key=lambda f: (not ab(f), num(f[8])))
+    F_.sort(key=lambda f: (f[1], num(f[9])), reverse=True); F_.sort(key=lambda f: num(f[8]))
     return F_[:B2_N], len(F_)
 def b2_pinta(ws, r0, filas, total, sello):
     """Escribe el bloque desde la fila r0: título, resumen, encabezado y B2_N filas. Devuelve (primera, última con datos)."""
@@ -244,17 +261,17 @@ def b2_pinta(ws, r0, filas, total, sello):
     PF = lambda c: PatternFill('solid', fgColor=c); FT = lambda s, b=False, c='111B21': Font(name='Lexend', size=s, bold=b, color=c)
     t_ = Side(style='thin', color='D7DCE1'); BX = Border(top=t_, bottom=t_, left=t_, right=t_); CO = 'ABCDEFGHIJKLMNOP'
     hm = lambda m: '%d min' % m if m < 60 else '%d h %02d' % (m // 60, m % 60); num = lambda x: int(float(x or 0)); est = lambda r: 1 if r == 0 else 2 if r <= 2 else 3 if r <= 5 else 4 if r <= 9 else 5
-    pend = [f for f in filas if (f[17] or 'Pendiente') == 'Pendiente']; p1 = sum(num(f[8]) == 1 for f in pend)
+    pend = filas; p1 = sum(num(f[8]) == 1 for f in pend)
     fe = sorted(f[1][:10] for f in filas); dm = lambda d: d[8:10] + '/' + d[5:7]
     for k in range(3):
         for x in CO: ws[f'{x}{r0 + k}'].fill = PF('F4F6FA')
     ws.merge_cells(f'B{r0}:O{r0}'); c = ws[f'B{r0}']; c.font = FT(12, True, '0E2240'); c.alignment = Alignment(vertical='bottom'); c.border = Border(bottom=Side(style='medium', color='E8B84A'))
-    c.value = '🅱 Bloque 2 · Casos por corregir · %d casos%s · 🔴 %d y 🟠 %d pendientes' % (len(filas), ' del %s al %s' % (dm(fe[0]), dm(fe[-1])) if fe else '', p1, len(pend) - p1)
+    c.value = '🅱 Bloque 2 · Casos por corregir · %d casos%s · 🔴 %d y 🟠 %d' % (len(filas), ' del %s al %s' % (dm(fe[0]), dm(fe[-1])) if fe else '', p1, len(pend) - p1)
     ws.row_dimensions[r0].height = 24; ws[f'Z{r0}'] = 'B2S'
     q = K.Counter(f[2] for f in pend if num(f[8]) == 1).most_common(5)
     ws.merge_cells(f'B{r0 + 1}:O{r0 + 1}'); c = ws[f'B{r0 + 1}']; c.fill = PF('FFF7DD'); c.font = FT(9.5, False, '3B4A54'); c.alignment = Alignment(wrap_text=True, vertical='center', indent=1)
     c.value = ('🔴 = se pudo perder al cliente (precio sin alternativa, quería inscribirse, pregunta sin responder, se fue con otro asesor) · 🟠 = esperas graves o dato equivocado. La espera cuenta solo mientras el asesor estaba escribiendo ese día.\n'
-               'Al conversarlo, elige «¿Corregido?» y escribe tu nota: no se borran y el caso baja al final. Más 🔴 pendientes: %s. Actualizado %s.' % (', '.join('%s (%d)' % z for z in q) or 'ninguno', sello))
+               'Toca el N.º de chat para leer la conversación completa; arriba de cada una está «📄 Descargar PDF». Llamada = la más larga desde el día del chat hasta 2 días después. Más 🔴: %s. Actualizado %s.' % (', '.join('%s (%d)' % z for z in q) or 'ninguno', sello))
     ws.row_dimensions[r0 + 1].height = 42; ws[f'Z{r0 + 1}'] = 'B2T'
     h = r0 + 2
     for x, v in zip(CO, B2_HEAD):
@@ -266,11 +283,11 @@ def b2_pinta(ws, r0, filas, total, sello):
         if k >= len(filas):
             for x in CO: ws[f'{x}{i}'].fill = PF('F4F6FA')
             ws.row_dimensions[i].hidden = True; continue
-        f = filas[k]; p = num(f[8]); col, bg = ('B3261E', 'FDECEA') if p == 1 else ('C77700', 'FFF4E0'); hecho = (f[17] or 'Pendiente') != 'Pendiente'
-        v = ('✅' if hecho else '🔴' if p == 1 else '🟠', f[5] + '\n' + f[6], num(f[0].split('|')[0]), '%s · %s\n👉 %s' % (f[2], f[3], f[7]), '★' * est(num(f[10])) + '☆' * (5 - est(num(f[10]))), '1 · Hoy' if p == 1 else '2 · Semana',
-             hm(num(f[11])), hm(num(f[12])), '%s %s' % (dm(f[1]), f[1][11:16]), f[13], num(f[4]) or '—', f[15], f[14], f[17] or 'Pendiente', f[18], f[16])
+        f = filas[k]; p = num(f[8]); col, bg = ('B3261E', 'FDECEA') if p == 1 else ('C77700', 'FFF4E0'); f = list(f) + [''] * (22 - len(f))
+        v = ('🔴' if p == 1 else '🟠', f[5] + '\n' + f[6], ('=HYPERLINK("%sedit#gid=%d&range=%s","💬 Ver chat"&CHAR(10)&"%s")' % (CONV, CONV_GID, f[21], f[0].split('|')[0]) if f[21] else num(f[0].split('|')[0])), '%s · %s\n👉 %s' % (f[2], f[3], f[7]), '★' * est(num(f[10])) + '☆' * (5 - est(num(f[10]))), '1 · Hoy' if p == 1 else '2 · Semana',
+             hm(num(f[11])), hm(num(f[12])), '%s %s' % (dm(f[1]), f[1][11:16]), f[13], num(f[4]) or '—', f[15], f[14], f[19] or '—', f[20] or '—', f[16])
         for x, y in zip(CO, v):
-            c = ws[f'{x}{i}']; c.value = ("'" + y if isinstance(y, str) and y[:1] in ('=', '+') else y); c.fill = PF('FFFFFF'); c.border = BX; c.font = FT(9, x in 'BD', '3B4A54'); lf = x in 'BDJLMOP'
+            c = ws[f'{x}{i}']; c.value = ("'" + y if isinstance(y, str) and y[:1] in ('=', '+') and not y.startswith('=HYPERLINK(') else y); c.fill = PF('FFFFFF'); c.border = BX; c.font = FT(9, x in 'BD', '3B4A54'); lf = x in 'BDJLMOP'
             c.alignment = Alignment(vertical='center', horizontal='left' if lf else 'center', indent=1 if lf else 0, wrap_text=True)
         for x, q0, q1, cc_ in (('B', f[5], f[6], col), ('D', '%s · %s' % (f[2], f[3]), '👉 ' + f[7], '5C4500' if f[3] == 'HYO' else '0B3A75')):
             ws[f'{x}{i}'].value = CellRichText(TextBlock(InlineFont(rFont='Lexend', sz=9.5, b=True, color=cc_), q0 + '\n'), TextBlock(InlineFont(rFont='Lexend', sz=9, color='3B4A54'), q1))
@@ -278,10 +295,84 @@ def b2_pinta(ws, r0, filas, total, sello):
         b_, g_ = SD.get(f[3], ('FFFFFF', '111B21')); ws[f'D{i}'].fill = PF(b_); ws[f'E{i}'].font = FT(11, num(f[10]) >= 6, '000000')
         if num(f[12]) >= 30: ws[f'H{i}'].font = FT(9, True, 'B3261E')
         if num(f[11]) >= 30: ws[f'G{i}'].font = FT(9, True, 'B3261E')
-        ws[f'N{i}'].fill = PF('E8F6EE' if hecho else 'FFFDF2'); ws[f'N{i}'].font = FT(9, True, '1E8E5A' if hecho else '8A6D00'); ws[f'O{i}'].fill = PF('FFFDF2'); ws[f'P{i}'].font = FT(8.5, False, '3B4A54'); ws[f'Y{i}'] = f[0]
-    dv = DataValidation(type='list', formula1='"Pendiente,Conversado,Corregido,No aplica"', allow_blank=True); ws.add_data_validation(dv)
-    dv.add(f'N{h + 1}:N{h + B2_N}')
+        if f[21]: ws[f'C{i}'].font = Font(name='Lexend', size=9, bold=True, color='1A73E8', underline='single')
+        si = f[20].startswith('📞'); ws[f'O{i}'].fill = PF('E8F6EE' if si else 'FFFFFF'); ws[f'O{i}'].font = FT(9, si, '1E8E5A' if si else '667781'); ws[f'O{i}'].alignment = Alignment(vertical='center', horizontal='center', wrap_text=True)
+        ws[f'P{i}'].font = FT(8.5, False, '3B4A54'); ws[f'Y{i}'] = f[0]
     return h + 1, h + len(filas)
+
+# ==== CONVERSACIONES COMPLETAS (archivo privado «CGO · Conversaciones de casos por corregir») ====
+def conv_filas(ms):      # (fecha, id, tipo, texto, remitente) → (fecha, quién, clase, texto)
+    o = []
+    for t, _, tp, tx, rem, *_r in ms:
+        x = str(tx or '').strip(); n = set(N(rem).split())
+        if tp == 'NOTIFICATION':
+            c = N(x.split('|')[0]); d = re.split(r'(?i)hacia el agente |asignado a agente ', x.split('|')[0])
+            if len(d) > 1: a = slug(d[-1]); o.append((t, 'Sistema', 'N', '➡️ El chat pasó a ' + (a[4].split()[0] if a else d[-1].strip().title())))
+            elif 'HACIA LA CAMPAN' in c: o.append((t, 'Sistema', 'N', '➡️ Se envió a la bandeja del equipo para asignarlo'))
+        elif tp in ('INBOUND', 'OUTBOUND', 'MASSIVE'):
+            y = '📎 Archivo adjunto' if not x or ADJ.match(x) else x
+            if tp == 'INBOUND': o.append((t, '👤 Cliente', 'C', y))
+            elif tp == 'MASSIVE': o.append((t, '📣 Envío masivo', 'B', y))
+            elif {'AUTORESPUESTA', 'BOT'} & n: o.append((t, '🤖 Automático', 'B', y))
+            else: a = slug(rem); o.append((t, '🎧 ' + (a[4].split()[0] if a else ' '.join(str(rem).split()[:2]).title()), 'A', y))
+    return o
+if args('--convx'):
+    from openpyxl import Workbook as WB
+    from openpyxl.styles import PatternFill, Font, Alignment, Border, Side
+    G = collections.defaultdict(dict)                     # chat → {(fecha, clase, texto): quién}
+    for p in args('--conv'):
+        for r in V(p):
+            r = [str(x) for x in r] + [''] * 4; q = r[0].split('|')
+            if len(q) == 4 and q[0] == 'M': G[q[1]][(q[2], q[3], r[3])] = r[2].split('\n')[0]
+    hoy = dt.datetime.now(dt.timezone(dt.timedelta(hours=-5))).date(); VS, _n = b2_vista(filas, hoy); quiero = {f[0].split('|')[0] for f in VS}
+    for ch in quiero & set(C):
+        a0 = min(m[0] for m in C[ch]).strftime('%Y-%m-%d %H:%M:%S')
+        for k in [k for k in G[ch] if k[0] >= a0]: del G[ch][k]          # manda la descarga nueva; lo anterior se conserva
+        for t, w, k, x in conv_filas(C[ch]): G[ch][(t.strftime('%Y-%m-%d %H:%M:%S'), k, x.strip())] = w
+    wc = WB(); ws = wc.active; ws.title = 'TMPCONV'
+    for k, v in {'A': 4, 'B': 17, 'C': 21, 'D': 92}.items(): ws.column_dimensions[k].width = v
+    PF = lambda c: PatternFill('solid', fgColor=c); FT = lambda s, b=False, c='111B21', u=None: Font(name='Lexend', size=s, bold=b, color=c, underline=u)
+    LN = Border(bottom=Side(style='thin', color='E3E7EB')); AL = lambda h='left', w=True: Alignment(horizontal=h, vertical='top', wrap_text=w, indent=0)
+    def pon(i, x, v, f, bg, al=None):
+        c = ws[f'{x}{i}']; c.fill = PF(bg); c.font = f; c.alignment = al or AL(); c.border = LN
+        if isinstance(v, str) and v[:1] == '=' and not v.startswith('=HYPERLINK('): v = ' ' + v
+        c.value = v
+    ws['A1'] = 'T'; ws['B1'] = '💬 Conversaciones completas de los casos por corregir'; ws['B1'].font = FT(14, True, '0E2240')
+    ws['A2'] = 'T'; ws['B2'] = 'Se abre desde Chats Obs → Bloque 2, tocando el N.º de chat. Tiene datos de clientes: no lo compartas fuera del equipo.'; ws['B2'].font = FT(9, False, '667781')
+    i = 4; sin = 0
+    for f in VS:
+        ch = f[0].split('|')[0]; t0 = pf(f[1]); lim = (t0 - dt.timedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')
+        M = sorted((k, w) for k, w in G.get(ch, {}).items() if k[0] >= lim)
+        if not M: sin += 1; f[21] = ''; continue
+        ini = i; p = str(f[8]) == '1'; col, bg = ('B3261E', 'FDECEA') if p else ('C77700', 'FFF4E0'); fin_ = i + 9 + len(M)
+        for x in 'BCD': pon(i, x, None, FT(12, True, 'FFFFFF'), col, AL(w=False))
+        ws[f'B{i}'] = '%s Chat %s · %s · %s' % ('🔴' if p else '🟠', ch, f[2], f[3]); ws[f'A{i}'] = 'H|' + f[0]
+        pdf = CONV + 'export?format=pdf&gid=%d&range=B%d:D%d&size=A4&portrait=true&fitw=true&gridlines=false&sheetnames=false&printtitle=false&fzr=false' % (CONV_GID, ini, fin_)
+        U = num0 = lambda x: int(float(x or 0))
+        for lb, v in (('PDF', '=HYPERLINK("%s","📄 Descargar PDF de esta conversación")' % pdf), ('Fecha del chat', t0.strftime('%d/%m/%Y %H:%M') + ' · 1.ª respuesta: %s · espera máxima: %s' % (hm(U(f[11])), hm(U(f[12])))),
+                      ('Cliente', '%s · %s' % (f[4] or 'sin celular', f[14])), ('Creación del lead', '%s · %s' % (f[19] or 'sin lead en el CRM', f[15])), ('Tipificación', f[13]), ('Llamada', (f[20] or 'Sin dato').replace('\n', ' · ')),
+                      ('Qué falló', f[5] + '\n' + f[6]), ('Qué hacer', f[7])):
+            i += 1; ws[f'A{i}'] = 'I'; z = lb == 'Qué falló'; pon(i, 'B', lb, FT(9, True, '667781'), 'F4F6FA'); pon(i, 'C', None, FT(9), 'F4F6FA')
+            pon(i, 'D', v, FT(10, True, '1A73E8', 'single') if lb == 'PDF' else FT(10, z, col if z else '111B21'), bg if z else 'F4F6FA')
+        i += 1; ws[f'A{i}'] = 'I'
+        for x, v in (('B', 'Fecha y hora'), ('C', 'Quién'), ('D', 'Mensaje')): pon(i, x, v, FT(9, True, 'FFFFFF'), '0E2240')
+        esp = None
+        for (t, k, x), w in M:
+            i += 1; ws[f'A{i}'] = 'M|%s|%s|%s' % (ch, t, k); tt = pf(t); dem = ''
+            if k == 'C' and esp is None and not despide(x): esp = tt
+            elif k == 'A':
+                if esp and (tt - esp).total_seconds() >= 600: dem = '\n⏱ %s después' % (hm((tt - esp).total_seconds() / 60) if (tt - esp).days < 1 else '%d día%s' % ((tt - esp).days, 's' if (tt - esp).days > 1 else ''))
+                esp = None
+            b = {'C': 'FFFFFF', 'A': 'E7F8E4', 'B': 'F1EEFB', 'N': 'FFF9E3'}[k]; fg = '667781' if k in 'BN' else '111B21'
+            pon(i, 'B', tt.strftime('%d/%m %H:%M'), FT(8.5, False, '667781'), b); pon(i, 'C', w + dem, FT(9, True, 'B3261E' if dem else {'C': '0B6E99', 'A': '1E8E5A'}.get(k, '667781')), b); pon(i, 'D', x[:4000], FT(9 if k in 'BN' else 10, False, fg), b)
+        f[21] = 'B%d:D%d' % (ini, i); i += 3
+        assert fin_ == i - 3, (fin_, i - 3)
+    wc.save(args('--convx')[0]); NC = i
+    print('conversaciones', len(VS) - sin, '| sin mensajes a la mano', sin, '| filas', NC)
+    R4 = lambda sid, b: dict(sheetId=sid, startRowIndex=0, endRowIndex=b, startColumnIndex=0, endColumnIndex=4)
+    print('PEDIDO_CONV', json.dumps([{'updateSheetProperties': {'properties': dict(sheetId=CONV_GID, gridProperties=dict(rowCount=NC + 5, columnCount=4)), 'fields': 'gridProperties.rowCount,gridProperties.columnCount'}},
+        {'copyPaste': {'source': R4(333, NC), 'destination': R4(CONV_GID, NC), 'pasteType': 'PASTE_NORMAL'}}, {'autoResizeDimensions': {'dimensions': dict(sheetId=CONV_GID, dimension='ROWS', startIndex=0, endIndex=NC)}}, {'deleteSheet': dict(sheetId=333)}]))
+    json.dump(dict(cab=CAB, filas=filas, tot=tot, menores=menores, nuevos=nuevos, dias=dict(PORD)), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False)
 
 from openpyxl import Workbook
 wb = Workbook(); w = wb.active; w.title = 'TMPB2V'
@@ -290,14 +381,15 @@ ahora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-5))); vis_, n_ = b2_vist
 w2 = wb.create_sheet('TMPB2D'); w2.append(CAB)
 for f in filas: w2.append([f[0], f[1]] + [("'" + x if isinstance(x, str) and x[:1] in ('=', '+') else x) for x in f[2:]])
 wb.save(args('--xlsx')[0]); print('vista', len(vis_), 'de', n_, '| filas de la vista', 3 + B2_N, '| filas de la base', len(filas) + 1)
-print('pendientes: 🔴', sum(str(f[8]) == '1' and f[17] == 'Pendiente' for f in vis_), '🟠', sum(str(f[8]) == '2' and f[17] == 'Pendiente' for f in vis_), '| más 🔴:', ', '.join('%s %d' % z for z in collections.Counter(f[2] for f in vis_ if str(f[8]) == '1' and f[17] == 'Pendiente').most_common(4)))
+print('casos a la vista: 🔴', sum(str(f[8]) == '1' for f in vis_), '🟠', sum(str(f[8]) == '2' for f in vis_), '| más 🔴:', ', '.join('%s %d' % z for z in collections.Counter(f[2] for f in vis_ if str(f[8]) == '1' ).most_common(4)))
 if args('--hoja'):      # pedido listo para update_spreadsheet: cambiar 111 y 222 por los sheetId de las dos copias (TMPB2V y TMPB2D)
     z = [i for i, r in enumerate(V(args('--hoja')[0])) if len(r) > 25 and r[25] == 'B2S']
     if len(z) != 1: sys.exit('ALTO: «Chats Obs» no tiene el Bloque 2; no pegar la vista')
     z = z[0]; G = 826725031; BS = 2026122802; n = len(filas) + 1; R = lambda sid, a, b, c: dict(sheetId=sid, startRowIndex=a, endRowIndex=b, startColumnIndex=0, endColumnIndex=c)
     dim = lambda a, b, p, f: {'updateDimensionProperties': {'range': dict(sheetId=G, dimension='ROWS', startIndex=a, endIndex=b), 'properties': p, 'fields': f}}
     q = [{'copyPaste': {'source': R(111, 0, 3 + B2_N, 26), 'destination': R(G, z, z + 3 + B2_N, 26), 'pasteType': 'PASTE_NORMAL'}}]
+    q.append({'setDataValidation': {'range': dict(sheetId=G, startRowIndex=z + 3, endRowIndex=z + 3 + B2_N, startColumnIndex=13, endColumnIndex=14)}})
     if vis_: q.append(dim(z + 3, z + 3 + len(vis_), dict(hiddenByUser=False, pixelSize=112), 'hiddenByUser,pixelSize'))
     if len(vis_) < B2_N: q.append(dim(z + 3 + len(vis_), z + 3 + B2_N, dict(hiddenByUser=True), 'hiddenByUser'))
-    q += [{'copyPaste': {'source': R(222, 0, n, 19), 'destination': R(BS, 0, n, 19), 'pasteType': 'PASTE_VALUES'}}, {'deleteSheet': dict(sheetId=111)}, {'deleteSheet': dict(sheetId=222)}]
+    q += [{'copyPaste': {'source': R(222, 0, n, 22), 'destination': R(BS, 0, n, 22), 'pasteType': 'PASTE_VALUES'}}, {'deleteSheet': dict(sheetId=111)}, {'deleteSheet': dict(sheetId=222)}]
     print('PEDIDO', json.dumps(q))
