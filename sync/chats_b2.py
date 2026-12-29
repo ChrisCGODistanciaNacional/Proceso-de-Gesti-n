@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""chats_b2.py v2 (28/12/2026 20:10, Christopher: fecha de creación del lead, llamada y conversación completa con PDF) · Bloque 2 de «Chats Obs»: chats cerrados cuya atención no cumplió lo esperado.
+"""chats_b2.py v3 (29/12/2026, Christopher: grupo 🏷️ «Tipificación por corregir», prioridad 3) · v2 (28/12/2026: fecha de creación del lead, llamada y conversación completa con PDF) · Bloque 2 de «Chats Obs»: chats cerrados cuya atención no cumplió lo esperado.
 Uso: python3 -I chats_b2.py RAIZ_REPO salida.json --ddc a.json [b.json…] --cht c.json [d.json…] --crm1 A:K.json --crm2 L:S.json --gen A:J.json [--conv conv.json] [--convx conv.xlsx] [--base base.json] [--desde AAAA-MM-DD]
   ddc = mensajes (DIA!B1:M o 🔎DETALLE CHATS) · cht = 🔰CHATTIGO!A1:AG · crm1 = 🔰CRM!A1:K · crm2 = 🔰CRM!L1:S · base = '🧮 CHATS B2'!A1:V (lo ya guardado: se conserva)
   gen = 🔰GENESYS!A1:J (llamadas de los últimos días) · conv = Conversaciones!A1:D del archivo de conversaciones (se conserva lo que ya no está en la descarga)
@@ -7,7 +7,8 @@ Reglas (una espera solo cuenta los minutos en que ese asesor estuvo escribiendo 
   OTRO  se preinscribió con otro asesor en los 10 días siguientes   · PRECIO pidió rebaja y se cerró sin alternativa ni próximo paso
   COMPRA quiso inscribirse o pagar y esperó 30 min o más, o nadie le contestó · SINRESP último mensaje del cliente (pregunta) sin contestar
   LENTO una espera de 30 min o más, o dos de 10 o más · PRIMERA primera respuesta de más de 30 min · DATO dato que contradice lo oficial
-  Solo acompañan (no bastan solas): CORP pasó al corporativo antes de 3 respuestas · TIPI la tipificación no cuadra con el chat."""
+  Solo acompañan (no bastan solas): CORP pasó al corporativo antes de 3 respuestas · TIPI la tipificación no cuadra con el chat.
+  Grupo 🏷️ (v3): TIPI sola entra con prioridad 3 si el chat terminó con ese asesor y el cliente no avanzó con él. Son casos por revisar, no errores confirmados."""
 import json, re, sys, unicodedata, collections, datetime as dt
 A = sys.argv; ROOT, OUT = A[1], A[2]
 def args(k):
@@ -106,14 +107,23 @@ corto = lambda x, n=90: (lambda y: y if len(y) <= n else y[:n - 1].rstrip() + '�
 NOMB = {'OTRO': 'Se preinscribió con otro asesor', 'PRECIO': 'Pidió mejor precio y se cerró sin alternativa', 'COMPRA': 'Quería inscribirse y no se atendió a tiempo', 'SINRESP': 'Última pregunta del cliente sin responder', 'LENTO': 'Respuestas lentas en la conversación', 'PRIMERA': 'Primera respuesta tardía', 'DATO': 'Dato por corregir', 'CORP': 'Pasó al corporativo sin indagar', 'TIPI': 'La tipificación no cuadra'}
 HACER = {'OTRO': 'Comparar con el chat del otro asesor: qué ofreció que aquí faltó.', 'PRECIO': 'Antes de cerrar: ofrecer otra forma de pago o una llamada y dejar día y hora.', 'COMPRA': 'Atenderlo primero y pasar en el acto a la inscripción.', 'SINRESP': 'Escribirle hoy y responder lo que preguntó.', 'LENTO': 'Responder en menos de 5 min; si está en llamada, avisar «te escribo en un momento».', 'PRIMERA': 'Saludar en menos de 5 min desde que llega el chat.', 'DATO': 'Corregir el dato con el cliente y usar la Biblioteca de Mensajes.', 'CORP': 'Indagar (3 respuestas) antes de pasar al corporativo.', 'TIPI': 'Tipificar lo que realmente dijo el cliente.'}
 PESO = {'OTRO': 50, 'PRECIO': 45, 'COMPRA': 45, 'SINRESP': 30, 'LENTO': 20, 'PRIMERA': 20, 'DATO': 15, 'CORP': 5, 'TIPI': 10}
+TNOC = re.compile(r'REGISTRADO POR ERROR|DO NOT CALL|NO LLAMAR')
+TJUST = re.compile(r'me equivoque|por error|equivocad|no (me )?(llam|escrib|molest)|no (estoy |me encuentro )?interesad|ya no (quiero|deseo)|no deseo|posgrado|maestria|doctorado|titula|bachiller|soy (alumn|estudiante de la continental)|ya me (dieron|informaron)|(les|te|le) aviso|solo (estaba )?(busca|averigu|consult)')
 desde = args('--desde')[0] if args('--desde') else '2000'
 casos = []; esperan = 0; BASE_ = bool(args('--base')); tot = 0; PORD = collections.Counter()
 for s in S:
     if s['t0'].strftime('%Y-%m-%d') < desde: continue
     tip, qt = TIP.get(s['ch'], ('', '')); tn = N(tip); m = s['m']; a = s['a'][0]
     if s['ch'] not in TIP and BASE_: esperan += 1; continue      # aún sin tipificación (llega con el siguiente Avance): entra en la próxima vuelta
-    if (NO.search(tn) and not SI.search(tn)): continue
+    noc = bool(NO.search(tn) and not SI.search(tn))
+    if noc and not TNOC.search(tn): continue
     nA = sum(1 for x in m if x[1] == 'A'); nC = len(m) - nA
+    if noc:      # «Registrado por Error» o «No llamar» cuando el cliente sí conversó: solo grupo 🏷️
+        f0 = next((i for i, x in enumerate(m) if x[1] == 'A'), None); mc = [x[2] for x in m[f0:] if x[1] == 'C'] if f0 is not None else []; c = crm.get(s['ph'])
+        if s['fin'] != 'C' or len([x for x in mc if not despide(x)]) < 3 or any('ya eres (o fuiste) estudi' in L(x[2]) for x in m if x[1] == 'A') or TJUST.search(L(' '.join(x[2] for x in m if x[1] == 'C'))): continue
+        av = bool(c and c['et'] != 'ENGAGEMENT' and c['up'] and c['up'][0] == a)
+        casos.append(dict(id='%s|%s' % (s['ch'], s['t0'].strftime('%Y-%m-%d %H:%M')), ch=s['ch'], t=s['t0'].strftime('%Y-%m-%d %H:%M'), s=a, n=s['a'][4], sede=s['a'][3], ph=s['ph'], ks=['TIPI'], f={'TIPI': '«%s», pero el cliente respondió %d veces' % (tip, len(mc))}, pt=10 + min(10, len(mc)), r=len(mc), tip=tip, et=(c or {}).get('et', ''), car=(c or {}).get('car', ''), can=' · '.join(x for x in ((c or {}).get('can', ''), (c or {}).get('ori', '')) if x),
+            pr=round(espera(a, s['t0'], m[f0][0])), mx=0, av=av, mio=True, m=[(t.strftime('%d/%m %H:%M'), k, x) for t, k, x in m])); continue
     if not nA: continue            # chats que nunca atendió: los controla «chats nuevos sin responder»
     tot += 1; PORD[s['t0'].strftime('%Y-%m-%d')] += 1
     f0 = next(i for i, x in enumerate(m) if x[1] == 'A'); r = sum(1 for x in m[f0:] if x[1] == 'C'); F = {}; c = crm.get(s['ph'])
@@ -157,11 +167,13 @@ for s in S:
     tc = L(' '.join(x for _, k, x in m if k == 'C'))
     if 'PADRES' in tn and not FAM.search(tc): F['TIPI'] = '«%s», pero no mencionó a su familia' % tip
     elif re.search(r'ABANDONO|NO CONTESTA', tn) and r >= 3 and ult[0] == 'C' and not despide(utx): F['TIPI'] = '«%s», pero el cliente escribió último' % tip
-    if not (set(F) - {'CORP', 'TIPI'}): continue
+    elif 'NO CONTESTA' in tn and r >= 3: F['TIPI'] = '«%s», pero el cliente respondió %d veces' % (tip, r)
+    elif re.search(r'ABANDONO', tn) and r >= 5: F['TIPI'] = '«%s», pero conversó bastante (%d respuestas): revisar si hay una más precisa' % (tip, r)
+    if not (set(F) - {'CORP'}): continue
     ks = sorted(F, key=lambda k: -PESO[k]); pt = sum(PESO[k] for k in F) + min(10, r)
     if c and c['et'] != 'ENGAGEMENT' and avanza: pt -= 25      # al final sí avanzó con él
     casos.append(dict(id='%s|%s' % (s['ch'], s['t0'].strftime('%Y-%m-%d %H:%M')), ch=s['ch'], t=s['t0'].strftime('%Y-%m-%d %H:%M'), s=a, n=s['a'][4], sede=s['a'][3], ph=s['ph'], ks=ks, f=F, pt=pt, r=r, tip=tip or 'Sin tipificar', et=(c or {}).get('et', ''), car=(c or {}).get('car', ''), can=' · '.join(x for x in ((c or {}).get('can', ''), (c or {}).get('ori', '')) if x),
-        pr=round(pr), mx=round(max([x[0] for x in w], default=0)), av=bool(avanza), m=[(t.strftime('%d/%m %H:%M'), k, x) for t, k, x in m]))
+        pr=round(pr), mx=round(max([x[0] for x in w], default=0)), av=bool(avanza), mio=mio, m=[(t.strftime('%d/%m %H:%M'), k, x) for t, k, x in m]))
 # --- el cliente se preinscribió con otro: también chats de los últimos 10 días que ya no están en la descarga de mensajes
 hechos = {c['ch'] for c in casos} | set(C)
 try: HI = json.load(open(ROOT + '/juego/chats_hist.json', encoding='utf-8'))['t']
@@ -177,9 +189,9 @@ for k, v in HI.items():
 def prio(c):
     k = set(c['ks'])
     if 'OTRO' in k: return 1
-    if c['av']: return 3                 # al final avanzó con él
+    if c['av']: return 9                 # al final avanzó con él
     if k & {'PRECIO', 'COMPRA', 'SINRESP'}: return 1
-    return 2 if ({'LENTO', 'PRIMERA'} <= k or (c['r'] >= 3 and max(c['mx'], c['pr']) >= 60) or 'Nexus' in c['f'].get('DATO', '')) else 3
+    return 2 if ({'LENTO', 'PRIMERA'} <= k or (c['r'] >= 3 and max(c['mx'], c['pr']) >= 60) or 'Nexus' in c['f'].get('DATO', '')) else 3 if 'TIPI' in k and c.get('mio') else 9
 limpia = lambda x: re.sub(r'\S+@\S+|https?://\S+|(\+?51)?\s?9\d{2}\s?\d{3}\s?\d{3}|\d{8,}', '[dato]', ' '.join(str(x).replace('*', '').replace('_', '').split()))
 ADJ = re.compile(r'^\S*\.(ogg|opus|mp3|m4a|jpe?g|png|webp|gif|mp4|pdf|docx?|xlsx?)$', re.I)
 def cola(m):
@@ -199,15 +211,16 @@ if args('--base'):
         r = [str(x) for x in r] + [''] * 22
         if '|' in r[0]: B[r[0]] = r[:22]
 n0 = len(B); notas = 0
-nuevos = 0; nrojo = 0; menores = 0
+nuevos = 0; nrojo = 0; ntip = 0; menores = 0
 for c in casos:
     f = fila(c)
-    if f[8] == 3: menores += 1; continue
+    if f[8] == 9: menores += 1; continue
     b = B.get(c['id'])
     if b:
         if not c['m']: continue          # sin mensajes a la mano: vale lo ya guardado
         f[17:22] = b[17:22]
-    else: nuevos += 1; nrojo += f[8] == 1
+        if int(float(b[8] or 9)) < f[8]: continue
+    else: nuevos += 1; nrojo += f[8] == 1; ntip += f[8] == 3
     B[c['id']] = f
 for b in B.values():    # estado de hoy en el CRM
     c = crm.get(cel(b[4]))
@@ -235,20 +248,21 @@ for b in B.values():
         if not (b[20].startswith('📞') and not n.startswith('📞')): b[20] = n
 filas = sorted(B.values(), key=lambda b: b[1], reverse=True)
 json.dump(dict(cab=CAB, filas=filas, tot=tot, menores=menores, nuevos=nuevos, dias=dict(PORD)), open(OUT, 'w', encoding='utf-8'), ensure_ascii=False)
-print('chats revisados', tot, '| casos en la base', len(filas), '| antes', n0, '| nuevos', nuevos, '(🔴 %d)' % nrojo, '| avisos menores', menores)
+print('chats revisados', tot, '| casos en la base', len(filas), '| antes', n0, '| nuevos', nuevos, '(🔴 %d · 🏷️ %d)' % (nrojo, ntip), '| avisos menores', menores)
 if len(filas) < n0 or (args('--base') and not n0): sys.exit('ALTO: la base saldría más chica')
 
 print('sin tipificar todavía', esperan, '(entran en la próxima vuelta)')
 print('mensajes leídos hasta', max(x[0] for m in C.values() for x in m).strftime('%d/%m %H:%M'))
 if not args('--xlsx'): sys.exit()
-# ==== BLOQUE 2 (render v2, 28/12/2026 20:10) · mismo código en sync/chats_b2.py y obs_v12.py ====
+# ==== BLOQUE 2 (render v3, 29/12/2026) · mismo código en sync/chats_b2.py y obs_v12.py ====
 B2_N = 450                                                  # filas reservadas (las que sobran van ocultas)
 CONV = 'https://docs.google.com/spreadsheets/d/1uoEF_e2bnrUh_b2iyczah8rNi-TQRxKo8WSt3QYN_fI/'; CONV_GID = 1666948145      # archivo con las conversaciones completas
 B2_HEAD = ('', 'Qué falló (evidencia)', 'Chat (toca para leerlo)', 'Asesor · qué hacer', 'Utilidad', 'Prioridad', '1.ª resp. asesor', 'Espera máx.', 'Fecha y hora', 'Tipificación del chat', 'Celular', 'Canal · origen del lead', 'Estado hoy · carrera', 'Creación del lead', 'Llamada · duración aprox.', 'Cómo terminó el chat (últimos mensajes)')
 def b2_vista(filas, hoy):
     import datetime as D
     lim = (hoy - D.timedelta(days=31)).isoformat(); num = lambda x: int(float(x or 0))
-    F_ = [f for f in filas if f[1][:10] >= lim]
+    lt = (hoy - D.timedelta(days=10)).isoformat()      # 🏷️ solo los últimos 10 días
+    F_ = [f for f in filas if f[1][:10] >= (lt if num(f[8]) == 3 else lim)]
     F_.sort(key=lambda f: (f[1], num(f[9])), reverse=True); F_.sort(key=lambda f: num(f[8]))
     return F_[:B2_N], len(F_)
 def b2_pinta(ws, r0, filas, total, sello):
@@ -261,18 +275,18 @@ def b2_pinta(ws, r0, filas, total, sello):
     PF = lambda c: PatternFill('solid', fgColor=c); FT = lambda s, b=False, c='111B21': Font(name='Lexend', size=s, bold=b, color=c)
     t_ = Side(style='thin', color='D7DCE1'); BX = Border(top=t_, bottom=t_, left=t_, right=t_); CO = 'ABCDEFGHIJKLMNOP'
     hm = lambda m: '%d min' % m if m < 60 else '%d h %02d' % (m // 60, m % 60); num = lambda x: int(float(x or 0)); est = lambda r: 1 if r == 0 else 2 if r <= 2 else 3 if r <= 5 else 4 if r <= 9 else 5
-    pend = filas; p1 = sum(num(f[8]) == 1 for f in pend)
+    pend = filas; p1 = sum(num(f[8]) == 1 for f in pend); p3 = sum(num(f[8]) == 3 for f in pend)
     fe = sorted(f[1][:10] for f in filas); dm = lambda d: d[8:10] + '/' + d[5:7]
     for k in range(3):
         for x in CO: ws[f'{x}{r0 + k}'].fill = PF('F4F6FA')
     ws.merge_cells(f'B{r0}:O{r0}'); c = ws[f'B{r0}']; c.font = FT(12, True, '0E2240'); c.alignment = Alignment(vertical='bottom'); c.border = Border(bottom=Side(style='medium', color='E8B84A'))
-    c.value = '🅱 Bloque 2 · Casos por corregir · %d casos%s · 🔴 %d y 🟠 %d' % (len(filas), ' del %s al %s' % (dm(fe[0]), dm(fe[-1])) if fe else '', p1, len(pend) - p1)
+    c.value = '🅱 Bloque 2 · Casos por corregir · %d casos%s · 🔴 %d · 🟠 %d · 🏷️ %d' % (len(filas), ' del %s al %s' % (dm(fe[0]), dm(fe[-1])) if fe else '', p1, len(pend) - p1 - p3, p3)
     ws.row_dimensions[r0].height = 24; ws[f'Z{r0}'] = 'B2S'
     q = K.Counter(f[2] for f in pend if num(f[8]) == 1).most_common(5)
     ws.merge_cells(f'B{r0 + 1}:O{r0 + 1}'); c = ws[f'B{r0 + 1}']; c.fill = PF('FFF7DD'); c.font = FT(9.5, False, '3B4A54'); c.alignment = Alignment(wrap_text=True, vertical='center', indent=1)
-    c.value = ('🔴 = se pudo perder al cliente (precio sin alternativa, quería inscribirse, pregunta sin responder, se fue con otro asesor) · 🟠 = esperas graves o dato equivocado. La espera cuenta solo mientras el asesor estaba escribiendo ese día.\n'
+    c.value = ('🔴 = se pudo perder al cliente (precio sin alternativa, quería inscribirse, pregunta sin responder, se fue con otro asesor) · 🟠 = esperas graves o dato equivocado · 🏷️ = tipificación por corregir (la etiqueta no cuadra con lo que escribió el cliente; revisar, últimos 10 días). La espera cuenta solo mientras el asesor estaba escribiendo ese día.\n'
                'Toca el N.º de chat para leer la conversación completa; arriba de cada una está «📄 Descargar PDF». Llamada = la más larga desde el día del chat hasta 2 días después. Más 🔴: %s. Actualizado %s.' % (', '.join('%s (%d)' % z for z in q) or 'ninguno', sello))
-    ws.row_dimensions[r0 + 1].height = 42; ws[f'Z{r0 + 1}'] = 'B2T'
+    ws.row_dimensions[r0 + 1].height = 54; ws[f'Z{r0 + 1}'] = 'B2T'
     h = r0 + 2
     for x, v in zip(CO, B2_HEAD):
         c = ws[f'{x}{h}']; c.value = v; c.fill = PF('0E2240'); c.font = FT(9, True, 'FFFFFF'); c.alignment = Alignment(horizontal='center', vertical='center', wrap_text=True)
@@ -283,8 +297,8 @@ def b2_pinta(ws, r0, filas, total, sello):
         if k >= len(filas):
             for x in CO: ws[f'{x}{i}'].fill = PF('F4F6FA')
             ws.row_dimensions[i].hidden = True; continue
-        f = filas[k]; p = num(f[8]); col, bg = ('B3261E', 'FDECEA') if p == 1 else ('C77700', 'FFF4E0'); f = list(f) + [''] * (22 - len(f))
-        v = ('🔴' if p == 1 else '🟠', f[5] + '\n' + f[6], ('=HYPERLINK("%sedit#gid=%d&range=%s","💬 Ver chat"&CHAR(10)&"%s")' % (CONV, CONV_GID, f[21], f[0].split('|')[0]) if f[21] else num(f[0].split('|')[0])), '%s · %s\n👉 %s' % (f[2], f[3], f[7]), '★' * est(num(f[10])) + '☆' * (5 - est(num(f[10]))), '1 · Hoy' if p == 1 else '2 · Semana',
+        f = filas[k]; p = num(f[8]); col, bg = ('B3261E', 'FDECEA') if p == 1 else ('5B3A9E', 'F1EEFB') if p == 3 else ('C77700', 'FFF4E0'); f = list(f) + [''] * (22 - len(f))
+        v = ('🔴' if p == 1 else '🏷️' if p == 3 else '🟠', f[5] + '\n' + f[6], ('=HYPERLINK("%sedit#gid=%d&range=%s","💬 Ver chat"&CHAR(10)&"%s")' % (CONV, CONV_GID, f[21], f[0].split('|')[0]) if f[21] else num(f[0].split('|')[0])), '%s · %s\n👉 %s' % (f[2], f[3], f[7]), '★' * est(num(f[10])) + '☆' * (5 - est(num(f[10]))), '1 · Hoy' if p == 1 else '3 · Tipificación' if p == 3 else '2 · Semana',
              hm(num(f[11])), hm(num(f[12])), '%s %s' % (dm(f[1]), f[1][11:16]), f[13], num(f[4]) or '—', f[15], f[14], f[19] or '—', f[20] or '—', f[16])
         for x, y in zip(CO, v):
             c = ws[f'{x}{i}']; c.value = ("'" + y if isinstance(y, str) and y[:1] in ('=', '+') and not y.startswith('=HYPERLINK(') else y); c.fill = PF('FFFFFF'); c.border = BX; c.font = FT(9, x in 'BD', '3B4A54'); lf = x in 'BDJLMOP'
@@ -344,9 +358,9 @@ if args('--convx'):
         ch = f[0].split('|')[0]; t0 = pf(f[1]); lim = (t0 - dt.timedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')
         M = sorted((k, w) for k, w in G.get(ch, {}).items() if k[0] >= lim)
         if not M: sin += 1; f[21] = ''; continue
-        ini = i; p = str(f[8]) == '1'; col, bg = ('B3261E', 'FDECEA') if p else ('C77700', 'FFF4E0'); fin_ = i + 9 + len(M)
+        ini = i; p = str(f[8]) == '1'; q3 = str(f[8]) == '3'; col, bg = ('B3261E', 'FDECEA') if p else ('5B3A9E', 'F1EEFB') if q3 else ('C77700', 'FFF4E0'); fin_ = i + 9 + len(M)
         for x in 'BCD': pon(i, x, None, FT(12, True, 'FFFFFF'), col, AL(w=False))
-        ws[f'B{i}'] = '%s Chat %s · %s · %s' % ('🔴' if p else '🟠', ch, f[2], f[3]); ws[f'A{i}'] = 'H|' + f[0]
+        ws[f'B{i}'] = '%s Chat %s · %s · %s' % ('🔴' if p else '🏷️' if q3 else '🟠', ch, f[2], f[3]); ws[f'A{i}'] = 'H|' + f[0]
         pdf = CONV + 'export?format=pdf&gid=%d&range=B%d:D%d&size=A4&portrait=true&fitw=true&gridlines=false&sheetnames=false&printtitle=false&fzr=false' % (CONV_GID, ini, fin_)
         U = num0 = lambda x: int(float(x or 0))
         for lb, v in (('PDF', '=HYPERLINK("%s","📄 Descargar PDF de esta conversación")' % pdf), ('Fecha del chat', t0.strftime('%d/%m/%Y %H:%M') + ' · 1.ª respuesta: %s · espera máxima: %s' % (hm(U(f[11])), hm(U(f[12])))),
@@ -381,7 +395,7 @@ ahora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-5))); vis_, n_ = b2_vist
 w2 = wb.create_sheet('TMPB2D'); w2.append(CAB)
 for f in filas: w2.append([f[0], f[1]] + [("'" + x if isinstance(x, str) and x[:1] in ('=', '+') else x) for x in f[2:]])
 wb.save(args('--xlsx')[0]); print('vista', len(vis_), 'de', n_, '| filas de la vista', 3 + B2_N, '| filas de la base', len(filas) + 1)
-print('casos a la vista: 🔴', sum(str(f[8]) == '1' for f in vis_), '🟠', sum(str(f[8]) == '2' for f in vis_), '| más 🔴:', ', '.join('%s %d' % z for z in collections.Counter(f[2] for f in vis_ if str(f[8]) == '1' ).most_common(4)))
+print('casos a la vista: 🔴', sum(str(f[8]) == '1' for f in vis_), '🟠', sum(str(f[8]) == '2' for f in vis_), '🏷️', sum(str(f[8]) == '3' for f in vis_), '| más 🔴:', ', '.join('%s %d' % z for z in collections.Counter(f[2] for f in vis_ if str(f[8]) == '1' ).most_common(4)))
 if args('--hoja'):      # pedido listo para update_spreadsheet: cambiar 111 y 222 por los sheetId de las dos copias (TMPB2V y TMPB2D)
     z = [i for i, r in enumerate(V(args('--hoja')[0])) if len(r) > 25 and r[25] == 'B2S']
     if len(z) != 1: sys.exit('ALTO: «Chats Obs» no tiene el Bloque 2; no pegar la vista')
