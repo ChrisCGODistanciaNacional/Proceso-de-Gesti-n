@@ -2697,7 +2697,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-28T18:50:00.000Z";
+        const DATA_VERSION = "2026-12-30T13:52:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -3720,7 +3720,10 @@ window.CJ={init,ORIG};
         // Una pestaña puede quedar abierta todo el día: cada 5 minutos (y al volver a la pestaña) se
         // pregunta a GitHub con una consulta liviana (HEAD) si el archivo publicado cambió; si cambió,
         // se descarga una vez para confirmar que trae otra DATA_VERSION y se muestra el aviso de arriba.
-        let versionRemotaNueva = false, vigiaUltimaFecha = null, vigiaRevisando = false;
+        let versionRemotaNueva = false, vigiaUltimaFecha = null, vigiaRevisando = false, vigiaHuella = null;
+        // 30/12 (Christopher): la ventana sale con CUALQUIER cambio publicado en index.html, aunque no se haya cambiado DATA_VERSION.
+        function huellaTxt(s) { let a = 5381; for (let i = 0; i < s.length; i++) a = ((a << 5) + a + s.charCodeAt(i)) | 0; return s.length + ':' + a; }
+        async function vigiaBase() { try { const r = await fetch(urlSinCache(), { cache: 'no-store' }); if (r.ok && vigiaHuella === null) { const t = await r.text(); vigiaHuella = huellaTxt(t); const m = t.match(/const DATA_VERSION = "([^"]+)"/); if (m && m[1] !== DATA_VERSION) { versionRemotaNueva = true; mostrarAvisoVersion(); } } } catch (e) {} }
         // Ventana "Hay una versión nueva": aparece al abrir una copia guardada más antigua o cuando el vigía
         // detecta que se publicó otra versión. Bloquea la página hasta pulsar "Actualizar versión"; solo el
         // supervisor en modo edición puede posponerla (para no perder cambios que aún no exportó).
@@ -3768,7 +3771,10 @@ window.CJ={init,ORIG};
                 vigiaUltimaFecha = lm;
                 const txt = await (await fetch(urlSinCache(), { cache: 'no-store' })).text();
                 const m = txt.match(/const DATA_VERSION = "([^"]+)"/);
-                if (m && m[1] !== DATA_VERSION) {
+                if (!m) return; // respuesta incompleta o de error
+                const hu = huellaTxt(txt), cambio = vigiaHuella !== null && hu !== vigiaHuella;
+                if (vigiaHuella === null) vigiaHuella = hu;
+                if (cambio || m[1] !== DATA_VERSION) {
                     versionRemotaNueva = true;
                     mostrarAvisoVersion();
                 }
@@ -3782,8 +3788,9 @@ window.CJ={init,ORIG};
                 applyUpdate();
             }
         }
+        if (/^https?:$/.test(location.protocol)) setTimeout(vigiaBase, 3000);
         setTimeout(revisarVersionPublicada, 20000);
-        setInterval(revisarVersionPublicada, 5 * 60 * 1000);
+        setInterval(revisarVersionPublicada, 2 * 60 * 1000);
         setInterval(fichaRevisar, 5 * 60 * 1000);
         document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { revisarVersionPublicada(); fichaRevisar(); } });
 
@@ -3802,7 +3809,7 @@ window.CJ={init,ORIG};
                 if (isEditing) return false;
                 const a = document.activeElement;
                 if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return false;
-                if (document.querySelector('.vm-overlay:not(#versionModal):not(#fichaModal)')) return false;
+                if (document.querySelector('.vm-overlay:not(#fichaModal)')) return false;
                 return Date.now() - ultimoToque > 20000 || document.visibilityState !== 'visible';
             }
             function recargar(ver) {
@@ -3818,12 +3825,11 @@ window.CJ={init,ORIG};
                     if (base === null) { base = v; return; }
                     if (v !== base) pendiente = j.version || true;
                 } catch (e) {}
-                if (versionRemotaNueva) pendiente = pendiente || true;
                 if (pendiente && seguro()) recargar(typeof pendiente === 'string' ? pendiente : '');
             }
-            // Si hay algo nuevo, no frenar con la ventana de aviso: recargar solo cuando sea seguro.
+            // Corte de datos nuevo: recargar solo, sin ventana, cuando sea seguro.
             const _mav = mostrarAvisoVersion, _maf = mostrarAvisoFicha;
-            mostrarAvisoVersion = function () { pendiente = pendiente || true; if (seguro()) recargar(''); else _mav.apply(this, arguments); };
+            mostrarAvisoVersion = function () { _mav.apply(this, arguments); }; // 30/12: versión nueva de la página = siempre con ventana; solo los cortes de datos recargan en silencio
             mostrarAvisoFicha = function (j) { pendiente = (j && j.version) || true; if (seguro()) recargar(j && j.version); else _maf.apply(this, arguments); };
             // Volver a la misma posición y avisar.
             try {
