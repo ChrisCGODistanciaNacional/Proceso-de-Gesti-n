@@ -1,6 +1,6 @@
 {
- "upd": "29/12 20:01",
- "corte": "Corte 29/12 19:29",
+ "upd": "30/12 08:01",
+ "corte": "Corte 30/12 07:14",
  "estado": "ok",
  "asesores": 20,
  "activos": 20,
@@ -14,11 +14,11 @@
  "indicadores": {
   "VOL": {
    "n": "Llamadas por día",
-   "con": 19,
-   "sin": 1,
+   "con": 20,
+   "sin": 0,
    "ceros": 0,
-   "min": 52.0,
-   "max": 319.0,
+   "min": 51.0,
+   "max": 304.0,
    "meta": [
     "/ 140"
    ]
@@ -36,11 +36,11 @@
   },
   "DIS": {
    "n": "Time out",
-   "con": 19,
-   "sin": 1,
-   "ceros": 1,
-   "min": 0.0,
-   "max": 33.7,
+   "con": 20,
+   "sin": 0,
+   "ceros": 0,
+   "min": 0.7,
+   "max": 32.8,
    "meta": [
     "/ ≤5%"
    ]
@@ -50,7 +50,7 @@
    "con": 20,
    "sin": 0,
    "ceros": 0,
-   "min": 8.0,
+   "min": 7.0,
    "max": 37.0,
    "meta": [
     "/ ≤20%"
@@ -62,41 +62,41 @@
    "sin": 0,
    "ceros": 1,
    "min": 0.0,
-   "max": 18.2,
+   "max": 21.1,
    "meta": [
     "/ 10%"
    ]
   },
   "PRG": {
    "n": "Programa",
-   "con": 18,
-   "sin": 2,
-   "ceros": 1,
-   "min": 0.0,
-   "max": 23.0,
+   "con": 17,
+   "sin": 3,
+   "ceros": 0,
+   "min": 0.8,
+   "max": 19.4,
    "meta": [
     "/ 15%"
    ]
   },
   "FRE": {
    "n": "Leads recientes",
-   "con": 18,
-   "sin": 2,
+   "con": 17,
+   "sin": 3,
    "ceros": 0,
-   "min": 4.0,
-   "max": 100.0,
+   "min": 6.0,
+   "max": 67.0,
    "meta": [
     "/ 50%"
    ]
   }
  },
  "frescura": {
-  "fichas": "2026-12-29",
-  "seg.json": "2026-12-29",
-  "asistencia.json": "2026-12-29",
-  "predia.json": "2026-12-29",
-  "pagos.json": "2026-12-29",
-  "estrellas.json": "2026-12-29"
+  "fichas": "2026-12-30",
+  "seg.json": "2026-12-30",
+  "asistencia.json": "2026-12-30",
+  "predia.json": "2026-12-30",
+  "pagos.json": "2026-12-30",
+  "estrellas.json": "2026-12-30"
  },
  "avisos": []
 }
