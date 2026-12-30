@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""chats_b2.py v3 (29/12/2026, Christopher: grupo 🏷️ «Tipificación por corregir», prioridad 3) · v2 (28/12/2026: fecha de creación del lead, llamada y conversación completa con PDF) · Bloque 2 de «Chats Obs»: chats cerrados cuya atención no cumplió lo esperado.
+"""chats_b2.py v3.1 (29/12/2026 22:16, Christopher: vista y conversaciones solo de los últimos 7 días) · v3 (29/12/2026, Christopher: grupo 🏷️ «Tipificación por corregir», prioridad 3) · v2 (28/12/2026: fecha de creación del lead, llamada y conversación completa con PDF) · Bloque 2 de «Chats Obs»: chats cerrados cuya atención no cumplió lo esperado.
 Uso: python3 -I chats_b2.py RAIZ_REPO salida.json --ddc a.json [b.json…] --cht c.json [d.json…] --crm1 A:K.json --crm2 L:S.json --gen A:J.json [--conv conv.json] [--convx conv.xlsx] [--base base.json] [--desde AAAA-MM-DD]
   ddc = mensajes (DIA!B1:M o 🔎DETALLE CHATS) · cht = 🔰CHATTIGO!A1:AG · crm1 = 🔰CRM!A1:K · crm2 = 🔰CRM!L1:S · base = '🧮 CHATS B2'!A1:V (lo ya guardado: se conserva)
   gen = 🔰GENESYS!A1:J (llamadas de los últimos días) · conv = Conversaciones!A1:D del archivo de conversaciones (se conserva lo que ya no está en la descarga)
@@ -260,8 +260,8 @@ CONV = 'https://docs.google.com/spreadsheets/d/1uoEF_e2bnrUh_b2iyczah8rNi-TQRxKo
 B2_HEAD = ('', 'Qué falló (evidencia)', 'Chat (toca para leerlo)', 'Asesor · qué hacer', 'Utilidad', 'Prioridad', '1.ª resp. asesor', 'Espera máx.', 'Fecha y hora', 'Tipificación del chat', 'Celular', 'Canal · origen del lead', 'Estado hoy · carrera', 'Creación del lead', 'Llamada · duración aprox.', 'Cómo terminó el chat (últimos mensajes)')
 def b2_vista(filas, hoy):
     import datetime as D
-    lim = (hoy - D.timedelta(days=31)).isoformat(); num = lambda x: int(float(x or 0))
-    lt = (hoy - D.timedelta(days=10)).isoformat()      # 🏷️ solo los últimos 10 días
+    lim = (hoy - D.timedelta(days=7)).isoformat(); num = lambda x: int(float(x or 0))
+    lt = lim      # 30/12/2026 (Christopher): el Bloque 2 muestra solo los últimos 7 días
     F_ = [f for f in filas if f[1][:10] >= (lt if num(f[8]) == 3 else lim)]
     F_.sort(key=lambda f: (f[1], num(f[9])), reverse=True); F_.sort(key=lambda f: num(f[8]))
     return F_[:B2_N], len(F_)
@@ -284,7 +284,7 @@ def b2_pinta(ws, r0, filas, total, sello):
     ws.row_dimensions[r0].height = 24; ws[f'Z{r0}'] = 'B2S'
     q = K.Counter(f[2] for f in pend if num(f[8]) == 1).most_common(5)
     ws.merge_cells(f'B{r0 + 1}:O{r0 + 1}'); c = ws[f'B{r0 + 1}']; c.fill = PF('FFF7DD'); c.font = FT(9.5, False, '3B4A54'); c.alignment = Alignment(wrap_text=True, vertical='center', indent=1)
-    c.value = ('🔴 = se pudo perder al cliente (precio sin alternativa, quería inscribirse, pregunta sin responder, se fue con otro asesor) · 🟠 = esperas graves o dato equivocado · 🏷️ = tipificación por corregir (la etiqueta no cuadra con lo que escribió el cliente; revisar, últimos 10 días). La espera cuenta solo mientras el asesor estaba escribiendo ese día.\n'
+    c.value = ('🔴 = se pudo perder al cliente (precio sin alternativa, quería inscribirse, pregunta sin responder, se fue con otro asesor) · 🟠 = esperas graves o dato equivocado · 🏷️ = tipificación por corregir (la etiqueta no cuadra con lo que escribió el cliente; revisar). Solo chats de los últimos 7 días. La espera cuenta solo mientras el asesor estaba escribiendo ese día.\n'
                'Toca el N.º de chat para leer la conversación completa; arriba de cada una está «📄 Descargar PDF». Llamada = la más larga desde el día del chat hasta 2 días después. Más 🔴: %s. Actualizado %s.' % (', '.join('%s (%d)' % z for z in q) or 'ninguno', sello))
     ws.row_dimensions[r0 + 1].height = 54; ws[f'Z{r0 + 1}'] = 'B2T'
     h = r0 + 2
@@ -353,6 +353,9 @@ if args('--convx'):
         c.value = v
     ws['A1'] = 'T'; ws['B1'] = '💬 Conversaciones completas de los casos por corregir'; ws['B1'].font = FT(14, True, '0E2240')
     ws['A2'] = 'T'; ws['B2'] = 'Se abre desde Chats Obs → Bloque 2, tocando el N.º de chat. Tiene datos de clientes: no lo compartas fuera del equipo.'; ws['B2'].font = FT(9, False, '667781')
+    dentro = {f[0] for f in VS}
+    for f in filas:
+        if f[0] not in dentro: f[21] = ''          # fuera de los 7 días: su conversación ya no está en el archivo
     i = 4; sin = 0
     for f in VS:
         ch = f[0].split('|')[0]; t0 = pf(f[1]); lim = (t0 - dt.timedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')
