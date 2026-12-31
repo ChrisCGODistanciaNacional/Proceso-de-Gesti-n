@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """salud_semana.py (28/12/2026, Christopher 14:13): chequeo de la ventana «Semana» de la Ficha. Solo mira; no cambia nada.
 Avisa cuando un indicador semanal sale vacío o en 0 % para varios asesores que SÍ trabajaron, cuando el dato es viejo o cuando la Bitácora se queda sin fuera de cola.
-31/12/2026: también vigila la carrera del gremio (C0 dato viejo o incompleto · C1 ficha sin matrículas o meta · C2 ficha y CRM no cuadran · C3 fórmula cambiada).
+31/12/2026: también vigila la carrera del gremio (C0 dato viejo o incompleto · C1 ficha sin matrículas o meta · C2 brecha grande entre el CRM y DIV-ING · C3 fórmula cambiada).
 No avisa por lo normal: descansos, pocos casos al inicio de semana ni ceros que son dato real (p. ej. seguimiento con fecha en 0 %).
 Uso: python3 -I sync/salud_semana.py [raíz] [AAAA-MM-DD de hoy]  → imprime «ok | …» o «avisos | …» y una línea por aviso: código · texto · nombres."""
 import datetime as dt, json, os, sys
@@ -77,10 +77,12 @@ else:
     F = {s: ficha(s) for s in A}; q = [s for s in F if F[s] is None]
     if q: av('C1', 'Carrera del gremio: la ficha no trae matrículas o meta', q)
     if uF and X.get('mes') == uF.strftime('%Y-%m'):
-        junto = abs((uF - uX).total_seconds()) <= 3600; q = [s for s in F if F[s] and (F[s][0] > X['a'].get(s, 0) or (junto and X['a'].get(s, 0) - F[s][0] >= 2))]
-        if q: AV.append(('C2', 'Matrículas distintas entre la hoja de DIV-ING (ficha) y el CRM (carrera): confirmar a nombre de quién va cada una', ['%s %d y %d' % (nom.get(s, s).strip(), F[s][0], X['a'].get(s, 0)) for s in q]))
+        # 31/12 11:52 (Christopher): que DIV-ING tenga a un cliente con otro asesor es normal (la asignación se cambia en el CRM). Toda la ficha usa el CRM; solo se avisa si la brecha es grande: ahí falta dato
+        f_, c_ = sum(v[0] for v in F.values() if v), sum(X['a'].values()); q = [s for s in F if F[s] and abs(F[s][0] - X['a'].get(s, 0)) >= 4]
+        if abs((uF - uX).total_seconds()) <= 3600 and (abs(f_ - c_) > max(8, .06 * c_) or q): av('C2', 'Matrículas del mes: el CRM tiene %d y la hoja de DIV-ING %d; la diferencia es mayor a lo normal' % (c_, f_), q)
 try:
-    if 'Math.round(mats(s, d) / d.meta * 100)' not in open(os.path.join(R, 'index.html'), encoding='utf-8').read(): av('C3', 'Carrera del gremio: alguien cambió la fórmula del avance (debe ser matrículas entre meta)')
+    _h = open(os.path.join(R, 'index.html'), encoding='utf-8').read()
+    if 'Math.round(mats(s, d) / d.meta * 100)' not in _h or _h.count('oficial(') < 3: av('C3', 'Carrera del gremio: alguien cambió la fórmula del avance (debe ser matrículas del CRM entre meta)')
 except Exception: pass
 print('%s | semana %s al %s | %d avisos' % ('avisos' if AV else 'ok', S.get('sem', '?'), dm(S['hasta']) if S.get('hasta') else '?', len(AV)))
 for c, t, q in AV: print(c, '·', t, '·', ', '.join(q[:8]) + (' y %d más' % (len(q) - 8) if len(q) > 8 else ''))

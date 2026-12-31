@@ -139,7 +139,9 @@ def calc(m, s):
     if m != mk:   # del cierre del mes pasado
         F = {f[0]: f for f in x.get('fin', [])}; q = lambda t: float(re.sub(r'[^\d,.]', '', t).replace(',', '.')) if re.search(r'\d', t or '') else None
         if 'Time to market' in F and q(F['Time to market'][1]) is not None: O['Time to market'] = [q(F['Time to market'][1]), int((re.search(r'\d+', F['Time to market'][2]) or [0])[0])]
-        if 'MATPRE' in F:
+        _c = (M[m].get('crm') or {}).get('a', {}).get(s)
+        if _c and _c[1]: O['Conversión de Pre a Mat'] = [r1(100 * _c[0] / _c[1]), _c[1]]
+        elif 'MATPRE' in F:
             a, b = F['MATPRE'][1].split('/')
             if a and int(b): O['Conversión de Pre a Mat'] = [r1(100 * int(a) / int(b)), int(b)]
         if x.get('cht') and x['cht'][0]: O['Chats que preinscribe'] = [r1(100 * x['cht'][1] / x['cht'][0]), x['cht'][0]]
@@ -196,10 +198,18 @@ if arg('--crm1') and arg('--crm2'):
     if not ok_: print('CRM: lectura incompleta, Time to market y Chats a Pre se conservan', len(C1), len(C2))
     else:
         ip, iu = hc.index('Fecha registro resultado creación APEC'), hc.index('Usuario de Preinscripción')
-        MT_ = {}
+        MT_ = {}; EM_ = {mk: {}, ma: {}}; SK_ = {}; ipo, iin = hc.index('Fecha de postulación'), hc.index('Fecha ingresante')
+        # 31/12 11:52 (Christopher): todo lo de ventas de la ficha sale del CRM por usuario de preinscripción (oficial). EM_ = preinscritos del mes y hasta dónde llegaron · SK_ = [mat, pos, ing, pre] por semana
         for a, h in zip(C1[1:], C2[1:]):
             h = h + [''] * (iu + 1 - len(h)); f9 = re.sub(r'\D', '', a[0] if a else '')[-9:]; e = (pdf(h[ip]), slug(h[iu]) if h[iu] else None); m = pdf(h[0])
             if f9 and (f9 not in CRM or (not CRM[f9][0] and e[0])): CRM[f9] = e
+            if e[1]:
+                _f4 = (m, pdf(h[ipo]), pdf(h[iin]), e[0])
+                for _j, _d in enumerate(_f4):
+                    if _d and _d <= hoy: SK_.setdefault(lunes(_d).isoformat(), {}).setdefault(e[1], [0, 0, 0, 0])[_j] += 1
+                if e[0] and e[0].strftime('%Y-%m') in EM_:
+                    _v = EM_[e[0].strftime('%Y-%m')].setdefault(e[1], [0, 0, 0, 0])
+                    for _j, _d in enumerate((e[0], _f4[1], _f4[2], m)): _v[_j] += bool(_d)
             if m and e[1] and m.strftime('%Y-%m') == mk: MT_.setdefault(e[1], set()).add(f9 or len(CRM))
             if m and e[0] and e[1] and m < hoy: TM.setdefault(lunes(m).isoformat(), {}).setdefault(e[1], []).append(max(0, (m - e[0]).days))
         # 31/12 11:43 (Christopher): candado. Una lectura a medias o vieja del CRM no pisa la buena: se conserva la anterior y queda el motivo en mat.aviso (lo lee sync/salud_semana.py)
@@ -207,7 +217,18 @@ if arg('--crm1') and arg('--crm2'):
         _uc = max((d for d in (pdf(h[hc.index('FECHA DE CREACIÓN')]) for h in C2[1:] if len(h) > 7) if d and d <= hoy), default=None) if 'FECHA DE CREACIÓN' in hc else hoy
         _mot = 'el CRM llegó con menos matrículas que antes (%d y eran %d)' % (_n, _p) if _n < _p * .9 - 1 else 'la base del CRM no tiene leads desde el %s' % (_uc.strftime('%d/%m') if _uc else 'inicio') if not _uc or (hoy - _uc).days > 1 else 'el CRM llegó sin matrículas del mes' if not _n and hoy.day > 3 else ''
         if _mot: MATM = dict(MATM, aviso=_mot); print('mat: se conserva la anterior ·', _mot)
-        else: MATM = {'mes': mk, 'upd': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=5)).strftime('%d/%m %H:%M'), 'a': {s: len(q) for s, q in sorted(MT_.items())}}
+        else: MATM = {'mes': mk, 'upd': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=5)).strftime('%d/%m %H:%M'), 'a': {s: len(q) for s, q in sorted(MT_.items())}, 'e': dict(sorted(EM_[mk].items()))}
+        if not _mot:
+            for k in range(3):
+                l = (hj - dt.timedelta(days=7 * k)).isoformat()
+                if SK_.get(l) or not k: WS.setdefault(l, {})['k'] = {s: SK_.get(l, {}).get(s, [0, 0, 0, 0]) for s, _ in IX if not s.startswith(DIV)}
+            M[mk]['crm'] = {'upd': MATM['upd'], 'a': {s: [MATM['a'].get(s, 0), (EM_[mk].get(s) or [0])[0]] for s, _ in IX if not s.startswith(DIV)}}   # [matrículas, preinscritos] del mes: con esto se cierra el mes
+            _ult = (hoy.replace(day=1) - dt.timedelta(days=1)); _ma = {}
+            if hoy.day <= 7 and ma >= '2026-12':   # los primeros 7 días se termina de cerrar el mes pasado (pagos registrados tarde)
+                for h in C2[1:]:
+                    h = h + [''] * (iu + 1 - len(h)); d_ = pdf(h[0]); s_ = slug(h[iu]) if h[iu] and d_ else None
+                    if s_ and d_.strftime('%Y-%m') == ma: _ma[s_] = _ma.get(s_, 0) + 1
+                if _ma: M[ma]['crm'] = {'upd': MATM['upd'], 'a': {s: [_ma.get(s, 0), (EM_[ma].get(s) or [0])[0]] for s, _ in IX if not s.startswith(DIV)}}
         for k in range(3):
             l = (hj - dt.timedelta(days=7 * k)).isoformat(); WS.setdefault(l, {})['tm'] = {s: [(lambda q: (q[(len(q) - 1) // 2] + q[len(q) // 2]) / 2)(sorted(v)), len(v)] for s, v in TM.get(l, {}).items()}
         if arg('--cht'):
@@ -246,7 +267,7 @@ def calc_sem(l, s):
     for e_, k in ET:
         v = [re.sub(r'[^\d,.]', '', str(next((e[c] for c in e if c.startswith(k) and c.rstrip().endswith('%)')), ''))).replace(',', '.') for e in E]; v = [float(q) for q in v if q]
         if v: O[e_] = [r1(sum(v) / len(v)), len(v)]
-    W = WS.get(l.isoformat(), {}); g = W.get('g', {}).get(s); f = W.get('f', {}).get(s)
+    W = WS.get(l.isoformat(), {}); g = W.get('g', {}).get(s); f = W.get('k', {}).get(s) or W.get('f', {}).get(s)
     if g and g[0]: O['Agenda con fecha'] = [r1(100 * g[1] / g[0]), g[0]]
     c = W.get('c', {}).get(s); tm = W.get('tm', {}).get(s)
     if c and c[0]: O['Chats que preinscribe'] = [r1(100 * c[1] / c[0]), c[0]]
@@ -256,7 +277,7 @@ def calc_sem(l, s):
 sl_ = hj if hoy > hj else hj - dt.timedelta(days=7); sa_ = sl_ - dt.timedelta(days=7); SA = {}
 for s in A:
     c, p = calc_sem(sl_, s), calc_sem(sa_, s); SA[s] = {k: (c.get(k) or [None, 0])[:2] + (p.get(k) or [None, 0])[:2] for k in dict.fromkeys(list(c) + list(p))}
-_f = lambda l, s: WS.get(l.isoformat(), {}).get('f', {}).get(s); _i = dt.timedelta(days=6)
+_f = lambda l, s: WS.get(l.isoformat(), {}).get('k', {}).get(s) or WS.get(l.isoformat(), {}).get('f', {}).get(s); _i = dt.timedelta(days=6)
 rgo = lambda l: (lambda f: l.isoformat() <= f <= (l + dt.timedelta(days=6)).isoformat())
 SEM = {'ini': sl_.isoformat(), 'fin': (sl_ + _i).isoformat(), 'hasta': min(sl_ + _i, hoy - dt.timedelta(days=1)).isoformat(), 'sem': sl_.isocalendar()[1], 'cerrada': int(sl_ < hj), 'dias': min(7, (hoy - sl_).days),
        'antIni': sa_.isoformat(), 'antFin': (sa_ + _i).isoformat(), 'antSem': sa_.isocalendar()[1], 'a': SA, 't': {s: [_f(sl_, s), _f(sa_, s)] for s in A}, 'as': {s: [tardes(s, rgo(sl_)), tardes(s, rgo(sa_))] for s in A}}

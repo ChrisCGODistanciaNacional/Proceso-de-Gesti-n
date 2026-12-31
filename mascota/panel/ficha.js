@@ -4,10 +4,12 @@
   function esc(s){return String(s==null?'':s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
   /* Ficha rápida: lee la ficha publicada del asesor y muestra lo esencial (puesto, matrículas, nave, gestión y foco) */
   function tx(e){return e?e.textContent.replace(/\s+/g,' ').trim():''}
+  /* matrículas del mes por asesor, del CRM (juego/mes.json); null si no hay lectura del mes: se usa la ficha */
+  function matCRM(G){ return fetch(G+'juego/mes.json?t='+Date.now()).then(function(x){return x.json()}).then(function(j){ var h=new Date(), m=h.getFullYear()+'-'+('0'+(h.getMonth()+1)).slice(-2); return j.mat&&j.mat.a&&j.mat.mes===m?j.mat.a:null }).catch(function(){return null}) }
   function fichaNueva(r){
     var f=r.ficha, box=document.getElementById('fichaX'); if(!f||!f.slug){box.innerHTML='';return}
     var G='https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/';
-    Promise.all([fetch(G+'fichas/'+f.slug+'.html?t='+Date.now()).then(function(x){if(!x.ok)throw 0;return x.text()}),fetch(G+'sim/datos.json?t='+Date.now()).then(function(x){return x.json()}).catch(function(){return {}})]).then(function(rr){
+    Promise.all([fetch(G+'fichas/'+f.slug+'.html?t='+Date.now()).then(function(x){if(!x.ok)throw 0;return x.text()}),fetch(G+'sim/datos.json?t='+Date.now()).then(function(x){return x.json()}).catch(function(){return {}}),matCRM(G)]).then(function(rr){
       var h=rr[0], META=+rr[1].meta||0;
       var d=new DOMParser().parseFromString(h,'text/html'), q=function(s){return d.querySelector(s)}, qa=function(s){return [].slice.call(d.querySelectorAll(s))};
       var rk=q('.v2bdg>div:first-child'), nv=q('.v2bdg .v2nv'), T={};
@@ -17,6 +19,8 @@
       var mat=T['Matrículas'], cal=T['Calidad de llamada'], cie=T['PRE → MAT'], out='';
       if(!rk&&!mat){box.innerHTML='';return}
       var pm=mat?mat.v.match(/([\d.]+)\s*\/\s*([\d.]+)/):null, mMeta=pm?(META||+pm[2]):0, pct=pm?Math.min(100,Math.round(100*pm[1]/Math.max(1,mMeta))):0, pry=mat?(mat.s.match(/proyecci[oó]n\s*([\d.]+)/i)||[])[1]:'';
+      /* 31/12 (Christopher): las matrículas oficiales son las del CRM por usuario de preinscripción */
+      if(pm&&rr[2]){ var mc=rr[2][f.slug]||0; if(pry)pry=String(Math.max(mc,+pry+mc-(+pm[1]))); pm[1]=String(mc); pct=Math.min(100,Math.round(100*mc/Math.max(1,mMeta))); }
       /* 15/12 10:20 (Christopher): la etiqueta de arriba («HYO · Actualizado …») muestra la hora del CORTE de los datos, no la hora en que se abrió el panel. Las fichas se publican tras cada Avance (07:58 · 10:58 · 13:58 · 16:58 · 19:58). */
       try{ var hE=document.getElementById('hora'), ct=String(rr[1].corte||''), hy=new Date(), dd=('0'+hy.getDate()).slice(-2)+'/'+('0'+(hy.getMonth()+1)).slice(-2);
         if(hE&&ct){ var sd=(hE.textContent.split(' · ')[0]||'').trim(); hE.textContent=(sd&&!/Actualizado/.test(sd)?sd+' · ':'')+'Actualizado '+(ct.slice(0,5)===dd?ct.slice(6):ct); hE.title='Hora del último corte de datos (se actualiza en cada Avance)'; } }catch(e){}
@@ -68,13 +72,13 @@
     var J=function(u){return fetch(G+u+'?t='+Date.now()).then(function(x){return x.json()})};
     /* matrículas del mes de un asesor: se leen de su ficha publicada (misma cifra que ve en «Matrículas del mes») */
     var matDe=function(s){return fetch(G+'fichas/'+s+'.html?t='+Date.now()).then(function(x){return x.ok?x.text():''}).then(function(h){var m=h.match(/Matr[ií]culas<\/span>\s*<b>\s*([\d.]+)\s*<small>\s*\/\s*([\d.]+)/); return m?{m:+m[1],meta:META||+m[2]}:null}).catch(function(){return null})};
-    Promise.all([J('juego/gremios.json'),J('fichas/index.json')]).then(function(r){
+    Promise.all([J('juego/gremios.json'),J('fichas/index.json'),matCRM(G)]).then(function(r){
       var g=r[0].gremios||{}, ref=r[0].ref||{}, nom={}; (r[1].asesores||[]).forEach(function(x){nom[x.s]=x.d});
       var mio=''; Object.keys(g).forEach(function(k){if((g[k]||[]).indexOf(slug)>=0)mio=k});
       if(!mio){box.innerHTML='';return}
       var todos=[]; Object.keys(g).forEach(function(k){(g[k]||[]).forEach(function(s){todos.push([k,s])})});
       return Promise.all(todos.map(function(t){return matDe(t[1])})).then(function(V){
-        var D={}; todos.forEach(function(t,i){D[t[1]]=V[i]});
+        var D={}; todos.forEach(function(t,i){D[t[1]]=V[i]; if(V[i]&&r[2])V[i].m=r[2][t[1]]||0});
         var pc=function(s){var d=D[s]; return d&&d.meta?100*d.m/d.meta:0};
         var T=Object.keys(g).map(function(k){var ms=(g[k]||[]).filter(function(s){return D[s]}), t=0; ms.forEach(function(s){t+=pc(s)}); return {k:k,x:ms.length?t/ms.length:0}}).sort(function(p,q){return q.x-p.x});
         var pos=T.map(function(t){return t.k}).indexOf(mio)+1, n=GN[mio]||['🛡️','Gremio '+mio];

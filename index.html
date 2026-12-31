@@ -2700,7 +2700,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-31T16:45:00.000Z";
+        const DATA_VERSION = "2026-12-31T16:54:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4249,6 +4249,21 @@ window.CJ={init,ORIG};
         return D;
     }
 
+    // ---------- dato oficial de ventas: CRM por usuario de preinscripción (31/12/2026, Christopher 11:52) ----------
+    // La hoja de DIV-ING no cambia de asesor cuando se pide la asignación: matrículas, preinscritos, postulantes y conversiones salen del CRM (juego/mes.json › mat, tarea 20, 5 veces al día).
+    // Si la ficha es más nueva que esa lectura se usa la ficha. De DIV-POS y DIV-ING solo queda lo que ellos generan (programados, compromisos).
+    const sello = t => { const h = new Date(), m = String(t || '').match(/(\d\d)\/(\d\d) (\d\d):(\d\d)/); return m ? (h.getFullYear() - (+m[2] > h.getMonth() + 1 ? 1 : 0)) + m[2] + m[1] + m[3] + m[4] : ''; };
+    function crmDe() { // el CRM manda siempre que sea del mismo mes o más nuevo que la ficha y no tenga más de 14 horas de atraso frente a ella
+        const X = (window.CAB_MES || {}).mat, kX = X && X.a ? sello(X.upd) : '', kF = sello(idx && idx.corte), T = k => Date.UTC(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8), +k.slice(8, 10), +k.slice(10, 12));
+        return { X, kX, kF, crm: !!kX && String(X.mes).replace('-', '') === kX.slice(0, 6) && (!kF || kX > kF || (kX.slice(0, 6) === kF.slice(0, 6) && T(kF) - T(kX) < 14 * 3600000)) };
+    }
+    function oficial(D, s) {
+        if (!D || !D.meta || DIVS[s]) return D; const { X, crm } = crmDe(); if (!crm) return D;
+        const m0 = D.mat || 0, e = (X.e || {})[s] || (X.e ? [0, 0, 0, 0] : null); D.matFicha = m0; D.mat = X.a[s] || 0; if (D.proy != null) D.proy = Math.max(D.mat, D.proy + D.mat - m0);
+        if (e && D.emb.length === 4) { D.emb.forEach((x, i) => { x.v = e[i]; }); D.pasos.forEach((p, i) => { if (i < 3) p[0] = e[i] ? Math.round(e[i + 1] / e[i] * 1000) / 10 : 0; }); }
+        return D;
+    }
+
     // ---------- armado de los frentes (cabina v2 · 08/12 noche) ----------
     function frentes(D) {
         const q = D.q, sinM = k => (k === 'PRG' || k === 'FRE') && num(q[k].v) == null, I = (k, n, extra) => q[k] ? Object.assign({ k, n: n || q[k].n, v: q[k].v, m: sinM(k) ? 'pocas manuales' : q[k].m, f: sinM(k) ? 0 : q[k].f, e: num(q[k].v) == null ? 'na' : q[k].e }, extra || {}) : null; // 27/12: con menos de 30 llamadas manuales en 7 días no hay muestra (no es 0 %)
@@ -4791,7 +4806,7 @@ window.CJ={init,ORIG};
     function nivB(xp) { let i = 0; MILLAS.forEach((m, j) => { if (xp >= m) i = j; }); return i; }
     let ALL = null, FALTAN = [];
     // 27/12/2026: si una ficha no carga se reintenta 3 veces; si aún falta, equipo y sedes lo avisan (antes el total bajaba sin decir nada)
-    async function traeF(a) { for (let k = 0; k < 4 && !cache[a.s]; k++) { if (k) await new Promise(q => setTimeout(q, 500 * k)); try { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()) + (k ? '&r=' + k : ''), { cache: 'no-store' }); if (!r.ok) continue; const d = leer(await r.text()); if (d && d.nombre) { d._s = a.s; cache[a.s] = d; } } catch (e) {} } }
+    async function traeF(a) { for (let k = 0; k < 4 && !cache[a.s]; k++) { if (k) await new Promise(q => setTimeout(q, 500 * k)); try { const r = await fetch('fichas/' + a.s + '.html?v=' + encodeURIComponent(idx.version || Date.now()) + (k ? '&r=' + k : ''), { cache: 'no-store' }); if (!r.ok) continue; const d = leer(await r.text()); if (d && d.nombre) { await mesJ(); d._s = a.s; cache[a.s] = oficial(d, a.s); } } catch (e) {} } }
     async function todos() {
         if (ALL) return ALL;
         const T = await tecnicas(); await semanasJ(); await segJ(); await chtJ(); await pilJ(); await estJ(); await incJ(); const rows = [];
@@ -5223,8 +5238,8 @@ window.CJ={init,ORIG};
     function cabProx() {
         const F = window.CAB_FEL, e = $('cabCorteS'); if (!F || !e) return;
         const now = pxAhora(), n0 = new Date(now), hI = px2(n0.getUTCDate()) + '/' + px2(n0.getUTCMonth() + 1);
-        const R = F.L.map(x => pxCalc(x[1] === 'Seguimiento' ? PROX.s : PROX.v, x[2], now));
-        const T = R.filter((x, i) => F.L[i][1] !== 'Seguimiento').concat(), c = T.find(x => x.st === 'curso'), tar = R.find(x => x.st === 'tarde'), J = c || T[0];
+        const R = F.L.map(x => pxCalc(x[3] ? PROX.s : PROX.v, x[2], now));
+        const T = R.filter((x, i) => !F.L[i][3]).concat(), c = T.find(x => x.st === 'curso'), tar = R.find(x => x.st === 'tarde'), J = c || T[0];
         let todo = '';
         if (J) { const d = new Date(J.t), dia = pxDia(J.t, now), f = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getUTCDay()] + ' ' + px2(d.getUTCDate()) + '/' + px2(d.getUTCMonth() + 1);
             todo = `<div class="cab-px${c ? ' cur' : ''}">🔄 ${c ? 'Actualizando todo ahora…' : `Próxima actualización de todo: <b>${dia === 'hoy' || dia === 'mañana' ? dia + ', ' : ''}${f} · ${pxHM(J.t)}</b>`}${tar ? `<em>La de las ${pxHM(tar.de)} viene con demora</em>` : ''}</div>`; }
@@ -5235,10 +5250,10 @@ window.CJ={init,ORIG};
 
     // v22 (11/12 09:40): cuadro «Datos al»: cada fuente con su fecha y hora; en ámbar la que no es de hoy.
     async function cabFechas(idx) {
-        try { await segJ(); await pilJ(); } catch (e) { }
+        try { await mesJ(); await segJ(); await pilJ(); } catch (e) { }
         const e = $('cabCorteS'); if (!e) return;
         const main = String((idx && idx.corte) || '').replace(/^Corte\s*/i, ''), d0 = main.slice(0, 5), hoy = new Date(), hI = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0');
-        const L = [['📊', 'Ventas y calidad', main], ['📞', 'Llamadas', String((window.CAB_PIL || {}).corte || '').split(' · ')[0]], ['🔁', 'Seguimiento', String((window.CAB_SEG || {}).upd || '')]].filter(x => x[2]);
+        const { X, crm } = crmDe(), pil = String((window.CAB_PIL || {}).corte || '').split(' · ')[0], L = [crm ? ['📊', 'Ventas (CRM)', X.upd, 1] : ['📊', 'Ventas', main, 0], ['📞', 'Calidad y llamadas', pil && sello(pil) < sello(main) ? pil : main, 0], ['🔁', 'Seguimiento', String((window.CAB_SEG || {}).upd || ''), 1]].filter(x => x[2]); // 31/12 11:52: ventas sale del CRM
         window.CAB_FEL = { L, hI }; cabProx();
     }
 
@@ -5487,10 +5502,9 @@ window.CJ={init,ORIG};
         // Matrículas: el dato más nuevo entre la ficha (3 cortes al día) y juego/mes.json › mat (CRM, 5 veces al día). Los puntos y estrellas no cambian.
         const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), avH = Math.round(Math.max(1, hoy.getDate()) / dm * 100);
         // 31/12 11:43: la hora se compara con el año (si no, el 01/01 el dato nuevo parecía más viejo que el del 31/12); si lo último que hay es del mes pasado, se dice que es su cierre.
-        const sello = t => { const m = String(t || '').match(/(\d\d)\/(\d\d) (\d\d):(\d\d)/); return m ? (hoy.getFullYear() - (+m[2] > hoy.getMonth() + 1 ? 1 : 0)) + m[2] + m[1] + m[3] + m[4] : ''; };
-        const X = (window.CAB_MES || {}).mat, kX = X && X.a ? sello(X.upd) : '', kF = sello(idx && idx.corte), crm = !!kX && kX > kF && String(X.mes).replace('-', '') === kX.slice(0, 6), kN = crm ? kX : kF;
+        const { X, kX, kF, crm } = crmDe(), kN = crm ? kX : kF;
         const cierre = kN && kN.slice(0, 6) !== hoy.getFullYear() + String(hoy.getMonth() + 1).padStart(2, '0') ? MCORTO[+kN.slice(4, 6) - 1] : '', av = cierre ? 100 : avH;
-        const mats = (s, d) => crm ? (X.a[s] || 0) : (d.mat || 0), real = (s, d) => d.meta ? Math.round(mats(s, d) / d.meta * 100) : 0;
+        const mats = (s, d) => d.mat || 0, real = (s, d) => d.meta ? Math.round(mats(s, d) / d.meta * 100) : 0;
         const yo = real(slug, D), sy = salud(D, J), NY = naveE(sy);
         let L = [{ n: D.nombre, p: yo, s: sy, m: mats(slug, D), t: D.meta, yo: true }], pie = '';
         if (A && gg) { L = gg.m.map(r => r.s === slug ? { n: D.nombre, p: yo, s: sy, m: mats(slug, D), t: D.meta, yo: true } : { n: r.D.nombre, p: real(r.s, r.D), s: salud(r.D, r.J), m: mats(r.s, r.D), t: r.D.meta }).sort((a, b) => b.p - a.p);
@@ -6014,7 +6028,7 @@ window.CJ={init,ORIG};
         slug = s; try { localStorage.setItem(KEY, s); } catch (e) {}
         const body = $('cabBody'); body.innerHTML = '<div class="cb-msg">Cargando la cabina…</div>';
         try {
-            await tecnicas(); await semanasJ(); await segJ(); await chtJ(); await pilJ(); await estJ(); await incJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); cache[s] = leer(await r.text()); cache[s]._s = s; }
+            await tecnicas(); await semanasJ(); await segJ(); await chtJ(); await pilJ(); await estJ(); await incJ(); await pvData(); if (!cache[s]) { const r = await fetch('fichas/' + s + '.html?v=' + encodeURIComponent((idx && idx.version) || Date.now()), { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); const d0 = leer(await r.text()); d0._s = s; await mesJ(); cache[s] = oficial(d0, s); }
             pintar(cache[s]);
         } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudo leer la ficha (' + esc(e.message || e) + '). Ábrela desde la página en línea.</div>'; }
     }
@@ -6138,7 +6152,7 @@ window.CJ={init,ORIG};
         'Primera respuesta en chat': { win: WC('Chats que le llegaron al asesor'), src: 'Chattigo: chats derivados al asesor entre las 08:00 y las 19:30.', como: 'Mediana de minutos desde que le llega el chat hasta su primer mensaje. Aquí se promedian esas medianas.', min: 10, u: 'chats derivados', t: 'm', up: () => (window.CAB_CHT || {}).upd, fr: 30, n: r => sdCh(r, 'pr') },
         'Ritmo de respuesta en chat': { win: WC('Mensajes de los chats que le llegaron al asesor'), src: 'Chattigo: cada mensaje del cliente que tuvo respuesta.', como: 'Mediana de minutos en contestar. No cuentan las despedidas ni los «ok».', min: 10, u: 'respuestas', t: 'm', up: () => (window.CAB_CHT || {}).upd, fr: 30, n: r => sdCh(r, 'rt') },
         'Chats que preinscribe': { win: WM('Clientes que escribieron por chat este mes.'), src: 'Chattigo cruzado por celular con el CRM.', como: 'Clientes de chat que el mismo asesor preinscribió ÷ clientes únicos de chat del mes. No entran: registrado por error, no llamar, reincorporación, alumno actual, posgrado, cambio de modalidad y similares, ni quien no tiene oportunidad en la campaña 27.1.', min: 50, u: 'chats únicos', t: 'p', n: r => num((sdFq(r.D, /^Chat/).f || '').match(/(\d+)\s*chats/)?.[1]), ojo: 'Si el cliente escribió con un número distinto al del CRM, esa preinscripción no se cuenta.' },
-        'Conversión de Pre a Mat': { win: WM('Se cuenta el mes en que se preinscribió y el mes en que pagó.'), src: 'CRM (preinscritos) y DIV-ING (matrículas pagadas).', como: 'Matrículas del mes ÷ preinscritos del mes de todo el grupo.', min: 10, u: 'preinscritos del mes', t: 'g', n: r => r.J.embPre || 0, ojo: 'Algunas matrículas vienen de preinscritos del mes anterior: mide el ritmo del mes, no el camino exacto de cada cliente.' },
+        'Conversión de Pre a Mat': { win: WM('Se cuenta el mes en que se preinscribió y el mes en que pagó.'), src: 'CRM (preinscritos y matrículas pagadas, por usuario de preinscripción).', como: 'Matrículas del mes ÷ preinscritos del mes de todo el grupo.', min: 10, u: 'preinscritos del mes', t: 'g', n: r => r.J.embPre || 0, ojo: 'Algunas matrículas vienen de preinscritos del mes anterior: mide el ritmo del mes, no el camino exacto de cada cliente.' },
         'Programa': { win: W7, src: 'Genesys (llamadas manuales y su tipificación).', como: 'Llamadas manuales tipificadas Programado o Útil ÷ llamadas manuales. No cuentan postergadas ni las del robot.', min: 30, u: 'llamadas manuales', t: 'p', d7: 1, n: (r, X) => sdSum(r, X, X.d7, 'm'), ojo: 'Con menos de 30 llamadas manuales el asesor sale «sin muestra» y no entra al promedio.' },
         'Agenda con fecha': { win: X => { const u = sdT((window.CAB_SEG || {}).upd) || X.C; return { cor: 'últimos 30 días · ' + sdF(u - 30 * DD) + ' al ' + sdF(u), det: `Clientes con interés de los 30 días anteriores a la lectura de ${sdUp((window.CAB_SEG || {}).upd, X)}. Hoy sí entra.` }; }, src: 'CRM: última tipificación positiva de cada cliente (Base Manual · 📅SEG).', como: 'Clientes con interés que quedaron con fecha de seguimiento futura ÷ clientes con interés.', min: 30, u: 'clientes con interés', t: 'p', up: () => (window.CAB_SEG || {}).upd, n: r => (((window.CAB_SEG || {}).a || {})[r.s] || {}).tot, ojo: 'El 0 % aquí sí es real: el asesor deja la fecha del mismo día o en blanco.' },
         'Time to market': { win: X => ({ cor: 'matrículas del mes · ' + sdF(X.mes0) + ' al ' + sdF(X.c0), det: `Matrículas pagadas del ${sdF(X.mes0)} hasta el corte de ${sdH(X)}. La preinscripción puede ser de un mes anterior.` }), src: 'CRM: fecha de preinscripción y fecha de pago de matrícula.', como: 'Mediana de días entre preinscribir y matricular. Aquí se promedian las medianas de cada asesor.', min: 5, u: 'matrículas', t: 'm', n: r => num((sdFq(r.D, /time to market/i).f || '').match(/(\d+)\s*matr/)?.[1]) }
