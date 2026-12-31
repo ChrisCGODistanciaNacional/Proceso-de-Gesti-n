@@ -1,6 +1,6 @@
 {
- "upd": "30/12 20:01",
- "corte": "Corte 30/12 19:30",
+ "upd": "31/12 08:01",
+ "corte": "Corte 31/12 07:24",
  "estado": "ok",
  "asesores": 20,
  "activos": 20,
@@ -17,8 +17,8 @@
    "con": 20,
    "sin": 0,
    "ceros": 0,
-   "min": 51.0,
-   "max": 304.0,
+   "min": 50.0,
+   "max": 295.0,
    "meta": [
     "/ 140"
    ]
@@ -29,7 +29,7 @@
    "sin": 0,
    "ceros": 0,
    "min": 0.1,
-   "max": 1.8,
+   "max": 1.9,
    "meta": [
     "/ 2"
    ]
@@ -39,8 +39,8 @@
    "con": 20,
    "sin": 0,
    "ceros": 0,
-   "min": 0.7,
-   "max": 32.8,
+   "min": 0.8,
+   "max": 28.4,
    "meta": [
     "/ ≤5%"
    ]
@@ -51,7 +51,7 @@
    "sin": 0,
    "ceros": 0,
    "min": 6.0,
-   "max": 43.0,
+   "max": 44.0,
    "meta": [
     "/ ≤20%"
    ]
@@ -60,8 +60,8 @@
    "n": "Chats que preinscribe",
    "con": 20,
    "sin": 0,
-   "ceros": 1,
-   "min": 0.0,
+   "ceros": 0,
+   "min": 2.4,
    "max": 20.5,
    "meta": [
     "/ 10%"
@@ -69,34 +69,34 @@
   },
   "PRG": {
    "n": "Programa",
-   "con": 17,
-   "sin": 3,
-   "ceros": 0,
-   "min": 0.8,
-   "max": 19.4,
+   "con": 18,
+   "sin": 2,
+   "ceros": 1,
+   "min": 0.0,
+   "max": 16.4,
    "meta": [
     "/ 15%"
    ]
   },
   "FRE": {
    "n": "Leads recientes",
-   "con": 17,
-   "sin": 3,
+   "con": 18,
+   "sin": 2,
    "ceros": 0,
-   "min": 6.0,
-   "max": 67.0,
+   "min": 4.0,
+   "max": 61.0,
    "meta": [
     "/ 50%"
    ]
   }
  },
  "frescura": {
-  "fichas": "2026-12-30",
-  "seg.json": "2026-12-30",
-  "asistencia.json": "2026-12-30",
-  "predia.json": "2026-12-30",
-  "pagos.json": "2026-12-30",
-  "estrellas.json": "2026-12-30"
+  "fichas": "2026-12-31",
+  "seg.json": "2026-12-31",
+  "asistencia.json": "2026-12-31",
+  "predia.json": "2026-12-31",
+  "pagos.json": "2026-12-31",
+  "estrellas.json": "2026-12-31"
  },
  "avisos": []
 }
