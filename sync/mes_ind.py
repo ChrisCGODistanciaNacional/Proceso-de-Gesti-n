@@ -155,6 +155,8 @@ gm = sum(y['g'][2] - y['g'][3] for d, _ in D for k, y in d.items() if y.get('g')
 cob = {'gen': 100 if (lec[mk].get('gen') or '')[:10] > (hs or '') else None, 'man': min(100, round(100 * hm / gm)) if gm else None, 'manN': [hm, gm]}
 # ---- ventana SEMANA (28/12/2026)
 SP = 'juego/meses/semanas.json'; WS = rd(SP, {}); hj = lunes(hoy)
+# 31/12/2026 (Christopher 10:32): matrículas del mes por usuario de preinscripción y fecha de pago, CON hoy → mes.json › mat; la carrera del gremio usa matrículas ÷ meta. Sin lectura del CRM se conserva la anterior.
+MATM = rd('juego/mes.json', {}).get('mat') or {}
 def ficha_sem(t):   # «Tú vs tu semana pasada» de la ficha: semana y [mat, pos, ing, pre]
     z = re.search(r'sem\. (\d+) \((?:lun)[^)]*\) vs sem\. (\d+)', t)
     if not z: return None
@@ -194,10 +196,13 @@ if arg('--crm1') and arg('--crm2'):
     if not ok_: print('CRM: lectura incompleta, Time to market y Chats a Pre se conservan', len(C1), len(C2))
     else:
         ip, iu = hc.index('Fecha registro resultado creación APEC'), hc.index('Usuario de Preinscripción')
+        MT_ = {}
         for a, h in zip(C1[1:], C2[1:]):
             h = h + [''] * (iu + 1 - len(h)); f9 = re.sub(r'\D', '', a[0] if a else '')[-9:]; e = (pdf(h[ip]), slug(h[iu]) if h[iu] else None); m = pdf(h[0])
             if f9 and (f9 not in CRM or (not CRM[f9][0] and e[0])): CRM[f9] = e
+            if m and e[1] and m.strftime('%Y-%m') == mk: MT_.setdefault(e[1], set()).add(f9 or len(CRM))
             if m and e[0] and e[1] and m < hoy: TM.setdefault(lunes(m).isoformat(), {}).setdefault(e[1], []).append(max(0, (m - e[0]).days))
+        if MT_ or hoy.day <= 3: MATM = {'mes': mk, 'upd': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=5)).strftime('%d/%m %H:%M'), 'a': {s: len(q) for s, q in sorted(MT_.items())}}
         for k in range(3):
             l = (hj - dt.timedelta(days=7 * k)).isoformat(); WS.setdefault(l, {})['tm'] = {s: [(lambda q: (q[(len(q) - 1) // 2] + q[len(q) // 2]) / 2)(sorted(v)), len(v)] for s, v in TM.get(l, {}).items()}
         if arg('--cht'):
@@ -257,7 +262,7 @@ for m, X in M.items():
         for d, y in x['d'].items():
             f = m + '-' + d; g = y.get('g')
             if g and g[0] >= 3600 and (hoy - dt.timedelta(days=14)).isoformat() <= f <= hoy.isoformat(): FD.setdefault(s, {})[f] = [round(100 * (g[0] - g[1]) / g[0]), g[4]]
-wr('juego/mes.json', {'fd': FD, 's': SEM, 'mes': mk, 'ant': ma, 'hasta': hs, 'dias': len({k for d, _ in D for k, y in d.items() if (y.get('g') or [0, 0, 0])[2] >= 20 and mk + '-' + k < hoy.isoformat()}), 'lec': lec[mk], 'cob': cob, 'as': {s: [tardes(s, lambda f: f[:7] == mk), tardes(s, lambda f: f[:7] == ma)] for s in A}, 'a': A})
+wr('juego/mes.json', {'mat': MATM, 'fd': FD, 's': SEM, 'mes': mk, 'ant': ma, 'hasta': hs, 'dias': len({k for d, _ in D for k, y in d.items() if (y.get('g') or [0, 0, 0])[2] >= 20 and mk + '-' + k < hoy.isoformat()}), 'lec': lec[mk], 'cob': cob, 'as': {s: [tardes(s, lambda f: f[:7] == mk), tardes(s, lambda f: f[:7] == ma)] for s in A}, 'a': A})
 for m in M: wr('juego/meses/%s.json' % m, M[m])
 # ---- Simulador: mismo formato de siempre
 NM = {a['s']: a['n'] for a in IDX}; g = {'mes': mk, 'upd': (lec[mk].get('gen') or '')[8:10] + '/' + (lec[mk].get('gen') or '')[5:7] + ' ' + (lec[mk].get('gen') or '')[11:16], 'fuente': 'Genesys (API) · 📞 GEN MES', 'd': {}, 'fc': {}, 'to': {}}
