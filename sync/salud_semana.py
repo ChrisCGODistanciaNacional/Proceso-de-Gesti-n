@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """salud_semana.py (28/12/2026, Christopher 14:13): chequeo de la ventana «Semana» de la Ficha. Solo mira; no cambia nada.
 Avisa cuando un indicador semanal sale vacío o en 0 % para varios asesores que SÍ trabajaron, cuando el dato es viejo o cuando la Bitácora se queda sin fuera de cola.
+31/12/2026: también vigila la carrera del gremio (C0 dato viejo o incompleto · C1 ficha sin matrículas o meta · C2 ficha y CRM no cuadran · C3 fórmula cambiada).
 No avisa por lo normal: descansos, pocos casos al inicio de semana ni ceros que son dato real (p. ej. seguimiento con fecha en 0 %).
 Uso: python3 -I sync/salud_semana.py [raíz] [AAAA-MM-DD de hoy]  → imprime «ok | …» o «avisos | …» y una línea por aviso: código · texto · nombres."""
 import datetime as dt, json, os, sys
@@ -59,5 +60,27 @@ else:
             if f_ < hoy.isoformat() and y and (y.get('ll') or 0) >= 30 and y.get('fc') is None and f_ not in FD.get(s, {}): pp.setdefault(f_, []).append(s)
     for f_, q in sorted(pp.items()):
         if len(q) >= 3: av('S5', 'Bitácora del %s: llamadas sin fuera de cola en %d asesores' % (dm(f_), len(q)), q)
+# ---- Carrera del gremio (31/12/2026, Christopher 11:43): que el avance no vuelva a salir atrasado, mezclado ni distinto entre pantallas
+import re
+X, IDX = M.get('mat') or {}, rd('fichas/index.json'); real_ = len(sys.argv) <= 2; ah = dt.datetime.now(dt.timezone(dt.timedelta(hours=-5))).replace(tzinfo=None)
+def sello(t):
+    z = re.search(r'(\d\d)/(\d\d) (\d\d):(\d\d)', str(t or ''))
+    return dt.datetime(hoy.year - (int(z[2]) > hoy.month), int(z[2]), int(z[1]), int(z[3]), int(z[4])) if z else None
+def ficha(s):
+    try: z = re.search(r'Matrículas</span><b>(\d+) <small>/ (\d+)', open(os.path.join(R, 'fichas', s + '.html'), encoding='utf-8').read()); return (int(z[1]), int(z[2])) if z else None
+    except Exception: return None
+uX, uF = sello(X.get('upd')), sello(IDX.get('corte'))
+if not X.get('a') and hoy.day > 3 or not uX: av('C0', 'Carrera del gremio: no hay matrículas del CRM')
+else:
+    if X.get('aviso'): av('C0', 'Carrera del gremio: se dejó el dato del %s porque %s' % (X['upd'], X['aviso']))
+    elif X.get('mes') != hoy.isoformat()[:7] or uX.date() < hoy - dt.timedelta(days=0 if real_ and ah.hour >= 9 else 1) or (real_ and 9 <= ah.hour <= 21 and (ah - uX).total_seconds() > 4.5 * 3600): av('C0', 'Carrera del gremio: matrículas del CRM sin actualizar desde el ' + X['upd'])
+    F = {s: ficha(s) for s in A}; q = [s for s in F if F[s] is None]
+    if q: av('C1', 'Carrera del gremio: la ficha no trae matrículas o meta', q)
+    if uF and X.get('mes') == uF.strftime('%Y-%m'):
+        junto = abs((uF - uX).total_seconds()) <= 3600; q = [s for s in F if F[s] and (F[s][0] > X['a'].get(s, 0) or (junto and X['a'].get(s, 0) - F[s][0] >= 2))]
+        if q: AV.append(('C2', 'Matrículas distintas entre la hoja de DIV-ING (ficha) y el CRM (carrera): confirmar a nombre de quién va cada una', ['%s %d y %d' % (nom.get(s, s).strip(), F[s][0], X['a'].get(s, 0)) for s in q]))
+try:
+    if 'Math.round(mats(s, d) / d.meta * 100)' not in open(os.path.join(R, 'index.html'), encoding='utf-8').read(): av('C3', 'Carrera del gremio: alguien cambió la fórmula del avance (debe ser matrículas entre meta)')
+except Exception: pass
 print('%s | semana %s al %s | %d avisos' % ('avisos' if AV else 'ok', S.get('sem', '?'), dm(S['hasta']) if S.get('hasta') else '?', len(AV)))
 for c, t, q in AV: print(c, '·', t, '·', ', '.join(q[:8]) + (' y %d más' % (len(q) - 8) if len(q) > 8 else ''))

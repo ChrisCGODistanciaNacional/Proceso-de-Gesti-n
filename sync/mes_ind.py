@@ -202,7 +202,12 @@ if arg('--crm1') and arg('--crm2'):
             if f9 and (f9 not in CRM or (not CRM[f9][0] and e[0])): CRM[f9] = e
             if m and e[1] and m.strftime('%Y-%m') == mk: MT_.setdefault(e[1], set()).add(f9 or len(CRM))
             if m and e[0] and e[1] and m < hoy: TM.setdefault(lunes(m).isoformat(), {}).setdefault(e[1], []).append(max(0, (m - e[0]).days))
-        if MT_ or hoy.day <= 3: MATM = {'mes': mk, 'upd': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=5)).strftime('%d/%m %H:%M'), 'a': {s: len(q) for s, q in sorted(MT_.items())}}
+        # 31/12 11:43 (Christopher): candado. Una lectura a medias o vieja del CRM no pisa la buena: se conserva la anterior y queda el motivo en mat.aviso (lo lee sync/salud_semana.py)
+        _n = sum(len(q) for q in MT_.values()); _p = sum((MATM.get('a') or {}).values()) if MATM.get('mes') == mk else 0
+        _uc = max((d for d in (pdf(h[hc.index('FECHA DE CREACIÓN')]) for h in C2[1:] if len(h) > 7) if d and d <= hoy), default=None) if 'FECHA DE CREACIÓN' in hc else hoy
+        _mot = 'el CRM llegó con menos matrículas que antes (%d y eran %d)' % (_n, _p) if _n < _p * .9 - 1 else 'la base del CRM no tiene leads desde el %s' % (_uc.strftime('%d/%m') if _uc else 'inicio') if not _uc or (hoy - _uc).days > 1 else 'el CRM llegó sin matrículas del mes' if not _n and hoy.day > 3 else ''
+        if _mot: MATM = dict(MATM, aviso=_mot); print('mat: se conserva la anterior ·', _mot)
+        else: MATM = {'mes': mk, 'upd': (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=5)).strftime('%d/%m %H:%M'), 'a': {s: len(q) for s, q in sorted(MT_.items())}}
         for k in range(3):
             l = (hj - dt.timedelta(days=7 * k)).isoformat(); WS.setdefault(l, {})['tm'] = {s: [(lambda q: (q[(len(q) - 1) // 2] + q[len(q) // 2]) / 2)(sorted(v)), len(v)] for s, v in TM.get(l, {}).items()}
         if arg('--cht'):

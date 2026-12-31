@@ -2700,7 +2700,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-31T15:34:00.000Z";
+        const DATA_VERSION = "2026-12-31T16:45:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -5485,18 +5485,21 @@ window.CJ={init,ORIG};
     function c16Carrera(D, J, A, gg) {
         // 31/12/2026 (Christopher 10:32): la carrera es SOLO matrículas ÷ meta del mes (antes mezclaba 60 % matrículas y 40 % postulantes y topaba en 100 %). Pasa de 100 % si la supera.
         // Matrículas: el dato más nuevo entre la ficha (3 cortes al día) y juego/mes.json › mat (CRM, 5 veces al día). Los puntos y estrellas no cambian.
-        const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), av = Math.round(Math.max(1, hoy.getDate()) / dm * 100);
-        const X = (window.CAB_MES || {}).mat, mk = hoy.getFullYear() + '-' + String(hoy.getMonth() + 1).padStart(2, '0'), hr = t => { const m = String(t || '').match(/(\d\d)\/(\d\d) (\d\d):(\d\d)/); return m ? m[2] + m[1] + m[3] + m[4] : ''; };
-        const crm = !!(X && X.a && X.mes === mk && hr(X.upd) > hr(idx && idx.corte)), mats = (s, d) => crm ? (X.a[s] || 0) : (d.mat || 0), real = (s, d) => d.meta ? Math.round(mats(s, d) / d.meta * 100) : 0;
+        const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), avH = Math.round(Math.max(1, hoy.getDate()) / dm * 100);
+        // 31/12 11:43: la hora se compara con el año (si no, el 01/01 el dato nuevo parecía más viejo que el del 31/12); si lo último que hay es del mes pasado, se dice que es su cierre.
+        const sello = t => { const m = String(t || '').match(/(\d\d)\/(\d\d) (\d\d):(\d\d)/); return m ? (hoy.getFullYear() - (+m[2] > hoy.getMonth() + 1 ? 1 : 0)) + m[2] + m[1] + m[3] + m[4] : ''; };
+        const X = (window.CAB_MES || {}).mat, kX = X && X.a ? sello(X.upd) : '', kF = sello(idx && idx.corte), crm = !!kX && kX > kF && String(X.mes).replace('-', '') === kX.slice(0, 6), kN = crm ? kX : kF;
+        const cierre = kN && kN.slice(0, 6) !== hoy.getFullYear() + String(hoy.getMonth() + 1).padStart(2, '0') ? MCORTO[+kN.slice(4, 6) - 1] : '', av = cierre ? 100 : avH;
+        const mats = (s, d) => crm ? (X.a[s] || 0) : (d.mat || 0), real = (s, d) => d.meta ? Math.round(mats(s, d) / d.meta * 100) : 0;
         const yo = real(slug, D), sy = salud(D, J), NY = naveE(sy);
         let L = [{ n: D.nombre, p: yo, s: sy, m: mats(slug, D), t: D.meta, yo: true }], pie = '';
         if (A && gg) { L = gg.m.map(r => r.s === slug ? { n: D.nombre, p: yo, s: sy, m: mats(slug, D), t: D.meta, yo: true } : { n: r.D.nombre, p: real(r.s, r.D), s: salud(r.D, r.J), m: mats(r.s, r.D), t: r.D.meta }).sort((a, b) => b.p - a.p);
             const todos = A.rows.map(r => r.s === slug ? yo : real(r.s, r.D)).sort((a, b) => b - a), pos = todos.indexOf(yo) + 1; pie = pos ? ` · #${pos} de ${todos.length}` : ''; }
         const rit = av ? yo / av : 0, tramo = yo >= 100 ? '¡Meta cumplida!' : rit >= 1 ? '¡Vas al día!' : rit >= .75 ? 'Ya casi' : 'En camino';
         return `<div class="c16"><div class="c16-h"><small>CARRERA DE TU GREMIO${gg ? ' · ' + esc(gg.g[2].toUpperCase()) : ''} · rumbo a la meta del mes</small><span>✨ impecable</span><span>🔧 rasguños</span><span>🛠️ taller</span></div>
-            <div class="c16-sky"><i class="st a"></i><i class="st b"></i><em class="c16-go" title="Meta del mes: 100 % de tus matrículas">🪐<small>META</small></em><i class="c16-hoy" style="--h:${av}" title="A día ${hoy.getDate()} de ${dm} deberías llevar ${av} % de tu meta"><small>HOY ${av}%</small></i>
+            <div class="c16-sky"><i class="st a"></i><i class="st b"></i><em class="c16-go" title="Meta del mes: 100 % de tus matrículas">🪐<small>META</small></em><i class="c16-hoy" style="--h:${av}" title="A día ${hoy.getDate()} de ${dm} deberías llevar ${av} % de tu meta"><small>${cierre ? 'CIERRE' : 'HOY ' + av + '%'}</small></i>
               ${L.map(x => { const e = naveE(x.s); return `<div class="c16-ln s${e[0]}${x.yo ? ' yo' : ''}${x.p < av ? ' atras' : ''}" style="--x:${Math.min(100, x.p)}" title="${esc(x.n)}: lleva ${x.m} de ${x.t || '—'} matrículas (${x.p} % de su meta del mes) · nave ${e[1]} (${x.s} % de sus indicadores)"><span>${esc(x.n)}</span><div><u></u><div class="c16-sh"><i class="fl"></i>${e[0] === 3 ? '<i class="sm">💨</i>' : ''}<b>🚀</b><em>${e[2]}</em></div><strong>${x.p}%</strong></div></div>`; }).join('')}</div>
-            <div class="c16-f"><b>${tramo}</b><span>llevas <b>${yo}%</b> de tu meta del mes <i>· ${mats(slug, D)} de ${D.meta || '—'} matrículas${crm ? ' al ' + X.upd : ''} · hoy tocaría ${av}%</i>${pie}</span><span class="n${NY[0]}">${NY[2]} tu nave: <b>${NY[1]}</b></span></div></div>`;
+            <div class="c16-f"><b>${tramo}</b><span>llevas <b>${yo}%</b> de tu meta del mes <i>· ${mats(slug, D)} de ${D.meta || '—'} matrículas${crm ? ' al ' + X.upd : ''} · ${cierre ? 'cierre de ' + cierre : 'hoy tocaría ' + av + '%'}</i>${pie}</span><span class="n${NY[0]}">${NY[2]} tu nave: <b>${NY[1]}</b></span></div></div>`;
     }
     // ---- incentivos adicionales (juego/incentivos.json) ----
     window.CAB_INC = window.CAB_INC || null;
