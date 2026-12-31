@@ -1551,6 +1551,9 @@
 @media (max-width:700px){#cabPage .ficha-head{flex-direction:column;align-items:stretch}.ficha-corte small.cab-fe{min-width:0}}
 .ficha-corte.cab-fx{display:flex;align-items:center;gap:10px;padding:6px 10px;min-width:0;text-align:left}.cab-fx #cabCorte{display:none}.cab-fx .ficha-corte-k{white-space:nowrap}
 .ficha-corte.cab-fx small.cab-fe{display:flex;flex-wrap:wrap;gap:6px;margin:0;min-width:0}.cab-fx .cab-fe span{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;border-radius:99px;padding:3px 9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+/* 31/12: próxima actualización */
+.ficha-corte.cab-fx small.cab-fe{display:grid;grid-template-columns:repeat(3,auto)}#cabPage .ficha-corte.cab-fx{flex:0 0 auto}.ficha-corte.cab-fx .cab-fe span{display:grid;grid-template-columns:auto auto;gap:0 8px;border-radius:10px;padding:5px 10px}.cab-fx .cab-fe span small{grid-column:1/-1;margin:1px 0 0;font-size:11px;color:#c7cde3;min-width:0}.cab-fx .cab-px{grid-column:1/-1;font-size:12.5px;color:#fff;padding:2px 2px 0}.cab-fx .cab-px b{font-size:12.5px!important;font-family:inherit!important;color:#ffc94a!important;white-space:nowrap}.cab-fx .cab-px em{display:block;font-size:11.5px;color:#ffb347;margin:0}
+@media (max-width:1000px){#cabPage .ficha-head{flex-direction:column;align-items:stretch}}@media (max-width:700px){.ficha-corte.cab-fx{flex-direction:column;align-items:stretch;gap:6px}.ficha-corte.cab-fx small.cab-fe{grid-template-columns:1fr}.ficha-corte.cab-fx .cab-fe span{grid-template-columns:1fr auto}}
 #cabPage .ficha-head{align-items:center;padding-top:12px;padding-bottom:12px}#cabPage .ficha-head p{margin-bottom:0}
 .c23-mt{font-size:12.5px;color:#c7cde3;margin:0 0 8px;line-height:1.4}.c23-mt b{color:#ffc94a}.c23-pc{display:inline-block;white-space:nowrap;font-size:10.5px;font-weight:700;color:#14203a;background:#ffc94a;border-radius:99px;padding:1px 7px;margin-left:4px}.c23-ref{font-size:10px;font-weight:700;color:#ffc94a;border:1px solid rgba(255,201,74,.5);border-radius:99px;padding:1px 6px;margin-left:4px;white-space:nowrap}
 .c24-pc{text-decoration:none;font-size:12px;font-weight:800;color:#06221a;background:#3ecf8e;border-radius:99px;padding:1px 7px;margin-left:4px;vertical-align:middle;white-space:nowrap}
@@ -2697,7 +2700,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-30T13:58:00.000Z";
+        const DATA_VERSION = "2026-12-31T15:27:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -3821,7 +3824,8 @@ window.CJ={init,ORIG};
                 try {
                     const r = await fetch('fichas/index.json?v=' + Date.now(), { cache: 'no-store' });
                     if (!r.ok) return;
-                    const j = await r.json(); const v = String(j.version || '') + '|' + String(j.css || '');
+                    const j = await r.json(); let sg = ''; try { const q = await fetch('juego/seg.json?v=' + Date.now(), { cache: 'no-store' }); if (!q.ok) return; sg = String((await q.json()).upd || ''); } catch (e) { return; } // 31/12: el Seguimiento se publica 5 veces al día
+                    const v = String(j.version || '') + '|' + String(j.css || '') + '|' + sg;
                     if (base === null) { base = v; return; }
                     if (v !== base) pendiente = j.version || true;
                 } catch (e) {}
@@ -5202,13 +5206,40 @@ window.CJ={init,ORIG};
     // ======== v11 (11/12/2026): ventana del indicador más gráfica · escena de la nave según el puntaje · aporte de cada asesor al gremio · bitácora de la semana ========
     window.CAB_PIL = window.CAB_PIL || null;
 
+    // 31/12 (Christopher): debajo de cada «Datos al», a qué hora se actualiza otra vez, y la próxima vez que quedan al día los tres.
+    // Horas (Lima, todos los días) en que el dato YA se ve en la página: fichas 07:58·13:58·19:58 y seguimiento 07:37·10:37·13:37·16:37·19:37, más lo que tarda en publicarse.
+    // Si cambia el horario de esas dos tareas, cambiarlo aquí.
+    const PROX = { v: ['08:05', '14:05', '20:05'], s: ['07:42', '10:42', '13:42', '16:42', '19:42'] }, PX_ESP = 30, PX_D = 86400000;
+    const pxAhora = () => window.__PXT || (Date.now() - 5 * 3600000); // hora de Lima en getters UTC
+    const pxT = (d0, hm) => d0 + (+hm.slice(0, 2) * 60 + +hm.slice(3, 5)) * 60000;
+    function pxDato(s, now) { const m = /^(\d\d)\/(\d\d)\D+(\d\d):(\d\d)/.exec(s || ''); if (!m) return 0; const y = new Date(now).getUTCFullYear(); let t = Date.UTC(y, m[2] - 1, +m[1], +m[3], +m[4]); if (t > now + 2 * PX_D) t = Date.UTC(y - 1, m[2] - 1, +m[1], +m[3], +m[4]); return t; }
+    function pxCalc(hs, dato, now) { // {t: próxima, st: '' | 'curso' | 'tarde', de: la que falta}
+        const d0 = Math.floor(now / PX_D) * PX_D, S = []; [-1, 0, 1].forEach(k => hs.forEach(x => S.push(pxT(d0 + k * PX_D, x))));
+        const nx = S.find(t => t > now), ult = S.filter(t => t <= now).pop(), llego = pxDato(dato, now) >= ult - 75 * 60000;
+        return llego ? { t: nx, st: '' } : now - ult <= PX_ESP * 60000 ? { t: ult, st: 'curso' } : { t: nx, st: 'tarde', de: ult };
+    }
+    const px2 = n => String(n).padStart(2, '0'), pxHM = t => { const d = new Date(t); return px2(d.getUTCHours()) + ':' + px2(d.getUTCMinutes()); };
+    const pxDia = (t, now) => { const k = Math.floor(t / PX_D) - Math.floor(now / PX_D); return k === 0 ? 'hoy' : k === 1 ? 'mañana' : ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][new Date(t).getUTCDay()]; };
+    function cabProx() {
+        const F = window.CAB_FEL, e = $('cabCorteS'); if (!F || !e) return;
+        const now = pxAhora(), n0 = new Date(now), hI = px2(n0.getUTCDate()) + '/' + px2(n0.getUTCMonth() + 1);
+        const R = F.L.map(x => pxCalc(x[1] === 'Seguimiento' ? PROX.s : PROX.v, x[2], now));
+        const T = R.filter((x, i) => F.L[i][1] !== 'Seguimiento').concat(), c = T.find(x => x.st === 'curso'), tar = R.find(x => x.st === 'tarde'), J = c || T[0];
+        let todo = '';
+        if (J) { const d = new Date(J.t), dia = pxDia(J.t, now), f = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'][d.getUTCDay()] + ' ' + px2(d.getUTCDate()) + '/' + px2(d.getUTCMonth() + 1);
+            todo = `<div class="cab-px${c ? ' cur' : ''}">🔄 ${c ? 'Actualizando todo ahora…' : `Próxima actualización de todo: <b>${dia === 'hoy' || dia === 'mañana' ? dia + ', ' : ''}${f} · ${pxHM(J.t)}</b>`}${tar ? `<em>La de las ${pxHM(tar.de)} viene con demora</em>` : ''}</div>`; }
+        const html = F.L.map((x, i) => `<span class="${x[2].slice(0, 5) === hI ? 'ok' : 'old'}"><i>${x[0]} ${x[1]}</i><b>${esc(x[2])}</b><small>${R[i].st === 'curso' ? 'actualizando…' : 'próxima: ' + pxDia(R[i].t, now) + ' ' + pxHM(R[i].t)}</small></span>`).join('') + todo;
+        e.className = 'cab-fe'; e.title = 'Cada dato vale a la hora que marca. Verde = de hoy · ámbar = no es de hoy'; if (e.innerHTML !== html) e.innerHTML = html;
+    }
+    window.cabProx = cabProx; setInterval(cabProx, 30000);
+
     // v22 (11/12 09:40): cuadro «Datos al»: cada fuente con su fecha y hora; en ámbar la que no es de hoy.
     async function cabFechas(idx) {
         try { await segJ(); await pilJ(); } catch (e) { }
         const e = $('cabCorteS'); if (!e) return;
         const main = String((idx && idx.corte) || '').replace(/^Corte\s*/i, ''), d0 = main.slice(0, 5), hoy = new Date(), hI = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0');
         const L = [['📊', 'Ventas y calidad', main], ['📞', 'Llamadas', String((window.CAB_PIL || {}).corte || '').split(' · ')[0]], ['🔁', 'Seguimiento', String((window.CAB_SEG || {}).upd || '')]].filter(x => x[2]);
-        e.className = 'cab-fe'; e.title = 'Cada dato vale a la hora que marca. Verde = de hoy · ámbar = no es de hoy'; e.innerHTML = L.map(x => `<span class="${x[2].slice(0, 5) === hI ? 'ok' : 'old'}"><i>${x[0]} ${x[1]}</i><b>${esc(x[2])}</b></span>`).join('');
+        window.CAB_FEL = { L, hI }; cabProx();
     }
 
     // v22 (11/12 09:45): nombres claros de los indicadores en toda la pantalla (las claves internas no cambian).
