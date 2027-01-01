@@ -1,6 +1,6 @@
 {
- "upd": "01/01 08:01",
- "corte": "Corte 01/01 07:19",
+ "upd": "01/01 14:01",
+ "corte": "Corte 01/01 13:30",
  "estado": "avisos",
  "asesores": 20,
  "activos": 20,
@@ -179,7 +179,7 @@
   },
   {
    "c": "A7",
-   "t": "Time to market: falta en 20 asesores",
+   "t": "Time to market: falta en 19 asesores",
    "q": [
     "Ana",
     "Angelo",
@@ -197,7 +197,6 @@
     "María",
     "Melissa",
     "Milagros",
-    "Alisson",
     "Orlando",
     "Patricia",
     "Ruth"
