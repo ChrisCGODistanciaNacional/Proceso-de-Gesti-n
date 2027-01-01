@@ -1,7 +1,7 @@
 {
- "upd": "31/12 20:01",
- "corte": "Corte 31/12 16:40",
- "estado": "ok",
+ "upd": "01/01 08:01",
+ "corte": "Corte 01/01 07:19",
+ "estado": "avisos",
  "asesores": 20,
  "activos": 20,
  "descanso": {},
@@ -14,11 +14,11 @@
  "indicadores": {
   "VOL": {
    "n": "Llamadas por día",
-   "con": 20,
-   "sin": 0,
+   "con": 0,
+   "sin": 20,
    "ceros": 0,
-   "min": 50.0,
-   "max": 295.0,
+   "min": null,
+   "max": null,
    "meta": [
     "/ 140"
    ]
@@ -29,18 +29,18 @@
    "sin": 0,
    "ceros": 1,
    "min": 0.0,
-   "max": 1.9,
+   "max": 1.7,
    "meta": [
     "/ 2"
    ]
   },
   "DIS": {
    "n": "Time out",
-   "con": 20,
-   "sin": 0,
+   "con": 0,
+   "sin": 20,
    "ceros": 0,
-   "min": 0.8,
-   "max": 28.4,
+   "min": null,
+   "max": null,
    "meta": [
     "/ ≤5%"
    ]
@@ -60,9 +60,9 @@
    "n": "Chats que preinscribe",
    "con": 20,
    "sin": 0,
-   "ceros": 1,
+   "ceros": 20,
    "min": 0.0,
-   "max": 20.3,
+   "max": 0.0,
    "meta": [
     "/ 10%"
    ]
@@ -73,7 +73,7 @@
    "sin": 2,
    "ceros": 1,
    "min": 0.0,
-   "max": 16.4,
+   "max": 15.7,
    "meta": [
     "/ 15%"
    ]
@@ -83,20 +83,125 @@
    "con": 18,
    "sin": 2,
    "ceros": 0,
-   "min": 4.0,
-   "max": 66.0,
+   "min": 6.0,
+   "max": 60.0,
    "meta": [
     "/ 50%"
    ]
   }
  },
  "frescura": {
-  "fichas": "2026-12-31",
-  "seg.json": "2026-12-31",
+  "fichas": "2027-01-01",
+  "seg.json": "2027-01-01",
   "asistencia.json": "2026-12-31",
-  "predia.json": "2026-12-31",
-  "pagos.json": "2026-12-31",
-  "estrellas.json": "2026-12-31"
+  "predia.json": "2027-01-01",
+  "pagos.json": "2027-01-01",
+  "estrellas.json": "2027-01-01"
  },
- "avisos": []
+ "avisos": [
+  {
+   "c": "A1",
+   "t": "Llamadas por día: sin dato en 20 asesores",
+   "q": [
+    "Ana",
+    "Angelo",
+    "Betsabeth",
+    "Cecilia",
+    "Diana",
+    "Edward",
+    "Isai",
+    "Jean",
+    "Jimena",
+    "Luis",
+    "Jostyn",
+    "Rocío",
+    "Lisette",
+    "María",
+    "Melissa",
+    "Milagros",
+    "Alisson",
+    "Orlando",
+    "Patricia",
+    "Ruth"
+   ]
+  },
+  {
+   "c": "A1",
+   "t": "Time out: sin dato en 20 asesores",
+   "q": [
+    "Ana",
+    "Angelo",
+    "Betsabeth",
+    "Cecilia",
+    "Diana",
+    "Edward",
+    "Isai",
+    "Jean",
+    "Jimena",
+    "Luis",
+    "Jostyn",
+    "Rocío",
+    "Lisette",
+    "María",
+    "Melissa",
+    "Milagros",
+    "Alisson",
+    "Orlando",
+    "Patricia",
+    "Ruth"
+   ]
+  },
+  {
+   "c": "A7",
+   "t": "PRE → POS: falta en 20 asesores",
+   "q": [
+    "Ana",
+    "Angelo",
+    "Betsabeth",
+    "Cecilia",
+    "Diana",
+    "Edward",
+    "Isai",
+    "Jean",
+    "Jimena",
+    "Luis",
+    "Jostyn",
+    "Rocío",
+    "Lisette",
+    "María",
+    "Melissa",
+    "Milagros",
+    "Alisson",
+    "Orlando",
+    "Patricia",
+    "Ruth"
+   ]
+  },
+  {
+   "c": "A7",
+   "t": "Time to market: falta en 20 asesores",
+   "q": [
+    "Ana",
+    "Angelo",
+    "Betsabeth",
+    "Cecilia",
+    "Diana",
+    "Edward",
+    "Isai",
+    "Jean",
+    "Jimena",
+    "Luis",
+    "Jostyn",
+    "Rocío",
+    "Lisette",
+    "María",
+    "Melissa",
+    "Milagros",
+    "Alisson",
+    "Orlando",
+    "Patricia",
+    "Ruth"
+   ]
+  }
+ ]
 }
