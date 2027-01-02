@@ -75,6 +75,28 @@ if os.path.exists(os.path.join(D, 'cal.json')):
             q = next((e[c] for c in e if c.startswith(k) and c.rstrip().endswith('%)')), ''); q = re.sub(r'[^\d,.]', '', str(q)).replace(',', '.')
             if q: C.setdefault((m, s, i), []).append(float(q))
     for (m, s, i), v in C.items(): O[m]['a'].setdefault(s, {})[NT[i]] = [round(sum(v) / len(v), 1), len(v)]
+# Llamadas a leads nuevos: historial del Tablero (histg.txt = db_list as_file). Setiembre tiene historial desde el 13/09.
+if os.path.exists(os.path.join(D, 'histg.txt')):
+    LR = {}
+    for l in open(os.path.join(D, 'histg.txt'), encoding='utf-8'):
+        i = l.find('{"id"')
+        if i < 0: continue
+        try: x = json.loads(l[i:])
+        except Exception: continue
+        m = x['id'][:7]
+        if m not in MESES: continue
+        for n, y in (x.get('data') or {}).get('a', {}).items():
+            s = slug(n)
+            if s: q = LR.setdefault((m, s), [0, 0]); q[0] += int(y.get('man') or 0); q[1] += int(y.get('fr') or 0)
+    for (m, s), (man, fr) in LR.items():
+        if man >= 30 and s in O[m]['a']: O[m]['a'][s]['Leads recientes'] = [round(100 * fr / man, 1), man]
+# Chats que preinscribe: chats.json = {AAAA-MM:{slug:[chats únicos, preinscritos]}} (reporte de Chattigo del mes cruzado con el CRM)
+if os.path.exists(os.path.join(D, 'chats.json')):
+    for m, X in rd('chats.json').items():
+        for s, v in X.items():
+            if m in MESES and s in O[m]['a'] and v[0]: O[m]['a'][s]['Chats que preinscribe'] = [round(100 * v[1] / v[0], 1), v[0]]
+# 01/01/2027 (Christopher): Jean no gestionó en setiembre; no se cuenta ese mes
+for k in ('a', 'as', 'mp'): O['2026-09'][k].pop('jean-carlos-espinoza', None)
 for m in CRMX:
     if O[m]['a']: H['m'][m] = O[m]
 H['meses'] = sorted(H['m'], reverse=True)
