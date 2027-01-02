@@ -15,11 +15,13 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.61'
+$VER = '3.62'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
 $SUPS = @( @{ s = 'christopher-jordy-huaman-luna'; d = 'Christopher'; k = 'cgo-b1fceca355f1' }, @{ s = 'luis-carranza'; d = 'Luis Carranza'; k = '' } )
+# 01/01/2027 v3.62 (pedido de Christopher): perfil «Prueba» junto a los supervisores. Recibe solo los avisos de prueba (conti/prueba.json) y se comporta como un asesor
+$PRUEBA = @{ s = 'prueba'; d = 'Prueba'; k = '' }
 $IMG3 = $GH + 'mascota/v3/png/'
 $DIR = Join-Path $env:APPDATA 'ContiCGO'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -175,7 +177,7 @@ function Elegir-Asesor($actual) {
   $script:selSlug = ''; $botones = @()
   # 20/12 v3.38: supervisores al final (prueban los avisos y reciben los suyos)
   $sup = $w.FindName('Sup')
-  $lista = @($idx.asesores | Sort-Object d) + @($SUPS | ForEach-Object { [pscustomobject]@{ s = $_.s; d = $_.d; sede = 'SUP'; k = $_.k } })
+  $lista = @($idx.asesores | Sort-Object d) + @($SUPS | ForEach-Object { [pscustomobject]@{ s = $_.s; d = $_.d; sede = 'SUP'; k = $_.k } }) + @([pscustomobject]@{ s = $PRUEBA.s; d = $PRUEBA.d; sede = 'SUP'; k = '' })
   foreach ($a in $lista) {
     $bt = New-Object System.Windows.Controls.Button
     $bt.Content = $a.d; $bt.Tag = $a.s; $bt.Margin = '0,0,6,6'; $bt.Padding = '13,6'; $bt.Cursor = 'Hand'
@@ -370,7 +372,7 @@ function Get-Avisos {
   $m = New-Object System.Collections.ArrayList
   if (-not $sim) { return ,$m }
   $yo = $idx.asesores | Where-Object { $_.s -eq $cfg.slug } | Select-Object -First 1
-  $nombre = if ($yo) { $yo.d } else { $su0 = $SUPS | Where-Object { $_.s -eq $cfg.slug } | Select-Object -First 1; if ($su0) { $su0.d } else { $cfg.slug } }
+  $nombre = if ($yo) { $yo.d } else { $su0 = $SUPS | Where-Object { $_.s -eq $cfg.slug } | Select-Object -First 1; if ($su0) { $su0.d } elseif ($cfg.slug -eq $PRUEBA.s) { $PRUEBA.d } else { $cfg.slug } }
   $script:miNombre = ([string]$nombre -split ' ')[0]; $esSup = @($SUPS | ForEach-Object { $_.s }) -contains $cfg.slug
   $a = $sim.a.($cfg.slug); $meta = 130; if ($sem -and $sem.reglas -and $sem.reglas.ll) { $meta = [int]$sem.reglas.ll }
   $ll = @{}; if ($a -and $a.ll) { $a.ll.PSObject.Properties | ForEach-Object { $ll[$_.Name] = [int]$_.Value } }
