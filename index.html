@@ -1861,6 +1861,37 @@ u.mp{display:block;text-decoration:none;font-size:10px;font-weight:500;color:#93
 .c30-pie{font-size:10.5px;color:#93a0c0;margin:8px 0 0}
 @media (max-width:520px){.c17-tiles,.c19-niv .c17-tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}.c30-cal>div{min-height:44px}}
 </style>
+
+<style id="ficha-0201">
+/* 02/01/2027 (Christopher): ficha más limpia. Sin barra blanca «¿Qué quieres ver?» ni píldora «Carrera a la meta»; el nombre es el desplegable y la ventana va a su derecha. */
+.cb-tools{display:none!important}
+#cabBody .c10-mode{display:none!important}
+#cabBody{padding-top:14px}
+.cab-mrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
+.cab-msel{font:700 15px Lexend,"Space Grotesk",sans-serif;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(143,220,242,.35);border-radius:12px;padding:8px 34px 8px 12px;cursor:pointer;max-width:100%;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238fdcf2' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.cab-msel:hover,.cab-msel:focus{border-color:#7fe3ff;background-color:rgba(127,227,255,.12);outline:none}
+.cab-msel{field-sizing:content}.cab-msel.nom{font-size:21px;min-width:120px}.c8-me .cab-mrow{flex-wrap:nowrap}.c8-me .cab-msel.nom{flex:0 1 auto;min-width:0;text-overflow:ellipsis}.c8-me .cab-msel.ven{flex:0 0 auto}
+.cab-msel.ven{font-size:13.5px;font-weight:600;color:#cfe9f5}
+.cab-msel option,.cab-msel optgroup{background:#0b1020;color:#e9edf7;font-weight:500;font-size:14px}
+.c8-me em,.g27-hh>div>span{display:block;margin-top:6px}
+.cab-mrow.suelto{justify-content:center;margin:0 0 16px}
+.cab-mrow.suelto .cab-msel{color:#0b1020;background-color:#fff;border:2px solid #0b1020;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%230b1020' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.cab-mrow.suelto .cab-msel option,.cab-mrow.suelto .cab-msel optgroup{background:#fff;color:#0b1020}
+/* columnas Ahora / Meta / Semana: encabezado y valores centrados en la misma columna */
+.c8-fr .c8-hd b,.c8-fr .c8-hd small,.c8-r.c8-r5>b,.c8-r.c8-r5>small{text-align:center!important;justify-self:stretch!important}
+.c8-r.c8-r5>small u,.c8-r.c8-r5>small u.mp{display:block;text-align:center}
+.c8-r5 u.nd{text-decoration:none;font-size:10.5px;font-weight:500;color:#7f8cab;font-style:italic}
+/* mes cerrado: resumen + carrera del mes */
+.hist-top{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.hist-top>section{grid-column:auto!important;margin:0!important;max-width:none!important;width:auto!important}
+.hist-top .g27-tls{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.hist-race header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.hist-race header b{font:700 12.5px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:1.5px;color:#8fdcf2}.hist-race header small{font-size:12px;color:#aab4cf}
+.hr-l{columns:2;column-gap:18px}.hr-r{break-inside:avoid;display:grid;grid-template-columns:20px 78px minmax(0,1fr) 26px;gap:8px;align-items:center;padding:3px 6px;border-radius:7px;font:500 12.5px Lexend,sans-serif;color:#cfd6ea}
+.hr-r i{font-style:normal;font-size:10.5px;color:#7f8cab;text-align:right}.hr-r span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hr-r u{display:block;height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none}.hr-r s{display:block;height:100%;border-radius:99px;background:#4aa8c9}.hr-r b{text-align:right;font-weight:700;color:#fff}
+.hr-r.yo{background:rgba(232,184,74,.16);color:#fff;font-weight:700}.hr-r.yo s{background:#e8b84a}.hr-r.g s{background:#e8b84a}.hr-r.g span{color:#fff}
+@media(max-width:1000px){.hist-top{grid-template-columns:1fr}.hist-top .g27-tls{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){.c8-me .cab-mrow{flex-wrap:wrap}.cab-msel.nom{font-size:18px;min-width:0}.hr-l{columns:1}}
+</style>
 </head>
 <body>
 
@@ -2705,7 +2736,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2027-01-02T06:15:00.000Z";
+        const DATA_VERSION = "2027-01-02T06:50:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4530,7 +4561,7 @@ window.CJ={init,ORIG};
     const MESD = { 'Llamadas por día': [140, '', 0], 'Time out': [5, '%', 1], 'Fuera de cola': [20, '%', 1], 'Programa': [15, '%', 0], 'Leads recientes': [50, '%', 0], 'Preinscritos diarios': [2, '', 0], 'Agenda con fecha': [50, '%', 0], 'Primera respuesta en chat': [5, ' min', 1], 'Ritmo de respuesta en chat': [5, ' min', 1], 'Time to market': [3, ' d', 1], 'Conversión de Pre a Mat': [30, '%', 0], 'Chats que preinscribe': [10, '%', 0], 'Ganar confianza': [85, '%', 0], 'Identificar necesidades': [85, '%', 0], 'Solucionar problemas': [85, '%', 0], 'Cerrar': [85, '%', 0] };
     // ======== 28/12/2026 (Christopher): VENTANA MES o SEMANA (selector #cabVent). Semana = lunes al último día cerrado contra la semana pasada COMPLETA (cómo cerró).
     // El lunes la semana nueva aún no tiene días cerrados: se ve la que acaba de cerrar contra la anterior. Datos: mes.json › s y chats.json › w. ========
-    let VENT = 'mes'; try { VENT = localStorage.getItem('cgo_cab_vent') === 'sem' ? 'sem' : 'mes'; } catch (e) {}
+    let VENT = 'sem'; try { VENT = localStorage.getItem('cgo_cab_vent2') === 'mes' ? 'mes' : 'sem'; } catch (e) {} // 02/01/2027 (Christopher): por defecto, semana actual contra la pasada
     const semOn = () => VENT === 'sem' && !!(window.CAB_MES || {}).s, fDM = d => d.slice(8, 10) + '/' + d.slice(5, 7);
     const SPOC = { 'Conversión de Pre a Mat': [3, 'pocos preinscritos'], 'Time to market': [2, 'poca matrícula'], 'Chats que preinscribe': [5, 'pocos chats'] }; // semana: casos mínimos para dar color
     const chtW = () => { const C = window.CAB_CHT || {}; if (!semOn()) { const M = C.m || {}, ma = (window.CAB_MES || {}).mes; return M.mes && ma && M.mes !== ma ? { a: {}, p: M.a || {}, cob: M.cob, viejo: 1 } : M; } /* 01/01/2027 (Christopher): si los chats aún son del mes pasado, van como referencia y el mes en curso queda «sin chats aún» */ const S = window.CAB_MES.s, W = C.w || {}; return { a: W[S.ini] || {}, p: W[S.antIni] || {}, cob: (C.m || {}).cob }; };
@@ -4546,7 +4577,7 @@ window.CJ={init,ORIG};
     async function histJ() { if (!HIST) { try { const r = await fetch('juego/meses/hist.json?v=' + Date.now(), { cache: 'no-store' }); HIST = r.ok ? await r.json() : null; } catch (e) {} HIST = HIST && HIST.m ? HIST : { meses: [], m: {} }; } return HIST; }
     async function histOpc() { const q = $('cabVent'); if (!q || q.dataset.h) return; q.dataset.h = 1; const H = await histJ(); if (!H.meses.length) return;
         const g = document.createElement('optgroup'); g.label = 'Meses cerrados'; H.meses.forEach(m => { const o = document.createElement('option'); o.value = 'h:' + m; o.textContent = hNom(m); g.appendChild(o); }); q.appendChild(g); if (HSEL) q.value = 'h:' + HSEL; }
-    const HFR = [['⚙️', 'GESTIÓN', 'cómo usó su tiempo', ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios', 'Tardanzas']], ['🎧', 'ATENCIÓN', 'cómo atendió la llamada', ['Ganar confianza', 'Identificar necesidades', 'Solucionar problemas', 'Cerrar']], ['🔁', 'SEGUIMIENTO', 'cómo avanzaron sus clientes', ['Programa', 'Agenda con fecha', 'Time to market', 'Conversión de Pre a Mat', 'Chats que preinscribe']]];
+    const HFR = [['⚙️', 'GESTIÓN', 'cómo usó su tiempo', ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios', 'Tardanzas']], ['🎧', 'ATENCIÓN', 'cómo atendió la llamada', ['Ganar confianza', 'Identificar necesidades', 'Solucionar problemas', 'Cerrar', 'Ritmo de respuesta en chat', 'Mensajes por chat']], ['🔁', 'SEGUIMIENTO', 'cómo avanzaron sus clientes', ['Chats que preinscribe', 'Conversión de Pre a Mat', 'Programa', 'Agenda con fecha', 'Time to market', 'Chats nuevos sin responder']]];
     async function histPinta(v) {
         const H = await histJ(), m = HSEL, X = H.m[m], body = $('cabBody'); if (!m || !body) return;
         if (!HIDX) { try { HIDX = await (await fetch('fichas/index.json?v=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) { HIDX = { asesores: [] }; } }
@@ -4566,21 +4597,49 @@ window.CJ={init,ORIG};
         const fila = n => { const d = MD(n), a = agg(X, n), b = agg(P, n), e = est(n, a[0]), f = a[0] == null || d[0] == null ? 0 : d[2] ? (a[0] > d[0] ? (d[0] || 0.01) / a[0] : 1) : a[0] / d[0];
             const mej = a[0] == null || b[0] == null || a[0] === b[0] ? 0 : (d[2] ? a[0] < b[0] : a[0] > b[0]) ? 1 : -1;
             const cnt = G ? L.reduce((o, q) => { const k = est(n, val(X, q.s, n)); if (k !== 'na') o[k]++; return o; }, { ok: 0, warn: 0, bad: 0 }) : null;
-            return { e, h: `<div class="c8-r c8-r5 ${e}" style="--f:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"${cnt ? ` title="${a[1]} asesores con dato · ${cnt.ok} en meta · ${cnt.warn} cerca · ${cnt.bad} por revisar"` : ''}><i></i><span>${esc(g27n(n))}</span><b>${g27f(a[0], d[1])}</b><small class="mt">${d[0] == null ? '—' : (d[2] ? '≤ ' : '') + g27f(d[0], d[1])}</small><small class="an">${b[0] == null ? '<u class="mp">—</u>' : `<u style="text-decoration:none;color:${mej > 0 ? '#3ecf8e' : mej < 0 ? '#ff7b7b' : 'inherit'}">${g27f(b[0], d[1])}${mej > 0 ? ' ▲' : mej < 0 ? ' ▼' : ''}</u>`}</small></div>` }; };
+            return { e, h: `<div class="c8-r c8-r5 ${e}" style="--f:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"${cnt ? ` title="${a[1]} asesores con dato · ${cnt.ok} en meta · ${cnt.warn} cerca · ${cnt.bad} por revisar"` : ''}><i></i><span>${esc(g27n(n))}</span><b>${a[0] == null ? '<u class="nd">sin dato</u>' : g27f(a[0], d[1])}</b><small class="mt">${d[0] == null ? '—' : (d[2] ? '≤ ' : '') + g27f(d[0], d[1])}</small><small class="an">${b[0] == null ? '<u class="mp">—</u>' : `<u style="text-decoration:none;color:${mej > 0 ? '#3ecf8e' : mej < 0 ? '#ff7b7b' : 'inherit'}">${g27f(b[0], d[1])}${mej > 0 ? ' ▲' : mej < 0 ? ' ▼' : ''}</u>`}</small></div>` }; };
         const sum = (M, i) => M ? L.reduce((o, a) => o + (((M.mp || {})[a.s] || [])[i] || 0), 0) : null, mat = sum(X, 0), pre = sum(X, 1), matP = sum(P, 0), preP = sum(P, 1), cv = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
         const tur = L.reduce((o, a) => o + (((X.as || {})[a.s] || [])[2] || 0), 0), tar = L.reduce((o, a) => o + (((X.as || {})[a.s] || [])[0] || 0), 0);
         const tile = (ic, l, x, s) => `<div class="g27-tl"><small>${ic} ${l}</small><b>${x}</b><span>${s || ''}</span></div>`, ant = x => prev && x != null ? pl + ': ' + x : '';
         const hero = `<section class="c8-box g27-hero"><div class="g27-hh"><em>📅</em><div><small>MES CERRADO · ${esc(hNom(m).toUpperCase())}</small><b>${esc(G ? G[0] : L[0].d)}</b><span>${G ? 'Promedio de ' + L.length + ' asesores de preinscripción' : 'Así cerraste el mes'}${prev ? ' · comparado con ' + hNom(prev) : ''}. ${esc(X.corte || '')}</span></div></div>
             <div class="g27-tls">${tile('🎓', 'MATRÍCULAS', mat, ant(matP))}${tile('📝', 'PREINSCRITOS', pre, ant(preP))}${tile('🔁', 'PRE → MAT', g27f(cv(mat, pre), '%'), prev && preP ? pl + ': ' + g27f(cv(matP, preP), '%') : 'meta 30%')}${tile('🗓️', 'TURNOS', tur || '—', tar + (tar === 1 ? ' tardanza' : ' tardanzas'))}</div></section>`;
+        const RL = AS.filter(a => enGestion(m, a.s)).map(a => ({ s: a.s, d: a.d, sede: a.sede, n: ((X.mp || {})[a.s] || [])[0] || 0 })).sort((a, b) => b.n - a.n), mxR = Math.max(1, ...RL.map(r => r.n)), posR = G ? 0 : RL.findIndex(r => r.s === v) + 1;
+        const race = RL.length ? `<section class="c8-box hist-race"><header><b>🏁 CARRERA DE ${esc(hNom(m).toUpperCase())}</b><small>${posR ? 'Cerraste #' + posR + ' de ' + RL.length + ' en matrículas' : 'matrículas del mes · ' + RL.length + ' asesores'}</small></header><div class="hr-l">${RL.map((r, i) => `<div class="hr-r${!G && r.s === v ? ' yo' : ''}${G && G[1] && r.sede === G[1] ? ' g' : ''}"><i>${i + 1}</i><span>${esc(r.d)}</span><u><s style="width:${Math.round(r.n / mxR * 100)}%"></s></u><b>${r.n}</b></div>`).join('')}</div></section>` : '';
         const fr = HFR.map(f => { const R = f[3].map(fila), c = k => R.filter(r => r.e === k).length;
             return `<section class="c8-box c8-fr g27-fr"><header><em>${f[0]}</em><div><b>${f[1]}</b><small>${f[2]}</small></div><span class="c13-ch">${c('bad') ? `<i class="b">${c('bad')} en rojo</i>` : ''}${c('warn') ? `<i class="w">${c('warn')} cerca</i>` : ''}${!c('bad') && !c('warn') ? '<i class="o">todo en verde</i>' : ''}</span></header>
             <div class="c8-hd"><span>📅 ${esc(hNom(m))}</span><b>Cierre</b><small>Meta</small><small>${esc(pl)}</small></div><div class="c8-rows">${R.map(r => r.h).join('')}</div></section>`; }).join('');
-        body.innerHTML = `<div class="c10-mode"><span>📅 ${esc(hNom(m).toUpperCase())}</span><small>Mes cerrado · 🟢 en meta · 🟡 cerca · 🔴 por revisar · ▲ mejoró y ▼ bajó contra ${esc(prev ? hNom(prev) : 'el mes anterior')} · los chats por mes se guardan desde enero</small></div><div class="gq c8 g27 sk-${getSkin()}">${hero}<div class="hist-g">${fr}</div></div>`;
+        body.innerHTML = `<div class="c10-mode"><span>📅 ${esc(hNom(m).toUpperCase())}</span><small>Mes cerrado · 🟢 en meta · 🟡 cerca · 🔴 por revisar · ▲ mejoró y ▼ bajó contra ${esc(prev ? hNom(prev) : 'el mes anterior')} · los chats por mes se guardan desde enero</small></div><div class="gq c8 g27 sk-${getSkin()}"><div class="hist-top">${hero}${race}</div><div class="hist-g">${fr}</div></div>`;
     }
+    // ======== 02/01/2027 (Christopher): sin barra blanca ni píldora. El nombre de la ficha ES el desplegable y a su derecha va la ventana.
+    // Los <select> de siempre (#cabSel y #cabVent) siguen existiendo, ocultos: estos son su espejo y les pasan el cambio.
+    // Un mes cerrado solo se ofrece a un asesor si ese mes estuvo en gestión (tiene indicadores y al menos 5 días con llamadas). ========
+    const enGestion = (m, sl) => { const X = HIST && HIST.m[m]; if (!X) return false; const a = (X.a || {})[sl]; if (!a) return false; const ll = a['Llamadas por día']; return Object.keys(a).filter(k => a[k] && a[k][0] != null).length >= 3 && (!ll || ll[1] == null || ll[1] >= 5); };
+    const esAsesor = n => !!n && !/^@/.test(n) && !DIVS[n];
+    async function cabEspejo() {
+        const body = $('cabBody'), S = $('cabSel'), Q = $('cabVent'), L = $('cabVentL'); if (!body || !S || !Q) return;
+        try { await histJ(); await histOpc(); } catch (e) {}
+        if (body.querySelector('.cab-mrow') || S.options.length < 2) return;
+        const nameEl = body.querySelector('.c8-me > div > b, .g27-hh > div > b'), msg = nameEl ? null : body.querySelector('.cb-msg'); if (!nameEl && !msg) return;
+        const v = S.value, row = document.createElement('div'); row.className = 'cab-mrow' + (nameEl ? '' : ' suelto');
+        const s1 = document.createElement('select'); s1.className = 'cab-msel nom'; s1.setAttribute('aria-label', 'Elige un equipo o tu nombre'); s1.innerHTML = S.innerHTML; s1.value = v;
+        if (s1.selectedIndex > 0) s1.options[s1.selectedIndex].textContent = s1.options[s1.selectedIndex].textContent.trim();
+        s1.onchange = () => { const n = s1.value; S.value = n; if (HSEL && esAsesor(n) && !enGestion(HSEL, n)) cabVentana(VENT); else cabElegir(n); };
+        row.appendChild(s1);
+        if (!L || !L.hidden) {
+            const s2 = document.createElement('select'); s2.className = 'cab-msel ven'; s2.setAttribute('aria-label', 'Elige la ventana: semana, mes o un mes cerrado'); s2.innerHTML = Q.innerHTML;
+            if (esAsesor(v)) [...s2.querySelectorAll('option')].forEach(o => { if (/^h:/.test(o.value) && !enGestion(o.value.slice(2), v)) o.remove(); });
+            [...s2.querySelectorAll('optgroup')].forEach(g => { if (!g.children.length) g.remove(); });
+            s2.value = HSEL ? 'h:' + HSEL : VENT; const t = $('cabVentS'); if (t) s2.title = t.textContent;
+            s2.onchange = () => { Q.value = s2.value; cabVentana(s2.value); };
+            row.appendChild(s2);
+        }
+        if (nameEl) { nameEl.textContent = ''; nameEl.appendChild(row); } else msg.insertBefore(row, msg.firstChild);
+    }
+    try { new MutationObserver(() => { cabEspejo(); }).observe($('cabBody'), { childList: true }); new MutationObserver(() => { const b = $('cabBody'), r = b && b.querySelector('.cab-mrow'); if (r && r.classList.contains('suelto')) { r.remove(); } cabEspejo(); }).observe($('cabSel'), { childList: true }); setTimeout(cabEspejo, 1500); } catch (e) {}
     window.cabVentana = async v => {
         if (/^h:/.test(v)) { HSEL = v.slice(2); return histPinta(($('cabSel') || {}).value || ''); }
-        if (HSEL) { HSEL = ''; VENT = v === 'sem' ? 'sem' : 'mes'; try { localStorage.setItem('cgo_cab_vent', VENT); } catch (e) {} await chtJ(); if (ALL) ALL.rows.forEach(r => { delete r._i; }); const t = $('cabVentS'); if (t) t.classList.remove('on'); return g27Elegir(($('cabSel') || {}).value || ''); }
-        VENT = v === 'sem' ? 'sem' : 'mes'; try { localStorage.setItem('cgo_cab_vent', VENT); } catch (e) {}
+        if (HSEL) { HSEL = ''; VENT = v === 'sem' ? 'sem' : 'mes'; try { localStorage.setItem('cgo_cab_vent2', VENT); } catch (e) {} await chtJ(); if (ALL) ALL.rows.forEach(r => { delete r._i; }); const t = $('cabVentS'); if (t) t.classList.remove('on'); return g27Elegir(($('cabSel') || {}).value || ''); }
+        VENT = v === 'sem' ? 'sem' : 'mes'; try { localStorage.setItem('cgo_cab_vent2', VENT); } catch (e) {}
         await chtJ(); if (ALL) ALL.rows.forEach(r => { delete r._i; }); ventPinta(false);
         if (GRP[VISTA]) g27Grupo(VISTA); else if (slug && cache[slug]) pintar(cache[slug]);
     };
