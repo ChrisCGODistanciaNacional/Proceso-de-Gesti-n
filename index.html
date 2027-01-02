@@ -2703,7 +2703,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2027-01-02T04:20:00.000Z";
+        const DATA_VERSION = "2027-01-02T04:40:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4797,7 +4797,8 @@ window.CJ={init,ORIG};
     // A ⭐ Estrellas · B ✈️ Millas · C 🏆 Liga · D 🛡️ Gremios. Arriba: barra de nivel y barra de XP/premios a todo el ancho.
     const PROPS = [['A', '⭐', 'Estrellas', '5 estrellas por semana, una por frente'], ['B', '✈️', 'Millas', 'Una sola moneda: tus millas del mes'], ['C', '🏆', 'Liga', 'Divisiones con ascenso y descenso'], ['D', '🛡️', 'Gremios', 'Estrellas + equipo: tu gremio suma contigo']];
     const FR5 = [['ges', '⚙️', 'Gestión'], ['ate', '🎧', 'Atención'], ['seg', '🔁', 'Seguimiento']]; // v8: 3 frentes (Resultados da puntos y el nivel Diamante; Disciplina pasó a las tarjetas)
-    const NIVS = [['Aprendiz', '🌱', '#8fd18a'], ['Bronce', '🥉', '#e09a5a'], ['Plata', '🥈', '#d7dce8'], ['Oro', '🥇', '#ffd23f'], ['Diamante', '💎', '#7fd8ff']];
+    // 01/01/2027 (Christopher): 4 niveles por cómo va la semana, no por antigüedad. 0 o 1 ★ Despegando · 2 ★ En ruta · 3 ★ En órbita · 3 ★ y matrículas y postulantes al día Rumbo a la meta
+    const NIVS = [['Despegando', '🛫', '#8fd18a'], ['Despegando', '🛫', '#8fd18a'], ['En ruta', '🚀', '#7fb6ff'], ['En órbita', '🛰️', '#ffd23f'], ['Rumbo a la meta', '🌟', '#7fd8ff']];
     const MILLAS = [0, 1000, 2500, 4000, 6000];
     const GREM = [['A', '🦅', 'Halcones', '#5aa9ff'], ['B', '🐺', 'Lobos', '#b48bff'], ['C', '🦁', 'Leones', '#ffd23f'], ['D', '🐉', 'Dragones', '#ff7a6b'], ['E', '🦈', 'Tiburones', '#3ecf8e']];
     const GXP = 20; // XP extra por cada punto que logra tu gremio en la semana (propuesta)
@@ -5169,7 +5170,7 @@ window.CJ={init,ORIG};
             <div class="c3-r"><span>⚙️ <b>Gestión</b> <small>llamadas, time out, fuera de cola, ritmo, chats, puntualidad</small></span><b>★</b></div>
             <div class="c3-r"><span>🎧 <b>Atención</b> <small>calidad de tus llamadas: 75 o más (meta 85)</small></span><b>★</b></div>
             <div class="c3-r"><span>🔁 <b>Seguimiento</b> <small>agenda con fecha, cumple tus seguimientos, clientes que avanzan</small></span><b>★</b></div>
-            <p>Nivel: ${NIVS.map((n, i) => `${n[1]} ${i < 4 ? i + '★' : '3★ + meta al día'}`).join(' · ')}. Se reinicia cada lunes.</p></div>
+            <p>Nivel: 🛫 Despegando 0 o 1★ · 🚀 En ruta 2★ · 🛰️ En órbita 3★ · 🌟 Rumbo a la meta 3★ + meta al día. Se reinicia cada lunes.</p></div>
           <div><h5>2 · Suma puntos (todo el mes)</h5>
             <div class="c3-r"><span>🎓 Matrícula</span><b>${XPW.mat}</b></div><div class="c3-r"><span>📨 Postulante</span><b>${XPW.pos}</b></div><div class="c3-r"><span>📝 Preinscrito</span><b>${XPW.pre}</b></div><div class="c3-r"><span>⭐ Estrella de la semana</span><b>${XPW.req}</b></div><div class="c3-r"><span>🛡️ Punto de tu gremio</span><b>${GXP}</b></div>
             ${PREMIOS.map(p => `<div class="c3-r"><span>${p[1]} ${esc(p[2])}</span><b>${p[0].toLocaleString('es-PE')}</b></div>`).join('')}
@@ -5811,7 +5812,7 @@ window.CJ={init,ORIG};
         const GC = gg ? gremCerr(gg) : { b: 0, n: 0 }, bono = GC.b, gEn = gg ? gremBono(gg.pct) : 0, pts = J.XG.ganada + bono, proy = J.XG.proy + bono + gEn * (1 + (J.XG.semRest || 0));
         const hoy = new Date(), dm = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate(), av = Math.max(1, hoy.getDate()) / dm;
         const nSt = st.filter(s => s.ok).length, cerca = st.filter(s => !s.ok).sort((a, b) => b.v - a.v)[0];
-        const sig = lv >= 4 ? 'Nivel máximo: mantén tus 3 estrellas y tu meta al día.' : nSt === 3 ? 'Para 💎 Diamante: pon tus matrículas y postulantes al día.' : `Para ${NIVS[lv + 1][1]} ${NIVS[lv + 1][0]} te falta 1 estrella. La más cerca: ${cerca.ic} ${cerca.n}.`;
+        const sig = lv >= 4 ? 'Nivel máximo: mantén tus 3 estrellas y tu meta al día.' : nSt === 3 ? 'Para 🌟 Rumbo a la meta: pon tus matrículas y postulantes al día.' : nSt < 2 ? `Para 🚀 En ruta te falta${nSt ? ' 1 estrella' : 'n 2 estrellas'}. La más cerca: ${cerca.ic} ${cerca.n}.` : `Para 🛰️ En órbita te falta 1 estrella. La más cerca: ${cerca.ic} ${cerca.n}.`;
         // ---- pantalla principal ----
         const PR8 = premiosDe(D.meta), top = Math.max(PR8[PR8.length - 1][0] * 1.06, proy), p = x => Math.min(100, x / top * 100), prox = PR8.find(q => q[0] > pts), entreg = (window.CAB_PREM[slug] || []);
         const TJ = { verde: ['🟩', 'Juego limpio', 'Tus 3 reglas están en orden.'], amarilla: ['🟨', 'Tarjeta amarilla', 'Corrige esta semana y se borra.'], roja: ['🟥', 'Tarjeta roja', 'Si la semana cierra así: 2 días sin chats BIDI.'] }[J.tarj];
