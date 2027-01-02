@@ -52,6 +52,7 @@ for m in CRMX:
         if t: a['Time to market'] = [float(statistics.median(t)), len(t)]
 # Horarios viejos: estado · asesor por día
 OKE = ('puntual', 'tardanza', 'permiso', 'permiso justificado')
+for m in MESES: O[m]['as'] = {}   # se recalcula entero: el script se puede correr más de una vez
 for f in ('h_sep.json', 'h_oct.json'):
     if not os.path.exists(os.path.join(D, f)): continue
     W = rd(f)['values']; fechas = {}
@@ -80,9 +81,11 @@ if os.path.exists(os.path.join(D, 'histg.txt')):
     LR = {}
     for l in open(os.path.join(D, 'histg.txt'), encoding='utf-8'):
         i = l.find('{"id"')
+        if i < 0: i = l.find('{')
         if i < 0: continue
         try: x = json.loads(l[i:])
         except Exception: continue
+        if 'id' not in x: continue
         m = x['id'][:7]
         if m not in MESES: continue
         for n, y in (x.get('data') or {}).get('a', {}).items():
