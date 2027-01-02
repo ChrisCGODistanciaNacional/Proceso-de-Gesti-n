@@ -32,22 +32,22 @@ for m, G in rd('gen.json').items():
         if v[4] is not None: a['Fuera de cola'] = [v[4], v[5]]
 # CRM
 V = rd('crm2.json')['values']; hc = V[0]; ip, iu = hc.index('Fecha registro resultado creación APEC'), hc.index('Usuario de Preinscripción')
-MAT, PRE, TT = {}, {}, {}
+MAT, PRE, TT, COH = {}, {}, {}, {}   # COH: preinscritos del mes que ya pagaron (02/01/2027)
 for h in V[1:]:
     h = h + [''] * (iu + 1 - len(h)); s = slug(h[iu]) if h[iu] else None
     if not s: continue
     pg, pr = pdf(h[0]), pdf(h[ip])
     if pg: k = pg.strftime('%Y-%m'); MAT.setdefault(k, {}); MAT[k][s] = MAT[k].get(s, 0) + 1
-    if pr: k = pr.strftime('%Y-%m'); PRE.setdefault(k, {}); PRE[k][s] = PRE[k].get(s, 0) + 1
+    if pr: k = pr.strftime('%Y-%m'); PRE.setdefault(k, {}); PRE[k][s] = PRE[k].get(s, 0) + 1; COH.setdefault(k, {}); COH[k][s] = COH[k].get(s, 0) + bool(pg)
     if pg and pr: TT.setdefault(pg.strftime('%Y-%m'), {}).setdefault(s, []).append(max(0, (pg - pr).days))
 for m in CRMX:
     y, mm = int(m[:4]), int(m[5:]); nd = (dt.date(y + (mm == 12), mm % 12 + 1, 1) - dt.date(y, mm, 1)).days
     for s, _ in IX:
         mt, pr = MAT.get(m, {}).get(s, 0), PRE.get(m, {}).get(s, 0)
         if not mt and not pr: continue
-        a = O[m]['a'].setdefault(s, {}); O[m]['mp'][s] = [mt, pr]
+        a = O[m]['a'].setdefault(s, {}); co = COH.get(m, {}).get(s, 0); O[m]['mp'][s] = [mt, pr, co]
         a['Preinscritos diarios'] = [round(pr / nd, 1), pr]
-        if pr: a['Conversión de Pre a Mat'] = [round(100 * mt / pr, 1), pr]
+        if pr: a['Conversión de Pre a Mat'] = [round(100 * co / pr, 1), pr]
         t = TT.get(m, {}).get(s)
         if t: a['Time to market'] = [float(statistics.median(t)), len(t)]
 # Horarios viejos: estado · asesor por día

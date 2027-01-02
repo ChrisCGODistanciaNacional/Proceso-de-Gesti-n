@@ -41,7 +41,7 @@ else:
     z = [s for s in W if v(s, 'Agenda con fecha')[0] == 0]
     if D >= 3 and W and len(z) == len(W): av('S2', 'Seguimiento con fecha: en 0 para todos')
     for i in {i for s in A for i in A[s]}:
-        q = [s for s in A if v(s, i)[0] is not None and (v(s, i)[0] < 0 or (v(s, i)[0] > (450 if i.startswith('Llamadas') else 100) and i not in ('Conversión de Pre a Mat', 'Time to market')))]
+        q = [s for s in A if v(s, i)[0] is not None and (v(s, i)[0] < 0 or (v(s, i)[0] > (450 if i.startswith('Llamadas') else 100) and i != 'Time to market'))]
         if q: av('S3', '%s: valor fuera de lo posible' % i, q)
     # cabecera: matrículas, postulantes y preinscritos
     T = S.get('t') or {}; f = [s for s in A if not (T.get(s) or [None])[0]]

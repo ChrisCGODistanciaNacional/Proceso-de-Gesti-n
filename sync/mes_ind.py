@@ -140,10 +140,7 @@ def calc(m, s):
         F = {f[0]: f for f in x.get('fin', [])}; q = lambda t: float(re.sub(r'[^\d,.]', '', t).replace(',', '.')) if re.search(r'\d', t or '') else None
         if 'Time to market' in F and q(F['Time to market'][1]) is not None: O['Time to market'] = [q(F['Time to market'][1]), int((re.search(r'\d+', F['Time to market'][2]) or [0])[0])]
         _c = (M[m].get('crm') or {}).get('a', {}).get(s)
-        if _c and _c[1]: O['Conversión de Pre a Mat'] = [r1(100 * _c[0] / _c[1]), _c[1]]
-        elif 'MATPRE' in F:
-            a, b = F['MATPRE'][1].split('/')
-            if a and int(b): O['Conversión de Pre a Mat'] = [r1(100 * int(a) / int(b)), int(b)]
+        if _c and len(_c) > 2 and _c[1]: O['Conversión de Pre a Mat'] = [r1(100 * _c[2] / _c[1]), _c[1]]   # 02/01/2027 (Christopher 07:45): de los preinscritos del mes, cuántos ya pagaron matrícula; los pagos de preinscritos de otros meses no entran
         if x.get('cht') and x['cht'][0]: O['Chats que preinscribe'] = [r1(100 * x['cht'][1] / x['cht'][0]), x['cht'][0]]
         elif M[m].get('chtRegla') and 'Chat → preinscrito' in F: O['Chats que preinscribe'] = [q(F['Chat → preinscrito'][1]), int((re.search(r'\d+', F['Chat → preinscrito'][2]) or [0])[0])]
     return O
@@ -198,7 +195,7 @@ if arg('--crm1') and arg('--crm2'):
     if not ok_: print('CRM: lectura incompleta, Time to market y Chats a Pre se conservan', len(C1), len(C2))
     else:
         ip, iu = hc.index('Fecha registro resultado creación APEC'), hc.index('Usuario de Preinscripción')
-        MT_ = {}; EM_ = {mk: {}, ma: {}}; SK_ = {}; ipo, iin = hc.index('Fecha de postulación'), hc.index('Fecha ingresante')
+        MT_ = {}; EM_ = {mk: {}, ma: {}}; SK_ = {}; KC_ = {}; ipo, iin = hc.index('Fecha de postulación'), hc.index('Fecha ingresante')
         # 31/12 11:52 (Christopher): todo lo de ventas de la ficha sale del CRM por usuario de preinscripción (oficial). EM_ = preinscritos del mes y hasta dónde llegaron · SK_ = [mat, pos, ing, pre] por semana
         for a, h in zip(C1[1:], C2[1:]):
             h = h + [''] * (iu + 1 - len(h)); f9 = re.sub(r'\D', '', a[0] if a else '')[-9:]; e = (pdf(h[ip]), slug(h[iu]) if h[iu] else None); m = pdf(h[0])
@@ -207,6 +204,7 @@ if arg('--crm1') and arg('--crm2'):
                 _f4 = (m, pdf(h[ipo]), pdf(h[iin]), e[0])
                 for _j, _d in enumerate(_f4):
                     if _d and _d <= hoy: SK_.setdefault(lunes(_d).isoformat(), {}).setdefault(e[1], [0, 0, 0, 0])[_j] += 1
+                if e[0] and m: _w = KC_.setdefault(lunes(e[0]).isoformat(), {}); _w[e[1]] = _w.get(e[1], 0) + 1   # preinscritos de esa semana que ya pagaron matrícula
                 if e[0] and e[0].strftime('%Y-%m') in EM_:
                     _v = EM_[e[0].strftime('%Y-%m')].setdefault(e[1], [0, 0, 0, 0])
                     for _j, _d in enumerate((e[0], _f4[1], _f4[2], m)): _v[_j] += bool(_d)
@@ -221,14 +219,14 @@ if arg('--crm1') and arg('--crm2'):
         if not _mot:
             for k in range(3):
                 l = (hj - dt.timedelta(days=7 * k)).isoformat()
-                if SK_.get(l) or not k: WS.setdefault(l, {})['k'] = {s: SK_.get(l, {}).get(s, [0, 0, 0, 0]) for s, _ in IX if not s.startswith(DIV)}
-            M[mk]['crm'] = {'upd': MATM['upd'], 'a': {s: [MATM['a'].get(s, 0), (EM_[mk].get(s) or [0])[0]] for s, _ in IX if not s.startswith(DIV)}}   # [matrículas, preinscritos] del mes: con esto se cierra el mes
+                if SK_.get(l) or not k: WS.setdefault(l, {})['k'] = {s: SK_.get(l, {}).get(s, [0, 0, 0, 0]) + [KC_.get(l, {}).get(s, 0)] for s, _ in IX if not s.startswith(DIV)}   # [mat, pos, ing, pre, pre de la semana ya matriculados]
+            M[mk]['crm'] = {'upd': MATM['upd'], 'a': {s: [MATM['a'].get(s, 0), (EM_[mk].get(s) or [0])[0], (EM_[mk].get(s) or [0] * 4)[3]] for s, _ in IX if not s.startswith(DIV)}}   # [matrículas pagadas, preinscritos, preinscritos del mes ya matriculados]: con esto se cierra el mes
             _ult = (hoy.replace(day=1) - dt.timedelta(days=1)); _ma = {}
             if hoy.day <= 7 and ma >= '2026-12':   # los primeros 7 días se termina de cerrar el mes pasado (pagos registrados tarde)
                 for h in C2[1:]:
                     h = h + [''] * (iu + 1 - len(h)); d_ = pdf(h[0]); s_ = slug(h[iu]) if h[iu] and d_ else None
                     if s_ and d_.strftime('%Y-%m') == ma: _ma[s_] = _ma.get(s_, 0) + 1
-                if _ma: M[ma]['crm'] = {'upd': MATM['upd'], 'a': {s: [_ma.get(s, 0), (EM_[ma].get(s) or [0])[0]] for s, _ in IX if not s.startswith(DIV)}}
+                if _ma: M[ma]['crm'] = {'upd': MATM['upd'], 'a': {s: [_ma.get(s, 0), (EM_[ma].get(s) or [0])[0], (EM_[ma].get(s) or [0] * 4)[3]] for s, _ in IX if not s.startswith(DIV)}}
         for k in range(3):
             l = (hj - dt.timedelta(days=7 * k)).isoformat(); WS.setdefault(l, {})['tm'] = {s: [(lambda q: (q[(len(q) - 1) // 2] + q[len(q) // 2]) / 2)(sorted(v)), len(v)] for s, v in TM.get(l, {}).items()}
         if arg('--cht'):
@@ -272,7 +270,7 @@ def calc_sem(l, s):
     c = W.get('c', {}).get(s); tm = W.get('tm', {}).get(s)
     if c and c[0]: O['Chats que preinscribe'] = [r1(100 * c[1] / c[0]), c[0]]
     if tm: O['Time to market'] = [r1(tm[0]), tm[1]]
-    if f and f[3]: O['Conversión de Pre a Mat'] = [r1(100 * f[0] / f[3]), f[3], f[0]]
+    if f and len(f) > 4 and f[3]: O['Conversión de Pre a Mat'] = [r1(100 * f[4] / f[3]), f[3], f[4]]
     return O
 sl_ = hj if hoy > hj else hj - dt.timedelta(days=7); sa_ = sl_ - dt.timedelta(days=7); SA = {}
 for s in A:
@@ -307,7 +305,7 @@ try:
             t = tardes(s, lambda q, m=m: q[:7] == m)
             if t and t[2]: o['as'][s] = t
             x = M[m]['a'].get(s) or {}; cr = (M[m].get('crm') or {}).get('a', {}).get(s); F = {q[0]: q for q in x.get('fin', [])}
-            if cr: o['mp'][s] = [cr[0], cr[1]]
+            if cr: o['mp'][s] = list(cr)
             elif 'MATPRE' in F and re.match(r'^\d+/\d+$', F['MATPRE'][1] or ''): o['mp'][s] = [int(z) for z in F['MATPRE'][1].split('/')]
             pd = (o['a'].get(s) or {}).get('Preinscritos diarios')
             if pd and not pd[1] and s in o['mp'] and o['mp'][s][1]:   # meses sin el detalle diario: preinscritos del cierre ÷ días del mes
