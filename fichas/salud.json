@@ -1,6 +1,6 @@
 {
- "upd": "01/01 14:01",
- "corte": "Corte 01/01 13:30",
+ "upd": "01/01 20:01",
+ "corte": "Corte 01/01 19:44",
  "estado": "avisos",
  "asesores": 20,
  "activos": 20,
@@ -84,7 +84,7 @@
    "sin": 2,
    "ceros": 0,
    "min": 6.0,
-   "max": 60.0,
+   "max": 64.0,
    "meta": [
     "/ 50%"
    ]
