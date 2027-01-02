@@ -290,6 +290,33 @@ for m, X in M.items():
             if g and g[0] >= 3600 and (hoy - dt.timedelta(days=14)).isoformat() <= f <= hoy.isoformat(): FD.setdefault(s, {})[f] = [round(100 * (g[0] - g[1]) / g[0]), g[4]]
 wr('juego/mes.json', {'mat': MATM, 'fd': FD, 's': SEM, 'mes': mk, 'ant': ma, 'hasta': hs, 'dias': len({k for d, _ in D for k, y in d.items() if (y.get('g') or [0, 0, 0])[2] >= 20 and mk + '-' + k < hoy.isoformat()}), 'lec': lec[mk], 'cob': cob, 'as': {s: [tardes(s, lambda f: f[:7] == mk), tardes(s, lambda f: f[:7] == ma)] for s in A}, 'a': A})
 for m in M: wr('juego/meses/%s.json' % m, M[m])
+# ---- 01/01/2027 (Christopher): historia por mes cerrado para el desplegable de la Ficha (diciembre, noviembre… lo que haya guardado).
+# juego/meses/hist.json = {meses:[más nuevo primero], m:{AAAA-MM:{corte, a:{slug:{indicador:[valor, casos]}}, as:{slug:[tardanzas, permisos, turnos]}, mp:{slug:[matrículas, preinscritos]}}}}
+# Un mes ya cerrado se recalcula solo mientras es «el mes pasado»; después queda como se guardó.
+try:
+    HP = 'juego/meses/hist.json'; H = rd(HP, {'meses': [], 'm': {}}); H.setdefault('m', {})
+    for f in sorted(glob.glob(R + '/juego/meses/20??-??.json')):
+        m = os.path.basename(f)[:-5]
+        if m >= mk or (m in H['m'] and m != ma): continue
+        if m not in M: M[m] = rd('juego/meses/%s.json' % m, {'mes': m, 'a': {}})
+        o = {'corte': M[m].get('corte') or M[m].get('upd') or '', 'a': {}, 'as': {}, 'mp': {}}
+        for s, _ in IX:
+            if s.startswith(DIV): continue
+            c = calc(m, s)
+            if c: o['a'][s] = c
+            t = tardes(s, lambda q, m=m: q[:7] == m)
+            if t and t[2]: o['as'][s] = t
+            x = M[m]['a'].get(s) or {}; cr = (M[m].get('crm') or {}).get('a', {}).get(s); F = {q[0]: q for q in x.get('fin', [])}
+            if cr: o['mp'][s] = [cr[0], cr[1]]
+            elif 'MATPRE' in F and re.match(r'^\d+/\d+$', F['MATPRE'][1] or ''): o['mp'][s] = [int(z) for z in F['MATPRE'][1].split('/')]
+            pd = (o['a'].get(s) or {}).get('Preinscritos diarios')
+            if pd and not pd[1] and s in o['mp'] and o['mp'][s][1]:   # meses sin el detalle diario: preinscritos del cierre ÷ días del mes
+                y, mm = int(m[:4]), int(m[5:]); nd = ((dt.date(y + (mm == 12), mm % 12 + 1, 1)) - dt.date(y, mm, 1)).days
+                o['a'][s]['Preinscritos diarios'] = [round(o['mp'][s][1] / nd, 1), o['mp'][s][1]]
+            elif pd and not pd[1]: del o['a'][s]['Preinscritos diarios']
+        if o['a']: H['m'][m] = o
+    H['meses'] = sorted(H['m'], reverse=True); wr(HP, H); print('hist.json', H['meses'])
+except Exception as e: print('hist.json no se pudo armar:', e)
 # ---- Simulador: mismo formato de siempre
 NM = {a['s']: a['n'] for a in IDX}; g = {'mes': mk, 'upd': (lec[mk].get('gen') or '')[8:10] + '/' + (lec[mk].get('gen') or '')[5:7] + ' ' + (lec[mk].get('gen') or '')[11:16], 'fuente': 'Genesys (API) · 📞 GEN MES', 'd': {}, 'fc': {}, 'to': {}}
 for s, x in M[mk]['a'].items():

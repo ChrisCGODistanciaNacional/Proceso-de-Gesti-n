@@ -1753,6 +1753,8 @@
 .rk-r.ok s{background:linear-gradient(90deg,#1f9d68,#3ecf8e)}.rk-r.warn s{background:linear-gradient(90deg,#c98d1c,#f5b83d)}.rk-r.bad s{background:linear-gradient(90deg,#c94848,#ff6b6b)}
 .rk-b q{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;quotes:none;opacity:.85}.rk-b q::before,.rk-b q::after{content:none}
 .rk-r>b{text-align:right;font-size:13px!important}.g27-t .rk-r.ok>b{color:#8ce8bf}.g27-t .rk-r.warn>b{color:#ffd27a}.g27-t .rk-r.bad>b{color:#ff9a9a}
+.hist-g{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px;align-items:start}.hist-g>section{margin:0!important;max-width:none!important;width:auto!important}
+@media(max-width:1000px){.hist-g{grid-template-columns:1fr!important}}
 .c8-fr .c8-hd{display:grid;grid-template-columns:10px minmax(0,1fr) 80px 58px 78px;gap:8px;align-items:end;padding:8px 9px 5px;font-size:9.5px;letter-spacing:.7px;text-transform:uppercase;color:#7f8cab}.c8-hd span{grid-column:1/3;text-transform:none;letter-spacing:0;font-size:10.5px;color:#93a0c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c8-hd b,.c8-hd small{text-align:right;font-weight:600;font-size:9.5px;color:#7f8cab}
 .c8-r.c8-r5{grid-template-columns:10px minmax(0,1fr) 80px 58px 78px!important;height:42px;padding-top:4px;padding-bottom:6px}.c8-r5 span{white-space:normal;line-height:1.2}.c8-r5 b{text-align:right;white-space:nowrap}.c8-r5 small{overflow:hidden;text-overflow:ellipsis}.c8-r5 small.mt{font-size:11px;color:#aab4cf}.c8-r5 small.mt.nt{font-size:9.5px;font-style:italic;color:#7f8cab;white-space:normal;line-height:1.15}.c8-r5 small.an u.mp{font-size:11px;line-height:1.2}
 @media(max-width:560px){.c8-fr .c8-hd,.c8-r.c8-r5{grid-template-columns:10px minmax(0,1fr) 62px 40px 60px!important;gap:6px}.c8-r.c8-r5{height:auto;min-height:42px}.c8-r5 span{font-size:11.5px}.c8-r5 b{font-size:12.5px}.c8-r5 small.mt,.c8-r5 small.an u.mp{font-size:10px}.c8-hd span{grid-column:1/-1}.c8-hd b{grid-column:3}}
@@ -1954,7 +1956,7 @@ u.mp{display:block;text-decoration:none;font-size:10px;font-weight:500;color:#93
                     </div>
                     <div class="ficha-corte cab-fx"><span class="ficha-corte-k">Datos al</span><b id="cabCorte">—</b><small id="cabCorteS">cargando fechas…</small></div>
                 </div>
-                <div class="cb-tools"><label>¿Qué quieres ver? <select id="cabSel" aria-label="Elige un equipo o tu nombre" onchange="cabElegir(this.value)"><option value="">Cargando…</option></select></label><label id="cabVentL">📅 Ventana <select id="cabVent" aria-label="Elige la ventana: mes o semana" onchange="cabVentana(this.value)"><option value="mes">Mes</option><option value="sem">Semana</option></select></label><small id="cabVentS">Elige tu nombre, tu sede, Equipo Distancia o una división. Se recuerda en este dispositivo.</small></div>
+                <div class="cb-tools"><label>¿Qué quieres ver? <select id="cabSel" aria-label="Elige un equipo o tu nombre" onchange="cabElegir(this.value)"><option value="">Cargando…</option></select></label><label id="cabVentL">📅 Ventana <select id="cabVent" aria-label="Elige la ventana: mes o semana" onchange="cabVentana(this.value)"><option value="mes">Mes actual</option><option value="sem">Semana actual</option></select></label><small id="cabVentS">Elige tu nombre, tu sede, Equipo Distancia o una división. Se recuerda en este dispositivo.</small></div>
                 <div id="cabBody"><div class="cb-msg">Elige tu nombre, tu sede o Equipo Distancia.</div></div>
             </div>
         </section>
@@ -2703,7 +2705,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2027-01-02T04:40:00.000Z";
+        const DATA_VERSION = "2027-01-02T05:10:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4535,10 +4537,49 @@ window.CJ={init,ORIG};
     const antL = () => semOn() ? 'semana ' + window.CAB_MES.s.antSem + ' completa' : 'mes pasado', chMin = () => semOn() ? 5 : 10;
     const semTxt = () => { const S = window.CAB_MES.s; return `Semana ${S.sem}${S.cerrada ? ', ya cerrada' : ' en curso'} (${fDM(S.ini)} al ${fDM(S.hasta)}) vs semana ${S.antSem} completa (${fDM(S.antIni)} al ${fDM(S.antFin)})`; };
     function ventPinta(div) {
-        const l = $('cabVentL'), t = $('cabVentS'), q = $('cabVent'); if (!l || !t || !q) return; q.value = VENT; l.hidden = !!div; const on = !div && semOn(); t.classList.toggle('on', on);
+        const l = $('cabVentL'), t = $('cabVentS'), q = $('cabVent'); if (!l || !t || !q) return; histOpc(); q.value = HSEL ? 'h:' + HSEL : VENT; l.hidden = !!div; const on = !div && semOn(); t.classList.toggle('on', on);
         t.textContent = on ? semTxt() + (window.CAB_MES.s.cerrada ? '. Mañana, con el lunes cerrado, empieza la semana nueva.' : '') : div ? 'Esta división ya muestra mes y semana juntos en su tabla.' : 'Mes: del día 1 a ayer, contra el mes pasado. Semana: de lunes a ayer, contra cómo cerró la semana pasada.';
     }
+    // ======== 01/01/2027 (Christopher): MESES CERRADOS en el desplegable de ventana (diciembre, noviembre… lo que haya en juego/meses/hist.json) ========
+    let HIST = null, HSEL = '', HIDX = null;
+    const MLARGO = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'], hNom = m => MLARGO[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4);
+    async function histJ() { if (!HIST) { try { const r = await fetch('juego/meses/hist.json?v=' + Date.now(), { cache: 'no-store' }); HIST = r.ok ? await r.json() : null; } catch (e) {} HIST = HIST && HIST.m ? HIST : { meses: [], m: {} }; } return HIST; }
+    async function histOpc() { const q = $('cabVent'); if (!q || q.dataset.h) return; q.dataset.h = 1; const H = await histJ(); if (!H.meses.length) return;
+        const g = document.createElement('optgroup'); g.label = 'Meses cerrados'; H.meses.forEach(m => { const o = document.createElement('option'); o.value = 'h:' + m; o.textContent = hNom(m); g.appendChild(o); }); q.appendChild(g); if (HSEL) q.value = 'h:' + HSEL; }
+    const HFR = [['⚙️', 'GESTIÓN', 'cómo usó su tiempo', ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios', 'Tardanzas']], ['🎧', 'ATENCIÓN', 'cómo atendió la llamada', ['Ganar confianza', 'Identificar necesidades', 'Solucionar problemas', 'Cerrar']], ['🔁', 'SEGUIMIENTO', 'cómo avanzaron sus clientes', ['Programa', 'Agenda con fecha', 'Time to market', 'Conversión de Pre a Mat', 'Chats que preinscribe']]];
+    async function histPinta(v) {
+        const H = await histJ(), m = HSEL, X = H.m[m], body = $('cabBody'); if (!m || !body) return;
+        if (!HIDX) { try { HIDX = await (await fetch('fichas/index.json?v=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) { HIDX = { asesores: [] }; } }
+        if (HSEL !== m) return; ventPinta(false);
+        const prev = H.meses[H.meses.indexOf(m) + 1], P = prev ? H.m[prev] : null, pl = prev ? MCORTO[+prev.slice(5, 7) - 1] : '—', t = $('cabVentS');
+        if (t) { t.classList.add('on'); t.textContent = `${hNom(m)}: cómo cerró el mes${prev ? ', comparado con ' + hNom(prev) : ''}. Para volver al avance de hoy elige «Mes actual» o «Semana actual».`; }
+        const msg = x => { body.innerHTML = `<div class="cb-msg">${x}</div>`; };
+        if (!X) return msg('Aún no hay indicadores guardados de ese mes.');
+        if (!v) return msg('Elige tu nombre, tu sede o Equipo Distancia para ver ' + hNom(m) + '.');
+        if (DIVS[v] || v === '@POS' || v === '@ING') return msg('DIV-POS y DIV-ING todavía no guardan su historia por mes. Se empieza a guardar desde enero 2027.');
+        const AS = (HIDX.asesores || []).filter(a => !DIVS[a.s]), G = GRP[v], L = G ? AS.filter(a => !G[1] || a.sede === G[1]) : AS.filter(a => a.s === v);
+        if (!L.length) return msg('No se encontró esa ficha.');
+        const val = (M, s, n) => { if (!M) return null; const q = n === 'Tardanzas' ? (M.as || {})[s] : ((M.a || {})[s] || {})[n]; return q && q[0] != null ? q[0] : null; };
+        const agg = (M, n) => { const q = L.map(a => val(M, a.s, n)).filter(x => x != null); return q.length ? [q.reduce((a, b) => a + b, 0) / q.length, q.length] : [null, 0]; };
+        const MD = n => n === 'Tardanzas' ? [0, '', 1] : MESD[n] || [null, '', 0];
+        const est = (n, x) => { const d = MD(n); if (x == null || d[0] == null) return 'na'; if (n === 'Tardanzas') return x < 0.5 ? 'ok' : x <= 2 ? 'warn' : 'bad'; return d[2] ? (x <= d[0] ? 'ok' : x <= d[0] * 1.5 ? 'warn' : 'bad') : (x >= d[0] ? 'ok' : x >= d[0] * 0.85 ? 'warn' : 'bad'); };
+        const fila = n => { const d = MD(n), a = agg(X, n), b = agg(P, n), e = est(n, a[0]), f = a[0] == null || d[0] == null ? 0 : d[2] ? (a[0] > d[0] ? (d[0] || 0.01) / a[0] : 1) : a[0] / d[0];
+            const mej = a[0] == null || b[0] == null || a[0] === b[0] ? 0 : (d[2] ? a[0] < b[0] : a[0] > b[0]) ? 1 : -1;
+            const cnt = G ? L.reduce((o, q) => { const k = est(n, val(X, q.s, n)); if (k !== 'na') o[k]++; return o; }, { ok: 0, warn: 0, bad: 0 }) : null;
+            return { e, h: `<div class="c8-r c8-r5 ${e}" style="--f:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"${cnt ? ` title="${a[1]} asesores con dato · ${cnt.ok} en meta · ${cnt.warn} cerca · ${cnt.bad} por revisar"` : ''}><i></i><span>${esc(g27n(n))}</span><b>${g27f(a[0], d[1])}</b><small class="mt">${d[0] == null ? '—' : (d[2] ? '≤ ' : '') + g27f(d[0], d[1])}</small><small class="an">${b[0] == null ? '<u class="mp">—</u>' : `<u style="text-decoration:none;color:${mej > 0 ? '#3ecf8e' : mej < 0 ? '#ff7b7b' : 'inherit'}">${g27f(b[0], d[1])}${mej > 0 ? ' ▲' : mej < 0 ? ' ▼' : ''}</u>`}</small></div>` }; };
+        const sum = (M, i) => M ? L.reduce((o, a) => o + (((M.mp || {})[a.s] || [])[i] || 0), 0) : null, mat = sum(X, 0), pre = sum(X, 1), matP = sum(P, 0), preP = sum(P, 1), cv = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
+        const tur = L.reduce((o, a) => o + (((X.as || {})[a.s] || [])[2] || 0), 0), tar = L.reduce((o, a) => o + (((X.as || {})[a.s] || [])[0] || 0), 0);
+        const tile = (ic, l, x, s) => `<div class="g27-tl"><small>${ic} ${l}</small><b>${x}</b><span>${s || ''}</span></div>`, ant = x => prev && x != null ? pl + ': ' + x : '';
+        const hero = `<section class="c8-box g27-hero"><div class="g27-hh"><em>📅</em><div><small>MES CERRADO · ${esc(hNom(m).toUpperCase())}</small><b>${esc(G ? G[0] : L[0].d)}</b><span>${G ? 'Promedio de ' + L.length + ' asesores de preinscripción' : 'Así cerraste el mes'}${prev ? ' · comparado con ' + hNom(prev) : ''}. ${esc(X.corte || '')}</span></div></div>
+            <div class="g27-tls">${tile('🎓', 'MATRÍCULAS', mat, ant(matP))}${tile('📝', 'PREINSCRITOS', pre, ant(preP))}${tile('🔁', 'PRE → MAT', g27f(cv(mat, pre), '%'), prev && preP ? pl + ': ' + g27f(cv(matP, preP), '%') : 'meta 30%')}${tile('🗓️', 'TURNOS', tur || '—', tar + (tar === 1 ? ' tardanza' : ' tardanzas'))}</div></section>`;
+        const fr = HFR.map(f => { const R = f[3].map(fila), c = k => R.filter(r => r.e === k).length;
+            return `<section class="c8-box c8-fr g27-fr"><header><em>${f[0]}</em><div><b>${f[1]}</b><small>${f[2]}</small></div><span class="c13-ch">${c('bad') ? `<i class="b">${c('bad')} en rojo</i>` : ''}${c('warn') ? `<i class="w">${c('warn')} cerca</i>` : ''}${!c('bad') && !c('warn') ? '<i class="o">todo en verde</i>' : ''}</span></header>
+            <div class="c8-hd"><span>📅 ${esc(hNom(m))}</span><b>Cierre</b><small>Meta</small><small>${esc(pl)}</small></div><div class="c8-rows">${R.map(r => r.h).join('')}</div></section>`; }).join('');
+        body.innerHTML = `<div class="c10-mode"><span>📅 ${esc(hNom(m).toUpperCase())}</span><small>Mes cerrado · 🟢 en meta · 🟡 cerca · 🔴 por revisar · ▲ mejoró y ▼ bajó contra ${esc(prev ? hNom(prev) : 'el mes anterior')} · los chats por mes se guardan desde enero</small></div><div class="gq c8 g27 sk-${getSkin()}">${hero}<div class="hist-g">${fr}</div></div>`;
+    }
     window.cabVentana = async v => {
+        if (/^h:/.test(v)) { HSEL = v.slice(2); return histPinta(($('cabSel') || {}).value || ''); }
+        if (HSEL) { HSEL = ''; VENT = v === 'sem' ? 'sem' : 'mes'; try { localStorage.setItem('cgo_cab_vent', VENT); } catch (e) {} await chtJ(); if (ALL) ALL.rows.forEach(r => { delete r._i; }); const t = $('cabVentS'); if (t) t.classList.remove('on'); return g27Elegir(($('cabSel') || {}).value || ''); }
         VENT = v === 'sem' ? 'sem' : 'mes'; try { localStorage.setItem('cgo_cab_vent', VENT); } catch (e) {}
         await chtJ(); if (ALL) ALL.rows.forEach(r => { delete r._i; }); ventPinta(false);
         if (GRP[VISTA]) g27Grupo(VISTA); else if (slug && cache[slug]) pintar(cache[slug]);
@@ -5954,6 +5995,7 @@ window.CJ={init,ORIG};
 
     // ---------- pintado ----------
     function pintar(D) {
+        if (HSEL) return; // 01/01/2027: con un mes cerrado elegido, las recargas de fondo no pisan esa vista
         if (!VISTA) ventPinta(false);
         if (VISTA) return; // 27/12: hay una vista de equipo o de división en pantalla
         const F = frentes(D), AL = alertas(F, D), T = TEC;
@@ -6272,11 +6314,12 @@ window.CJ={init,ORIG};
         m.hidden = false;
     };
     async function g27Grupo(k) {
+        if (HSEL) return histPinta(k);
         VISTA = k; slug = ''; try { localStorage.setItem(GKEY, k); } catch (e) {}
         const body = $('cabBody'); body.innerHTML = '<div class="cb-msg">Calculando el promedio con las fichas del equipo…</div>';
         if (k === '@POS' || k === '@ING') return g27Div(k.slice(1), null);
         let A; try { A = await todos(); await Promise.all([asisJ(), preDiaJ(), pvData(), genDiaJ()]); } catch (e) { body.innerHTML = '<div class="cb-msg">No se pudieron leer las fichas del equipo.</div>'; return; }
-        if (VISTA !== k) return; ventPinta(false);
+        if (VISTA !== k || HSEL) return; ventPinta(false);
         const sede = GRP[k][1], all = A.rows, de = s => all.filter(r => r.sede === s), rows = sede ? de(sede) : all;
         const AG = g27Agg(rows), T = g27Tot(rows), SX = sdCtx(all); SX.gen = sdGen(all); SALUD = {};
         const fal = FALTAN.filter(f => !sede || f[1] === sede).map(f => f[0]), sal = x => { let q = null; try { q = g27Salud(x, rows, SX); } catch (e) { console.warn('salud', x.n, e); } if (q) SALUD[x.fr + '|' + x.n] = q; return q; };
@@ -6306,9 +6349,10 @@ window.CJ={init,ORIG};
     }
     // ---- DIV-POS / DIV-ING: indicadores del encabezado de su Drive. s = slug de la persona, o null para ver la división (las 2 personas) ----
     async function g27Div(k, s) {
+        if (HSEL) return histPinta(s || '@' + k);
         VISTA = s || '@' + k; slug = '';
         const body = $('cabBody'), J = await divJ(), V = (J.div || {})[k];
-        if (VISTA !== (s || '@' + k)) return; ventPinta(true);
+        if (VISTA !== (s || '@' + k) || HSEL) return; ventPinta(true);
         if (!V || !V.p) { body.innerHTML = '<div class="cb-msg">Aún no hay indicadores publicados para esta división.</div>'; return; }
         const ks = Object.keys(V.p), yo = s && V.p[s] ? s : ks[0], ot = ks.find(x => x !== yo), P = V.p[yo], Q = V.p[ot] || { d: '—', juntos: [], funnel: [], alertas: [] };
         const fem = k === 'POS', eq = n => (V.equipo.find(x => new RegExp(n, 'i').test(x[0])) || [])[1], rit = n => (V.ritmo.find(x => new RegExp(n, 'i').test(x[0])) || [])[1];
@@ -6316,7 +6360,7 @@ window.CJ={init,ORIG};
         const J2 = [['Recibidos a la fecha (aporte)', P.rec, Q.rec]].concat(P.juntos), esP = v => /%/.test(String(v));
         const junt = (a, b) => esP(a) ? g27f((num(a) + num(b)) / 2, '%') : (num(a) == null || num(b) == null ? '—' : g27f(num(a) + num(b), ''));
         const bar = (a, b) => { const x = num(a) || 0, y = num(b) || 0, w = x + y ? Math.round(x / (x + y) * 100) : 50; return `<div class="g27-vs"><i style="width:${w}%"></i></div>`; };
-        const hero = `<section class="c8-box g27-hero"><div class="g27-hh"><em>${k === 'POS' ? '📨' : '🎓'}</em><div><small>${esc(V.n.toUpperCase())} · ${s ? 'FICHA DE TRÁMITE Y SOPORTE' : 'LAS DOS PERSONAS DE LA DIVISIÓN'}</small><b>${s ? esc(P.d) : esc(P.d + ' y ' + Q.d)}</b><span>La meta y el logro son del equipo: se ${fem ? 'trabaja juntas' : 'trabaja juntos'}. Indicadores del encabezado del Drive · al ${esc(J.upd || '—')}.</span></div></div>
+        const hero = `<section class="c8-box g27-hero"><div class="g27-hh"><em>${k === 'POS' ? '📨' : '🎓'}</em><div><small>${esc(V.n.toUpperCase())} · ${s ? 'FICHA DE TRÁMITE Y SOPORTE' : 'LAS DOS PERSONAS DE LA DIVISIÓN'}</small><b>${s ? esc(P.d) : esc(P.d + ' y ' + Q.d)}</b><span>La meta y el logro son del equipo: se ${fem ? 'trabaja juntas' : 'trabaja juntos'}. Indicadores del encabezado del Drive · al ${esc(J.upd || '—')}.</span>${V.nota ? `<span style="color:#ffb35c;font-weight:700">⚠️ ${esc(V.nota)}</span>` : ''}</div></div>
             <div class="g27-bar"><div><i style="width:${Math.min(100, pct)}%"></i></div><b>${g27f(pct, '%')}</b><span>${g27f(log, '')} de ${g27f(meta, '')} ${k === 'POS' ? 'ingresantes' : 'matrículas'} del mes · faltan ${esc(eq('Faltan') || '—')}</span></div>
             <div class="g27-tls">${[['🎯', 'META DEL MES', eq('Meta Total'), 'del equipo'], ['✅', 'LOGRADO', eq('Avance Q'), g27f(pct, '%')], ['📅', 'META POR DÍA', eq('Meta por d'), 'para llegar'], ['🚀', 'RITMO DEL MES', rit('Ritmo del mes'), 'por día'], ['⚡', 'NECESARIO', rit('Necesario'), 'por día desde hoy'], ['🏁', 'PROYECCIÓN', rit('Proyecci'), 'al cierre']].map(t => `<div class="g27-tl"><small>${t[0]} ${t[1]}</small><b>${esc(t[2] == null ? '—' : t[2])}</b><span>${t[3]}</span></div>`).join('')}</div></section>`;
         const main = J2.filter(x => /Recibidos|Conversi|Cumplimiento/i.test(x[0])), resto = J2.filter(x => !/Recibidos|Conversi|Cumplimiento/i.test(x[0]));
@@ -6335,6 +6379,7 @@ window.CJ={init,ORIG};
     }
     function g27Elegir(v) {
         if (!v) return;
+        if (HSEL) { try { if (GRP[v]) localStorage.setItem(GKEY, v); else { localStorage.removeItem(GKEY); localStorage.setItem(KEY, v); } } catch (e) {} return histPinta(v); }
         if (GRP[v]) { g27Grupo(v); return; }
         try { localStorage.removeItem(GKEY); } catch (e) {}
         if (DIVS[v]) { try { localStorage.setItem(KEY, v); } catch (e) {} $('cabBody').innerHTML = '<div class="cb-msg">Cargando los indicadores de la división…</div>'; g27Div(DIVS[v], v); return; }
@@ -6342,7 +6387,7 @@ window.CJ={init,ORIG};
     }
     window.cabElegir = v => g27Elegir(v);
     window.cabInit = async function () {
-        const sel = $('cabSel'); if (!sel) return;
+        const sel = $('cabSel'); if (!sel) return; histOpc();
         if (!/^https?:$/.test(location.protocol)) { $('cabBody').innerHTML = '<div class="cb-msg">La cabina lee las fichas en línea: ábrela desde https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/#cabina</div>'; return; }
         try {
             if (!idx) { const r = await fetch('fichas/index.json?v=' + Date.now(), { cache: 'no-store' }); idx = await r.json(); cache = {};

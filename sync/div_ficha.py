@@ -7,17 +7,44 @@ de preinscripción. Su ficha muestra los indicadores del ENCABEZADO de sus pesta
 Uso:  python3 -I sync/div_ficha.py <carpeta_entradas> ["dd/mm hh:mm"]
 Entradas (respuesta de Google Sheets get_values, {"values": [[...]]}):
   pos_maru.json   II  '🔰DIV/POS MARUZZELLA'!A2:Y8      pos_karla.json  II  '🔰DIV/POS KARLA'!A2:Y8
-  pos_super.json  II  '✅DIV/POS SUPER'!A1:W7
+  pos_super.json  II  '✅DIV/POS SUPER'!A1:AC7
   ing_daniel.json III '🔰DIV/ING DANIEL'!A2:AC8        ing_jose.json   III '🔰DIV/ING JOSE'!A2:AC8
-  ing_super.json  III '✅DIV/ING SUPER'!A1:X7
+  ing_super.json  III '✅DIV/ING SUPER'!A1:AC7
+01/01/2027: los encabezados del Drive cambiaron (AVANCE DEL MES, POSTULANTES RECIBIDOS, PENDIENTES, JUNTOS solo en SUPER).
+El script acepta los títulos viejos y los nuevos y deja las etiquetas que la página ya conoce. Si el Drive está a medio
+cambio de mes (proyección mayor a 3 veces la meta), escribe «nota» y no publica ritmo ni proyección.
 Salida: juego/div.json. Solo cifras agregadas (sin clientes). El incentivo NO se publica: cada uno ve solo el suyo en su Drive.
 Los bloques se ubican por su título (no por columna), así el archivo aguanta que se muevan columnas.
 """
 import json, os, re, sys, datetime
 
-TIT = [('avance', r'AVANCE'), ('reserva', r'OTRO EQUIPO'), ('recibidos', r'recibidos a la fecha'), ('eval', r'EVALUACIONES POR HORA'),
+TIT = [('avance', r'AVANCE'), ('reserva', r'OTRO EQUIPO'), ('recibidos', r'recibidos a la fecha|POSTULANTES RECIBIDOS|INGRESANTES RECIBIDOS'), ('eval', r'EVALUACIONES POR HORA'),
        ('funnel', r'FUNNEL'), ('alertas', r'ALERTAS'), ('juntos', r'JUNT[AO]S\s*·'), ('ritmo', r'RITMO'), ('incentivo', r'INCENTIVO'),
-       ('prog', r'PROGRAMACIONES Y PENDIENTES|PAGOS Y COMPROMISOS')]
+       ('prog', r'PROGRAMACIONES Y PENDIENTES|PAGOS Y COMPROMISOS|PENDIENTES'), ('abiertos', r'ABIERTOS')]
+
+NORM = [(r'^Meta( del mes| Total)?$', 'Meta Total'), (r'^Logrado$', 'Avance Q.'), (r'^Avance$', 'Avance %.'), (r'^Faltan$', 'Faltan en Total'),
+        (r'^Promedio por d', 'Ritmo del mes (por día)'), (r'^Necesario por d', 'Necesario desde hoy (por día)'), (r'^Proyecci[oó]n al cierre$', 'Proyección al cierre del mes'),
+        (r'^D[ií]as que quedan$', 'Días hábiles que quedan'), (r'^Promedio esta semana$', 'Ritmo de esta semana (por día)')]
+
+def norm(L):
+    out = []
+    for f in L:
+        n = f[0]
+        for rx, t in NORM:
+            if re.search(rx, n, re.I): n = t; break
+        out.append([n] + f[1:])
+    return out
+
+def numv(s):
+    try: return float(str(s).replace('%', '').replace('.', '').replace(',', '.').strip())
+    except Exception: return None
+
+def suma(f):
+    """[etiqueta, a, b] -> [etiqueta, a+b] cuando el bloque trae una columna por persona."""
+    v = [numv(x) for x in f[1:3]]
+    if len(f) > 2 and all(x is not None for x in v):
+        t = sum(v); return [f[0], str(int(t)) if t == int(t) else str(t).replace('.', ',')]
+    return [f[0], f[1] if len(f) > 1 else '']
 
 def grid(path):
     v = json.load(open(path, encoding='utf-8')).get('values') or []
@@ -38,7 +65,7 @@ def bloques(g):
         filas = []
         for r in g[1:]:
             if not r[c]: continue
-            filas.append([r[c]] + [x for x in r[c + 1:fin] if x != ''])
+            filas.append([r[c]] + [x for x in r[c + 1:fin] if x != '' and x.lower() != 'vs'])
         out[k] = {'t': g[0][c], 'cab': [x for x in g[0][c + 1:fin] if x != ''], 'f': filas}
     return out
 
@@ -60,17 +87,33 @@ def division(d, k, nombre, juntos, pers, sup):
     recn = {}
     r = a['rec']
     for i in range(0, len(r) - 1, 2):
-        if re.search(r'variaci', r[i], re.I): continue
+        if re.search(r'variaci|diferencia', r[i], re.I): continue
         recn[re.sub(r'\s+', ' ', r[i]).upper()] = r[i + 1]
     def recibidos(slug):
         t = set(slug.upper().split('-'))
         best = max(recn.items(), key=lambda kv: len(t & set(kv[0].split())), default=(None, ''))
         return best[1]
-    out = {'n': nombre, 'juntos': juntos, 'equipo': a['equipo'], 'ritmo': [x for x in a['ritmo'] if x[1]],
-           'alertasEq': par(S, 'alertas'), 'prog': par(S, 'prog'), 'progT': (S.get('prog') or {}).get('t', ''), 'p': {}}
+    eq = norm(a['equipo']) or norm(par(S, 'avance')); rit = [x for x in norm(a['ritmo']) if x[1]]
+    out = {'n': nombre, 'juntos': juntos, 'equipo': eq, 'ritmo': rit,
+           'alertasEq': par(S, 'alertas'), 'prog': [suma(f) for f in (S.get('prog') or {}).get('f', [])], 'progT': (S.get('prog') or {}).get('t', ''), 'p': {}}
+    g = lambda L, rx: next((numv(x[1]) for x in L if re.search(rx, x[0], re.I)), None)
+    meta, proy = g(eq, r'^Meta Total'), g(rit, r'Proyecci')
+    if meta and proy and proy > 3 * meta:
+        out['nota'] = 'El Drive está a medio cambio de mes: la meta y el logrado todavía son del mes pasado. Se ordena al cargar la meta del mes nuevo.'
+        out['ritmo'] = [x for x in rit if not re.search(r'Ritmo del mes|Necesario|Proyecci|D[ií]as', x[0], re.I)]
+        out['equipo'] = [x for x in eq if not re.search(r'Meta por d', x[0], re.I)]
+    # JUNTOS: si la pestaña de la persona ya no lo trae, sale del SUPER (1.ª columna = 1.ª persona del encabezado)
+    SJ = S.get('juntos') or {}; orden = [c for c in SJ.get('cab', [])]
     for s, corto, _ in pers:
-        x = P[s]
-        out['p'][s] = {'d': corto, 'rec': recibidos(s), 'juntos': x['juntos'], 'funnel': x['funnel'], 'alertas': x['alertas'], 'cab': x['cab']}
+        x = P[s]; j = x['juntos']
+        if not j and SJ.get('f'):
+            inv = bool(orden) and not re.search(corto[:4], orden[0], re.I)
+            j = []
+            for f in SJ['f']:
+                if re.search(r'^Recibidos', f[0], re.I): continue
+                v1, v2 = (f[1] if len(f) > 1 else ''), (f[2] if len(f) > 2 else '')
+                j.append([f[0], v2, v1] if inv else [f[0], v1, v2])
+        out['p'][s] = {'d': corto, 'rec': recibidos(s), 'juntos': j, 'funnel': x['funnel'], 'alertas': x['alertas'], 'cab': x['cab']}
     return out
 
 def main():

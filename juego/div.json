@@ -1,5 +1,5 @@
 {
- "upd": "27/12 06:40",
+ "upd": "01/01 23:35",
  "fuente": "Encabezado de las pestañas de DIV-POS (archivo II) y DIV-ING (archivo III)",
  "div": {
   "POS": {
@@ -11,52 +11,32 @@
      "631"
     ],
     [
-     "Meta por día",
-     "62"
-    ],
-    [
      "Faltan en Total",
-     "246"
+     "96"
     ],
     [
      "Avance Q.",
-     "385"
+     "535"
     ],
     [
      "Avance %.",
-     "61,01%"
+     "84,79%"
     ]
    ],
    "ritmo": [
     [
-     "Ritmo del mes (por día)",
-     "16,7"
-    ],
-    [
-     "Necesario desde hoy (por día)",
-     "61,5"
-    ],
-    [
-     "Proyección al cierre del mes",
-     "451"
-    ],
-    [
-     "Días hábiles que quedan",
-     "4"
-    ],
-    [
      "Ritmo de esta semana (por día)",
-     "14,2"
+     "27,6"
     ]
    ],
    "alertasEq": [
     [
      "Sin usuario de postulación",
-     "✅"
+     "2"
     ],
     [
-     "Post. con nuevo usuario de pre.",
-     "7"
+     "Cambió de asesor de preinscripción",
+     "14"
     ],
     [
      "Ingresantes sin actualizar estado",
@@ -64,208 +44,207 @@
     ],
     [
      "Ingresantes sin fecha de admisión",
-     "✅"
+     "2"
     ],
     [
-     "Programados pasados sin revisar",
-     "7"
+     "Exámenes pasados sin actualizar",
+     "6"
     ],
     [
-     "Post. 2+ días sin seguimiento",
-     "5"
+     "Quitar del Drive (otro usuario)",
+     "1"
     ]
    ],
    "prog": [
     [
-     "Programaciones de hoy",
+     "Sin seguimiento 2+ días",
+     "6"
+    ],
+    [
+     "Evaluaciones de hoy",
      "0"
     ],
     [
-     "Programaciones de ayer",
+     "De hoy, ingresaron",
      "0"
     ],
     [
-     "Sin estado · esta semana",
-     "0"
+     "Sin programar · 0 a 2 días",
+     "10"
     ],
     [
-     "Sin estado · semana pasada",
-     "0"
+     "Sin programar · 3 a 7 días",
+     "4"
     ],
     [
-     "Sin estado · semanas atrás",
-     "5"
-    ],
-    [
-     "Sin fecha · con pago",
-     "2"
+     "Sin programar · +7 días",
+     "8"
     ]
    ],
-   "progT": "📋 PROGRAMACIONES Y PENDIENTES",
+   "progT": "📋 PENDIENTES",
    "p": {
     "maruzzella-kruskaya-alvaro-carhuancho": {
      "d": "Maruzzella",
-     "rec": "789",
+     "rec": "861",
      "juntos": [
       [
-       "Postulantes del mes (con mi usuario)",
-       "204",
-       "259"
+       "Postulantes del mes",
+       "0",
+       "0"
       ],
       [
-       "Ingresantes de esos",
-       "160",
-       "206"
+       "Ya ingresaron",
+       "0",
+       "0"
       ],
       [
-       "Conversión POS → ING del mes",
-       "78,4%",
-       "79,5%"
+       "Conversión a ingreso",
+       "0,0%",
+       "0,0%"
       ],
       [
        "Cumplimiento de evaluaciones",
-       "93,6%",
-       "95,9%"
+       "0,0%",
+       "0,0%"
       ],
       [
-       "Programaciones de esta semana",
-       "38",
-       "59"
+       "Programados esta semana",
+       "60",
+       "74"
       ],
       [
-       "Programaciones de la semana pasada",
-       "63",
-       "62"
+       "Programados semana pasada",
+       "41",
+       "53"
       ]
      ],
      "funnel": [
       [
-       "Post. con Fecha",
-       "10",
-       "62,5%"
-      ],
-      [
-       "Post. sin Fecha",
-       "1",
-       "6,3%"
-      ],
-      [
-       "Pendientes a Reprogramar",
-       "2",
-       "12,5%"
-      ],
-      [
-       "Consulta",
+       "Con fecha (hoy en adelante)",
        "3",
-       "18,8%"
+       "27,3%"
       ],
       [
-       "Ingresantes",
-       "670",
-       "85,5%"
-      ],
-      [
-       "Descartan",
-       "98",
-       "12,5%"
-      ]
-     ],
-     "alertas": [
-      [
-       "Sin usuario de postulación",
-       "✅"
-      ],
-      [
-       "Post. con nuevo usuario de pre.",
-       "2"
-      ],
-      [
-       "Ingresantes sin actualizar estado",
-       "✅"
-      ],
-      [
-       "Ingresantes sin fecha de adm.",
-       "✅"
-      ],
-      [
-       "Programados pasados sin revisar",
-       "2"
-      ],
-      [
-       "Postulantes 2+ días sin seguimiento",
-       "2"
-      ]
-     ],
-     "cab": [
-      "167 ingr.",
-      "78,4%"
-     ]
-    },
-    "karla-ashley-benavides-ponce": {
-     "d": "Karla",
-     "rec": "834",
-     "juntos": [
-      [
-       "Postulantes del mes (con mi usuario)",
-       "259",
-       "204"
-      ],
-      [
-       "Ingresantes de esos",
-       "206",
-       "160"
-      ],
-      [
-       "Conversión POS → ING del mes",
-       "79,5%",
-       "78,4%"
-      ],
-      [
-       "Cumplimiento de evaluaciones",
-       "95,9%",
-       "93,6%"
-      ],
-      [
-       "Programaciones de esta semana",
-       "59",
-       "38"
-      ],
-      [
-       "Programaciones de la semana pasada",
-       "62",
-       "63"
-      ]
-     ],
-     "funnel": [
-      [
-       "Post. con Fecha",
-       "19",
-       "70,4%"
-      ],
-      [
-       "Post. sin Fecha",
-       "3",
-       "11,1%"
-      ],
-      [
-       "Pendientes a Reprogramar",
+       "Con fecha vencida",
        "0",
        "0,0%"
       ],
       [
+       "Postulantes sin fecha",
+       "6",
+       "54,5%"
+      ],
+      [
+       "No ingresó",
+       "2",
+       "18,2%"
+      ],
+      [
        "Consulta",
-       "5",
-       "18,5%"
+       "0",
+       "0,0%"
       ],
       [
-       "Ingresantes",
-       "718",
-       "87,0%"
+       "Descarta",
+       "103",
+       "12,0%"
+      ]
+     ],
+     "alertas": [
+      [
+       "Sin usuario de postulación",
+       "1"
       ],
       [
-       "Descartan",
-       "80",
-       "9,7%"
+       "Cambió de asesor de preinscripción",
+       "3"
+      ],
+      [
+       "Ingresantes sin actualizar estado",
+       "1"
+      ],
+      [
+       "Ingresantes sin fecha de admisión",
+       "1"
+      ],
+      [
+       "Exámenes pasados sin actualizar",
+       "✅"
+      ],
+      [
+       "Quitar de mi Drive (otro usuario)",
+       "✅"
+      ]
+     ],
+     "cab": [
+      "%"
+     ]
+    },
+    "karla-ashley-benavides-ponce": {
+     "d": "Karla",
+     "rec": "908",
+     "juntos": [
+      [
+       "Postulantes del mes",
+       "0",
+       "0"
+      ],
+      [
+       "Ya ingresaron",
+       "0",
+       "0"
+      ],
+      [
+       "Conversión a ingreso",
+       "0,0%",
+       "0,0%"
+      ],
+      [
+       "Cumplimiento de evaluaciones",
+       "0,0%",
+       "0,0%"
+      ],
+      [
+       "Programados esta semana",
+       "74",
+       "60"
+      ],
+      [
+       "Programados semana pasada",
+       "53",
+       "41"
+      ]
+     ],
+     "funnel": [
+      [
+       "Con fecha (hoy en adelante)",
+       "6",
+       "35,3%"
+      ],
+      [
+       "Con fecha vencida",
+       "0",
+       "0,0%"
+      ],
+      [
+       "Postulantes sin fecha",
+       "6",
+       "35,3%"
+      ],
+      [
+       "No ingresó",
+       "2",
+       "11,8%"
+      ],
+      [
+       "Consulta",
+       "3",
+       "17,6%"
+      ],
+      [
+       "Descarta",
+       "81",
+       "9,0%"
       ]
      ],
      "alertas": [
@@ -274,32 +253,32 @@
        "✅"
       ],
       [
-       "Post. con nuevo usuario de pre.",
-       "5"
+       "Cambió de asesor de preinscripción",
+       "8"
       ],
       [
        "Ingresantes sin actualizar estado",
-       "2"
+       "1"
       ],
       [
-       "Ingresantes sin fecha de adm.",
-       "✅"
+       "Ingresantes sin fecha de admisión",
+       "1"
       ],
       [
-       "Programados pasados sin revisar",
-       "5"
+       "Exámenes pasados sin actualizar",
+       "6"
       ],
       [
-       "Postulantes 2+ días sin seguimiento",
-       "3"
+       "Quitar de mi Drive (otro usuario)",
+       "1"
       ]
      ],
      "cab": [
-      "218 ingr.",
-      "79,5%"
+      "%"
      ]
     }
-   }
+   },
+   "nota": "El Drive está a medio cambio de mes: la meta y el logrado todavía son del mes pasado. Se ordena al cargar la meta del mes nuevo."
   },
   "ING": {
    "n": "DIV-ING · Ingresantes",
@@ -310,46 +289,26 @@
      "505"
     ],
     [
-     "Meta por día",
-     "43"
-    ],
-    [
      "Faltan en Total",
-     "173"
+     "24"
     ],
     [
      "Avance Q.",
-     "332"
+     "481"
     ],
     [
      "Avance %.",
-     "65,74%"
+     "95,25%"
     ]
    ],
    "ritmo": [
     [
-     "Ritmo del mes (por día)",
-     "14,4"
-    ],
-    [
-     "Necesario desde hoy (por día)",
-     "43,3"
-    ],
-    [
-     "Proyección al cierre del mes",
-     "389"
-    ],
-    [
-     "Días hábiles que quedan",
-     "4"
-    ],
-    [
      "Ritmo de esta semana (por día)",
-     "13,5"
+     "27,2"
     ],
     [
      "Gestiones de esta semana (equipo)",
-     "109"
+     "150"
     ]
    ],
    "alertasEq": [
@@ -367,116 +326,111 @@
     ],
     [
      "Matriculados que dejaron de contar en CRM",
-     "5"
+     "2"
     ],
     [
      "Compromisos sin fecha de pago",
      "✅"
     ],
     [
-     "Compromisos pasados sin revisar",
-     "6"
+     "Quitar del Drive (otro usuario)",
+     "✅"
     ]
    ],
    "prog": [
     [
-     "Pagos de hoy",
-     "0"
-    ],
-    [
-     "Pagos de ayer",
-     "8"
-    ],
-    [
-     "Pagos de antes de ayer",
+     "Compromisos vencidos",
      "3"
     ],
     [
-     "Compromisos generados hoy",
-     "0"
+     "Compromisos para hoy · 1 creados hoy",
+     "2"
     ],
     [
-     "Compromisos generados ayer",
-     "0"
+     "Compromisos cumplidos hoy",
+     "2"
     ],
     [
-     "Ingresantes abiertos sin compromiso",
-     "32"
+     "Sin compromiso · ingresó hace 0 a 2 días",
+     "21"
+    ],
+    [
+     "Sin compromiso · ingresó hace 3 a 7 días",
+     "6"
+    ],
+    [
+     "Sin compromiso · ingresó hace más de 7 días",
+     "21"
     ]
    ],
    "progT": "💳 PAGOS Y COMPROMISOS",
    "p": {
     "jose-augusto-salles-gamarra": {
      "d": "José",
-     "rec": "739",
+     "rec": "820",
      "juntos": [
       [
        "Matrículas del mes",
-       "162",
-       "170"
+       "247",
+       "234"
       ],
       [
-       "Conversión ING → MAT del mes",
-       "72,4%",
-       "79,1%"
+       "Conversión ING → MAT",
+       "0,0%",
+       "0,0%"
       ],
       [
        "Cumplimiento de compromisos",
-       "68,3%",
-       "64,8%"
+       "",
+       ""
       ],
       [
-       "Matrículas de esta semana",
-       "53",
-       "28"
+       "Matrículas esta semana",
+       "77",
+       "59"
       ],
       [
-       "Matrículas de la semana pasada",
-       "51",
-       "66"
-      ],
-      [
-       "Compromisos vigentes",
-       "27",
-       "15"
+       "Matrículas semana pasada",
+       "60",
+       "33"
       ]
      ],
      "funnel": [
       [
-       "Compromiso",
-       "27",
-       "62,8%"
+       "Compromisos (hoy en adelante)",
+       "7",
+       "20,0%"
+      ],
+      [
+       "Compromisos vencidos",
+       "3",
+       "8,6%"
       ],
       [
        "Consulta",
-       "3",
-       "7,0%"
+       "2",
+       "5,7%"
       ],
       [
        "No contesta",
-       "9",
-       "20,9%"
+       "13",
+       "37,1%"
       ],
       [
        "No pagó",
-       "4",
-       "9,3%"
+       "9",
+       "25,7%"
       ],
       [
        "Sin registrar",
-       "0",
-       "0,0%"
-      ],
-      [
-       "Sin seguimiento 2+ días",
-       "3",
-       "⚠️"
+       "1",
+       "2,9%"
       ]
      ],
      "alertas": [
       [
        "Pendientes a colocar usuario",
-       "4"
+       "2"
       ],
       [
        "Matrículas sin fecha de pago",
@@ -488,87 +442,82 @@
       ],
       [
        "Matriculados que dejaron de contar en CRM",
-       "4"
+       "2"
       ],
       [
        "Compromisos sin fecha de pago",
        "✅"
       ],
       [
-       "Compromisos pasados sin revisar",
-       "3"
+       "Quitar de mi Drive (otro usuario)",
+       "✅"
       ]
      ],
      "cab": [
-      "162 matr.",
-      "72,4%"
+      "247 matr.",
+      "0,0%"
      ]
     },
     "daniel-matta-rodriguez": {
      "d": "Daniel",
-     "rec": "648",
+     "rec": "720",
      "juntos": [
       [
        "Matrículas del mes",
-       "170",
-       "162"
+       "234",
+       "247"
       ],
       [
-       "Conversión ING → MAT del mes",
-       "79,1%",
-       "72,4%"
+       "Conversión ING → MAT",
+       "0,0%",
+       "0,0%"
       ],
       [
        "Cumplimiento de compromisos",
-       "64,8%",
-       "68,3%"
+       "",
+       ""
       ],
       [
-       "Matrículas de esta semana",
-       "28",
-       "53"
+       "Matrículas esta semana",
+       "59",
+       "77"
       ],
       [
-       "Matrículas de la semana pasada",
-       "66",
-       "51"
-      ],
-      [
-       "Compromisos vigentes",
-       "15",
-       "27"
+       "Matrículas semana pasada",
+       "33",
+       "60"
       ]
      ],
      "funnel": [
       [
-       "Compromiso",
-       "15",
-       "65,2%"
-      ],
-      [
-       "Consulta",
+       "Compromisos (hoy en adelante)",
        "3",
-       "13,0%"
+       "12,5%"
       ],
       [
-       "No contesta",
-       "2",
-       "8,7%"
-      ],
-      [
-       "No pagó",
-       "3",
-       "13,0%"
-      ],
-      [
-       "Sin registrar",
+       "Compromisos vencidos",
        "0",
        "0,0%"
       ],
       [
-       "Sin seguimiento 2+ días",
-       "7",
-       "⚠️"
+       "Consulta",
+       "0",
+       "0,0%"
+      ],
+      [
+       "No contesta",
+       "3",
+       "12,5%"
+      ],
+      [
+       "No pagó",
+       "9",
+       "37,5%"
+      ],
+      [
+       "Sin registrar",
+       "9",
+       "37,5%"
       ]
      ],
      "alertas": [
@@ -586,23 +535,24 @@
       ],
       [
        "Matriculados que dejaron de contar en CRM",
-       "1"
+       "✅"
       ],
       [
        "Compromisos sin fecha de pago",
        "✅"
       ],
       [
-       "Compromisos pasados sin revisar",
-       "3"
+       "Quitar de mi Drive (otro usuario)",
+       "✅"
       ]
      ],
      "cab": [
-      "170 matr.",
-      "79,1%"
+      "234 matr.",
+      "0,0%"
      ]
     }
-   }
+   },
+   "nota": "El Drive está a medio cambio de mes: la meta y el logrado todavía son del mes pasado. Se ordena al cargar la meta del mes nuevo."
   }
  }
 }
