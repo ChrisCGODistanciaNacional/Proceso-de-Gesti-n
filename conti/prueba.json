@@ -1,90 +1,39 @@
 {
- "id": "prueba-20261220-3",
- "hasta": "2026-12-20T21:00:00",
+ "id": "prueba-20270101-1",
+ "hasta": "2027-01-02T23:59:00",
  "para": [
-  "christopher-jordy-huaman-luna",
-  "luis-carranza"
+  "prueba"
  ],
  "avisos": [
   {
-   "t": "Tienes 2 cliente(s) esperando respuesta en Chattigo (máx. 19 min). Respóndeles primero.",
+   "t": "Tienes 3 cliente(s) esperando respuesta en Chattigo (máx. 14 min). Respóndeles primero.",
    "e": "alerta",
    "c": "chats"
   },
   {
-   "t": "9 de 104 llamadas pasaron el tiempo de tipificación. Tipifica apenas termines cada llamada.",
+   "t": "7 de 96 llamadas pasaron el tiempo de tipificación. Tipifica apenas termines cada llamada.",
    "e": "urgente",
    "c": "to"
   },
   {
-   "t": "Llevas 26 % fuera de cola hoy. Vuelve a la cola.",
+   "t": "Llevas 27 % fuera de cola hoy. Vuelve a la cola.",
    "e": "alerta",
    "c": "fdc"
   },
   {
-   "t": "62 llamadas hoy. Vas 48 % de la meta del día de 130. Son las 12:00: necesitas 18 por hora para llegar.",
+   "t": "74 llamadas hoy. Vas 57 % de la meta del día de 130. Son las 12:00: necesitas 14 por hora para llegar.",
    "e": "esfuerzo",
    "c": "ritmo"
   },
   {
-   "t": "7 seguimientos vencidos en PROG y BIDI. 5 pendientes para hoy. Llámalos antes de que se enfríen.",
+   "t": "9 seguimientos vencidos en PROG y BIDI. 4 pendientes para hoy. Llámalos antes de que se enfríen.",
    "e": "ayuda",
    "c": "seguimiento"
   },
   {
-   "t": "Tienes 4 tardanzas este mes. Cuida tu hora de entrada: si llegas tarde ya no recibes base. Aprovecha bien el día.",
-   "e": "esfuerzo",
-   "c": "tardanza"
-  },
-  {
-   "t": "Hoy no recibiste base en el corte de 11:08 (Tardanza). Conéctate para el próximo.",
-   "e": "alerta",
-   "c": "sinbase"
-  },
-  {
-   "t": "2 positivos hoy. No tenemos muchos positivos: cada día aseguremos interesados para cerrar en los próximos días.",
-   "e": "esfuerzo",
-   "c": "pocospos"
-  },
-  {
-   "t": "6 positivos esta semana. Asegura interesados con fecha de seguimiento.",
-   "e": "esfuerzo",
-   "c": "possemanabaja"
-  },
-  {
-   "t": "0 PRE esta semana. Hoy toca cerrar el primero.",
-   "e": "esfuerzo",
-   "c": "cero"
-  },
-  {
-   "t": "4 postulantes en el mes: así van tus postulantes. Tienes 6 preinscritos abiertos por convertir. Llámalos hoy y llévalos a postular.",
-   "e": "esfuerzo",
-   "c": "mes"
-  },
-  {
-   "t": "5 PRE esta semana: avance de tu semana. Vas 42 % de tu meta semanal de 12. Te faltan 7 para cerrar la semana.",
-   "e": "esfuerzo",
-   "c": "avsemana"
-  },
-  {
-   "t": "Resultado de esta semana. Llamadas por día 128, meta 130. Time out 6 %, máximo 5 %. Fuera de cola 18 %, máximo 20 %.",
-   "e": "esfuerzo",
-   "c": "semana"
-  },
-  {
-   "t": "Tu nave tiene rasguños en: llamadas (118/día), time out (6.5%), fuera de cola (23%).",
-   "e": "golpe",
-   "c": "naveroja"
-  },
-  {
-   "t": "¡Bases actualizadas en el corte de 11:08! Recibiste 18 New Lead, 6 Asignación y 34 SOS. Empieza por New Lead.",
+   "t": "¡Bases actualizadas en el corte de 11:08! Recibiste 16 New Lead, 5 Asignación y 28 SOS. Empieza por New Lead.",
    "e": "bases",
    "c": "bases"
-  },
-  {
-   "t": "Nueva plantilla en la Biblioteca. Ya está el mensaje para las becas de Excel: úsalo en tus seguimientos de hoy.",
-   "e": "feliz",
-   "c": "info"
   },
   {
    "t": "¡Primer preinscrito del día! Vamos por el segundo.",
@@ -92,37 +41,17 @@
    "c": "primerpre"
   },
   {
-   "t": "140 % de logro hoy: lideras el día. Sostenlo hasta el cierre.",
-   "e": "celebra",
-   "c": "topdia"
-  },
-  {
-   "t": "9 PRE esta semana: eres top. Aportas el 18 % del equipo.",
-   "e": "celebra",
-   "c": "topsemana"
-  },
-  {
-   "t": "3 días seguidos con tu logro del día.",
-   "e": "celebra",
-   "c": "rachalogro"
-  },
-  {
-   "t": "2 PRE hoy: logro del día cumplido. Cada PRE extra suma a tu semana.",
-   "e": "celebra",
-   "c": "logro"
-  },
-  {
-   "t": "9 positivos hoy. 78 % tiene fecha de seguimiento futura.",
+   "t": "11 positivos hoy. 82 % tiene fecha de seguimiento futura.",
    "e": "celebra",
    "c": "positivos"
   },
   {
-   "t": "42 positivos esta semana. 88 % tiene fecha de seguimiento. Agenda en el CRM a los que faltan.",
-   "e": "celebra",
-   "c": "possemana"
+   "t": "Resultado de esta semana. Llamadas por día 134, meta 130. Time out 4 %, máximo 5 %. Fuera de cola 22 %, máximo 20 %.",
+   "e": "esfuerzo",
+   "c": "semana"
   },
   {
-   "t": "Hoy: 2 PRE, 3 POS y 5 MAT con 148 llamadas.",
+   "t": "Hoy: 3 PRE, 2 POS y 4 MAT con 141 llamadas.",
    "e": "noche",
    "c": "noche"
   }
