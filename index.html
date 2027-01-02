@@ -2700,7 +2700,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2026-12-31T16:54:00.000Z";
+        const DATA_VERSION = "2027-01-02T03:35:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -5822,7 +5822,7 @@ window.CJ={init,ORIG};
               <button type="button" class="c17-t pl ${PL.e}" title="${esc(PL.t)}" onclick="cabIrBitacora()"><em></em><small>MI SEMANA</small><b>${PL.n}</b><span>${PL.e === 'verde' ? 'en orden' : PL.falla.length ? esc(PL.falla.join(' · ')) : 'sin datos'}</span></button>
               ${puntTile(D)}</div></div>`;
         // ---- 3 frentes ----
-        const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>${/^poc[oa]s|^juntando|^sin dato/.test(x.m) ? '' : 'meta '}${esc(x.m)}${x.pa || ''}</small></button>`;
+        const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>${/^poc[oa]s|^juntando|^sin /.test(x.m) ? '' : 'meta '}${esc(x.m)}${x.pa || ''}</small></button>`;
         const pc = v => v == null ? '—' : v + '%';
         const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
         const OG = ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios']; // 16/12 (Christopher): orden fijo; Puntualidad pasa a su piloto
@@ -5830,7 +5830,9 @@ window.CJ={init,ORIG};
         const RA = F.A.map(a => ({ n: a.n, v: pc(a.v), m: '85%', e: a.e, f: (a.v || 0) / 85 })); // 11/12: sin «Calidad promedio» (ya está en la barra del frente)
         const RS = F.S.map(x => ({ n: x.n, v: x.v, m: x.m, e: x.e, f: x.f })).concat(F.ttm ? [{ n: 'Time to market', v: String(F.ttm.v).replace('.', ',') + ' d', m: String(F.ttm.m).replace('.', ',') + ' d', e: F.ttm.e, f: F.ttm.v ? F.ttm.m / F.ttm.v : 1 }] : [], F.C.map(c => ({ n: c.n, v: c.v + '%', m: c.m + '%', e: c.e, f: c.m ? c.v / c.m : 0 })));
         // 11/12 15:20 (Christopher): «Conversión de Pre a Mat» al final de Seguimiento, solo para medir (no cambia la ★). Mat del mes ÷ preinscritos del mes; meta 30 % (donde empieza el acelerador).
-        { const pm = (D.emb.find(e => /PREINS/i.test(e.n)) || {}).v || 0; if (pm > 0) { const v = Math.round((D.mat || 0) / pm * 1000) / 10; RS.push({ n: 'Conversión de Pre a Mat', v: v + '%', m: '30%', e: v >= 30 ? 'ok' : v >= 25 ? 'warn' : 'bad', f: v / 30, fin: 1 }); } }
+        { const pm = (D.emb.find(e => /PREINS/i.test(e.n)) || {}).v || 0; if (pm > 0) { const v = Math.round((D.mat || 0) / pm * 1000) / 10; RS.push({ n: 'Conversión de Pre a Mat', v: v + '%', m: '30%', e: v >= 30 ? 'ok' : v >= 25 ? 'warn' : 'bad', f: v / 30, fin: 1 }); }
+          else RS.push({ n: 'Conversión de Pre a Mat', v: '—', m: 'sin preinscritos aún', e: 'na', f: 0, fin: 1 }); } // 01/01/2027 (Christopher): al empezar el mes no desaparece; sale en gris con el mes pasado de referencia
+        if (!RS.some(x => x.n === 'Time to market')) RS.push({ n: 'Time to market', v: '—', m: 'sin matrículas aún', e: 'na', f: 0, fin: 1 }); // 01/01/2027: igual con Time to Market
         RS.splice(0, RS.length, ...RS.filter(x => x.n !== 'PRE → POS')); // 16/12: se oculta Pre a Pos
         // 25/12/2026 (Christopher): indicadores de chat al final de cada frente. Solo para medir: no cambian la ★ ni los puntos. Con menos de 10 casos no se muestran.
         { const ch = ((window.CAB_CHT || {}).a || {})[D._s || slug], mn = v => String(v).replace('.', ',') + ' min', sem = (v, m) => v == null ? 'na' : v <= m ? 'ok' : v <= m * 2 ? 'warn' : 'bad';
