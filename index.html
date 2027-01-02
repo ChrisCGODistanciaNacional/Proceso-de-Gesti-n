@@ -1753,6 +1753,9 @@
 .rk-r.ok s{background:linear-gradient(90deg,#1f9d68,#3ecf8e)}.rk-r.warn s{background:linear-gradient(90deg,#c98d1c,#f5b83d)}.rk-r.bad s{background:linear-gradient(90deg,#c94848,#ff6b6b)}
 .rk-b q{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;quotes:none;opacity:.85}.rk-b q::before,.rk-b q::after{content:none}
 .rk-r>b{text-align:right;font-size:13px!important}.g27-t .rk-r.ok>b{color:#8ce8bf}.g27-t .rk-r.warn>b{color:#ffd27a}.g27-t .rk-r.bad>b{color:#ff9a9a}
+.c8-fr .c8-hd{display:grid;grid-template-columns:10px minmax(0,1fr) 80px 58px 78px;gap:8px;align-items:end;padding:8px 9px 5px;font-size:9.5px;letter-spacing:.7px;text-transform:uppercase;color:#7f8cab}.c8-hd span{grid-column:1/3;text-transform:none;letter-spacing:0;font-size:10.5px;color:#93a0c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c8-hd b,.c8-hd small{text-align:right;font-weight:600;font-size:9.5px;color:#7f8cab}
+.c8-r.c8-r5{grid-template-columns:10px minmax(0,1fr) 80px 58px 78px!important;height:42px;padding-top:4px;padding-bottom:6px}.c8-r5 span{white-space:normal;line-height:1.2}.c8-r5 b{text-align:right;white-space:nowrap}.c8-r5 small{overflow:hidden;text-overflow:ellipsis}.c8-r5 small.mt{font-size:11px;color:#aab4cf}.c8-r5 small.mt.nt{font-size:9.5px;font-style:italic;color:#7f8cab;white-space:normal;line-height:1.15}.c8-r5 small.an u.mp{font-size:11px;line-height:1.2}
+@media(max-width:560px){.c8-fr .c8-hd,.c8-r.c8-r5{grid-template-columns:10px minmax(0,1fr) 62px 40px 60px!important;gap:6px}.c8-r.c8-r5{height:auto;min-height:42px}.c8-r5 span{font-size:11.5px}.c8-r5 b{font-size:12.5px}.c8-r5 small.mt,.c8-r5 small.an u.mp{font-size:10px}.c8-hd span{grid-column:1/-1}.c8-hd b{grid-column:3}}
 u.mp{display:block;text-decoration:none;font-size:10px;font-weight:500;color:#93a0c0;white-space:nowrap;line-height:1.35}u.mp.mj{color:#6fd9a8}u.mp.pr{color:#ff9f9f}.g27-tl .g27-up{color:#6fd9a8}.g27-tl .g27-dn{color:#ff9f9f}.mp-w{margin:0 0 6px;font-size:10.5px;color:#93a0c0}.mp-w u.mp{display:inline}.c8-r{grid-template-columns:10px minmax(0,1fr) auto 92px!important}
 .ut-s{display:block;font-size:10.5px;font-weight:400;color:#93a0c0;white-space:nowrap}.rk-r.na s{background:linear-gradient(90deg,#4a78c9,#7fa8ee)}.g27-d .rk.ut .rk-r{grid-template-columns:22px 34px minmax(70px,96px) minmax(0,1fr) 112px}.g27-d .rk.ut2 .rk-r{grid-template-columns:22px 34px minmax(70px,96px) minmax(0,1fr) 76px}
 .g27-d .rk-h{font-size:11.5px;color:#ffd27a;margin:7px 0 1px 30px}.rk-s{font-size:11.5px;color:#93a0c0;margin:10px 0 0}
@@ -2700,7 +2703,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2027-01-02T03:55:00.000Z";
+        const DATA_VERSION = "2027-01-02T04:20:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -5814,7 +5817,7 @@ window.CJ={init,ORIG};
         const TJ = { verde: ['🟩', 'Juego limpio', 'Tus 3 reglas están en orden.'], amarilla: ['🟨', 'Tarjeta amarilla', 'Corrige esta semana y se borra.'], roja: ['🟥', 'Tarjeta roja', 'Si la semana cierra así: 2 días sin chats BIDI.'] }[J.tarj];
         D._J8 = { pts8: pts, lv8: lv }; const PL = c17Piloto(D), preHoy = (() => { const a = ((window.CAB_PIL || {}).a || {})[slug], h = new Date(), k = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0'); return Math.min(3, (a && a.d[k] && a.d[k].pre) || 0); })();
         const hero = `<div class="c19-niv">
-            <div class="c8-me"><span class="c8-av" style="--c:${NV[2]}">${NV[1]}</span><div><small>NIVEL DE LA SEMANA</small><b>${NV[0]}</b><em>${esc(D.nombre)}${gg ? ` · ${gg.g[1]} Gremio ${gg.g[0]}` : ''}</em></div><div class="c13-stv" title="Estrellas ganadas esta semana">${st.map(s => `<span class="${s.ok ? 'ok' : ''}"><i>${s.ok ? '★' : '☆'}</i>${s.ic} ${esc(s.n)}</span>`).join('')}</div></div>
+            <div class="c8-me"><span class="c8-av" style="--c:${NV[2]}">${NV[1]}</span><div><small>TU SEMANA</small><b>${esc(D.nombre)}</b><em>Nivel ${NV[0]}${gg ? ` · ${gg.g[1]} Gremio ${gg.g[0]}` : ''}</em></div><div class="c13-stv" title="Estrellas ganadas esta semana">${st.map(s => `<span class="${s.ok ? 'ok' : ''}"><i>${s.ok ? '★' : '☆'}</i>${s.ic} ${esc(s.n)}</span>`).join('')}</div></div>
             <div class="c8-xp"><div class="c8-xh"><small>PUNTOS DEL MES</small><b>${fm(pts)}</b><span>${prox ? `${prox[1]} a ${fm(prox[0] - pts)} pts` : '🏆 todos los premios ganados'}</span></div>
               <div class="c8-tr"><i class="pr" style="width:${p(proy)}%"></i><i class="ga" style="width:${p(pts)}%"></i><em class="c8-rk8" style="left:${p(pts)}%">🚀</em>${PR8.map(q => `<u class="${pts >= q[0] ? 'got' : ''}${entreg.find(e => +e.xp === q[0]) ? ' dado' : ''}" style="left:${p(q[0])}%" title="${esc(q[2])} · ${fm(q[0])} pts">${q[1]}</u>`).join('')}</div></div>
             <div class="c17-tiles">
@@ -5823,7 +5826,9 @@ window.CJ={init,ORIG};
               <button type="button" class="c17-t pl ${PL.e}" title="${esc(PL.t)}" onclick="cabIrBitacora()"><em></em><small>MI SEMANA</small><b>${PL.n}</b><span>${PL.e === 'verde' ? 'en orden' : PL.falla.length ? esc(PL.falla.join(' · ')) : 'sin datos'}</span></button>
               ${puntTile(D)}</div></div>`;
         // ---- 3 frentes ----
-        const row = x => `<button type="button" class="c8-r ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small>${/^poc[oa]s|^juntando|^sin /.test(x.m) ? '' : 'meta '}${esc(x.m)}${x.pa || ''}</small></button>`;
+        // 01/01/2027 (Christopher): fila más limpia. Columnas fijas Ahora · Meta · Antes (semana o mes pasado) con un solo encabezado por bloque; ya no se repite «meta» ni «S52» en cada fila
+        const row = x => { const nota = /^poc[oa]s|^juntando|^sin /.test(x.m), pa = String(x.pa || '').replace('>' + mesAnt() + ' ', '>'); return `<button type="button" class="c8-r c8-r5 ${x.e}" style="--f:${Math.round(Math.max(0, Math.min(1, x.f == null ? 0 : x.f)) * 100)}%"${INFO[x.n] ? ` data-info="${esc(x.n)}"` : ''}><i></i><span>${esc(x.n)}</span><b>${esc(x.v)}</b><small class="mt${nota ? ' nt' : ''}" title="${esc(x.m)}">${esc(x.m)}</small><small class="an">${pa || '<u class="mp">—</u>'}</small></button>`; };
+        const vc = semOn() ? (S => `📅 Semana ${S.sem} · ${fDM(S.ini)} al ${fDM(S.hasta)}`)(window.CAB_MES.s) : (q => q ? `📅 Mes · 01/${q.slice(5, 7)} al ${q.slice(8, 10)}/${q.slice(5, 7)}` : '📅 Mes en curso')((window.CAB_MES || {}).hasta || '');
         const pc = v => v == null ? '—' : v + '%';
         const calE = D.cal == null ? 'na' : D.cal >= 85 ? 'ok' : D.cal >= 75 ? 'warn' : 'bad';
         const OG = ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios']; // 16/12 (Christopher): orden fijo; Puntualidad pasa a su piloto
@@ -5850,8 +5855,7 @@ window.CJ={init,ORIG};
         const ORD = { bad: 0, warn: 1, ok: 2, na: 3 }; const frente = (s, rows, sub) => { if (s.k !== 'ate') rows = rows.slice().sort((a, b) => (a.o == null || a.o < 0 ? 99 : a.o) - (b.o == null || b.o < 0 ? 99 : b.o)); const cnt = k => rows.filter(r => r.e === k).length; const val = s.k === 'ate' ? (D.cal == null ? 0 : D.cal) : Math.round(s.v * 100), g = rows.filter(r => r.e === 'ok').length, n = rows.filter(r => r.e !== 'na').length;
             return `<section class="c8-box c8-fr ${s.ok ? 'ok' : 'no'}"><header><em>${s.ic}</em><div><b>${esc(s.n.toUpperCase())}</b><small><b>${esc(sub.split('|')[0])}</b> · ${esc(sub.split('|')[1])}</small></div><span class="c13-ch">${cnt('bad') ? `<i class="b">${cnt('bad')} en rojo</i>` : ''}${cnt('warn') ? `<i class="w">${cnt('warn')} cerca</i>` : ''}${!cnt('bad') && !cnt('warn') ? '<i class="o">todo en verde</i>' : ''}</span><span class="c8-star">${s.ok ? '★' : '☆'}</span></header>
               <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u${s.k === 'ate' ? ' style="left:85%"' : ''}></u></div><b>${val}${s.k === 'ate' ? '' : '%'}</b></div>
-              <p class="c8-tx">${s.ok ? '⭐ Estrella de la semana ganada' : `Te faltan ${Math.max(1, (s.k === 'ate' ? 85 : 75) - val)} pts esta semana para la ★`}</p>
-              <p class="mp-w">📅 ${mesVent()} · <u class="mp">${mesAnt()}</u> = ${antL()}</p>
+              <div class="c8-hd" title="${esc(mesVent())} · ${esc(mesAnt())} = ${esc(antL())}"><span>${vc}</span><b>Ahora</b><small>Meta</small><small>${esc(mesAnt())}</small></div>
               <div class="c8-rows">${rows.map(row).join('')}</div>${s.k === 'ate' ? `<button class="c8-btn" onclick="cabTab('tec')">🎮 Técnicas de venta <b>${mio} de ${tot}</b> ▸</button>` : ''}
 </section>`; };
         const sx = k => st.find(s => s.k === k);
