@@ -1893,7 +1893,6 @@ u.mp{display:block;text-decoration:none;font-size:10px;font-weight:500;color:#93
 @media(max-width:560px){.c8-me .cab-mrow{flex-wrap:wrap}.cab-msel.nom{font-size:18px;min-width:0}.hr-l{columns:1}}
 
 /* 02/01/2027: mes cerrado de equipo o sede con las columnas del mes actual, y ranking en ventana con barras */
-.hist-g.eq{grid-template-columns:1fr!important}
 .hist-g .c8-r5[onclick]{cursor:pointer}.hist-g .c8-r5[onclick]:hover{filter:brightness(1.25)}
 .hist-eq .g27-t td .mp{display:block;font-size:10.5px;text-decoration:none;color:#93a0c0;font-weight:500;margin-top:1px}
 .hist-eq .g27-t td .nd{text-decoration:none;font-size:11px;font-weight:500;color:#7f8cab;font-style:italic}
@@ -1913,6 +1912,20 @@ u.mp{display:block;text-decoration:none;font-size:10px;font-weight:500;color:#93
 @keyframes hrkIn{from{opacity:0}to{opacity:1}}@keyframes hrkUp{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @media(max-width:560px){.hrk{padding:16px 14px 12px}.hrk-r{grid-template-columns:18px 86px minmax(0,1fr) 70px;gap:7px;font-size:12px}.hrk h3{font-size:18px}}
 @media(prefers-reduced-motion:reduce){.hrk,.hrk-ov{animation:none}.hrk-r s{transition:none}}
+
+/* 02/01/2027: equipo con el formato de la ficha del asesor (fila + HYO / MIR / salud debajo) */
+.c8-r.c8-r5.eq{height:auto!important;min-height:42px;cursor:pointer;row-gap:3px;padding-bottom:8px}.c8-r.c8-r5.eq:hover{background:rgba(255,255,255,.08)}
+.eq-sub{grid-column:2/-1;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;font-size:11.5px;color:#aab4cf;min-width:0}
+.eq-sub span{white-space:nowrap;overflow:visible;font-weight:600}.eq-sub span.ok{color:#8ce8bf}.eq-sub span.warn{color:#ffd27a}.eq-sub span.bad{color:#ff9a9a}
+.eq-sub u{margin-right:5px!important;font-size:9.5px!important}
+.eq-sub .sd-b{margin-left:auto;min-height:0!important;padding:2px 9px;font-size:11px;font-style:normal;line-height:16px}.eq-sub em.sd-b{cursor:help}
+.hist-g .c8-r5 small.an .mp{white-space:nowrap}
+.hrk u.HYO,.hrk u.MIR,.hrk u.DIS{text-decoration:none;display:inline-block;min-width:34px;text-align:center;font-size:10px!important;font-weight:700!important;border-radius:6px;padding:2px 6px;margin:0 8px 0 0!important;background:#3a4563;color:#fff!important}
+.hrk u.HYO{background:#f5c542;color:#2b2100!important}.hrk u.MIR{background:#3f7ee8}
+.hrk-r{grid-template-columns:22px 150px minmax(0,1fr) 84px!important}
+.hrk-i{background:rgba(143,220,242,.07);border:1px solid rgba(143,220,242,.18);border-radius:12px;padding:10px 12px;margin:0 0 12px;display:grid;gap:7px}
+.hrk .hrk-i p{margin:0;font-size:12.5px;line-height:1.45;color:#d6dcee}.hrk .hrk-i p b{display:block;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:#8fdcf2;margin-bottom:1px}
+@media(max-width:560px){.hrk-r{grid-template-columns:18px 112px minmax(0,1fr) 66px!important}}
 </style>
 </head>
 <body>
@@ -2758,7 +2771,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2027-01-02T08:00:00.000Z";
+        const DATA_VERSION = "2027-01-02T08:40:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4645,30 +4658,18 @@ window.CJ={init,ORIG};
         const metaT = n => esMs(n) ? 'igual o más' : esNv(n) ? '0' : MD(n)[0] == null ? '—' : (MD(n)[2] ? 'máx. ' : '') + g27f(MD(n)[0], MD(n)[1]);
         const antH = (n, a, b) => { if (!b) return ''; const mej = !a || Math.abs(a.k - b.k) < 0.005 ? 0 : (menosMejor(n) ? a.k < b.k : a.k > b.k) ? 1 : -1; return `<u class="mp" style="color:${mej > 0 ? '#3ecf8e' : mej < 0 ? '#ff7b7b' : ''}">${esc(pl.toLowerCase())} ${b.t}${mej > 0 ? ' ▲' : mej < 0 ? ' ▼' : ''}</u>`; };
         const ACT = AS.filter(a => enGestion(m, a.s));
-        const filaT = n => { const a = res(X, L, n), e = estR(n, a), LG = L.filter(q => enGestion(m, q.s)), pc = LG.length && a ? Math.min(100, Math.round(100 * a.c / LG.length)) : 0;
-            const sd = z => { const LL = ACT.filter(q => q.sede === z), r = res(X, LL, n); return r ? `<td class="${estR(n, r)}" data-l="${z}">${r.t}${antH(n, r, res(P, LL, n))}</td>` : `<td data-l="${z}">—</td>`; };
-            return { e, h: `<tr class="${e}" onclick="cabHistRank('${n}')" title="Toca para ver el ranking de asesores"><td><i></i>${esc(g27n(n))}</td><td data-l="Promedio"><b>${a ? a.t : '<u class="nd">sin dato</u>'}</b>${antH(n, a, res(P, L, n))}</td><td data-l="Meta">${metaT(n)}</td>${sd('HYO')}${sd('MIR')}<td class="sd-c"><span class="sd-b ${!a ? 'bad' : pc >= 90 ? 'ok' : pc >= 60 ? 'warn' : 'bad'}" title="${a ? a.c : 0} de ${LG.length} asesores en gestión tienen este dato guardado en ${esc(hNom(m))}">🩺 ${pc}%</span></td></tr>` }; };
-        window.cabHistRank = n => { const lo = menosMejor(n);
-            const F = ACT.map(a => ({ a, r: res(X, [a], n) })).filter(x => x.r).map(x => ({ d: x.a.d, s: x.a.s, sede: x.a.sede, k: x.r.k, t: x.r.t, e: estR(n, x.r) })); if (!F.length) return;
-            const pinta = peor => { F.sort((a, b) => (lo ? b.k - a.k : a.k - b.k) * (peor ? 1 : -1)); const mt = esMs(n) ? 1 : esNv(n) ? null : MD(n)[0], mx = Math.max(...F.map(f => f.k), mt || 0, 0.0001), eq = res(X, G ? L : ACT, n);
-                ov.innerHTML = `<div class="hrk" role="dialog" aria-modal="true" aria-label="Ranking de asesores"><button type="button" class="hrk-x" aria-label="Cerrar">✕</button>
-                  <small class="hrk-k">RANKING · ${esc(hNom(m).toUpperCase())}${G ? ' · ' + esc(G[0].toUpperCase()) : ''}</small><h3>${esc(g27n(n))}</h3>
-                  <p>Meta <b>${metaT(n)}</b>${eq ? ` · promedio <b>${eq.t}</b>` : ''} · ${F.length} asesores con dato</p>
-                  <div class="hrk-seg"><button type="button" data-p="1" class="${peor ? 'on' : ''}">🔴 Quién afecta más</button><button type="button" data-p="0" class="${peor ? '' : 'on'}">🟢 Quién cerró mejor</button></div>
-                  <div class="hrk-l">${F.map((f, i) => `<div class="hrk-r ${f.e}${f.s === v ? ' yo' : ''}${G && G[1] && f.sede !== G[1] ? ' otro' : ''}"><i>${i + 1}</i><span>${esc(f.d)} <u class="${esc(f.sede || '')}">${esc(f.sede || '')}</u></span><em>${mt ? `<q style="left:${Math.min(100, mt / mx * 100)}%"></q>` : ''}<s data-w="${Math.max(2, Math.round(f.k / mx * 100))}" style="transition-delay:${Math.min(i * 28, 560)}ms"></s></em><b>${f.t}</b></div>`).join('')}</div>
-                  <small class="hrk-n">${mt ? 'La línea blanca es la meta. ' : ''}🟢 en meta · 🟡 cerca · 🔴 por revisar${G && G[1] ? ' · en tenue, la otra sede' : ''}</small></div>`;
-                requestAnimationFrame(() => requestAnimationFrame(() => ov.querySelectorAll('.hrk-r s').forEach(b => { b.style.width = b.dataset.w + '%'; }))); };
-            let ov = document.getElementById('hrkOv'); if (ov) ov.remove(); ov = document.createElement('div'); ov.id = 'hrkOv'; ov.className = 'hrk-ov sk-' + getSkin(); document.body.appendChild(ov);
-            const cierra = () => { ov.remove(); document.removeEventListener('keydown', esc_); }, esc_ = ev => { if (ev.key === 'Escape') cierra(); }; document.addEventListener('keydown', esc_);
-            ov.onclick = ev => { const t = ev.target; if (t === ov || t.closest('.hrk-x')) return cierra(); const b = t.closest('.hrk-seg button'); if (b) pinta(b.dataset.p === '1'); };
-            pinta(true); const x = ov.querySelector('.hrk-x'); if (x) x.focus(); };
-        const frT = () => HFR.map(f => { const R = f[3].map(filaT), c = k => R.filter(r => r.e === k).length;
-            return `<section class="c8-box g27-fr hist-eq"><header><em>${f[0]}</em><div><b>${f[1]}</b><small>${f[2]}</small></div><span class="c13-ch">${c('bad') ? `<i class="b">${c('bad')} en rojo</i>` : ''}${c('warn') ? `<i class="w">${c('warn')} cerca</i>` : ''}${!c('bad') && !c('warn') ? '<i class="o">todo en verde</i>' : ''}</span></header>
-              <div class="g27-tw"><table class="g27-t sd-t"><thead><tr><th>Indicador · cierre de ${esc(hNom(m))}</th><th>Promedio</th><th>Meta</th><th><u class="HYO">HYO</u></th><th><u class="MIR">MIR</u></th><th>Salud</th></tr></thead><tbody>${R.map(r => r.h).join('')}</tbody></table></div></section>`; }).join('');
-        const fr = G ? frT() : HFR.map(f => { const R = f[3].map(fila), c = k => R.filter(r => r.e === k).length;
+        const ZS = G && G[1] ? [G[1] === 'HYO' ? 'MIR' : 'HYO', 'DIS'] : ['HYO', 'MIR'], ZL = z => z === 'DIS' ? ACT : ACT.filter(q => q.sede === z);
+        const filaT = n => { const a = res(X, L, n), b = res(P, L, n), e = estR(n, a), LG = L.filter(q => enGestion(m, q.s)), pc = LG.length && a ? Math.min(100, Math.round(100 * a.c / LG.length)) : 0, d = MD(n);
+            const f = !a ? 0 : esMs(n) ? Math.min(1, a.k) : esNv(n) ? (a.z ? 0 : 1) : d[0] == null ? 0 : menosMejor(n) ? (a.k > d[0] ? (d[0] || 0.01) / a.k : 1) : a.k / d[0], mej = !a || !b || Math.abs(a.k - b.k) < 0.005 ? 0 : (menosMejor(n) ? a.k < b.k : a.k > b.k) ? 1 : -1;
+            const sd = z => { const r = res(X, ZL(z), n); return r ? `<span class="${estR(n, r)}"><u class="${z}">${z === 'DIS' ? 'Distancia' : z}</u>${r.t}</span>` : ''; };
+            return { e, h: `<div class="c8-r c8-r5 eq ${e}" onclick="cabHistRank('${n}')" title="Toca para ver de qué trata y el ranking de asesores" style="--f:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"><i></i><span>${esc(g27n(n))}</span><b>${a ? a.t : '<u class="nd">sin dato</u>'}</b><small class="mt">${metaT(n)}</small><small class="an">${b ? `<u style="text-decoration:none;color:${mej > 0 ? '#3ecf8e' : mej < 0 ? '#ff7b7b' : 'inherit'}">${b.t}${mej > 0 ? ' ▲' : mej < 0 ? ' ▼' : ''}</u>` : '<u class="mp">—</u>'}</small>
+              <p class="eq-sub">${ZS.map(sd).join('')}<em class="sd-b ${!a ? 'bad' : pc >= 90 ? 'ok' : pc >= 60 ? 'warn' : 'bad'}" title="Salud del dato: ${a ? a.c : 0} de ${LG.length} asesores en gestión tienen este dato guardado en ${esc(hNom(m))}">🩺 ${pc}%</em></p></div>` }; };
+        window.cabHistRank = n => { const F = ACT.map(a => ({ a, r: res(X, [a], n) })).filter(x => x.r).map(x => ({ d: x.a.d, sede: x.a.sede, k: x.r.k, t: x.r.t, e: estR(n, x.r), yo: x.a.s === v, otro: !!(G && G[1] && x.a.sede !== G[1]) })), eq = res(X, G ? L : ACT, n);
+            cabRankPop({ n, tit: g27n(n), k: 'RANKING · ' + hNom(m).toUpperCase() + (G ? ' · ' + G[0].toUpperCase() : ''), metaT: metaT(n), mt: esMs(n) ? 1 : esNv(n) ? null : MD(n)[0], lo: menosMejor(n), prom: eq && eq.t, F, skin: getSkin(), otra: !!(G && G[1]) }); };
+        const fr = HFR.map(f => { const R = f[3].map(G ? filaT : fila), c = k => R.filter(r => r.e === k).length;
             return `<section class="c8-box c8-fr g27-fr"><header><em>${f[0]}</em><div><b>${f[1]}</b><small>${f[2]}</small></div><span class="c13-ch">${c('bad') ? `<i class="b">${c('bad')} en rojo</i>` : ''}${c('warn') ? `<i class="w">${c('warn')} cerca</i>` : ''}${!c('bad') && !c('warn') ? '<i class="o">todo en verde</i>' : ''}</span></header>
             <div class="c8-hd"><span>📅 ${esc(hNom(m))}</span><b>Cierre</b><small>Meta</small><small>${esc(pl)}</small></div><div class="c8-rows">${R.map(r => r.h).join('')}</div></section>`; }).join('');
-        body.innerHTML = `<div class="c10-mode"><span>📅 ${esc(hNom(m).toUpperCase())}</span><small>Mes cerrado · 🟢 en meta · 🟡 cerca · 🔴 por revisar · ▲ mejoró y ▼ bajó contra ${esc(prev ? hNom(prev) : 'el mes anterior')} · los chats por mes se guardan desde enero</small></div><div class="gq c8 g27 sk-${getSkin()}"><div class="hist-top">${hero}${race}</div><div class="hist-g${G ? ' eq' : ''}">${fr}</div></div>`;
+        body.innerHTML = `<div class="c10-mode"><span>📅 ${esc(hNom(m).toUpperCase())}</span><small>Mes cerrado · 🟢 en meta · 🟡 cerca · 🔴 por revisar · ▲ mejoró y ▼ bajó contra ${esc(prev ? hNom(prev) : 'el mes anterior')} · los chats por mes se guardan desde enero</small></div><div class="gq c8 g27 sk-${getSkin()}"><div class="hist-top">${hero}${race}</div><div class="hist-g">${fr}</div></div>`;
     }
     // ======== 02/01/2027 (Christopher): sin barra blanca ni píldora. El nombre de la ficha ES el desplegable y a su derecha va la ventana.
     // Los <select> de siempre (#cabSel y #cabVent) siguen existiendo, ocultos: estos son su espejo y les pasan el cambio.
@@ -5211,7 +5212,7 @@ window.CJ={init,ORIG};
         'MATRÍCULAS': { a: 'Esta semana: llama a tus postulantes con pago pendiente.', q: 'Matrículas del mes contra tu meta. La aguja blanca es tu proyección a fin de mes.', ej: '8 de 22 al día 10 → proyección 11.', ideal: 'Proyectar tu meta completa (100 %).', b: 'Es la venta real: lo que cuenta para tu comisión.', m: 'Si la proyección queda corta, refuerza postulantes e ingresantes esta semana.' },
         'POSTULANTES': { a: 'Programa la evaluación de tus preinscritos de la semana.', q: 'Postulantes del mes: clientes que ya rindieron o programaron su evaluación.', ej: '30 postulantes con meta 44.', ideal: 'El doble de tu meta de matrículas.', b: 'Asegura las matrículas de las próximas semanas.', m: 'Pocos postulantes hoy = pocas matrículas mañana.' }
     };
-    const INFOK = Object.keys(INFO).sort((a, b) => b.length - a.length);
+    const INFOK = Object.keys(INFO).sort((a, b) => b.length - a.length); window.CAB_INFO = INFO;
     function decorar(root) {
         if (!root) return;
         root.querySelectorAll('.cb2-ins, .c4-lz > div, .c3-tk, .cb2-thr, .c4-eq > div').forEach(el => {
@@ -6457,14 +6458,23 @@ window.CJ={init,ORIG};
             <div class="g27-tls">${tile('🎓', 'MATRÍCULAS', T.mat, 'meta ' + T.meta)}${tile('📨', 'POSTULANTES', T.pos, 'del mes')}${tile('📝', 'PREINSCRITOS', T.pre, 'del mes')}${tile('🔁', 'PRE → MAT', g27f(cv(T), '%'), 'meta 30%')}${tile('🎧', 'CALIDAD', g27f(T.cal, ''), 'meta 85')}${tile('⏰', 'PUNTUALIDAD', g27f(T.punt, '%'), 'ideal 95%+')}</div>
             <div class="g27-cmp">${CMP.map(c => `<span class="${c[0]}"><u>${NC[c[0]]}</u> ${c[2].n} asesores · <b>${c[2].mat}</b> de ${c[2].meta} mat. (${pctM(c[2])}%) · Pre → Mat ${g27f(cv(c[2]), '%')} · calidad ${g27f(c[2].cal, '')}</span>`).join('')}</div></section>`;
         const FR = [['G', 'ges', '⚙️', 'GESTIÓN', 'cómo usan su tiempo'], ['A', 'ate', '🎧', 'ATENCIÓN', 'cómo atienden la llamada'], ['S', 'seg', '🔁', 'SEGUIMIENTO', 'cómo avanzan sus clientes']];
+        // 02/01/2027 (Christopher): el equipo se ve con el mismo formato que la ficha de un asesor (3 bloques con barra de avance).
+        // Cada fila: ahora · meta · mes o semana pasada, y debajo HYO / MIR y la salud del dato. Al tocar: de qué trata + ranking en barras.
+        const EQX = {};
         const fr = FR.map(f => { const L = AG[f[0]], val = f[1] === 'ate' ? Math.round(T.cal || 0) : Math.round((T.tk(f[1]) || 0) * 100), ns = T.st(f[1]);
-            const cnt = e => L.filter(x => x.e === e).length;
-            return `<section class="c8-box g27-fr"><header><em>${f[2]}</em><div><b>${f[3]}</b><small>${f[4]}</small></div><span class="c13-ch">${cnt('bad') ? `<i class="b">${cnt('bad')} en rojo</i>` : ''}${cnt('warn') ? `<i class="w">${cnt('warn')} cerca</i>` : ''}${!cnt('bad') && !cnt('warn') ? '<i class="o">todo en verde</i>' : ''}</span><span class="g27-st">★ ${ns} de ${T.n}<small>con estrella</small></span></header>
+            const cnt = e => L.filter(x => x.e === e).length, mtx = x => x.mt ? x.mt : x.m == null ? (x.inf ? 'informativo' : '—') : (x.lo ? 'máx. ' : '') + g27f(x.m, x.u);
+            const fila = x => { const q = sal(x), key = x.fr + '|' + x.n; EQX[key] = x; const p = x.avg == null || x.m == null ? (x.e === 'ok' ? 1 : 0) : x.lo ? (x.avg > x.m ? (x.m || 0.01) / x.avg : 1) : x.avg / x.m;
+                const o = c => { const y = c[1][f[0]].find(z => z.n === x.n); return y ? `<span class="${y.e}"><u class="${c[0]}">${NC[c[0]]}</u>${g27V(y)}</span>` : ''; };
+                return `<div class="c8-r c8-r5 eq ${x.e}" onclick="cabEqRank('${esc(key)}')" title="Toca para ver de qué trata y el ranking de asesores${q ? ' · ' + esc(q.win.cor) : ''}" style="--f:${Math.round(Math.max(0, Math.min(1, p || 0)) * 100)}%"><i></i><span>${esc(g27n(x.n))}</span><b>${g27V(x)}</b><small class="mt${x.mt || x.m == null ? ' nt' : ''}">${mtx(x)}</small><small class="an">${antT(x) || '<u class="mp">—</u>'}</small>
+                  <p class="eq-sub">${CMP.map(o).join('')}${q ? `<button type="button" class="sd-b ${q.e}" onclick="cabSalud(event,'${esc(key)}')" title="Ver la salud de este dato" aria-label="Salud del dato: ${esc(g27n(x.n))}">🩺 ${q.mst ? 'Muestra' : q.pc + '%'}</button>` : ''}</p></div>`; };
+            return `<section class="c8-box c8-fr g27-fr"><header><em>${f[2]}</em><div><b>${f[3]}</b><small>${f[4]}</small></div><span class="c13-ch">${cnt('bad') ? `<i class="b">${cnt('bad')} en rojo</i>` : ''}${cnt('warn') ? `<i class="w">${cnt('warn')} cerca</i>` : ''}${!cnt('bad') && !cnt('warn') ? '<i class="o">todo en verde</i>' : ''}</span><span class="g27-st">★ ${ns} de ${T.n}<small>con estrella</small></span></header>
               <div class="c8-tk"><div><i style="width:${Math.min(100, val)}%"></i><u${f[1] === 'ate' ? ' style="left:85%"' : ''}></u></div><b>${val}${f[1] === 'ate' ? '' : '%'}</b></div>
-              <div class="g27-tw"><table class="g27-t sd-t"><thead><tr><th>Indicador</th><th>Promedio</th><th>Meta</th>${CMP.map(c => `<th><u class="${c[0]}">${NC[c[0]]}</u></th>`).join('')}<th>Salud</th></tr></thead><tbody>${L.map(x => { const q = sal(x), o = c => { const y = c[1][f[0]].find(z => z.n === x.n); return y ? `<td class="${y.e}" data-l="${NC[c[0]]}">${g27V(y)}${utT(y)}${antT(y)}</td>` : '<td>—</td>'; };
-                return `<tr class="${x.e}" onclick="cabG27(this)" title="Toca para ver el ranking de asesores · ${mesAnt()} = ${antL()}"><td><i></i>${esc(g27n(x.n))}${q ? `<small class="sd-w">${esc(q.win.cor)}</small>` : ''}</td><td data-l="Promedio"><b>${g27V(x)}</b>${utT(x)}${antT(x)}</td><td data-l="Meta">${x.mt ? x.mt : x.m == null ? (x.inf ? 'informativo' : '—') : (x.lo ? 'máx. ' : '') + g27f(x.m, x.u)}</td>${CMP.map(o).join('')}<td class="sd-c">${q ? `<button type="button" class="sd-b ${q.e}" onclick="cabSalud(event,'${x.fr}|${esc(x.n)}')" title="Ver la salud de este dato" aria-label="Salud del dato: ${esc(g27n(x.n))}">🩺 ${q.mst ? 'Muestra' : q.pc + '%'}</button>` : '—'}</td></tr>
-                <tr class="g27-d" hidden><td colspan="${4 + CMP.length}">${g27Rank(x, rows)}</td></tr>`; }).join('') || `<tr><td colspan="${4 + CMP.length}">Sin datos en este corte.</td></tr>`}</tbody></table></div></section>`; }).join('');
-        body.innerHTML = `<div class="c10-mode"><span>${GRP[k][2]} ${esc(GRP[k][0].toUpperCase())}</span><small>Toca un indicador para ver el ranking · 🟢 en meta · 🟡 cerca · 🔴 por revisar · 🩺 salud del dato · ${mesAnt()} = ${antL()}</small></div><div class="gq c8 g27 sk-${getSkin()}">${hero}${fr}</div>`;
+              <div class="c8-hd"><span>📅 ${semOn() ? 'Semana actual' : 'Mes actual'} · promedio</span><b>Ahora</b><small>Meta</small><small>${esc(mesAnt())}</small></div>
+              <div class="c8-rows">${L.map(fila).join('') || '<div class="cb-msg">Sin datos en este corte.</div>'}</div></section>`; }).join('');
+        window.cabEqRank = key => { const x = EQX[key]; if (!x) return;
+            cabRankPop({ n: x.n, tit: g27n(x.n), k: 'RANKING · ' + (semOn() ? 'SEMANA ACTUAL' : 'MES ACTUAL') + ' · ' + GRP[k][0].toUpperCase(), metaT: x.mt ? x.mt : x.m == null ? (x.inf ? 'informativo' : '—') : (x.lo ? 'máx. ' : '') + g27f(x.m, x.u), mt: x.m, lo: !!x.lo, prom: g27V(x), skin: getSkin(),
+                F: (x.lst || []).map(p => ({ d: p.d, sede: p.sede, k: p.v, t: rkV(p, x.u), e: p.e })) }); };
+        body.innerHTML = `<div class="c10-mode"><span>${GRP[k][2]} ${esc(GRP[k][0].toUpperCase())}</span><small>Toca un indicador para ver el ranking · 🟢 en meta · 🟡 cerca · 🔴 por revisar · 🩺 salud del dato · ${mesAnt()} = ${antL()}</small></div><div class="gq c8 g27 sk-${getSkin()}">${hero}<div class="hist-g">${fr}</div></div>`;
     }
     // ---- DIV-POS / DIV-ING: indicadores del encabezado de su Drive. s = slug de la persona, o null para ver la división (las 2 personas) ----
     async function g27Div(k, s) {
@@ -6656,5 +6666,33 @@ window.CJ={init,ORIG};
 </script>
 
 <script>window.CGOPLUS_APP='pg';</script><script src="https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/cgoplus.js" defer></script>
+
+<script>
+/* 02/01/2027 (Christopher): ventana única de ranking. Arriba, de qué trata el indicador; abajo, los asesores en barras.
+   o = {n, tit, k, metaT, mt, lo, prom, F:[{d, sede, k, t, e, yo, otro}], skin, otra} */
+window.cabRankPop = function (o) {
+  var E = function (x) { return String(x == null ? '' : x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  if (!o || !o.F || !o.F.length) return;
+  var INF = window.CAB_INFO || {}, I = INF[o.n] || INF[o.tit]; if (I && I.alias) I = INF[I.alias];
+  var ov = document.getElementById('hrkOv'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'hrkOv'; ov.className = 'hrk-ov sk-' + (o.skin || ''); document.body.appendChild(ov);
+  var pinta = function (peor) {
+    var F = o.F.slice().sort(function (a, b) { return ((o.lo ? b.k - a.k : a.k - b.k) * (peor ? 1 : -1)) || String(a.d).localeCompare(String(b.d)); });
+    var mx = Math.max.apply(null, F.map(function (f) { return f.k; }).concat([o.mt || 0, 0.0001]));
+    ov.innerHTML = '<div class="hrk" role="dialog" aria-modal="true" aria-label="Ranking de asesores"><button type="button" class="hrk-x" aria-label="Cerrar">✕</button>' +
+      '<small class="hrk-k">' + E(o.k) + '</small><h3>' + E(o.tit) + '</h3>' +
+      '<p>Meta <b>' + E(o.metaT) + '</b>' + (o.prom ? ' · promedio <b>' + E(o.prom) + '</b>' : '') + ' · ' + F.length + ' asesores con dato</p>' +
+      (I ? '<div class="hrk-i">' + (I.q ? '<p><b>📘 De qué trata</b>' + E(I.q) + '</p>' : '') + (I.ideal ? '<p><b>🎯 Lo ideal</b>' + E(I.ideal) + '</p>' : '') + (I.a ? '<p><b>💡 Qué hacer</b>' + E(I.a) + '</p>' : '') + '</div>' : '') +
+      '<div class="hrk-seg"><button type="button" data-p="1" class="' + (peor ? 'on' : '') + '">🔴 Quién afecta más</button><button type="button" data-p="0" class="' + (peor ? '' : 'on') + '">🟢 Quién va mejor</button></div>' +
+      '<div class="hrk-l">' + F.map(function (f, i) { return '<div class="hrk-r ' + E(f.e || 'na') + (f.yo ? ' yo' : '') + (f.otro ? ' otro' : '') + '"><i>' + (i + 1) + '</i><span><u class="' + E(f.sede || '') + '">' + E(f.sede || '') + '</u>' + E(f.d) + '</span><em>' + (o.mt ? '<q style="left:' + Math.min(100, o.mt / mx * 100) + '%"></q>' : '') + '<s data-w="' + Math.max(2, Math.round(f.k / mx * 100)) + '" style="transition-delay:' + Math.min(i * 28, 560) + 'ms"></s></em><b>' + E(f.t) + '</b></div>'; }).join('') + '</div>' +
+      '<small class="hrk-n">' + (o.mt ? 'La línea blanca es la meta. ' : '') + '🟢 en meta · 🟡 cerca · 🔴 por revisar' + (o.otra ? ' · en tenue, la otra sede' : '') + '</small></div>';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { ov.querySelectorAll('.hrk-r s').forEach(function (b) { b.style.width = b.dataset.w + '%'; }); }); });
+  };
+  var tecla = function (ev) { if (ev.key === 'Escape') cierra(); }, cierra = function () { ov.remove(); document.removeEventListener('keydown', tecla); };
+  document.addEventListener('keydown', tecla);
+  ov.onclick = function (ev) { var t = ev.target; if (t === ov || t.closest('.hrk-x')) return cierra(); var b = t.closest('.hrk-seg button'); if (b) pinta(b.dataset.p === '1'); };
+  pinta(true); var x = ov.querySelector('.hrk-x'); if (x) x.focus();
+};
+</script>
 </body>
 </html>
