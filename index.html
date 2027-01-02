@@ -2700,7 +2700,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2027-01-02T03:35:00.000Z";
+        const DATA_VERSION = "2027-01-02T03:55:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4528,7 +4528,7 @@ window.CJ={init,ORIG};
     let VENT = 'mes'; try { VENT = localStorage.getItem('cgo_cab_vent') === 'sem' ? 'sem' : 'mes'; } catch (e) {}
     const semOn = () => VENT === 'sem' && !!(window.CAB_MES || {}).s, fDM = d => d.slice(8, 10) + '/' + d.slice(5, 7);
     const SPOC = { 'Conversión de Pre a Mat': [3, 'pocos preinscritos'], 'Time to market': [2, 'poca matrícula'], 'Chats que preinscribe': [5, 'pocos chats'] }; // semana: casos mínimos para dar color
-    const chtW = () => { const C = window.CAB_CHT || {}; if (!semOn()) return C.m || {}; const S = window.CAB_MES.s, W = C.w || {}; return { a: W[S.ini] || {}, p: W[S.antIni] || {}, cob: (C.m || {}).cob }; };
+    const chtW = () => { const C = window.CAB_CHT || {}; if (!semOn()) { const M = C.m || {}, ma = (window.CAB_MES || {}).mes; return M.mes && ma && M.mes !== ma ? { a: {}, p: M.a || {}, cob: M.cob, viejo: 1 } : M; } /* 01/01/2027 (Christopher): si los chats aún son del mes pasado, van como referencia y el mes en curso queda «sin chats aún» */ const S = window.CAB_MES.s, W = C.w || {}; return { a: W[S.ini] || {}, p: W[S.antIni] || {}, cob: (C.m || {}).cob }; };
     const antL = () => semOn() ? 'semana ' + window.CAB_MES.s.antSem + ' completa' : 'mes pasado', chMin = () => semOn() ? 5 : 10;
     const semTxt = () => { const S = window.CAB_MES.s; return `Semana ${S.sem}${S.cerrada ? ', ya cerrada' : ' en curso'} (${fDM(S.ini)} al ${fDM(S.hasta)}) vs semana ${S.antSem} completa (${fDM(S.antIni)} al ${fDM(S.antFin)})`; };
     function ventPinta(div) {
@@ -4557,6 +4557,7 @@ window.CJ={init,ORIG};
         const nuevo = mesNuevo(), sw = semOn(), mn = chMin(), C = chtW(), h = (C.a || {})[sl], p = (C.p || {})[sl], tn = x => (x.nv.por || 0) + (x.nv.perd || 0) + (x.nv.tr || 0), pt = x => String(x).replace('.', ',');
         rows.forEach(r => {
             if (sw && (MESD[r.n] || / chat| responder/.test(r.n))) Object.assign(r, { v: '—', m: 'sin dato esta semana', e: 'na', f: 0 });
+            if (!sw && C.viejo && / chat| responder/.test(r.n)) Object.assign(r, { v: '—', m: 'sin chats aún', e: 'na', f: 0 }); // 01/01/2027
             if (r.n === 'Mensajes por chat') { if (h && h.ms) { const q = h.ms.c > 0 ? h.ms.a / h.ms.c : 1, ok = h.n >= mn; Object.assign(r, { v: pt(h.ms.a) + ' / ' + pt(h.ms.c), m: ok ? 'igual o más' : 'pocos chats (' + h.n + ')', e: ok ? (q >= 1 ? 'ok' : q >= 0.7 ? 'warn' : 'bad') : 'na', f: ok ? Math.min(1, q) : 0 }); } if (p && p.ms && p.n >= mn) r.pa = `<u class="mp">${mesAnt()} ${pt(p.ms.a)} / ${pt(p.ms.c)}</u>`; return; }
             if (r.n === 'Chats nuevos sin responder') { if (h && h.nv) { const t = tn(h); Object.assign(r, { v: t + ' de ' + h.n, m: '0', e: !t ? 'ok' : h.nv.por ? 'bad' : 'warn', f: t ? 0 : 1 }); } if (p && p.nv && p.n >= mn) r.pa = mesAntH(h ? 100 * tn(h) / Math.max(1, h.n) : null, 100 * tn(p) / p.n, '%', 1, tn(p) + ' de ' + p.n); return; }
             const x = mesDe(sl, r.n), d = MESD[r.n]; if (!x || !d) return; const chat = / min$/.test(d[1]);
@@ -6055,18 +6056,23 @@ window.CJ={init,ORIG};
     function g27Ind(r) { // 27/12/2026 18:52: ventana del mes para todos (mesDe) + mes pasado
         const D = r.D, F = frentes(D), L = [], nuevo = mesNuevo(), sw = semOn(), mn = chMin(), C = chtW(), h = (C.a || {})[r.s], p = (C.p || {})[r.s];
         const push = (fr, n, v, m, u, lo, e, x) => { if (v != null && !isNaN(v)) L.push(Object.assign({ fr, n, v, m, u, lo: !!lo, e: nuevo ? 'na' : e || 'na' }, x || {})); };
-        const mes = (fr, n, v0, min) => { const x = mesDe(r.s, n) || {}, d = MESD[n], v = x.v != null ? x.v : sw ? null : v0; if (v == null || (min && x.v != null && x.c < min)) return; push(fr, n, v, d[0], d[1], d[2], sw && x.c < (SPOC[n] || [0])[0] ? 'na' : mesSem(n, v), { pv: x.pv, c: x.c }); };
+        const mes = (fr, n, v0, min) => { const x = mesDe(r.s, n) || {}, d = MESD[n], v = x.v != null ? x.v : sw ? null : v0; if (v == null && !sw && x.pv != null && d) { L.push({ fr, n, v: null, m: d[0], u: d[1], lo: !!d[2], e: 'na', pv: x.pv, c: 0, vac: 1 }); return; } // 01/01/2027 (Christopher): al empezar el mes el indicador no desaparece en equipo y sedes
+            if (v == null || (min && x.v != null && x.c < min)) return; push(fr, n, v, d[0], d[1], d[2], sw && x.c < (SPOC[n] || [0])[0] ? 'na' : mesSem(n, v), { pv: x.pv, c: x.c }); };
         ['Fuera de cola', 'Time out', 'Llamadas por día', 'Leads recientes', 'Preinscritos diarios'].forEach(n => mes('G', n)); mes('G', 'Primera respuesta en chat', null, mn);
         { const T = (((sw ? window.CAB_MES.s : window.CAB_MES || {}).as || {})[r.s]) || [], q = z => z ? { t: z[0] + z[1], n: z[2], a: z[0], b: z[1] } : null, a = q(T[0]), b = q(T[1]); if (a) push('G', 'Tardanzas', a.t, null, '', 1, tdE(a), { mt: 'máx. 5%', td: a, ptd: b }); } // 28/12 (Christopher): solo en equipo y sedes
         F.A.forEach(a => mes('A', a.n)); mes('A', 'Ritmo de respuesta en chat', null, mn);
-        const cht = D.q.CHT ? num(D.q.CHT.v) : null; mes('S', 'Chats que preinscribe', cht); mes('S', 'Programa'); mes('S', 'Agenda con fecha'); if (sw || F.ttm) mes('S', 'Time to market', F.ttm && F.ttm.v);
+        const cht = D.q.CHT ? num(D.q.CHT.v) : null; mes('S', 'Chats que preinscribe', cht); mes('S', 'Programa'); mes('S', 'Agenda con fecha'); mes('S', 'Time to market', F.ttm ? F.ttm.v : null);
         const TS = sw && ((window.CAB_MES.s.t || {})[r.s] || []), t0 = TS && TS[0], t1 = TS && TS[1];
         if (sw) { if (t0 && t0[3] > 0) { const v = Math.round(t0[0] / t0[3] * 1000) / 10; push('S', 'Conversión de Pre a Mat', v, 30, '%', 0, t0[3] < 3 ? 'na' : mesSem('Conversión de Pre a Mat', v), { a: t0[0], b: t0[3], pv: t1 && t1[3] ? Math.round(t1[0] / t1[3] * 1000) / 10 : null, pa: t1 ? t1[0] : 0, pb: t1 ? t1[3] : 0 }); } }
         const pre = sw ? 0 : r.J.embPre || 0; if (pre > 0) { const v = Math.round((D.mat || 0) / pre * 1000) / 10, x = mesDe(r.s, 'Conversión de Pre a Mat') || {}; push('S', 'Conversión de Pre a Mat', v, 30, '%', 0, mesSem('Conversión de Pre a Mat', v), { a: D.mat || 0, b: pre, pv: x.pv, pa: x.pv != null ? x.pv * x.pc / 100 : 0, pb: x.pc || 0 }); }
+        else if (!sw) { const x = mesDe(r.s, 'Conversión de Pre a Mat') || {}; if (x.pv != null) L.push({ fr: 'S', n: 'Conversión de Pre a Mat', v: null, m: 30, u: '%', lo: false, e: 'na', pv: x.pv, pa: x.pv * x.pc / 100, pb: x.pc || 0, vac: 1 }); } // 01/01/2027
         const ut = z => z && z.n ? { k: z.k != null ? z.k : Math.round(z.n * z.u / 100), n: z.n, m: z.m } : null, nv = z => { const t = (z.nv.por || 0) + (z.nv.perd || 0) + (z.nv.tr || 0); return { t, n: z.n, por: z.nv.por || 0 }; }, ms = z => ({ a: z.ms.a, c: z.ms.c, n: z.n });
         if (h) { const U = ut(h.ut); if (U) push('A', 'Chats útiles', U.k, null, '', 0, 'na', { inf: 1, ut: U, put: p && ut(p.ut) });
             if (h.ms && h.n >= mn) { const q = h.ms.c > 0 ? h.ms.a / h.ms.c : h.ms.a; push('A', 'Mensajes por chat', q, null, '', 0, q >= 1 ? 'ok' : q >= 0.7 ? 'warn' : 'bad', { mt: 'igual o más', ms: ms(h), pms: p && p.ms && ms(p) }); }
             if (h.nv) { const N = nv(h); push('S', 'Chats nuevos sin responder', N.t, null, '', 1, !N.t ? 'ok' : N.por ? 'bad' : 'warn', { mt: '0', nv: N, pnv: p && p.nv && nv(p) }); } }
+        else if (p && !sw) { // 01/01/2027: sin chats del mes aún → fila vacía con el mes pasado
+            if (p.ms && p.n >= mn) L.push({ fr: 'A', n: 'Mensajes por chat', v: null, m: null, u: '', lo: false, e: 'na', mt: 'igual o más', pms: ms(p), vac: 1 });
+            if (p.nv) L.push({ fr: 'S', n: 'Chats nuevos sin responder', v: null, m: null, u: '', lo: true, e: 'na', mt: '0', pnv: nv(p), vac: 1 }); }
         return L;
     }
     // Tardanzas: ideal 95 % de ingresos puntuales. Una sola en el período no pasa de ámbar.
@@ -6075,12 +6081,12 @@ window.CJ={init,ORIG};
     function g27Agg(rows) {
         const M = {}, out = { G: [], A: [], S: [] };
         rows.forEach(r => (r._i || (r._i = g27Ind(r))).forEach(x => { const k = x.fr + '|' + x.n, o = M[k] || (M[k] = { fr: x.fr, n: x.n, m: x.m, u: x.u, lo: x.lo, inf: x.inf, mt: x.mt, s: 0, c: 0, a: 0, b: 0, cnt: { ok: 0, warn: 0, bad: 0, na: 0 }, lst: [] });
-            o.s += x.v; o.c++; if (x.b) { o.a += x.a; o.b += x.b; } o.cnt[x.e] = (o.cnt[x.e] || 0) + 1; o.lst.push({ d: r.D.nombre, sede: r.sede, v: x.v, e: x.e, ut: x.ut, ms: x.ms, nv: x.nv, td: x.td, pv: x.pv }); ['td', 'ptd'].forEach(q => { if (x[q]) { const u = o[q] || (o[q] = { t: 0, n: 0, a: 0, b: 0 }); ['t', 'n', 'a', 'b'].forEach(w => { u[w] += x[q][w]; }); } }); if (x.ms) { const u = o.ms || (o.ms = { a: 0, c: 0, n: 0 }); u.a += x.ms.a * x.ms.n; u.c += x.ms.c * x.ms.n; u.n += x.ms.n; } if (x.nv) { const u = o.nv || (o.nv = { t: 0, n: 0, por: 0 }); u.t += x.nv.t; u.n += x.nv.n; u.por += x.nv.por; } if (x.pv != null) { o.ps = (o.ps || 0) + x.pv; o.pk = (o.pk || 0) + 1; } if (x.pb) { o.pa = (o.pa || 0) + x.pa; o.pb = (o.pb || 0) + x.pb; } ['put', 'pms', 'pnv'].forEach(q => { if (x[q]) { const u = o[q] || (o[q] = { k: 0, n: 0, s: 0, a: 0, c: 0, t: 0 }), z = x[q]; u.n += z.n; u.k += z.k || 0; u.t += z.t || 0; u.s += (z.m || 0) * z.n; u.a += (z.a || 0) * z.n; u.c += (z.c || 0) * z.n; } }); if (x.ut) { const u = o.ut || (o.ut = { k: 0, n: 0, s: 0, c: 0 }); u.k += x.ut.k; u.n += x.ut.n; u.s += x.ut.m * x.ut.n; u.c++; } }));
-        Object.keys(M).forEach(k => { const o = M[k]; o.avg = o.b ? o.a / o.b * 100 : o.s / o.c; // Pre a Mat: matrículas del grupo ÷ preinscritos del grupo
+            if (!x.vac) { o.s += x.v; o.c++; if (x.b) { o.a += x.a; o.b += x.b; } o.cnt[x.e] = (o.cnt[x.e] || 0) + 1; o.lst.push({ d: r.D.nombre, sede: r.sede, v: x.v, e: x.e, ut: x.ut, ms: x.ms, nv: x.nv, td: x.td, pv: x.pv }); } ['td', 'ptd'].forEach(q => { if (x[q]) { const u = o[q] || (o[q] = { t: 0, n: 0, a: 0, b: 0 }); ['t', 'n', 'a', 'b'].forEach(w => { u[w] += x[q][w]; }); } }); if (x.ms) { const u = o.ms || (o.ms = { a: 0, c: 0, n: 0 }); u.a += x.ms.a * x.ms.n; u.c += x.ms.c * x.ms.n; u.n += x.ms.n; } if (x.nv) { const u = o.nv || (o.nv = { t: 0, n: 0, por: 0 }); u.t += x.nv.t; u.n += x.nv.n; u.por += x.nv.por; } if (x.pv != null) { o.ps = (o.ps || 0) + x.pv; o.pk = (o.pk || 0) + 1; } if (x.pb) { o.pa = (o.pa || 0) + x.pa; o.pb = (o.pb || 0) + x.pb; } ['put', 'pms', 'pnv'].forEach(q => { if (x[q]) { const u = o[q] || (o[q] = { k: 0, n: 0, s: 0, a: 0, c: 0, t: 0 }), z = x[q]; u.n += z.n; u.k += z.k || 0; u.t += z.t || 0; u.s += (z.m || 0) * z.n; u.a += (z.a || 0) * z.n; u.c += (z.c || 0) * z.n; } }); if (x.ut) { const u = o.ut || (o.ut = { k: 0, n: 0, s: 0, c: 0 }); u.k += x.ut.k; u.n += x.ut.n; u.s += x.ut.m * x.ut.n; u.c++; } }));
+        Object.keys(M).forEach(k => { const o = M[k]; o.avg = o.b ? o.a / o.b * 100 : o.c ? o.s / o.c : null; // Pre a Mat: matrículas del grupo ÷ preinscritos del grupo
             const rt = o.m ? (o.lo ? (o.avg ? o.m / o.avg : 1) : o.avg / o.m) : null;
             o.pvg = o.pb ? o.pa / o.pb * 100 : o.pk ? o.ps / o.pk : null;
             if (o.ms) o.avg = o.ms.c ? o.ms.a / o.ms.c : o.ms.a / Math.max(1, o.ms.n); if (o.nv) o.avg = o.nv.t; if (o.td) o.avg = o.td.t;
-            o.e = o.inf || mesNuevo() ? 'na' : o.td ? (q => q <= 5 ? 'ok' : q <= 10 ? 'warn' : 'bad')(o.td.t / o.td.n * 100) : o.ms ? (o.avg >= 1 ? 'ok' : o.avg >= 0.7 ? 'warn' : 'bad') : o.nv ? (!o.nv.t ? 'ok' : o.nv.por ? 'bad' : 'warn') : o.fr === 'A' && !o.lo ? (o.avg >= 85 ? 'ok' : o.avg >= 75 ? 'warn' : 'bad') : / min$/.test(o.u) ? (o.avg <= o.m ? 'ok' : o.avg <= o.m * 2 ? 'warn' : 'bad') : rt == null ? 'na' : rt >= 1 ? 'ok' : rt >= 0.8 ? 'warn' : 'bad';
+            o.e = o.inf || mesNuevo() || !o.c ? 'na' : o.td ? (q => q <= 5 ? 'ok' : q <= 10 ? 'warn' : 'bad')(o.td.t / o.td.n * 100) : o.ms ? (o.avg >= 1 ? 'ok' : o.avg >= 0.7 ? 'warn' : 'bad') : o.nv ? (!o.nv.t ? 'ok' : o.nv.por ? 'bad' : 'warn') : o.fr === 'A' && !o.lo ? (o.avg >= 85 ? 'ok' : o.avg >= 75 ? 'warn' : 'bad') : / min$/.test(o.u) ? (o.avg <= o.m ? 'ok' : o.avg <= o.m * 2 ? 'warn' : 'bad') : rt == null ? 'na' : rt >= 1 ? 'ok' : rt >= 0.8 ? 'warn' : 'bad';
             o.lst.sort((x, y) => ORD[x.e] - ORD[y.e] || (o.lo ? y.v - x.v : x.v - y.v)); out[o.fr].push(o); });
         ['Ritmo de respuesta en chat', 'Mensajes por chat', 'Chats útiles'].forEach(n => { const i = out.A.findIndex(x => x.n === n); if (i >= 0) out.A.push(out.A.splice(i, 1)[0]); });
         ['G', 'S'].forEach(f => out[f].sort((x, y) => (G27O.indexOf(x.n) < 0 ? 99 : G27O.indexOf(x.n)) - (G27O.indexOf(y.n) < 0 ? 99 : G27O.indexOf(y.n))));
@@ -6090,7 +6096,7 @@ window.CJ={init,ORIG};
     // valor grande y texto chico de los indicadores de chat que son conteos (equipo y sedes)
     const g27V = o => o.ut ? `${o.ut.k} de ${o.ut.n}` : o.ms ? `${utN(o.ms.a / o.ms.n)} / ${utN(o.ms.c / o.ms.n)}` : o.nv ? String(o.nv.t) : o.td ? String(o.td.t) : g27f(o.avg, o.u);
     const utT = o => { const t = o.ut ? `${utP(o.ut.k, o.ut.n)} útiles · nota ★ ${utN(o.ut.s / o.ut.n)} de 5` : o.ms ? 'asesor / cliente' : o.nv ? `de ${o.nv.n} chats (${utP(o.nv.t, o.nv.n)})` : o.td ? `${utP(o.td.t, o.td.n)} de ${o.td.n} turnos<br>${o.td.a} tard. + ${o.td.b} perm.` : ''; return t ? `<small class="ut-s">${t}</small>` : ''; };
-    const antT = o => o.ut ? (o.put ? `<u class="mp">${mesAnt()} ${o.put.k} de ${o.put.n} (${utP(o.put.k, o.put.n)})</u>` : '') : o.ms ? (o.pms ? `<u class="mp">${mesAnt()} ${utN(o.pms.a / o.pms.n)} / ${utN(o.pms.c / o.pms.n)}</u>` : '') : o.nv ? (o.pnv ? mesAntH(100 * o.nv.t / o.nv.n, 100 * o.pnv.t / o.pnv.n, '%', 1, `${o.pnv.t} de ${o.pnv.n} (${utP(o.pnv.t, o.pnv.n)})`) : '') : o.td ? (o.ptd ? mesAntH(100 * o.td.t / o.td.n, 100 * o.ptd.t / o.ptd.n, '%', 1, `${o.ptd.t} (${utP(o.ptd.t, o.ptd.n)})`) : '') : mesAntH(o.avg, o.pvg, o.u, o.lo);
+    const antT = o => o.ut ? (o.put ? `<u class="mp">${mesAnt()} ${o.put.k} de ${o.put.n} (${utP(o.put.k, o.put.n)})</u>` : '') : (o.ms || o.pms) ? (o.pms ? `<u class="mp">${mesAnt()} ${utN(o.pms.a / o.pms.n)} / ${utN(o.pms.c / o.pms.n)}</u>` : '') : (o.nv || o.pnv) ? (o.pnv ? mesAntH(o.nv ? 100 * o.nv.t / o.nv.n : null, 100 * o.pnv.t / o.pnv.n, '%', 1, `${o.pnv.t} de ${o.pnv.n} (${utP(o.pnv.t, o.pnv.n)})`) : '') : o.td ? (o.ptd ? mesAntH(100 * o.td.t / o.td.n, 100 * o.ptd.t / o.ptd.n, '%', 1, `${o.ptd.t} (${utP(o.ptd.t, o.ptd.n)})`) : '') : mesAntH(o.avg, o.pvg, o.u, o.lo);
     const rkV = (p, u) => p.ut ? `${p.ut.k} de ${p.ut.n} · ★ ${utN(p.ut.m)}` : p.ms ? `${utN(p.ms.a)} / ${utN(p.ms.c)}` : p.nv ? `${p.nv.t} de ${p.nv.n}` : p.td ? `${p.td.t} · ${p.td.a}T ${p.td.b}P` : g27f(p.v, u);
     function g27Tot(rows) {
         const sum = f => rows.reduce((a, r) => a + (f(r) || 0), 0), avg = f => { const v = rows.map(f).filter(x => x != null && !isNaN(x)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
