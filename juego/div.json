@@ -1,5 +1,5 @@
 {
- "upd": "01/01 23:35",
+ "upd": "02/01 12:45",
  "fuente": "Encabezado de las pestañas de DIV-POS (archivo II) y DIV-ING (archivo III)",
  "div": {
   "POS": {
@@ -26,13 +26,13 @@
    "ritmo": [
     [
      "Ritmo de esta semana (por día)",
-     "27,6"
+     "23,0"
     ]
    ],
    "alertasEq": [
     [
      "Sin usuario de postulación",
-     "2"
+     "5"
     ],
     [
      "Cambió de asesor de preinscripción",
@@ -58,27 +58,27 @@
    "prog": [
     [
      "Sin seguimiento 2+ días",
-     "6"
+     "9"
     ],
     [
      "Evaluaciones de hoy",
-     "0"
+     "1"
     ],
     [
      "De hoy, ingresaron",
-     "0"
+     "1"
     ],
     [
      "Sin programar · 0 a 2 días",
-     "10"
-    ],
-    [
-     "Sin programar · 3 a 7 días",
      "4"
     ],
     [
-     "Sin programar · +7 días",
+     "Sin programar · 3 a 7 días",
      "8"
+    ],
+    [
+     "Sin programar · +7 días",
+     "7"
     ]
    ],
    "progT": "📋 PENDIENTES",
@@ -109,8 +109,8 @@
       ],
       [
        "Programados esta semana",
-       "60",
-       "74"
+       "65",
+       "75"
       ],
       [
        "Programados semana pasada",
@@ -121,8 +121,8 @@
      "funnel": [
       [
        "Con fecha (hoy en adelante)",
-       "3",
-       "27,3%"
+       "4",
+       "40,0%"
       ],
       [
        "Con fecha vencida",
@@ -131,13 +131,13 @@
       ],
       [
        "Postulantes sin fecha",
-       "6",
-       "54,5%"
+       "5",
+       "50,0%"
       ],
       [
        "No ingresó",
-       "2",
-       "18,2%"
+       "1",
+       "10,0%"
       ],
       [
        "Consulta",
@@ -153,7 +153,7 @@
      "alertas": [
       [
        "Sin usuario de postulación",
-       "1"
+       "5"
       ],
       [
        "Cambió de asesor de preinscripción",
@@ -206,8 +206,8 @@
       ],
       [
        "Programados esta semana",
-       "74",
-       "60"
+       "75",
+       "65"
       ],
       [
        "Programados semana pasada",
@@ -218,8 +218,8 @@
      "funnel": [
       [
        "Con fecha (hoy en adelante)",
-       "6",
-       "35,3%"
+       "7",
+       "41,2%"
       ],
       [
        "Con fecha vencida",
@@ -233,8 +233,8 @@
       ],
       [
        "No ingresó",
-       "2",
-       "11,8%"
+       "1",
+       "5,9%"
       ],
       [
        "Consulta",
@@ -304,7 +304,7 @@
    "ritmo": [
     [
      "Ritmo de esta semana (por día)",
-     "27,2"
+     "22,7"
     ],
     [
      "Gestiones de esta semana (equipo)",
@@ -322,7 +322,7 @@
     ],
     [
      "Matrículas sin estado pago (CRM matriculado)",
-     "✅"
+     "1"
     ],
     [
      "Matriculados que dejaron de contar en CRM",
@@ -352,11 +352,11 @@
     ],
     [
      "Sin compromiso · ingresó hace 0 a 2 días",
-     "21"
+     "9"
     ],
     [
      "Sin compromiso · ingresó hace 3 a 7 días",
-     "6"
+     "17"
     ],
     [
      "Sin compromiso · ingresó hace más de 7 días",
@@ -492,7 +492,7 @@
       [
        "Compromisos (hoy en adelante)",
        "3",
-       "12,5%"
+       "13,0%"
       ],
       [
        "Compromisos vencidos",
@@ -507,17 +507,17 @@
       [
        "No contesta",
        "3",
-       "12,5%"
+       "13,0%"
       ],
       [
        "No pagó",
        "9",
-       "37,5%"
+       "39,1%"
       ],
       [
        "Sin registrar",
-       "9",
-       "37,5%"
+       "8",
+       "34,8%"
       ]
      ],
      "alertas": [
@@ -531,7 +531,7 @@
       ],
       [
        "Matriculado en CRM sin estado pagado",
-       "✅"
+       "1"
       ],
       [
        "Matriculados que dejaron de contar en CRM",
