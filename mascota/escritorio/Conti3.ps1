@@ -15,7 +15,7 @@ if (-not $script:mtx.WaitOne(0)) { exit }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms, System.Drawing
 
-$VER = '3.62'
+$VER = '3.63'
 $GH  = 'https://chriscgodistancianacional.github.io/Proceso-de-Gesti-n/'
 $IMG = $GH + 'mascota/png/n/'
 # 20/12 v3.38: supervisores en el selector (k = código de aviso de QUIÉN ES QUIÉN, si tienen)
@@ -1210,8 +1210,12 @@ function Limpiar-Avisos($lista) {
   return ,$out
 }
 function Actualizar($forzar) { try { Actualizar0 $forzar } catch { Log ('actualizar: ' + $_.Exception.Message + ' @ ' + $_.InvocationInfo.ScriptLineNumber) } }
+$otraVez = New-Object System.Windows.Threading.DispatcherTimer; $otraVez.Interval = [TimeSpan]::FromSeconds(60)
+$otraVez.add_Tick({ $otraVez.Stop(); if ($cfg.slug -eq $PRUEBA.s) { Actualizar $false } })
 function Actualizar0($forzar) {
   $crudos = Get-Avisos
+  # 02/01/2027 v3.63: el servidor guarda la copia anterior hasta 5 min; en el perfil Prueba se vuelve a intentar cada minuto en vez de esperar 10
+  if ($crudos.Count -eq 0 -and $cfg.slug -eq $PRUEBA.s) { Log 'prueba: todavía sin avisos, reintenta en 1 min'; if ($otraVez) { $otraVez.Stop(); $otraVez.Start() }; return }
   if ($crudos.Count -eq 0) { Log 'sin avisos (¿sin internet?)'; return }
   if ($script:AJ.off.Count) { $crudos = @($crudos | Where-Object { $kc0 = $(if ($_.c) { $_.c } else { Get-Caso $_.t $_.e }); $_.prueba -or $script:AJ.off -notcontains $kc0 }) }
   if ($crudos.Count -eq 0) { $script:avisos = @(); $badge.Visibility = 'Collapsed'; return }
@@ -1248,6 +1252,8 @@ function Actualizar0($forzar) {
     if (-not $cad.ContainsKey('chats') -or ($ahoraC - $cad['chats']).TotalMinutes -ge $COOL['chats']) { $ronda = @($tres[0]); $cad['chats'] = $ahoraC; $script:nuevosAntes = $nn }
   } elseif ($nn -lt $script:nuevosAntes) { $script:nuevosAntes = $nn }
   if ($ronda.Count) { $script:colaR.Clear(); foreach ($q in (@($ronda | Select-Object -Skip 1) + @($pend | Select-Object -First 1))) { if ($q) { [void]$script:colaR.Add([string]$q.t) } }; $pend = @($ronda) + @($pend) }
+  # v3.63: los avisos de prueba salen uno tras otro (antes solo salía el primero y los demás quedaban en la bolita)
+  $dePrueba = @($pend | Where-Object { $_.prueba }); if (-not $ronda.Count -and $dePrueba.Count -gt 1) { $script:colaR.Clear(); foreach ($q in ($dePrueba | Select-Object -Skip 1)) { [void]$script:colaR.Add([string]$q.t) }; $pend = $dePrueba }
   try { Set-Content -Path $CADF -Value @($cad.Keys | ForEach-Object { $_ + '|' + $cad[$_].ToString('s') }) -Encoding UTF8 } catch {}
   $script:avisos = $nuevos; $script:i = 0
   foreach ($p in $pend) { $script:vistos[$hoy + $p.t] = 1 }
@@ -1336,7 +1342,7 @@ function Activos-Hoy {   # nombres (slug) registrados hoy, o $null si el archivo
 }
 function Latido {
   try {
-    $hl = Get-Date; if ($hl.Hour -lt 7 -or $hl.Hour -ge 20 -or -not $cfg.slug) { return }
+    $hl = Get-Date; if ($hl.Hour -lt 7 -or $hl.Hour -ge 20 -or -not $cfg.slug -or $cfg.slug -eq $PRUEBA.s) { return }
     $dl = $hl.ToString('yyyyMMdd'); $n = 0; $ult = $null; $ok = $false
     if (Test-Path $LATF) { $pz = ([string](Get-Content $LATF -Raw)).Trim() -split '\|'; if ($pz[0] -eq $dl) { $n = [int]$pz[1]; if ($pz[2]) { $ult = [datetime]::ParseExact($dl + $pz[2], 'yyyyMMddHHmm', $null) }; $ok = ($pz[3] -eq 'ok') } }
     if ($ok -or $n -ge 2) { return }
