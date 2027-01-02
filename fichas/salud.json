@@ -1,6 +1,6 @@
 {
- "upd": "01/01 20:01",
- "corte": "Corte 01/01 19:44",
+ "upd": "02/01 08:00",
+ "corte": "Corte 02/01 07:12",
  "estado": "avisos",
  "asesores": 20,
  "activos": 20,
@@ -29,7 +29,7 @@
    "sin": 0,
    "ceros": 1,
    "min": 0.0,
-   "max": 1.7,
+   "max": 1.5,
    "meta": [
     "/ 2"
    ]
@@ -91,12 +91,12 @@
   }
  },
  "frescura": {
-  "fichas": "2027-01-01",
-  "seg.json": "2027-01-01",
+  "fichas": "2027-01-02",
+  "seg.json": "2027-01-02",
   "asistencia.json": "2026-12-31",
-  "predia.json": "2027-01-01",
-  "pagos.json": "2027-01-01",
-  "estrellas.json": "2027-01-01"
+  "predia.json": "2027-01-02",
+  "pagos.json": "2027-01-02",
+  "estrellas.json": "2027-01-02"
  },
  "avisos": [
   {
