@@ -93,3 +93,4 @@ no cambia ningún indicador ni la estrella. Si cambia la ventana o la fórmula d
 - Chats: `m` de `juego/chats.json` (`a` este mes, `p` mes pasado, `cob` cobertura). `chats_ficha.py` v2.6: cada ID Mensaje cuenta una vez y «8:12» = «08:12».
 - Sin referencia del mes pasado: «Seguimiento con fecha» (el CRM solo guarda la última tipificación; empieza a acumular en diciembre).
 - Las estrellas y «Mi semana» siguen siendo semanales.
+- `sync/hist_chats.py` (02/01/2027) guarda en `juego/meses/hist.json` los indicadores de chat del mes cerrado (primera respuesta, ritmo, mensajes por chat, chats nuevos sin responder) desde `juego/chats.json`. Lo llaman `mes_ind.py` y `chats_ficha.py` al terminar: **subir siempre `juego/meses/hist.json` junto con `juego/chats.json`**.

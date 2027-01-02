@@ -314,8 +314,14 @@ try:
                 y, mm = int(m[:4]), int(m[5:]); nd = ((dt.date(y + (mm == 12), mm % 12 + 1, 1)) - dt.date(y, mm, 1)).days
                 o['a'][s]['Preinscritos diarios'] = [round(o['mp'][s][1] / nd, 1), o['mp'][s][1]]
             elif pd and not pd[1]: del o['a'][s]['Preinscritos diarios']
+        _v = H['m'].get(m) or {}   # 02/01/2027: los indicadores de chat ya guardados (sync/hist_chats.py) no se pierden al recalcular el mes pasado
+        for s_, q_ in (_v.get('a') or {}).items():
+            for k_ in ('Primera respuesta en chat', 'Ritmo de respuesta en chat', 'Mensajes por chat', 'Chats nuevos sin responder'):
+                if k_ in q_ and s_ in o['a']: o['a'][s_].setdefault(k_, q_[k_])
+        if _v.get('cht'): o['cht'] = _v['cht']
         if o['a']: H['m'][m] = o
     H['meses'] = sorted(H['m'], reverse=True); wr(HP, H); print('hist.json', H['meses'])
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import hist_chats; hist_chats.main()   # indicadores de chat del mes cerrado
 except Exception as e: print('hist.json no se pudo armar:', e)
 # ---- Simulador: mismo formato de siempre
 NM = {a['s']: a['n'] for a in IDX}; g = {'mes': mk, 'upd': (lec[mk].get('gen') or '')[8:10] + '/' + (lec[mk].get('gen') or '')[5:7] + ' ' + (lec[mk].get('gen') or '')[11:16], 'fuente': 'Genesys (API) · 📞 GEN MES', 'd': {}, 'fc': {}, 'to': {}}

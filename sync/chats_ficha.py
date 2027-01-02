@@ -210,3 +210,6 @@ json.dump({'upd': upd, 'cob': COB, 'periodo': 'últimos 7 días (chats derivados
            'utilidad': 'ut = utilidad de todos los chats del asesor: m = estrellas promedio (1 a 5), u = % útiles (4★ o 5★), s1 = % donde el cliente no respondió al asesor, n = chats. u15 = lo mismo en 15 días.',
            'n': sum(v['n'] for v in A7.values()), 'a': A7, 'hoy': AH, 'eq': EQ, 'u15': U15}, open(ROOT + '/juego/chats.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('ok', upd, '· tipificados', nt, '· no cuentan (7 días)', sum(1 for v in T.values() if v['d'][:10] >= d7 and not cuenta(v)), '· abiertos', na, '· cerrados', nc, '· historial', len(T), 'tramos ·', len(A7), 'asesores (7 días) ·', len(AH), 'hoy')
+try:   # 02/01/2027: los indicadores de chat del mes cerrado quedan guardados en juego/meses/hist.json (subir también ese archivo)
+    import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import hist_chats; hist_chats.main()
+except Exception as _e: print('hist_chats no corrió:', _e)

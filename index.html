@@ -2736,7 +2736,7 @@ window.CJ={init,ORIG};
         // ======================================================================
 
         /*==DATA_VERSION_START==*/
-        const DATA_VERSION = "2027-01-02T06:50:00.000Z";
+        const DATA_VERSION = "2027-01-02T07:10:00.000Z";
         /*==DATA_VERSION_END==*/
 
         // Clave nueva (v2): el rediseño cambia la estructura, así que no se mezcla
@@ -4594,7 +4594,14 @@ window.CJ={init,ORIG};
         const agg = (M, n) => { const q = L.map(a => val(M, a.s, n)).filter(x => x != null); return q.length ? [q.reduce((a, b) => a + b, 0) / q.length, q.length] : [null, 0]; };
         const MD = n => n === 'Tardanzas' ? [0, '', 1] : MESD[n] || [null, '', 0];
         const est = (n, x) => { const d = MD(n); if (x == null || d[0] == null) return 'na'; if (n === 'Tardanzas') return x < 0.5 ? 'ok' : x <= 2 ? 'warn' : 'bad'; return d[2] ? (x <= d[0] ? 'ok' : x <= d[0] * 1.5 ? 'warn' : 'bad') : (x >= d[0] ? 'ok' : x >= d[0] * 0.85 ? 'warn' : 'bad'); };
-        const fila = n => { const d = MD(n), a = agg(X, n), b = agg(P, n), e = est(n, a[0]), f = a[0] == null || d[0] == null ? 0 : d[2] ? (a[0] > d[0] ? (d[0] || 0.01) / a[0] : 1) : a[0] / d[0];
+        // 02/01/2027 (Christopher): los indicadores de chat del mes cerrado quedan guardados (sync/hist_chats.py). Dos no son un solo número:
+        // 'Mensajes por chat' = [del asesor, chats, del cliente] · 'Chats nuevos sin responder' = [sin responder, chats, por atender]
+        const filaChat = n => { const rw = M => M ? L.map(a => ((M.a || {})[a.s] || {})[n]).filter(q => q && q[0] != null) : [], A = rw(X), B = rw(P), sm = (Q, i) => Q.reduce((t, q) => t + (q[i] || 0), 0), pt = x => String(Math.round(x * 10) / 10).replace('.', ','), ms = n === 'Mensajes por chat';
+            const R = Q => !Q.length ? null : ms ? (c => ({ k: c[1] > 0 ? c[0] / c[1] : 1, t: pt(c[0]) + ' / ' + pt(c[1]) }))([sm(Q, 0) / Q.length, sm(Q, 2) / Q.length]) : (c => ({ k: 100 * c[0] / Math.max(1, c[1]), t: c[0] + ' de ' + c[1], z: c[0], por: c[2] }))([sm(Q, 0), sm(Q, 1), sm(Q, 2)]);
+            const a = R(A), b = R(B), e = !a ? 'na' : ms ? (a.k >= 1 ? 'ok' : a.k >= 0.7 ? 'warn' : 'bad') : (!a.z ? 'ok' : a.por ? 'bad' : 'warn'), f = !a ? 0 : ms ? Math.min(1, a.k) : (a.z ? 0 : 1);
+            const mej = !a || !b || Math.abs(a.k - b.k) < 0.005 ? 0 : (ms ? a.k > b.k : a.k < b.k) ? 1 : -1;
+            return { e, h: `<div class="c8-r c8-r5 ${e}" style="--f:${Math.round(f * 100)}%"${G && a ? ` title="${A.length} asesores con dato"` : ''}><i></i><span>${esc(g27n(n))}</span><b>${a ? a.t : '<u class="nd">sin dato</u>'}</b><small class="mt">${ms ? 'igual o más' : '0'}</small><small class="an">${b ? `<u style="text-decoration:none;color:${mej > 0 ? '#3ecf8e' : mej < 0 ? '#ff7b7b' : 'inherit'}">${b.t}${mej > 0 ? ' ▲' : mej < 0 ? ' ▼' : ''}</u>` : '<u class="mp">—</u>'}</small></div>` }; };
+        const fila = n => { if (n === 'Mensajes por chat' || n === 'Chats nuevos sin responder') return filaChat(n); const d = MD(n), a = agg(X, n), b = agg(P, n), e = est(n, a[0]), f = a[0] == null || d[0] == null ? 0 : d[2] ? (a[0] > d[0] ? (d[0] || 0.01) / a[0] : 1) : a[0] / d[0];
             const mej = a[0] == null || b[0] == null || a[0] === b[0] ? 0 : (d[2] ? a[0] < b[0] : a[0] > b[0]) ? 1 : -1;
             const cnt = G ? L.reduce((o, q) => { const k = est(n, val(X, q.s, n)); if (k !== 'na') o[k]++; return o; }, { ok: 0, warn: 0, bad: 0 }) : null;
             return { e, h: `<div class="c8-r c8-r5 ${e}" style="--f:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%"${cnt ? ` title="${a[1]} asesores con dato · ${cnt.ok} en meta · ${cnt.warn} cerca · ${cnt.bad} por revisar"` : ''}><i></i><span>${esc(g27n(n))}</span><b>${a[0] == null ? '<u class="nd">sin dato</u>' : g27f(a[0], d[1])}</b><small class="mt">${d[0] == null ? '—' : (d[2] ? '≤ ' : '') + g27f(d[0], d[1])}</small><small class="an">${b[0] == null ? '<u class="mp">—</u>' : `<u style="text-decoration:none;color:${mej > 0 ? '#3ecf8e' : mej < 0 ? '#ff7b7b' : 'inherit'}">${g27f(b[0], d[1])}${mej > 0 ? ' ▲' : mej < 0 ? ' ▼' : ''}</u>`}</small></div>` }; };
